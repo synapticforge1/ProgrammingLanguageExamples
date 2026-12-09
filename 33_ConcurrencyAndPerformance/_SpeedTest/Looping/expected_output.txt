@@ -1,0 +1,2 @@
+Built a string of 1000000 numbers: 6888896 characters
+Last number: 1000000

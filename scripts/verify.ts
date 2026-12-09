@@ -2,13 +2,15 @@
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
 //   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
+// Owner-approved per-folder exceptions (a longer timeout, exempt languages) are in scripts/lib/exceptions.ts.
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve, basename } from "node:path";
-import { BUILD_ROOT, LANG_FILES, folderKey } from "./lib/paths.ts";
+import { join, resolve, basename, relative } from "node:path";
+import { BUILD_ROOT, LANG_FILES, REPO, folderKey } from "./lib/paths.ts";
+import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
 const folder = resolve(process.argv[2]);
@@ -16,7 +18,8 @@ const only = process.argv.slice(3);
 const KEY = folderKey(folder);
 const BUILD = join(BUILD_ROOT, KEY);
 mkdirSync(BUILD, { recursive: true });
-const TIMEOUT = Number(process.env.VERIFY_TIMEOUT ?? 90) * 1000;
+const EXC = EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")] ?? {};
+const TIMEOUT = Number(process.env.VERIFY_TIMEOUT ?? EXC.timeout ?? 90) * 1000;
 const isWin = process.platform === "win32";
 const exe = (n: string) => join(BUILD, n + (isWin ? ".exe" : ""));
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
@@ -95,6 +98,7 @@ for (const [lang, file] of Object.entries(LANG_FILES)) {
   if (only.length && !only.includes(lang)) continue;
   const f = join(folder, file);
   if (!existsSync(f)) { results[lang] = { status: "missing" }; continue; }
+  if (EXC.exempt?.[lang] && !only.includes(lang)) { results[lang] = { status: "exempt", output: EXC.exempt[lang] }; continue; }
   let last: Awaited<ReturnType<typeof run>> | undefined, failed = false;
   for (const step of STEPS[lang](f)) {
     last = await run(step);
@@ -111,5 +115,5 @@ writeFileSync(join(BUILD, "result.json"), JSON.stringify({ folder: basename(fold
 if (process.env.VERIFY_SHOW !== "0")
   for (const [l, r] of Object.entries(results)) if (r.status !== "missing")
     console.log(`\n----- ${l} [${r.status}] -----\n${(r.output ?? "").trimEnd()}${r.error ? "\n[stderr]\n" + r.error.trimEnd() : ""}`);
-const bad = Object.values(results).filter(r => !["pass", "missing"].includes(r.status)).length;
+const bad = Object.values(results).filter(r => !["pass", "missing", "exempt"].includes(r.status)).length;
 process.exit(bad ? 1 : 0);

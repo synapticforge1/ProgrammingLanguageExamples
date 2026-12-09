@@ -30,3 +30,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - VisualizeATree: main_py's pprint layout of three nested tuples. main_rs and main_ts replaced D17 placeholders.
   - _PlotCoordinatePairs (D16): every language writes the same `plot.svg` (committed) of the task's 10 points. The
     user's GUI programs (toga, wry, Deno webview; a different curve) now write the SVG. `rsc/index.html` (the shared page the GUI versions displayed) was deleted as unused.
+- `33_ConcurrencyAndPerformance`: 5 folders, verified 2026-12-09 (W4, sub-agents, re-verified by the main session).
+  Timings go to stderr (D18). The `SpeedTest` archive folder (no `main_` files) is untouched.
+  - SynchronousConcurrency: a new `input.txt` (5 lines); prints them and "Printed 5 lines.". main_rs and main_ts
+    replaced D17 placeholders. RC Kotlin deadlocked (join before take): the two lines swapped. WASM is sequential.
+  - TimeAFunction: `<call> -> <result>` lines on stdout. main_py gained a `report` helper; `pow(2, 100)` became
+    `pow(2, 30)` (2^100 does not fit 64 bits and prints differently as a float).
+  - _ParallelCalculations: 115797840077099 = 544651 x 212609249. User files unchanged apart from headers.
+  - _SpeedTest/Looping and _SpeedTest/_Calc_N (D19, the owner's own benchmarks): Looping prints a two-line summary of
+    the 1,000,000-number string; Calc_N prints `n = N, ans = A`. Calc_N has a 300 s timeout and Nu exempt (D20);
+    its stale compiled `main_ts.js` was deleted on the owner's word.

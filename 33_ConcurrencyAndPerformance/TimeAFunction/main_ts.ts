@@ -1,11 +1,42 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+const reps = 10000;
+let sink = 0;
+
+function nothing(): void {}
+
+function identity(x: number): number {
+  return x;
+}
+
+function qsort(l: number[]): number[] {
+  if (l.length <= 1) return l;
+  return [
+    ...qsort(l.slice(1).filter((y) => y < l[0])),
+    l[0],
+    ...qsort(l.slice(1).filter((y) => y >= l[0])),
+  ];
+}
+
+function range(n: number): number[] {
+  return Array.from({ length: n }, (_, i) => i);
+}
+
+// microseconds per call of f, measured with Date as in the Rosetta Code JavaScript solution
+function report(label: string, f: () => number | void): void {
+  const start = new Date().valueOf();
+  for (let i = 0; i < reps; i++) f();
+  const end = new Date().valueOf();
+  console.error(`${label} takes ${((end - start) * 1000) / reps} microseconds per call`);
+}
+
+console.log("nothing() -> none");
+report("nothing()", () => nothing());
+console.log(`identity(1) -> ${identity(1)}`);
+report("identity(1)", () => (sink += identity(1)));
+console.log(`pow(2, 30) -> ${Math.pow(2, 30)}`);
+report("pow(2, 30)", () => (sink += Math.pow(2, 30)));
+for (let n = 0; n < 10; n++) {
+  console.log(`qsort(range(${n})) -> [${qsort(range(n)).join(", ")}]`);
+  report(`qsort(range(${n}))`, () => (sink += qsort(range(n)).length));
+}

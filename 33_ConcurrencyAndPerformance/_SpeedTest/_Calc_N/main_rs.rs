@@ -4,6 +4,9 @@
 rayon = "1.5"
 ---
 
+// Original benchmark from this collection (not a Rosetta Code task): Calc_N
+// Existing Rust version from this collection (written before the 18-language conversion).
+
 // this script must be run with `rsxtk csrun` for the 
 // rayon parallelism to work correctly
 
@@ -15,7 +18,8 @@ fn calc_n(n: i64) {
     let max_a1 = n / 8;
 
     if max_a1 == 0 {
-        println!("n = {}, ans = 0, cost = {:.6}s", n, t1.elapsed().as_secs_f64());
+        println!("n = {}, ans = 0", n);
+        eprintln!("cost = {:.6}s", t1.elapsed().as_secs_f64());
         return;
     }
 
@@ -61,12 +65,8 @@ fn calc_n(n: i64) {
         })
         .sum();
 
-    println!(
-        "n = {}, ans = {}, cost = {:.6}s",
-        n,
-        total_ans,
-        t1.elapsed().as_secs_f64()
-    );
+    println!("n = {}, ans = {}", n, total_ans);
+    eprintln!("n = {}, cost = {:.6}s", n, t1.elapsed().as_secs_f64());
 }
 
 fn main() {

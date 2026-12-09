@@ -1,3 +1,5 @@
+// Original benchmark from this collection (not a Rosetta Code task): Calc_N
+// Existing TypeScript version from this collection (written before the 18-language conversion).
 // @ts-ignore
 import * as os from 'node:os';
 // @ts-ignore
@@ -16,7 +18,8 @@ if (isMainThread) {
             let ans: number = 0;
             const maxA1 = Math.trunc(n / 8);
             if (maxA1 === 0) {
-                console.log(`n = ${n}, ans = ${ans}, cost = ${(timenow() - t1).toFixed(6)}`);
+                console.log(`n = ${n}, ans = ${ans}`);
+                console.error(`n = ${n}, cost = ${(timenow() - t1).toFixed(6)}s`);
                 resolve();
                 return;
             }
@@ -39,7 +42,8 @@ if (isMainThread) {
                     totalAns += partialAns;
                     completed++;
                     if (completed === workers.length) {
-                        console.log(`n = ${n}, ans = ${totalAns}, cost = ${(timenow() - t1).toFixed(6)}`);
+                        console.log(`n = ${n}, ans = ${totalAns}`);
+                        console.error(`n = ${n}, cost = ${(timenow() - t1).toFixed(6)}s`);
                         workers.forEach(w => w.terminate());
                         resolve();
                     }

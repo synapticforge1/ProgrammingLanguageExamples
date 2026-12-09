@@ -1,0 +1,6 @@
+The reader sends this line
+to the printer unit,
+which prints each line it gets.
+When the file ends,
+the printer reports how many it printed.
+Printed 5 lines.

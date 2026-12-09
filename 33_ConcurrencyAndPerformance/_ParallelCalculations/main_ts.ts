@@ -1,3 +1,5 @@
+// Rosetta Code: Parallel calculations - https://rosettacode.org/wiki/Parallel_calculations
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore: Deno JSR import
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 

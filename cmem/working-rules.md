@@ -12,15 +12,16 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 - `ATTRIBUTION.md` (the Rosetta Code task link and licence). Never edit it from a folder task.
 - Data files the example reads (saved pages, word lists), opened by relative path from the folder.
 - Nothing else: old `TaskName_<lang>.*` files go once `scripts/cleanup.ts` finds them superseded or placeholders.
-- A folder is finished only when `bun scripts/verify.ts <folder>` reports every language `pass`.
+- A folder is finished only when `bun scripts/verify.ts <folder>` reports every language `pass` (or `exempt`, only
+  where the owner approved it in `scripts/lib/exceptions.ts`, D20).
 - The reference folder is `10_SortingAndSearching/SortingAlgorithms_BubbleSort`; match its conventions.
 
 ## Output
 
 - Output is deterministic: fixed input, no timings, no hash-order iteration, no addresses.
 - An inherently random task uses fixed input or prints only its deterministic part.
-- Where output cannot be identical across languages (a timing benchmark), there is no `expected_output.txt`;
-  each program prints its deterministic parts, and the folder's note says so.
+- A timing task prints its results and a fixed line on stdout and its measured times on stderr, which verify
+  ignores; the folder has a normal `expected_output.txt` (D18).
 - With no `main_py.py` to follow, use the data of the Rosetta Code Python or C example.
 - Every program exits 0. A task about failing (an assertion) shows the passing case and prints a fixed line; the
   failing case is a comment (D13). A task asking for a test library uses plain asserts and a summary line (D14).

@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W4 | 33_ConcurrencyAndPerformance | 5 | Timings vary: needs a comparison rule; threads limited in WASM |
 | W5 | 15_CombinatoricsAndPuzzles | 10 | Pure logic, fixed output |
 | W6 | 12_TextProcessingAndWordGames | 13 | Word lists are in the folders |
 | W7 | 21_HashingChecksumsAndValidation | 9 | MD5, SHA, CRC by hand where there is no library (WAT) |
@@ -24,5 +23,4 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 ## Open questions and checks
 
-- Q2. W4: how timing benchmarks are judged (no `expected_output.txt`; deterministic parts only?).
 - Q3. W11 and W14: which languages and examples count as complete when a task cannot be done (GUI in WASM, FFI).

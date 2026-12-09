@@ -1,30 +1,48 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
+// Adapted from the Rosetta Code Rust solution (GFDL 1.3), timing the shared functions of main_py.py instead of a random busy loop (the rand crate is not needed). See ATTRIBUTION.md.
+use std::hint::black_box;
+use std::time::Instant;
+
+const REPS: u32 = 10000;
+
+fn nothing() {}
+
+fn identity(x: i32) -> i32 {
+    x
+}
+
+fn qsort(l: &[i32]) -> Vec<i32> {
+    if l.len() <= 1 {
+        return l.to_vec();
+    }
+    let lt: Vec<i32> = l[1..].iter().copied().filter(|&y| y < l[0]).collect();
+    let ge: Vec<i32> = l[1..].iter().copied().filter(|&y| y >= l[0]).collect();
+    let mut out = qsort(&lt);
+    out.push(l[0]);
+    out.extend(qsort(&ge));
+    out
+}
+
+// time per call of f, measured with Instant as in the Rosetta Code solution (stderr)
+fn report<R>(label: &str, mut f: impl FnMut() -> R) {
+    let start = Instant::now();
+    for _ in 0..REPS {
+        black_box(f());
+    }
+    let duration = start.elapsed() / REPS;
+    eprintln!("{} takes {:?} per call", label, duration);
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    println!("nothing() -> none");
+    report("nothing()", nothing);
+    println!("identity(1) -> {}", identity(1));
+    report("identity(1)", || identity(black_box(1)));
+    println!("pow(2, 30) -> {}", 2i64.pow(30));
+    report("pow(2, 30)", || 2f64.powi(black_box(30)) as i64);
+    for n in 0..10 {
+        let list: Vec<i32> = (0..n).collect();
+        println!("qsort(range({})) -> {:?}", n, qsort(&list));
+        report(&format!("qsort(range({}))", n), || qsort(black_box(&list)));
     }
 }

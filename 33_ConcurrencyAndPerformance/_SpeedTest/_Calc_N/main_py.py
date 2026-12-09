@@ -1,9 +1,12 @@
+# Original benchmark from this collection (not a Rosetta Code task): Calc_N
+# Existing Python version from this collection (written before the 18-language conversion).
 # /// script
 # dependencies = [
 #     "numba>=0.63.1",
 # ]
 # ///
 
+import sys
 import time
 from numba import njit, prange # type: ignore
 
@@ -47,7 +50,8 @@ def calc_n(n):
     t1 = time.perf_counter()
     ans = worker_numba(n)
     cost = time.perf_counter() - t1
-    print(f"n = {n}, ans = {ans}, cost = {cost:.6f}s")
+    print(f"n = {n}, ans = {ans}")
+    print(f"n = {n}, cost = {cost:.6f}s", file=sys.stderr)
 
 if __name__ == "__main__":
     # The first call will include a small "compilation" delay

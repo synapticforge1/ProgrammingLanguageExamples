@@ -3,6 +3,8 @@
 [dependencies]
 rayon = "1.8"
 ---
+// Rosetta Code: Parallel calculations - https://rosettacode.org/wiki/Parallel_calculations
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 // Parallel calculations using Rayon is not compatible
 // with rsxtk's single-threaded runtime. This example

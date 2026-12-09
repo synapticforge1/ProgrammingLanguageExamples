@@ -1,0 +1,13 @@
+nothing() -> none
+identity(1) -> 1
+pow(2, 30) -> 1073741824
+qsort(range(0)) -> []
+qsort(range(1)) -> [0]
+qsort(range(2)) -> [0, 1]
+qsort(range(3)) -> [0, 1, 2]
+qsort(range(4)) -> [0, 1, 2, 3]
+qsort(range(5)) -> [0, 1, 2, 3, 4]
+qsort(range(6)) -> [0, 1, 2, 3, 4, 5]
+qsort(range(7)) -> [0, 1, 2, 3, 4, 5, 6]
+qsort(range(8)) -> [0, 1, 2, 3, 4, 5, 6, 7]
+qsort(range(9)) -> [0, 1, 2, 3, 4, 5, 6, 7, 8]

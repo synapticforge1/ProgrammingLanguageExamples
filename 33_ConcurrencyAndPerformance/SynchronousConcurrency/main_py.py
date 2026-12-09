@@ -1,3 +1,5 @@
+# Rosetta Code: Synchronous concurrency - https://rosettacode.org/wiki/Synchronous_concurrency
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def reader():
     for line in open('input.txt'):
         yield line.rstrip()
