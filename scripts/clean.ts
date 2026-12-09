@@ -1,5 +1,6 @@
 // Free the disk space used while verifying an example folder.
-// usage: bun scripts/clean.ts <exampleFolder>   removes that folder's build dir and its Swift/Vala binaries in WSL /tmp
+// usage: bun scripts/clean.ts <exampleFolder>   removes that folder's build dir (its Zig cache included)
+//                                               and its Swift/Vala binaries in WSL /tmp
 //        bun scripts/clean.ts --all             empties <WORK>/build and <WORK>/rc_code and all WSL /tmp verify binaries
 // The verify result is kept: result.json is copied to cmem/local/results/<folder key>.json first.
 import { rmSync, existsSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";

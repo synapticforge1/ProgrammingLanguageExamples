@@ -23,15 +23,18 @@ const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace
 
 type Step = string[];
 const STEPS: Record<string, (f: string) => Step[]> = {
-  c:     f => [["gcc", "-O2", "-std=c17", "-o", exe("c"), f, "-lm"], [exe("c")]],
-  cpp:   f => [["g++", "-O2", "-std=c++23", "-o", exe("cpp"), f, "-static", "-lstdc++exp"], [exe("cpp")]],
+  // C, C++ and Zig compile and run with `zig run`, which keeps the exe in the Zig cache (ZIG_LOCAL_CACHE_DIR in run(),
+  // inside the work dir). This machine's endpoint protection refuses an exe that is replaced or deleted before it has
+  // scanned it (2026-12-09), which happened to gcc-built exes. C/C++ use ReleaseFast (like -O2: no UB traps).
+  c:     f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c17", "--", f, "-lc"]],
+  cpp:   f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c++23", "--", f, "-lc++"]],
   dart:  f => [["dart", "run", f]],
   go:    f => [["go", "run", f]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
   py:    f => [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
-  zig:   f => [["zig", "build-exe", "-O", "ReleaseSafe", "--cache-dir", join(BUILD, "zig-cache"), `-femit-bin=${exe("zig")}`, f], [exe("zig")]],
+  zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
   swift: f => [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   cs:    f => [["dotnet11", "build", "-nologo", "-v", "q", f], ["dotnet11", "run", "--no-build", f]],
@@ -75,7 +78,8 @@ function rustSteps(f: string): Step[] {
 }
 
 async function run(cmd: Step) {
-  const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
+  const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") };
   const p = Bun.spawn(cmd, { cwd: folder, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
   const timer = setTimeout(() => p.kill(), TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);

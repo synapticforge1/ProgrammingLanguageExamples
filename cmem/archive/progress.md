@@ -17,6 +17,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - TestAFunction: all 18 pass. Shared data: main_py's 9 cases plus the 2^15 long strings; prints
     "All tests passed!". RC code (test frameworks removed) for c, cpp, go, kt, java, swift, cs, js, jl; the other
     six transliterate main_py. Dart, Kotlin and Java use always-on checks (their assert is off by default).
-  - Assertions: 17 of 18 pass; prints "Assertion passed: the value is 42". User files: the failing `x == 5` assert
-    became a comment and a print line was added (D13). main_c is blocked from running by the endpoint protection
-    agent. The old `Assertions_c.c` was removed on the owner's word.
+  - Assertions: all 18 pass (C after the move to zig cc, 2026-12-09); prints "Assertion passed: the value is 42". User files: the failing `x == 5` assert
+    became a comment and a print line was added (D13). main_c was first blocked from running by the endpoint
+    protection agent. The old `Assertions_c.c` was removed on the owner's word.

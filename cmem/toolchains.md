@@ -7,15 +7,15 @@ Machine facts (install locations, environment names) are in `local/environment.m
 
 | key | toolchain | how verify runs it |
 | --- | --- | --- |
-| c | gcc 16 | `gcc -O2 -std=c17 ... -lm` |
-| cpp | g++ 16 | `g++ -O2 -std=c++23 ... -static -lstdc++exp` (std::print works) |
+| c | Zig 0.17 (Clang) | `zig run -O ReleaseFast -cflags -std=c17 -- main_c.c -lc` |
+| cpp | Zig 0.17 (Clang, libc++) | `zig run -O ReleaseFast -cflags -std=c++23 -- main_cpp.cpp -lc++` (std::print works) |
 | dart | Dart 3.14 | `dart run` |
 | go | Go 1.27 | `go run` |
 | kt | Kotlin 2.5 | `kotlinc -include-runtime`, then `java -jar` (about 10 s; verify it near the end) |
 | java | Java 25 | `java main_java.java` (single-file launch) |
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |
 | rs | Rust nightly 1.101 | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
-| zig | Zig 0.17 | `zig build-exe -O ReleaseSafe` |
+| zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly) |
 | cs | .NET 11 | `dotnet11 build main_cs.cs`, then `dotnet11 run --no-build main_cs.cs` (file-based app) |
 | v | V 0.5.2 | `v -o` |
@@ -27,6 +27,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | vala | Vala 0.56 | `valac` inside WSL Ubuntu, from a micromamba environment |
 
 ## Language notes
+
+- C, C++ and Zig run through `zig run` (D15, 2026-12-09): all 50 complete folders passed. C and C++ use ReleaseFast
+  (like -O2); ReleaseSafe would add undefined-behaviour traps that gcc builds never had.
 
 - Java: `public class Main` with `public static void main(String[] args)`.
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).

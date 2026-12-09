@@ -74,6 +74,8 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 
 - Scripts are TypeScript run by Bun (`scripts/`). Python examples run through pixi, never a host Python.
 - Build output lives in the work dir (`PLE_WORK_DIR`, see `scripts/lib/paths.ts`), never in the repository.
+- C, C++ and Zig compile and run with `zig run` (D15); never build them to a separate exe. The Zig cache sits in
+  the folder's build dir, so cleaning the folder removes it.
 - A session sets `PLE_WORK_DIR` to its own scratch folder and runs `bun scripts/clean.ts <folder>` per finished
   folder, and `--all` at the end. Sub-agents work under the main session's scratch folder; their brief says so.
 - Run `bun scripts/check-cmem.ts` at the end of every session.

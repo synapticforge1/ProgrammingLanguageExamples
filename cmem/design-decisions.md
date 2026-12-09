@@ -37,3 +37,7 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D14 (2026-12-09): tasks that ask for a test library (Test a function).** Test runners need extra files and
   per-language runners that verify does not have. The owner chose plain asserts in one runnable file per language,
   printing a fixed summary line; the header notes that the task asks for a test library.
+- **D15 (2026-12-09): C, C++ and Zig run through `zig run`.** The endpoint protection agent scans each new exe and
+  refuses one that is replaced or deleted before it has scanned it; a gcc-built exe was refused, then its path.
+  The owner set `zig run` as the standard for these three languages: the exe stays in the Zig cache, which is
+  inside the folder's build dir, and `scripts/clean.ts <folder>` removes it when the folder is finished.
