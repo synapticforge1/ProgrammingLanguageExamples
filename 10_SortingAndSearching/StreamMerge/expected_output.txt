@@ -1,0 +1,14 @@
+ant
+ape
+bat
+bee
+cat
+cat
+dog
+dog
+emu
+fox
+hen
+hen
+owl
+yak

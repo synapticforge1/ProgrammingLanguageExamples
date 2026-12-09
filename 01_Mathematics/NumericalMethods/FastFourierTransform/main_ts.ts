@@ -1,0 +1,48 @@
+// @ts-ignore: no-check
+import { cos, sin } from 'npm:mathjs';
+
+class Complex {
+    constructor(public real: number, public imag: number) {}
+
+    plus(other: Complex): Complex {
+        return new Complex(this.real + other.real, this.imag + other.imag);
+    }
+
+    minus(other: Complex): Complex {
+        return new Complex(this.real - other.real, this.imag - other.imag);
+    }
+
+    times(other: Complex): Complex {
+        return new Complex(
+            this.real * other.real - this.imag * other.imag,
+            this.real * other.imag + this.imag * other.real
+        );
+    }
+
+    abs(): number {
+        return Math.sqrt(this.real * this.real + this.imag * this.imag);
+    }
+}
+
+function fft(x: number[]): Complex[] {
+    const N = x.length;
+    if (N <= 1) return x.map(val => new Complex(val, 0));
+
+    const even = fft(x.filter((_, index) => index % 2 === 0));
+    const odd = fft(x.filter((_, index) => index % 2 !== 0));
+
+    const T = Array(N / 2).fill(null).map((_, k) => {
+        const angle = -2 * Math.PI * k / N;
+        return new Complex(cos(angle), sin(angle)).times(odd[k]);
+    });
+
+    return [
+        ...Array(N / 2).fill(null).map((_, k) => even[k].plus(T[k])),
+        ...Array(N / 2).fill(null).map((_, k) => even[k].minus(T[k]))
+    ];
+}
+
+(function main() {
+    const result = fft([1, 1, 1, 1, 0, 0, 0, 0]);
+    console.log(result.map(c => c.abs().toFixed(3)).join(' '));
+})();

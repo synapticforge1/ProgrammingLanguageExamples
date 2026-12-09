@@ -1,0 +1,33 @@
+# Session pointer and private notes (cmem/local holds machine facts, verify results and logs)
+/CLAUDE.md
+/cmem/local/
+/cmem/review-issues.md
+
+# Build output: examples are built outside the repository by scripts/verify.ts
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.jar
+*.class
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.wasm
+*.cwasm
+a.out
+target/
+zig-out/
+.zig-cache/
+__pycache__/
+node_modules/
+obj/
+.tk/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,111 @@
+// Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
+// usage: bun scripts/verify.ts <exampleFolder> [lang ...]
+//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala
+//   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
+// Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
+// The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
+// Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
+// read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve, basename } from "node:path";
+import { BUILD_ROOT, LANG_FILES, folderKey } from "./lib/paths.ts";
+
+if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
+const folder = resolve(process.argv[2]);
+const only = process.argv.slice(3);
+const KEY = folderKey(folder);
+const BUILD = join(BUILD_ROOT, KEY);
+mkdirSync(BUILD, { recursive: true });
+const TIMEOUT = Number(process.env.VERIFY_TIMEOUT ?? 90) * 1000;
+const isWin = process.platform === "win32";
+const exe = (n: string) => join(BUILD, n + (isWin ? ".exe" : ""));
+const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
+
+type Step = string[];
+const STEPS: Record<string, (f: string) => Step[]> = {
+  c:     f => [["gcc", "-O2", "-std=c17", "-o", exe("c"), f, "-lm"], [exe("c")]],
+  cpp:   f => [["g++", "-O2", "-std=c++23", "-o", exe("cpp"), f, "-static", "-lstdc++exp"], [exe("cpp")]],
+  dart:  f => [["dart", "run", f]],
+  go:    f => [["go", "run", f]],
+  kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
+  java:  f => [["java", f]],
+  py:    f => [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
+  rs:    f => rustSteps(f),
+  zig:   f => [["zig", "build-exe", "-O", "ReleaseSafe", "--cache-dir", join(BUILD, "zig-cache"), `-femit-bin=${exe("zig")}`, f], [exe("zig")]],
+  swift: f => [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
+  // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
+  cs:    f => [["dotnet11", "build", "-nologo", "-v", "q", f], ["dotnet11", "run", "--no-build", f]],
+  v:     f => [["v", "-o", exe("v"), f], [exe("v")]],
+  ts:    f => [["deno", "run", "-A", f]],
+  js:    f => [["bun", f]],
+  wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
+  jl:    f => [["julia", "--startup-file=no", f]],
+  nu:    f => [["nu", "--no-config-file", f]],
+  vala:  f => [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
+                   `mkdir -p /tmp/vvala && valac -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
+};
+
+/** A command run by bash inside WSL Ubuntu, in the example folder, with RC_OFFLINE=1. */
+function wsl(cmd: string): Step {
+  return ["wsl.exe", "-d", "Ubuntu", "-e", "bash", "-lc", `export RC_OFFLINE=1; cd '${wslPath(folder)}' && ${cmd}`];
+}
+
+// Python: PEP 723 inline "dependencies" become pixi --spec entries (conda-forge names usually match PyPI names).
+function pyDeps(f: string): string[] {
+  const m = readFileSync(f, "utf8").match(/^# \/\/\/ script\s*\n([\s\S]*?)^# \/\/\/\s*$/m);
+  if (!m) return [];
+  const deps = m[1].split("\n").map(l => l.replace(/^#\s?/, "")).join("\n").match(/dependencies\s*=\s*\[([\s\S]*?)\]/);
+  return deps ? [...deps[1].matchAll(/"([^"]+)"/g)].map(x => x[1].replace(/\s+/g, "")) : [];
+}
+
+// Rust: a `---` frontmatter (cargo-script) becomes the manifest of a temp Cargo project.
+// A leading runner line such as `#!rsxtk csrun` is not part of the program and is skipped.
+function rustSteps(f: string): Step[] {
+  const src = readFileSync(f, "utf8").replace(/^#![^\n]*\n/, "");
+  const fm = src.match(/^---[^\n]*\n([\s\S]*?)\n---\s*\n/);
+  const proj = join(BUILD, "rs");
+  mkdirSync(join(proj, "src"), { recursive: true });
+  let manifest = fm ? fm[1] : "";
+  if (!/\[package\]/.test(manifest)) manifest = `[package]\nname = "example"\nversion = "0.1.0"\nedition = "2024"\n\n` + manifest;
+  writeFileSync(join(proj, "Cargo.toml"), manifest + "\n\n[workspace]\n");
+  writeFileSync(join(proj, "src", "main.rs"), fm ? src.slice(fm[0].length) : src);
+  const tgt = join(BUILD, "rs-target");
+  return [["cargo", "build", "-q", "--release", "--manifest-path", join(proj, "Cargo.toml"), "--target-dir", tgt],
+          [join(tgt, "release", "example" + (isWin ? ".exe" : ""))]];
+}
+
+async function run(cmd: Step) {
+  const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
+  const p = Bun.spawn(cmd, { cwd: folder, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
+  const timer = setTimeout(() => p.kill(), TIMEOUT);
+  const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
+  const code = await p.exited; clearTimeout(timer);
+  return { code, out, err, timedOut: p.signalCode != null && code !== 0 };
+}
+
+const results: Record<string, { status: string; output?: string; error?: string }> = {};
+const norm = (t: string) => t.replace(/\r\n/g, "\n").split("\n").map(l => l.trimEnd()).join("\n").trim();
+const expFile = join(folder, "expected_output.txt");
+const expected = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
+for (const [lang, file] of Object.entries(LANG_FILES)) {
+  if (only.length && !only.includes(lang)) continue;
+  const f = join(folder, file);
+  if (!existsSync(f)) { results[lang] = { status: "missing" }; continue; }
+  let last: Awaited<ReturnType<typeof run>> | undefined, failed = false;
+  for (const step of STEPS[lang](f)) {
+    last = await run(step);
+    if (last.code !== 0) { failed = true; break; }
+  }
+  const out = last!.out;
+  results[lang] = failed
+    ? { status: last!.timedOut ? "timeout" : "fail", output: out.slice(-1500), error: last!.err.slice(-2500) }
+    : { status: expected === null ? "pass" : norm(out) === expected ? "pass" : "MISMATCH",
+        output: out.length > 4000 ? out.slice(0, 4000) + "\n...[truncated]" : out };
+}
+console.log(`${basename(folder)} => ${Object.entries(results).map(([l, r]) => `${l}:${r.status}`).join(" ")}`);
+writeFileSync(join(BUILD, "result.json"), JSON.stringify({ folder: basename(folder), results }, null, 2));
+if (process.env.VERIFY_SHOW !== "0")
+  for (const [l, r] of Object.entries(results)) if (r.status !== "missing")
+    console.log(`\n----- ${l} [${r.status}] -----\n${(r.output ?? "").trimEnd()}${r.error ? "\n[stderr]\n" + r.error.trimEnd() : ""}`);
+const bad = Object.values(results).filter(r => !["pass", "missing"].includes(r.status)).length;
+process.exit(bad ? 1 : 0);

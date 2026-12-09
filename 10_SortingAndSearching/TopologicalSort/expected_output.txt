@@ -1,0 +1,8 @@
+Compile order, one dependency level per line:
+1: ieee std synopsys
+2: dware gtech ramlib std_cell_lib
+3: dw01 dw02 dw05 dw06 dw07
+4: des_system_lib dw03 dw04
+
+With dw04 added to the dependencies of dw01:
+unorderable: dependency cycle detected

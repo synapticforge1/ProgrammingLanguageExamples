@@ -1,0 +1,246 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+#define FETCH 0
+#define STORE 1
+#define PUSH 2
+#define ADD 3
+#define SUB 4
+#define MUL 5
+#define DIV 6
+#define MOD 7
+#define LT 8
+#define GT 9
+#define LE 10
+#define GE 11
+#define EQ 12
+#define NE 13
+#define AND 14
+#define OR 15
+#define NEG 16
+#define NOT 17
+#define JMP 18
+#define JZ 19
+#define PRTC 20
+#define PRTS 21
+#define PRTI 22
+#define HALT 23
+
+typedef struct {
+    char *key;
+    int value;
+} CodeMap;
+
+CodeMap code_map[] = {
+    {"fetch", FETCH},
+    {"store", STORE},
+    {"push", PUSH},
+    {"add", ADD},
+    {"sub", SUB},
+    {"mul", MUL},
+    {"div", DIV},
+    {"mod", MOD},
+    {"lt", LT},
+    {"gt", GT},
+    {"le", LE},
+    {"ge", GE},
+    {"eq", EQ},
+    {"ne", NE},
+    {"and", AND},
+    {"or", OR},
+    {"not", NOT},
+    {"neg", NEG},
+    {"jmp", JMP},
+    {"jz", JZ},
+    {"prtc", PRTC},
+    {"prts", PRTS},
+    {"prti", PRTI},
+    {"halt", HALT}
+};
+
+FILE *input_file = NULL;
+unsigned char *code = NULL;
+char **string_pool = NULL;
+int code_size = 0;
+int string_pool_size = 0;
+const int word_size = 4;
+
+void error(const char *msg) {
+    fprintf(stderr, "%s\n", msg);
+    exit(1);
+}
+
+void emit_byte(unsigned char x) {
+    code = realloc(code, code_size + 1);
+    code[code_size++] = x;
+}
+
+void emit_word(int x) {
+    for (int i = 0; i < word_size; i++) {
+        emit_byte((x >> (i * 8)) & 0xFF);
+    }
+}
+
+int bytes_to_int(unsigned char *bstr) {
+    return *(int*)bstr;
+}
+
+void run_vm(int data_size) {
+    int *stack = calloc(data_size + 1, sizeof(int));
+    int pc = 0;
+    int sp = 0;
+
+    while (1) {
+        unsigned char op = code[pc++];
+
+        switch (op) {
+            case FETCH:
+                stack[++sp] = stack[bytes_to_int(&code[pc])];
+                pc += word_size;
+                break;
+            case STORE:
+                stack[bytes_to_int(&code[pc])] = stack[sp--];
+                pc += word_size;
+                break;
+            case PUSH:
+                stack[++sp] = bytes_to_int(&code[pc]);
+                pc += word_size;
+                break;
+            case ADD: stack[sp-1] += stack[sp]; sp--; break;
+            case SUB: stack[sp-1] -= stack[sp]; sp--; break;
+            case MUL: stack[sp-1] *= stack[sp]; sp--; break;
+            case DIV: stack[sp-1] = (int)((float)stack[sp-1] / stack[sp]); sp--; break;
+            case MOD: stack[sp-1] = (int)((float)stack[sp-1] / stack[sp]); sp--; break;
+            case LT: stack[sp-1] = stack[sp-1] < stack[sp]; sp--; break;
+            case GT: stack[sp-1] = stack[sp-1] > stack[sp]; sp--; break;
+            case LE: stack[sp-1] = stack[sp-1] <= stack[sp]; sp--; break;
+            case GE: stack[sp-1] = stack[sp-1] >= stack[sp]; sp--; break;
+            case EQ: stack[sp-1] = stack[sp-1] == stack[sp]; sp--; break;
+            case NE: stack[sp-1] = stack[sp-1] != stack[sp]; sp--; break;
+            case AND: stack[sp-1] = stack[sp-1] && stack[sp]; sp--; break;
+            case OR: stack[sp-1] = stack[sp-1] || stack[sp]; sp--; break;
+            case NEG: stack[sp] = -stack[sp]; break;
+            case NOT: stack[sp] = !stack[sp]; break;
+            case JMP:
+                pc += bytes_to_int(&code[pc]);
+                break;
+            case JZ:
+                if (stack[sp--]) {
+                    pc += word_size;
+                } else {
+                    pc += bytes_to_int(&code[pc]);
+                }
+                break;
+            case PRTC: printf("%c", stack[sp--]); break;
+            case PRTS: printf("%s", string_pool[stack[sp--]]); break;
+            case PRTI: printf("%d", stack[sp--]); break;
+            case HALT: free(stack); return;
+        }
+    }
+}
+
+char* str_trans(const char* srce) {
+    char* dest = malloc(strlen(srce) + 1);
+    int i = 0, j = 0;
+
+    while (srce[i]) {
+        if (srce[i] == '\\' && srce[i+1]) {
+            if (srce[i+1] == 'n') {
+                dest[j++] = '\n';
+                i += 2;
+            } else if (srce[i+1] == '\\') {
+                dest[j++] = '\\';
+                i += 2;
+            }
+        } else {
+            dest[j++] = srce[i++];
+        }
+    }
+    dest[j] = '\0';
+    return dest;
+}
+
+int load_code() {
+    char line[1024];
+    if (!fgets(line, sizeof(line), input_file)) {
+        error("empty line");
+    }
+
+    int data_size, n_strings;
+    sscanf(line, "%*s %d %*s %d", &data_size, &n_strings);
+
+    string_pool = malloc(n_strings * sizeof(char*));
+    for (int i = 0; i < n_strings; i++) {
+        fgets(line, sizeof(line), input_file);
+        line[strcspn(line, "\n")] = 0;
+        string_pool[i] = str_trans(line + 1);  // Skip the opening quote
+        string_pool[i][strlen(string_pool[i])-1] = '\0';  // Remove the closing quote
+    }
+
+    while (fgets(line, sizeof(line), input_file)) {
+        int offset;
+        char instr[10];
+        sscanf(line, "%d %s", &offset, instr);
+
+        int opcode = -1;
+        for (size_t i = 0; i < sizeof(code_map)/sizeof(CodeMap); i++) {
+            if (strcmp(code_map[i].key, instr) == 0) {
+                opcode = code_map[i].value;
+                break;
+            }
+        }
+
+        if (opcode == -1) {
+            char error_msg[100];
+            snprintf(error_msg, sizeof(error_msg), "Unknown instruction %s at %d", instr, offset);
+            error(error_msg);
+        }
+
+        emit_byte(opcode);
+
+        if (opcode == JMP || opcode == JZ) {
+            int p;
+            sscanf(line, "%*d %*s %*s %d", &p);
+            emit_word(p - (offset + 1));
+        } else if (opcode == PUSH) {
+            int value;
+            sscanf(line, "%*d %*s %d", &value);
+            emit_word(value);
+        } else if (opcode == FETCH || opcode == STORE) {
+            int value;
+            sscanf(line, "%*d %*s [%d]", &value);
+            emit_word(value);
+        }
+    }
+
+    return data_size;
+}
+
+int main(int argc, char *argv[]) {
+    input_file = stdin;
+    if (argc > 1) {
+        input_file = fopen(argv[1], "r");
+        if (!input_file) {
+            char error_msg[100];
+            snprintf(error_msg, sizeof(error_msg), "Can't open %s", argv[1]);
+            error(error_msg);
+        }
+    }
+
+    int data_size = load_code();
+    run_vm(data_size);
+
+    if (input_file != stdin) {
+        fclose(input_file);
+    }
+    free(code);
+    for (int i = 0; i < string_pool_size; i++) {
+        free(string_pool[i]);
+    }
+    free(string_pool);
+
+    return 0;
+}
+

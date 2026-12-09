@@ -1,0 +1,93 @@
+// @ts-ignore
+import * as fs from 'node:fs';
+// @ts-ignore
+import * as path from 'node:path';
+
+type ConfigValue = string | boolean | string[];
+
+class Configuration {
+    constructor(public map: Map<string, ConfigValue>) {}
+
+    get fullName(): string {
+        return (this.map.get('Full Name') as string) || "";
+    }
+
+    get favoriteFruit(): string {
+        return (this.map.get('Favorite Fruit') as string) || "";
+    }
+
+    get needsPeeling(): boolean {
+        const val = this.map.get('Needs Peeling');
+        return typeof val === 'boolean' ? val : true;
+    }
+}
+
+function toKeyValuePair(line: string): [string, string] {
+    const firstSpaceIndex = line.indexOf(' ');
+    if (firstSpaceIndex === -1) return [line, ""];
+    
+    const key = line.substring(0, firstSpaceIndex);
+    const value = line.substring(firstSpaceIndex + 1).trim();
+    return [key, value];
+}
+
+function main(args: string[]): void {
+    // Modern ESM way to get the directory
+    // @ts-ignore: import.meta.dirname is available in modern runtimes
+    const cwd = import.meta.dirname || path.resolve();
+    
+    const defaultPath = path.join(cwd, "/rsc/rosetta.conf");
+    const configPath = args.length > 0 ? args[0] : defaultPath;
+
+    if (!fs.existsSync(configPath)) {
+        console.error(`Error: Configuration file not found: ${configPath}`);
+        return;
+    }
+
+    const fileContent = fs.readFileSync(configPath, 'utf-8');
+    const lines = fileContent.split(/\r?\n/);
+
+    const configurationMap = new Map<string, ConfigValue>();
+    configurationMap.set("Needs Peeling", true);
+
+    for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine || trimmedLine.startsWith('#') || trimmedLine.startsWith(';')) {
+            continue;
+        }
+
+        const [key, value] = toKeyValuePair(trimmedLine);
+
+        switch (key) {
+            case "FULLNAME":
+                configurationMap.set("Full Name", value);
+                break;
+            case "FAVOURITEFRUIT":
+                configurationMap.set("Favorite Fruit", value);
+                break;
+            case "NEEDSPEELING":
+                configurationMap.set("Needs Peeling", value.toLowerCase() === "true");
+                break;
+            case "OTHERFAMILY":
+                configurationMap.set("Other Family", value.split(",").map(item => item.trim()));
+                break;
+            default:
+                console.log(`Encountered unexpected key ${key}=${value}`);
+        }
+    }
+
+    const configuration = new Configuration(configurationMap);
+
+    // Print the results using the internal map
+    configuration.map.forEach((value, key) => {
+        console.log(`${key}:`);
+        console.log(Array.isArray(value) ? value.join(", ") : value);
+        console.log("");
+    });
+}
+
+// Runtime-agnostic argument handling
+// @ts-ignore
+const args = typeof Deno !== 'undefined' ? Deno.args : (typeof process !== 'undefined' ? process.argv.slice(2) : []);
+
+main(args);

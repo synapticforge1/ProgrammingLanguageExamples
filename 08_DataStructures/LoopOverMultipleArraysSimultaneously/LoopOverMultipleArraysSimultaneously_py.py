@@ -1,0 +1,1 @@
+print ( '\n'.join(''.join(x) for x in zip('abc', 'ABC', '123')) )

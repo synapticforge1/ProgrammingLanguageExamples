@@ -1,0 +1,31 @@
+// Rosetta Code: Sorting algorithms/Cocktail sort with shifting bounds - https://rosettacode.org/wiki/Sorting_algorithms/Cocktail_sort_with_shifting_bounds
+// Transliterated from main_c.c (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+fn sort_array(mut a []int) {
+	mut b := 0
+	mut e := a.len - 1
+	for b <= e {
+		mut nb := e
+		mut ne := b
+		for i := b; i < e; i++ {
+			if a[i] > a[i + 1] {
+				a[i], a[i + 1] = a[i + 1], a[i]
+				ne = i
+			}
+		}
+		e = ne
+		for i := e - 1; i >= b; i-- {
+			if a[i] > a[i + 1] {
+				a[i], a[i + 1] = a[i + 1], a[i]
+				nb = i
+			}
+		}
+		b = nb + 1
+	}
+}
+
+fn main() {
+	mut a := [7, 6, 5, 9, 8, 4, 3, 1, 2, 0]
+	println(a.map(it.str()).join(' '))
+	sort_array(mut a)
+	println(a.map(it.str()).join(' '))
+}

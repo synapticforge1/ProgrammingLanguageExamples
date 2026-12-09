@@ -1,0 +1,38 @@
+# agent-brief.md — the brief for a sub-agent completing example folders
+
+Covers: what a sub-agent does with the folders it is given, and what it reports. Last verified 2026-12-09.
+Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its folder list and any folder-specific spec.
+
+## Before starting
+
+- Work only in the folders you are given. Create no files there other than `main_*` and `expected_output.txt`.
+- Use the scratch folder the main session names, set as `PLE_WORK_DIR`, for all build output and throwaway files.
+- Fetched Rosetta Code solutions are in `$PLE_WORK_DIR/rc_code/<Folder>/<lang>.md` (code blocks and the page's
+  output) with `_task_*.wiki` (the task text), written by `bun scripts/rcfetch.ts <pathPrefix>`.
+  Do not fetch rosettacode.org yourself.
+
+## Steps per folder
+
+1. Read the task text, every file in the folder and the rc_code files. Old `TaskName_<lang>.*` files are often
+   real Rosetta Code copies (most old `_c.c`, `_py.py`, `_rs.rs`); others are placeholders.
+2. Decide the shared data and output (working-rules.md, "Output"). Prefer the data of an existing `main_py.py`.
+3. Write `expected_output.txt`, then each missing `main_<lang>` file, with the header working-rules.md gives.
+   Promote a working old file by building on it rather than rewriting it.
+4. Iterate with `bun scripts/verify.ts <folder> <lang>` until each language passes.
+5. Write files with LF line endings. Run the full `bun scripts/verify.ts <folder>`, then `bun scripts/cleanup.ts <folder>` (a dry run) and
+   `bun scripts/cleanup.ts <folder> --run`. Never delete repository files any other way.
+6. Run `bun scripts/clean.ts <folder>` and delete every throwaway file you made.
+
+## Never
+
+- Fake a pass, for example by printing hard-coded output instead of computing it.
+- Label a user-owned file "Based on" or "Transliterated"; its origin is unknown.
+- Edit ATTRIBUTION.md, touch another folder, or commit.
+
+## Report (compact, per folder)
+
+- The verify summary line.
+- Which languages came from Rosetta Code, from old RC copies, by transliteration or from the task text.
+- Anything not passing and why; languages that cannot do the task fully and what they do instead.
+- Every change made to a user-owned `main_py`, `main_rs` or `main_ts`, exactly.
+- What cleanup deleted and kept.

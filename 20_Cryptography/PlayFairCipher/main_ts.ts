@@ -1,0 +1,136 @@
+// This script must be un in the terminal
+// due to the interactivity of input/output
+enum PlayfairOption {
+        NO_Q,
+        I_EQUALS_J
+    }
+    
+    class Playfair {
+        private table: string[][] = Array(5).fill(null).map(() => Array(5).fill(''));
+    
+        constructor(private keyword: string, private pfo: PlayfairOption) {
+            this.initTable();
+        }
+    
+        private initTable(): void {
+            const used: boolean[] = new Array(26).fill(false);
+            if (this.pfo === PlayfairOption.NO_Q) {
+                used[16] = true; // Q used
+            } else {
+                used[9] = true; // J used
+            }
+            const alphabet = this.keyword.toUpperCase() + "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let i = 0;
+            let j = 0;
+            for (let k = 0; k < alphabet.length; k++) {
+                const c = alphabet[k];
+                if (c < 'A' || c > 'Z') continue;
+                const d = c.charCodeAt(0) - 65;
+                if (!used[d]) {
+                    this.table[i][j] = c;
+                    used[d] = true;
+                    if (++j === 5) {
+                        if (++i === 5) break; // table has been filled
+                        j = 0;
+                    }
+                }
+            }
+        }
+    
+        private getCleanText(plainText: string): string {
+            const plainText2 = plainText.toUpperCase();
+            let cleanText = "";
+            let prevChar = '\u0000';
+            for (let i = 0; i < plainText2.length; i++) {
+                let nextChar = plainText2[i];
+                if (nextChar < 'A' || nextChar > 'Z' || (nextChar === 'Q' && this.pfo === PlayfairOption.NO_Q)) continue;
+                if (nextChar === 'J' && this.pfo === PlayfairOption.I_EQUALS_J) nextChar = 'I';
+                if (nextChar !== prevChar) {
+                    cleanText += nextChar;
+                } else {
+                    cleanText += "X" + nextChar;
+                }
+                prevChar = nextChar;
+            }
+            const len = cleanText.length;
+            if (len % 2 === 1) {
+                cleanText += (cleanText[len - 1] !== 'X') ? 'X' : 'Z';
+            }
+            return cleanText;
+        }
+    
+        private findChar(c: string): [number, number] {
+            for (let i = 0; i < 5; i++) {
+                for (let j = 0; j < 5; j++) {
+                    if (this.table[i][j] === c) return [i, j];
+                }
+            }
+            return [-1, -1];
+        }
+    
+        encode(plainText: string): string {
+            const cleanText = this.getCleanText(plainText);
+            let cipherText = "";
+            const length = cleanText.length;
+            for (let i = 0; i < length; i += 2) {
+                const [row1, col1] = this.findChar(cleanText[i]);
+                const [row2, col2] = this.findChar(cleanText[i + 1]);
+                if (row1 === row2) {
+                    cipherText += this.table[row1][(col1 + 1) % 5] + this.table[row2][(col2 + 1) % 5];
+                } else if (col1 === col2) {
+                    cipherText += this.table[(row1 + 1) % 5][col1] + this.table[(row2 + 1) % 5][col2];
+                } else {
+                    cipherText += this.table[row1][col2] + this.table[row2][col1];
+                }
+                if (i < length - 2) cipherText += " ";
+            }
+            return cipherText;
+        }
+    
+        decode(cipherText: string): string {
+            let decodedText = "";
+            const length = cipherText.length;
+            for (let i = 0; i < length; i += 3) {
+                const [row1, col1] = this.findChar(cipherText[i]);
+                const [row2, col2] = this.findChar(cipherText[i + 1]);
+                if (row1 === row2) {
+                    decodedText += this.table[row1][(col1 + 4) % 5] + this.table[row2][(col2 + 4) % 5];
+                } else if (col1 === col2) {
+                    decodedText += this.table[(row1 + 4) % 5][col1] + this.table[(row2 + 4) % 5][col2];
+                } else {
+                    decodedText += this.table[row1][col2] + this.table[row2][col1];
+                }
+                if (i < length - 3) decodedText += " ";
+            }
+            return decodedText;
+        }
+    
+        printTable(): void {
+            console.log("The table to be used is :\n");
+            for (let i = 0; i < 5; i++) {
+                console.log(this.table[i].join(" "));
+            }
+        }
+    }
+    
+    function main() {
+        const keyword = prompt("Enter Playfair keyword : ") || "";
+        let ignoreQ: string;
+        do {
+            ignoreQ = (prompt("Ignore Q when building table y/n : ") || "").toLowerCase();
+        } while (ignoreQ !== "y" && ignoreQ !== "n");
+    
+        const pfo = ignoreQ === "y" ? PlayfairOption.NO_Q : PlayfairOption.I_EQUALS_J;
+        const playfair = new Playfair(keyword, pfo);
+        playfair.printTable();
+    
+        const plainText = prompt("\nEnter plain text : ") || "";
+        const encodedText = playfair.encode(plainText);
+        console.log(`\nEncoded text is : ${encodedText}`);
+        const decodedText = playfair.decode(encodedText);
+        console.log(`Decoded text is : ${decodedText}`);
+    }
+    
+    main();
+    
+    

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background: #fff; height: 100vh; overflow: hidden; }
+        .menu-bar { background: #f0f0f0; border-bottom: 1px solid #ccc; display: flex; font-size: 14px; user-select: none; }
+        .menu-item { padding: 8px 15px; position: relative; cursor: pointer; }
+        .menu-item:hover { background: #e0e0e0; }
+        .dropdown { 
+            display: none; position: absolute; top: 100%; left: 0; 
+            background: white; border: 1px solid #ccc; box-shadow: 2px 4px 8px rgba(0,0,0,0.1); 
+            min-width: 180px; z-index: 9999; 
+        }
+        .menu-item:hover .dropdown, .menu-item.active .dropdown { display: block; }
+        .dropdown-item { padding: 10px 20px; cursor: pointer; color: black; }
+        .dropdown-item:hover { background: #0078d4; color: white; }
+    </style>
+</head>
+<body>
+    <div class="menu-bar">
+        <div class="menu-item" id="main-menu-btn" onclick="this.classList.toggle('active')">
+            M E N U
+            <div class="dropdown">
+                <div class="dropdown-item" onclick="send('fee fie')">1: fee fie</div>
+                <div class="dropdown-item" onclick="send('huff and puff')">2: huff and puff</div>
+                <div class="dropdown-item" onclick="send('mirror mirror')">3: mirror mirror</div>
+                <div class="dropdown-item" onclick="send('tick tock')">4: tick tock</div>
+                <div class="dropdown-item" onclick="send('Exit')" style="border-top:1px solid #eee;">5: Exit</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Use a generic name for the bridge across all platforms
+        function send(val) {
+            document.getElementById('main-menu-btn').classList.remove('active');
+
+            // 1. Rust (Wry)
+            if (window.ipc && window.ipc.postMessage) {
+                window.ipc.postMessage(val);
+            }
+            
+            // 2. TypeScript (Deno)
+            if (window.uiSubmit) {
+                window.uiSubmit(val);
+            }
+            
+            // 3. Python (PyQt6 Bridge)
+            if (window.pythonBridge) {
+                window.pythonBridge.uiSubmit(val);
+            }
+        }
+
+        // Python specific initialization (triggered by Python side)
+        function initPythonBridge(channel) {
+            window.pythonBridge = channel.objects.pythonBridge;
+        }
+
+        window.onclick = function(e) {
+            if (!e.target.closest('.menu-item')) {
+                document.getElementById('main-menu-btn').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

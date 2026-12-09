@@ -1,0 +1,86 @@
+# working-rules.md — the standing rules for this repository
+
+Covers: what an example folder must hold, where code comes from, file headers, user-owned files, network
+examples, scripts and disk use. Last verified 2026-12-09. The workspace floor applies on top of these:
+`../../workspace/cmem/working-rules.md` and `../../workspace/cmem/tooling-rules.md` (git, privacy, scripts, scratch).
+
+## What a finished example folder holds
+
+- One file per language, named `main_<key>.<ext>`, for all 18 keys in `scripts/lib/paths.ts` (`LANG_FILES`):
+  c, cpp, dart, go, kt, java, py, rs, zig, swift, cs, v, ts, js, wasm (`main_wasm.wat`), jl, nu, vala.
+- `expected_output.txt`: the output every language must print (compared after trimming line ends; CRLF ignored).
+- `ATTRIBUTION.md` (the Rosetta Code task link and licence). Never edit it from a folder task.
+- Data files the example reads (saved pages, word lists), opened by relative path from the folder.
+- Nothing else: old `TaskName_<lang>.*` files go once `scripts/cleanup.ts` finds them superseded or placeholders.
+- A folder is finished only when `bun scripts/verify.ts <folder>` reports every language `pass`.
+- The reference folder is `10_SortingAndSearching/SortingAlgorithms_BubbleSort`; match its conventions.
+
+## Output
+
+- Output is deterministic: fixed input, no timings, no hash-order iteration, no addresses.
+- An inherently random task uses fixed input or prints only its deterministic part.
+- Where output cannot be identical across languages (a timing benchmark), there is no `expected_output.txt`;
+  each program prints its deterministic parts, and the folder's note says so.
+- With no `main_py.py` to follow, use the data of the Rosetta Code Python or C example.
+
+## Where code comes from (owner decisions, design-decisions.md D3, D4, D9)
+
+- R1. When Rosetta Code (RC) has a solution in the language, start from it: keep its functions, algorithm and
+  structure; change only test data, printing and what the current toolchain needs.
+- R2. A different output format or data on the RC page is not a reason to write a new version.
+- R3. Never generate languages from a shared skeleton.
+- R4. Write from another `main_` file only when RC has no usable code in that language; the header says so.
+- R5. When the RC page cannot be retrieved, write from the task description; the header says so (D9).
+- R6. An old `TaskName_<lang>.*` file that is an earlier copy of an RC solution counts as an RC source.
+- R7. WASM is a hand-written `main_wasm.wat` (WASI preview 1), never compiled from another language.
+
+## Headers (line 1 and line 2, in the language's comment syntax)
+
+- Line 1: `Rosetta Code: <Task title> - <task URL>` (the URL is in the folder's ATTRIBUTION.md).
+- Line 2, one of:
+  - `Based on the Rosetta Code <Language> solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.`
+  - `Adapted from the Rosetta Code <Language> solution (GFDL 1.3), updated for <toolchain reason>. See ATTRIBUTION.md.`
+  - `Transliterated from main_<x>.<ext> (Rosetta Code has no <Language> solution). Task text: GFDL 1.3. See ATTRIBUTION.md.`
+  - `Written for this collection from the task description (the Rosetta Code page could not be retrieved).
+    Task text: GFDL 1.3. See ATTRIBUTION.md.`
+  - From an old RC copy: `Based on the Rosetta Code <Language> solution (GFDL 1.3) saved earlier in this collection
+    (<old file>), adapted to ...`
+  - User-owned files: `Existing <Language> version from this collection (written before the 18-language conversion).
+    Task text: GFDL 1.3. See ATTRIBUTION.md.`
+- A cargo-script frontmatter (`---` ... `---`) comes first in `main_rs.rs`, the header right after it.
+- A leading runner line such as `#!rsxtk csrun` stays first; `scripts/verify.ts` skips it.
+
+## User-owned files (the main_py, main_rs and main_ts files that existed before the conversion)
+
+- Keep their algorithm and libraries. A formatting-only change so their output matches is allowed; report it.
+- Rosetta Code behaviour is the standard (D5): when one gives results or ordering that differ from what the RC
+  task specifies, fix it to the RC behaviour with the smallest change and report the fix.
+- When one solves a different task entirely, report it to the owner instead of rewriting it.
+
+## Network examples (D8)
+
+- The folder keeps a saved copy of the page. Programs fetch live by default and read the saved copy with
+  `--offline`, with `RC_OFFLINE=1` (verify always sets it), or when the fetch fails (a one-line note on stderr).
+- `expected_output.txt` comes from the saved copy. WASM always reads the saved copy (no network in WASI p1).
+- When the live site no longer serves usable data to scripts, the program parses only the saved page and says so.
+
+## Categories
+
+- Keep `07_SoftwareLicensing` as it is, though it holds one example (D1). Never fold or remove it.
+
+## Scripts and disk
+
+- Scripts are TypeScript run by Bun (`scripts/`). Python examples run through pixi, never a host Python.
+- Build output lives in the work dir (`PLE_WORK_DIR`, see `scripts/lib/paths.ts`), never in the repository.
+- A session sets `PLE_WORK_DIR` to its own scratch folder and runs `bun scripts/clean.ts <folder>` per finished
+  folder, and `--all` at the end. Sub-agents work under the main session's scratch folder; their brief says so.
+- Run `bun scripts/check-cmem.ts` at the end of every session.
+
+## Git and the owner's commands
+
+- Branching follows the workspace floor (branch, gate, `merge --no-ff`); this repository has no rule of its own.
+- "commit", "push", "merge to main" and "release" mean what workspace tooling rule 12 says.
+- The gate before a commit: `bun scripts/verify-all.ts` (every complete folder), or `bun scripts/verify.ts` on
+  each folder the change touches when it touches only a few; every language `pass`.
+- Text files are LF in the working tree too: write new files with LF, and convert a CRLF file before verifying it.
+- Nothing is pushed unless the owner says so. The repository is public: no machine paths or personal data.

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { background-color: white; font-family: sans-serif; padding: 20px; }
+        .container { display: flex; flex-direction: column; gap: 10px; max-width: 300px; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px; cursor: pointer; background: #0078d4; color: white; border: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h3>Input Dialog</h3>
+    <div class="container">
+        <input type="number" id="numInput" placeholder="Enter a Number">
+        <input type="text" id="strInput" placeholder="Enter a String">
+        <button id="submitBtn">Submit</button>
+    </div>
+
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script> <script>
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Logic for Submit
+        submitBtn.onclick = function() {
+            const num = document.getElementById('numInput').value || "0";
+            const str = document.getElementById('strInput').value || "";
+
+            if (window.pythonBridge) {
+                // Python/PyQt6 path
+                window.pythonBridge.uiSubmit(num.toString(), str);
+            } else if (window.uiSubmit) {
+                // Deno/Rust path
+                window.uiSubmit(num.toString(), str);
+            } else {
+                alert("Backend bridge not ready yet.");
+            }
+        };
+
+        // Initialize PyQt6 WebChannel if present
+        window.onload = function() {
+            if (typeof qt !== 'undefined') {
+                new QWebChannel(qt.webChannelTransport, function (channel) {
+                    window.pythonBridge = channel.objects.pythonBridge;
+                });
+            }
+        };
+    </script>
+</body>
+</html>

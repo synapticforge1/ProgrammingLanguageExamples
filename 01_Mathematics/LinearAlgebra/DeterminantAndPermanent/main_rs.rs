@@ -1,0 +1,103 @@
+---
+[dependencies]
+---
+fn johnson_trotter(n: usize) -> Vec<Vec<usize>> {
+    let mut perms = Vec::new();
+    let mut p: Vec<usize> = (0..n).collect();
+    let mut q: Vec<usize> = (0..n).collect();
+    let mut d: Vec<i32> = vec![-1; n];
+
+    fn permute(k: usize, p: &mut Vec<usize>, q: &mut Vec<usize>, d: &mut Vec<i32>, perms: &mut Vec<Vec<usize>>, n: usize) {
+        if k >= n {
+            perms.push(p.clone());
+            return;
+        }
+        permute(k + 1, p, q, d, perms, n);
+        for _ in 0..k {
+            let z = p[(q[k] as i32 + d[k]) as usize];
+            p[q[k]] = z;
+            p[(q[k] as i32 + d[k]) as usize] = k;
+            q[z] = q[k];
+            q[k] = (q[k] as i32 + d[k]) as usize;
+            permute(k + 1, p, q, d, perms, n);
+        }
+        d[k] *= -1;
+    }
+
+    permute(0, &mut p, &mut q, &mut d, &mut perms, n);
+    perms
+}
+
+fn determinant(m: &[Vec<i64>]) -> i64 {
+    let n = m.len();
+    let perms = johnson_trotter(n);
+    let mut signs = Vec::new();
+    let mut sign = 1i64;
+
+    let mut pp: Vec<usize> = (0..n).collect();
+    let mut qq: Vec<usize> = (0..n).collect();
+    let mut dd: Vec<i32> = vec![-1; n];
+
+    fn collect_signs(k: usize, pp: &mut Vec<usize>, qq: &mut Vec<usize>, dd: &mut Vec<i32>, signs: &mut Vec<i64>, sign: &mut i64, n: usize) {
+        if k >= n {
+            signs.push(*sign);
+            *sign *= -1;
+            return;
+        }
+        collect_signs(k + 1, pp, qq, dd, signs, sign, n);
+        for _ in 0..k {
+            let z = pp[(qq[k] as i32 + dd[k]) as usize];
+            pp[qq[k]] = z;
+            pp[(qq[k] as i32 + dd[k]) as usize] = k;
+            qq[z] = qq[k];
+            qq[k] = (qq[k] as i32 + dd[k]) as usize;
+            collect_signs(k + 1, pp, qq, dd, signs, sign, n);
+        }
+        dd[k] *= -1;
+    }
+    collect_signs(0, &mut pp, &mut qq, &mut dd, &mut signs, &mut sign, n);
+
+    let mut sum = 0i64;
+    for i in 0..perms.len() {
+        let mut prod = 1i64;
+        for j in 0..n {
+            prod *= m[j][perms[i][j]];
+        }
+        sum += signs[i] * prod;
+    }
+    sum
+}
+
+fn permanent(m: &[Vec<i64>]) -> i64 {
+    let n = m.len();
+    let perms = johnson_trotter(n);
+    let mut sum = 0i64;
+    for perm in perms {
+        let mut prod = 1i64;
+        for i in 0..n {
+            prod *= m[i][perm[i]];
+        }
+        sum += prod;
+    }
+    sum
+}
+
+fn main() {
+    let matrices = vec![
+        vec![vec![1]],
+        vec![vec![1,2], vec![3,4]],
+        vec![vec![2,9,4], vec![7,5,3], vec![6,1,8]],
+        vec![
+            vec![1,2,3,4],
+            vec![4,5,6,7],
+            vec![7,8,9,10],
+            vec![10,11,12,13],
+        ],
+    ];
+
+    for m in matrices {
+        println!("m{} ->", m.len());
+        println!("  determinant = {}", determinant(&m));
+        println!("  permanent   = {}\n", permanent(&m));
+    }
+}

@@ -1,0 +1,4 @@
+Before: x = lions, tigers, and; y = bears, oh my!; z = (from the "Wizard of OZ")
+After:  x = (from the "Wizard of OZ"); y = bears, oh my!; z = lions, tigers, and
+Before: x = 77444; y = -12; z = 0
+After:  x = -12; y = 0; z = 77444

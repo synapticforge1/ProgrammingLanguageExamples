@@ -1,0 +1,54 @@
+// @ts-ignore
+import { parse } from 'npm:csv-parse/sync';
+// @ts-ignore
+import { create } from 'npm:xmlbuilder2';
+
+function csv2html_robust(txt: string, header: boolean = true, attr: Record<string, Record<string, string>> = {}): string {
+    const records = parse(txt, { 
+        columns: true, 
+        skip_empty_lines: true,
+        trim: true
+    });
+
+    const doc = create({ version: '1.0', encoding: 'UTF-8' });
+    const table = doc.ele('TABLE', attr['TABLE'] || {});
+    const thead = table.ele('THEAD', attr['THEAD'] || {});
+    const thead_tr = thead.ele('TR');
+    const tbody = table.ele('TBODY', attr['TBODY'] || {});
+
+    if (header && records.length > 0) {
+        Object.keys(records[0]).forEach(name => {
+            thead_tr.ele('TD').txt(name);
+        });
+    }
+
+    // @ts-ignore
+    records.forEach(row => {
+        const tr_elem = tbody.ele('TR', attr['TR'] || {});
+
+        Object.keys(row).forEach(field => {
+            tr_elem.ele('TD', attr['TD'] || {}).txt(row[field]);
+        });
+    });
+
+    return table.end({ prettyPrint: true });
+}
+
+(function main() {
+    const csvtxt = `
+Character,Speech
+The multitude,The messiah! Show us the messiah!
+Brians mother,<angry>Now you listen here! He's not the messiah; he's a very naughty boy! Now go away!</angry>
+The multitude,Who are you?
+Brians mother,I'm his mother; that's who!
+The multitude,Behold his mother! Behold his mother!
+    `;
+
+    const htmltxt = csv2html_robust(csvtxt, true, {
+        'TABLE': { 'border': "1", 'summary': "csv2html extra program output" },
+        'THEAD': { 'bgcolor': "yellow" },
+        'TBODY': { 'bgcolor': "orange" }
+    });
+
+    console.log(htmltxt);
+})()

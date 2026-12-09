@@ -1,0 +1,22 @@
+Page 1
+Title: Rosetta Code
+Summary: Rosetta Code is a programming chrestomathy site.
+URL: rosettacode.org
+
+Title: Category:Programming Tasks - Rosetta Code
+Summary: Programming tasks are problems that may be solved through programming.
+URL: rosettacode.org/wiki/Category:Programming_Tasks
+
+Title: Rosetta Code - Wikipedia
+Summary: Rosetta Code is a wiki-based programming website with implementations of common algorithms & solutions.
+URL: en.wikipedia.org/wiki/Rosetta_Code
+
+Page 2
+Title: Help:Contribute Content - Rosetta Code
+Summary: How to add a new solution or task.
+URL: rosettacode.org/wiki/Help:Contribute_Content
+
+Title: RosettaCodeData - GitHub
+Summary: All the code from Rosetta Code & its tasks, as files.
+URL: github.com/acmeism/RosettaCodeData
+

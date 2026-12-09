@@ -1,0 +1,57 @@
+// Rosetta Code: Sorting algorithms/Heapsort - https://rosettacode.org/wiki/Sorting_algorithms/Heapsort
+// Based on the Rosetta Code Vala solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+void swap(int[] array, int i1, int i2) {
+  if (array[i1] == array[i2])
+    return;
+  var tmp = array[i1];
+  array[i1] = array[i2];
+  array[i2] = tmp;
+}
+
+void shift_down(int[] heap, int i, int max) {
+  int i_big, c1, c2;
+  while (i < max) {
+    i_big = i;
+    c1 = (2 * i) + 1;
+    c2 = c1 + 1;
+    if (c1 < max && heap[c1] > heap[i_big])
+      i_big = c1;
+    if (c2 < max && heap[c2] > heap[i_big])
+      i_big = c2;
+    if (i_big == i) return;
+    swap(heap, i, i_big);
+    i = i_big;
+  }
+}
+
+void to_heap(int[] array) {
+  int i = (array.length / 2) - 1;
+  while (i >= 0) {
+    shift_down(array, i, array.length);
+    --i;
+  }
+}
+
+void heap_sort(int[] array) {
+  to_heap(array);
+  int end = array.length - 1;
+  while (end > 0) {
+    swap(array, 0, end);
+    shift_down(array, 0, end);
+    --end;
+  }
+}
+
+void show(int[] a) {
+  var sb = new StringBuilder();
+  for (int i = 0; i < a.length; i++)
+    sb.append_printf("%s%d", i == 0 ? "" : " ", a[i]);
+  print("%s\n", sb.str);
+}
+
+void main() {
+  int[] data = {4, 65, 2, -31, 0, 99, 2, 83, 782, 1};
+  show(data);
+  heap_sort(data);
+  show(data);
+}

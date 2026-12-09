@@ -1,0 +1,60 @@
+All Ones Bubble n=1 sorted=true sum=1
+All Ones Insert n=1 sorted=true sum=1
+All Ones Quick n=1 sorted=true sum=1
+All Ones Radix n=1 sorted=true sum=1
+All Ones Shell n=1 sorted=true sum=1
+Ascending Bubble n=1 sorted=true sum=1
+Ascending Insert n=1 sorted=true sum=1
+Ascending Quick n=1 sorted=true sum=1
+Ascending Radix n=1 sorted=true sum=1
+Ascending Shell n=1 sorted=true sum=1
+Random Bubble n=1 sorted=true sum=1
+Random Insert n=1 sorted=true sum=1
+Random Quick n=1 sorted=true sum=1
+Random Radix n=1 sorted=true sum=1
+Random Shell n=1 sorted=true sum=1
+All Ones Bubble n=10 sorted=true sum=10
+All Ones Insert n=10 sorted=true sum=10
+All Ones Quick n=10 sorted=true sum=10
+All Ones Radix n=10 sorted=true sum=10
+All Ones Shell n=10 sorted=true sum=10
+Ascending Bubble n=10 sorted=true sum=55
+Ascending Insert n=10 sorted=true sum=55
+Ascending Quick n=10 sorted=true sum=55
+Ascending Radix n=10 sorted=true sum=55
+Ascending Shell n=10 sorted=true sum=55
+Random Bubble n=10 sorted=true sum=437
+Random Insert n=10 sorted=true sum=437
+Random Quick n=10 sorted=true sum=437
+Random Radix n=10 sorted=true sum=437
+Random Shell n=10 sorted=true sum=437
+All Ones Bubble n=100 sorted=true sum=100
+All Ones Insert n=100 sorted=true sum=100
+All Ones Quick n=100 sorted=true sum=100
+All Ones Radix n=100 sorted=true sum=100
+All Ones Shell n=100 sorted=true sum=100
+Ascending Bubble n=100 sorted=true sum=5050
+Ascending Insert n=100 sorted=true sum=5050
+Ascending Quick n=100 sorted=true sum=5050
+Ascending Radix n=100 sorted=true sum=5050
+Ascending Shell n=100 sorted=true sum=5050
+Random Bubble n=100 sorted=true sum=51231
+Random Insert n=100 sorted=true sum=51231
+Random Quick n=100 sorted=true sum=51231
+Random Radix n=100 sorted=true sum=51231
+Random Shell n=100 sorted=true sum=51231
+All Ones Bubble n=300 sorted=true sum=300
+All Ones Insert n=300 sorted=true sum=300
+All Ones Quick n=300 sorted=true sum=300
+All Ones Radix n=300 sorted=true sum=300
+All Ones Shell n=300 sorted=true sum=300
+Ascending Bubble n=300 sorted=true sum=45150
+Ascending Insert n=300 sorted=true sum=45150
+Ascending Quick n=300 sorted=true sum=45150
+Ascending Radix n=300 sorted=true sum=45150
+Ascending Shell n=300 sorted=true sum=45150
+Random Bubble n=300 sorted=true sum=431512
+Random Insert n=300 sorted=true sum=431512
+Random Quick n=300 sorted=true sum=431512
+Random Radix n=300 sorted=true sum=431512
+Random Shell n=300 sorted=true sum=431512

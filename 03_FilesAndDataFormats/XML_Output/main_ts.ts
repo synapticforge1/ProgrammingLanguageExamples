@@ -1,0 +1,51 @@
+// @ts-ignore
+import { DOMImplementation, XMLSerializer } from 'npm:xmldom';
+
+function main() {
+    const names = ["April", "Tam O'Shanter", "Emily"];
+
+    const remarks = [
+        "Bubbly: I'm > Tam and <= Emily",
+        "Burns: \"When chapman billies leave the street ...\"",
+        "Short & shrift"
+    ];
+
+    const domImplementation = new DOMImplementation();
+    const doc = domImplementation.createDocument(null, "CharacterRemarks", null);
+    const root = doc.documentElement;
+
+    // Create Character elements
+    for (let i = 0; i < names.length; i++) {
+        const character = doc.createElement("Character");
+        character.setAttribute("name", names[i]);
+        const remark = doc.createTextNode(remarks[i]);
+        character.appendChild(remark);
+        root.appendChild(character);
+    }
+
+    const serializer = new XMLSerializer();
+    const xmlString = serializer.serializeToString(doc);
+
+    // Format XML with indentation
+    const formattedXml = formatXml(xmlString);
+    console.log(formattedXml);
+}
+
+function formatXml(xml: string): string {
+    let formatted = '';
+    let indent = '';
+    const tab = '    '; // 4 spaces for indentation
+    xml.split(/>\s*</).forEach(function(node) {
+        if (node.match( /^\/\w/ )) {
+            indent = indent.substring(tab.length); // Decrease indent
+        }
+        formatted += indent + '<' + node + '>\r\n';
+        if (node.match( /^<?\w[^>]*[^\/]$/ )) {
+            indent += tab; // Increase indent
+        }
+    });
+    return formatted.substring(1, formatted.length-3);
+}
+
+main();
+
