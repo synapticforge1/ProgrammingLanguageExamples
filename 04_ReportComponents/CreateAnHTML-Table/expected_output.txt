@@ -1,0 +1,8 @@
+<table>
+<tr><th></th><th>X</th><th>Y</th><th>Z</th></tr>
+<tr><td style="font-weight: bold;">1</td><td>4821</td><td>7305</td><td>1962</td></tr>
+<tr><td style="font-weight: bold;">2</td><td>9140</td><td>2577</td><td>6038</td></tr>
+<tr><td style="font-weight: bold;">3</td><td>3316</td><td>8891</td><td>5724</td></tr>
+<tr><td style="font-weight: bold;">4</td><td>7059</td><td>1483</td><td>9276</td></tr>
+<tr><td style="font-weight: bold;">5</td><td>2648</td><td>6512</td><td>3897</td></tr>
+</table>

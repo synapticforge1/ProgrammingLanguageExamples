@@ -1,0 +1,1 @@
+Wrote plot.svg with 10 points

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="white"/>
+<line x1="40" y1="260" x2="380" y2="260" stroke="black"/>
+<line x1="40" y1="260" x2="40" y2="20" stroke="black"/>
+<text x="40" y="276" font-size="11" text-anchor="middle">0</text>
+<text x="76" y="276" font-size="11" text-anchor="middle">1</text>
+<text x="112" y="276" font-size="11" text-anchor="middle">2</text>
+<text x="148" y="276" font-size="11" text-anchor="middle">3</text>
+<text x="184" y="276" font-size="11" text-anchor="middle">4</text>
+<text x="220" y="276" font-size="11" text-anchor="middle">5</text>
+<text x="256" y="276" font-size="11" text-anchor="middle">6</text>
+<text x="292" y="276" font-size="11" text-anchor="middle">7</text>
+<text x="328" y="276" font-size="11" text-anchor="middle">8</text>
+<text x="364" y="276" font-size="11" text-anchor="middle">9</text>
+<text x="34" y="264" font-size="11" text-anchor="end">0</text>
+<text x="34" y="204" font-size="11" text-anchor="end">50</text>
+<text x="34" y="144" font-size="11" text-anchor="end">100</text>
+<text x="34" y="84" font-size="11" text-anchor="end">150</text>
+<text x="34" y="24" font-size="11" text-anchor="end">200</text>
+<polyline fill="none" stroke="blue" points="40,257 76,257 112,222 148,214 184,190 220,169 256,139 292,104 328,81 364,44"/>
+<circle cx="40" cy="257" r="3" fill="red"/>
+<circle cx="76" cy="257" r="3" fill="red"/>
+<circle cx="112" cy="222" r="3" fill="red"/>
+<circle cx="148" cy="214" r="3" fill="red"/>
+<circle cx="184" cy="190" r="3" fill="red"/>
+<circle cx="220" cy="169" r="3" fill="red"/>
+<circle cx="256" cy="139" r="3" fill="red"/>
+<circle cx="292" cy="104" r="3" fill="red"/>
+<circle cx="328" cy="81" r="3" fill="red"/>
+<circle cx="364" cy="44" r="3" fill="red"/>
+</svg>

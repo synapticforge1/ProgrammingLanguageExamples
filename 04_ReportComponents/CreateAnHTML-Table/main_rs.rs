@@ -1,14 +1,15 @@
----
-[dependencies]
-rand = "0.8"
----
-use rand::Rng;
-use std::collections::HashMap; // Requires the 'rand' crate in Cargo.toml
+// Rosetta Code: Create an HTML table - https://rosettacode.org/wiki/Create_an_HTML_table
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+// The random numbers are replaced by one fixed table so the output is deterministic.
+const FIXED: [u32; 15] = [4821, 7305, 1962, 9140, 2577, 6038, 3316, 8891, 5724,
+                          7059, 1483, 9276, 2648, 6512, 3897];
+static NEXT: AtomicUsize = AtomicUsize::new(0);
 
 fn rand_9999() -> u32 {
-    let mut rng = rand::thread_rng();
-    // In Rust, gen_range(1000..10000) is inclusive of 1000 and exclusive of 10000
-    rng.gen_range(1000..10000)
+    FIXED[NEXT.fetch_add(1, Ordering::SeqCst)]
 }
 
 fn tag(attr: &str, kwargs: HashMap<&str, String>) -> String {

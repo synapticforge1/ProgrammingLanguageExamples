@@ -54,6 +54,8 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 
 ## User-owned files (the main_py, main_rs and main_ts files that existed before the conversion)
 
+- A `main_rs.rs` that is the `fn delta_bearing` template (outside AngleDifferenceBetweenTwoBearings), or a `main_ts.ts`
+  holding the Ackermann C code, is a placeholder, not user-owned: replace it like a missing language (D17).
 - Keep their algorithm and libraries. A formatting-only change so their output matches is allowed; report it.
 - Rosetta Code behaviour is the standard (D5): when one gives results or ordering that differ from what the RC
   task specifies, fix it to the RC behaviour with the smallest change and report the fix.

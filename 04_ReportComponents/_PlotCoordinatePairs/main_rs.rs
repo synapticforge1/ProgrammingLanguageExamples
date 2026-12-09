@@ -1,70 +1,41 @@
 #! rsxtk csrun
 ---
 [dependencies]
-wry = "0.24"
-serde_json = "1.0"
 ---
-
-use wry::{
-    application::{
-        event::{Event, StartCause, WindowEvent},
-        event_loop::{ControlFlow, EventLoop},
-        window::WindowBuilder,
-    },
-    webview::WebViewBuilder,
-};
+// Rosetta Code: Plot coordinate pairs - https://rosettacode.org/wiki/Plot_coordinate_pairs
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D16): plots the task's data and writes plot.svg instead of opening a wry window.
+use std::fs;
 
 fn main() {
-    println!("Starting application (wry)...");
+    // 1. Generate Data (y held as integer tenths so all arithmetic is integer)
+    let x_data: Vec<i32> = (0..10).collect();
+    let y_data: Vec<i32> = vec![27, 28, 314, 381, 580, 762, 1005, 1300, 1493, 1800];
 
-    // 1. Generate Data
-    let mut x_data = Vec::new();
-    let mut y_data = Vec::new();
-    for i in 0..81 {
-        let t = i as f64 * 0.125;
-        let val = (10.0 * (-0.15 * t).exp() * t.cos() * 100.0).round() / 100.0;
-        x_data.push(val);
-        y_data.push((i as f64 * 0.125 * 100.0).round() / 100.0);
+    // 2. Prepare the SVG
+    let px: Vec<i32> = x_data.iter().map(|x| 40 + 36 * x).collect();
+    let py: Vec<i32> = y_data.iter().map(|y| 260 - (y * 12 + 50) / 100).collect();
+
+    let mut lines: Vec<String> = vec![
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\">".to_string(),
+        "<rect width=\"400\" height=\"300\" fill=\"white\"/>".to_string(),
+        "<line x1=\"40\" y1=\"260\" x2=\"380\" y2=\"260\" stroke=\"black\"/>".to_string(),
+        "<line x1=\"40\" y1=\"260\" x2=\"40\" y2=\"20\" stroke=\"black\"/>".to_string(),
+    ];
+    for x in &x_data {
+        lines.push(format!("<text x=\"{}\" y=\"276\" font-size=\"11\" text-anchor=\"middle\">{}</text>", 40 + 36 * x, x));
     }
+    for v in (0..=200).step_by(50) {
+        lines.push(format!("<text x=\"34\" y=\"{}\" font-size=\"11\" text-anchor=\"end\">{}</text>", 260 - v * 12 / 10 + 4, v));
+    }
+    let points: Vec<String> = px.iter().zip(&py).map(|(a, b)| format!("{},{}", a, b)).collect();
+    lines.push(format!("<polyline fill=\"none\" stroke=\"blue\" points=\"{}\"/>", points.join(" ")));
+    for (a, b) in px.iter().zip(&py) {
+        lines.push(format!("<circle cx=\"{}\" cy=\"{}\" r=\"3\" fill=\"red\"/>", a, b));
+    }
+    lines.push("</svg>".to_string());
 
-    // 2. Prepare HTML
-    let x_json = serde_json::to_string(&x_data).unwrap();
-    let y_json = serde_json::to_string(&y_data).unwrap();
-    let html_template = include_str!("rsc/index.html");
-    let final_html = html_template
-        .replace("DATA_X", &x_json)
-        .replace("DATA_Y", &y_json);
-
-    // 3. Setup Window and WebView
-    let event_loop = EventLoop::new();
-    let window = WindowBuilder::new()
-        .with_title("Rust Plotter (wry)")
-        .with_inner_size(wry::application::dpi::LogicalSize::new(1000.0, 800.0))
-        .build(&event_loop)
-        .unwrap();
-
-    println!("Building webview...");
-
-    let _webview = WebViewBuilder::new(window)
-        .unwrap()
-        .with_html(final_html) // Wry handles the HTML string directly!
-        .unwrap()
-        .build()
-        .unwrap();
-
-    println!("Running event loop...");
-
-    // 4. Run the Event Loop
-    event_loop.run(move |event, _, control_flow| {
-        *control_flow = ControlFlow::Wait;
-
-        match event {
-            Event::NewEvents(StartCause::Init) => println!("Wry has started!"),
-            Event::WindowEvent {
-                event: WindowEvent::CloseRequested,
-                ..
-            } => *control_flow = ControlFlow::Exit,
-            _ => (),
-        }
-    });
+    // 3. Output
+    fs::write("plot.svg", lines.join("\n") + "\n").unwrap();
+    println!("Wrote plot.svg with {} points", x_data.len());
 }

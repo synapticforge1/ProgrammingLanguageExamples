@@ -41,3 +41,10 @@ The rules these produce are stated in working-rules.md; this file says why.
   refuses one that is replaced or deleted before it has scanned it; a gcc-built exe was refused, then its path.
   The owner set `zig run` as the standard for these three languages: the exe stays in the Zig cache, which is
   inside the folder's build dir, and `scripts/clean.ts <folder>` removes it when the folder is finished.
+- **D16 (2026-12-09): plotting tasks write an SVG file.** A window cannot be verified. The owner chose: every
+  language writes the same `plot.svg` into the folder from the task's data (integer arithmetic, so the text is
+  identical) and prints a fixed confirmation line; the user's GUI plot programs are changed to do the same.
+- **D17 (2026-12-09): template placeholders under user-owned names.** 86 `main_rs.rs` files are the "delta bearing"
+  program (`fn delta_bearing`, from Angle difference between two bearings) and 63 `main_ts.ts` files are the
+  pasted Ackermann C code. The owner ruled them placeholders: such a file is replaced like a missing language,
+  with the normal header. The bearing program stays the user's own in `AngleDifferenceBetweenTwoBearings`.

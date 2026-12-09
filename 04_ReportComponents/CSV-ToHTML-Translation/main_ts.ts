@@ -1,3 +1,5 @@
+// Rosetta Code: CSV to HTML translation - https://rosettacode.org/wiki/CSV_to_HTML_translation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { parse } from 'npm:csv-parse/sync';
 // @ts-ignore
@@ -18,7 +20,7 @@ function csv2html_robust(txt: string, header: boolean = true, attr: Record<strin
 
     if (header && records.length > 0) {
         Object.keys(records[0]).forEach(name => {
-            thead_tr.ele('TD').txt(name);
+            thead_tr.ele("TH").txt(name);
         });
     }
 
@@ -31,7 +33,7 @@ function csv2html_robust(txt: string, header: boolean = true, attr: Record<strin
         });
     });
 
-    return table.end({ prettyPrint: true });
+    return doc.end({ prettyPrint: true, headless: true });
 }
 
 (function main() {

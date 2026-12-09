@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-09, after D15 (`zig run` for C, C++ and Zig), committed on `move-in`
+Updated: 2026-12-09, after W3 (`04_ReportComponents`), committed to `move-in`
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -8,8 +8,8 @@ Updated: 2026-12-09, after D15 (`zig run` for C, C++ and Zig), committed on `mov
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 18 languages.
-- 365 example folders in 19 categories; 50 complete (`05_CodeQualityAndVerification`, `07_SoftwareLicensing`,
-  `10_SortingAndSearching`, `40_NetworkingAndWeb`). Rosetta Code fetching works again (`scripts/rcfetch.ts`, 2026-12-09).
+- 365 example folders in 19 categories; 55 complete (`04_ReportComponents`, `05_CodeQualityAndVerification`,
+  `07_SoftwareLicensing`, `10_SortingAndSearching`, `40_NetworkingAndWeb`). Rosetta Code fetching works again (`scripts/rcfetch.ts`, 2026-12-09).
 - 2026-12-09: moved here from the old examples folder (D11), which is now deleted; scripts in `scripts/`,
   memory in `cmem/`. The working tree is LF. The gate passed on all 47 complete folders.
 - `scripts/verify.ts` builds C# before running it, and runs C, C++ and Zig with `zig run` (D15).
@@ -21,7 +21,8 @@ Updated: 2026-12-09, after D15 (`zig run` for C, C++ and Zig), committed on `mov
 - Platforms passed: not applicable
 
 ## Next
-1. W3 `04_ReportComponents` (5 folders): `bun scripts/rcfetch.ts 04_ReportComponents` first.
+1. W4 `33_ConcurrencyAndPerformance` (5 folders) needs Q2 answered first (how timing benchmarks are judged).
+2. D17 placeholders: 86 main_rs and 63 main_ts are templates; handle them folder by folder as categories come up.
 
 ## Waiting on owner
 - Q2 and Q3 in open-work.md, when their categories come up.

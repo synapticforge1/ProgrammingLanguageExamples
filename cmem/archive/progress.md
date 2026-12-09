@@ -20,3 +20,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - Assertions: all 18 pass (C after the move to zig cc, 2026-12-09); prints "Assertion passed: the value is 42". User files: the failing `x == 5` assert
     became a comment and a print line was added (D13). main_c was first blocked from running by the endpoint
     protection agent. The old `Assertions_c.c` was removed on the owner's word.
+- `04_ReportComponents`: 5 folders, verified 2026-12-09 (W3, sub-agents, re-verified by the main session).
+  - CSV-ToHTML-Translation: main_py's extra-credit output (THEAD/TBODY, escaped text). User files fixed to the RC
+    behaviour (D5): main_py had 3 of the 5 CSV rows and an XML declaration; main_rs used HashMap (random attribute
+    order), 4-space indent and TD headers; main_ts TD headers and an XML declaration.
+  - CreateAnHTML-Table: a fixed 5x3 table replaces the random numbers in every language, user files included
+    (main_rs lost its `rand` dependency).
+  - StemAndLeafPlot: main_py's plot and key. main_rs (RC Rust) and main_ts replaced D17 placeholders.
+  - VisualizeATree: main_py's pprint layout of three nested tuples. main_rs and main_ts replaced D17 placeholders.
+  - _PlotCoordinatePairs (D16): every language writes the same `plot.svg` (committed) of the task's 10 points. The
+    user's GUI programs (toga, wry, Deno webview; a different curve) now write the SVG. `rsc/index.html` (the shared page the GUI versions displayed) was deleted as unused.

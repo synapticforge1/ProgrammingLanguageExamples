@@ -1,5 +1,11 @@
+// Rosetta Code: Create an HTML table - https://rosettacode.org/wiki/Create_an_HTML_table
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The random numbers are replaced by one fixed table so the output is deterministic.
+const FIXED: number[] = [4821, 7305, 1962, 9140, 2577, 6038, 3316, 8891, 5724,
+    7059, 1483, 9276, 2648, 6512, 3897];
+let next = 0;
 function rand9999(): number {
-        return Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000;
+        return FIXED[next++];
     }
     
     function tag(attr: string = '', kwargs: { [key: string]: string }): string {

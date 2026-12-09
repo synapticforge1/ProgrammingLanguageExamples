@@ -1,3 +1,5 @@
+# Rosetta Code: Stem-and-leaf plot - https://rosettacode.org/wiki/Stem-and-leaf_plot
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from collections import namedtuple
 from pprint import pprint as pp
 from math import floor

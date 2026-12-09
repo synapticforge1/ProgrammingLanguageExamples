@@ -1,3 +1,5 @@
+# Rosetta Code: CSV to HTML translation - https://rosettacode.org/wiki/CSV_to_HTML_translation
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from csv import DictReader
 from xml.etree import ElementTree as ET
 from xml.dom import minidom  # Added for pretty-printing
@@ -29,16 +31,18 @@ def csv2html_robust(txt, header=True, attr=None):
     
     # Use minidom to parse the string and re-format with indents
     reparsed = minidom.parseString(raw_string)
-    return reparsed.toprettyxml(indent="  ")
+    return reparsed.documentElement.toprettyxml(indent="  ")
 
 if __name__=="__main__":
     csvtxt = '''Character,Speech
 The multitude,The messiah! Show us the messiah!
-Brians mother,He's not the messiah; he's a very naughty boy!
-The multitude,Who are you?'''
+Brians mother,<angry>Now you listen here! He's not the messiah; he's a very naughty boy! Now go away!</angry>
+The multitude,Who are you?
+Brians mother,I'm his mother; that's who!
+The multitude,Behold his mother! Behold his mother!'''
 
     htmltxt = csv2html_robust(csvtxt, True, {
-        'TABLE': {'border': "1"},
+        'TABLE': {'border': "1", 'summary': "csv2html extra program output"},
         'THEAD': {'bgcolor': "yellow"},
         'TBODY': {'bgcolor': "orange"}
     })

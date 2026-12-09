@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W3 | 04_ReportComponents | 5 | HTML tables, a stem-and-leaf plot, a tree display, a plot |
 | W4 | 33_ConcurrencyAndPerformance | 5 | Timings vary: needs a comparison rule; threads limited in WASM |
 | W5 | 15_CombinatoricsAndPuzzles | 10 | Pure logic, fixed output |
 | W6 | 12_TextProcessingAndWordGames | 13 | Word lists are in the folders |
