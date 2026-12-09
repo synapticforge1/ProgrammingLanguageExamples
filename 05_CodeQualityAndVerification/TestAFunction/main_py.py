@@ -1,3 +1,5 @@
+# Rosetta Code: Test a function - https://rosettacode.org/wiki/Test_a_function
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def is_palindrome(s: str) -> bool:
     return s == s[::-1]
 

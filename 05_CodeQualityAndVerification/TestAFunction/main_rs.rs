@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Test a function - https://rosettacode.org/wiki/Test_a_function
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 /// The core function: checks if a string is a palindrome.
 /// In Rust, we work with &str (string slices) for efficiency.
 fn is_palindrome(s: &str) -> bool {

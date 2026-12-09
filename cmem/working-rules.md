@@ -22,6 +22,8 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 - Where output cannot be identical across languages (a timing benchmark), there is no `expected_output.txt`;
   each program prints its deterministic parts, and the folder's note says so.
 - With no `main_py.py` to follow, use the data of the Rosetta Code Python or C example.
+- Every program exits 0. A task about failing (an assertion) shows the passing case and prints a fixed line; the
+  failing case is a comment (D13). A task asking for a test library uses plain asserts and a summary line (D14).
 
 ## Where code comes from (owner decisions, design-decisions.md D3, D4, D9)
 

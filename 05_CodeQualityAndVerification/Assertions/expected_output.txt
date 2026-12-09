@@ -1,0 +1,1 @@
+Assertion passed: the value is 42

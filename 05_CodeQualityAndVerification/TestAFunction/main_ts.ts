@@ -1,3 +1,5 @@
+// Rosetta Code: Test a function - https://rosettacode.org/wiki/Test_a_function
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // The core function: checks if a string is a palindrome.
 function isPalindrome(s: string): boolean {
     // In JavaScript/TypeScript, the standard way to reverse a string 

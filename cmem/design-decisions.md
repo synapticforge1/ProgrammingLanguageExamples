@@ -31,3 +31,9 @@ The rules these produce are stated in working-rules.md; this file says why.
   whose working directory is the old folder is refused by a safety check. Build output (compiled programs, `target`, a compiled Julia app, `.vscode`) was left behind.
   The reorganization's undo log, which holds drive paths, went to `cmem/local/`. The workspace rules apply from here.
 - **D12 (2026-12-09): the order of the remaining categories** is least effort first (open-work.md).
+- **D13 (2026-12-09): tasks whose point is a failure (Assertions).** verify needs exit 0 and fixed output, and a
+  failed assertion aborts. The owner chose: assert the passing case (x == 42) and print one fixed line; the failing
+  assert stays as a comment showing what failure looks like. Applies to the user-owned files too.
+- **D14 (2026-12-09): tasks that ask for a test library (Test a function).** Test runners need extra files and
+  per-language runners that verify does not have. The owner chose plain asserts in one runnable file per language,
+  printing a fixed summary line; the header notes that the task asks for a test library.

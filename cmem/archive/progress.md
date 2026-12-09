@@ -13,3 +13,10 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     kt, java, jl and js (js rewritten from Windows Script Host to Bun file reading); the other eight transliterate
     main_py. main_rs fix: `cwd.join("/rsc/...")` opened the drive root; now `rsc/...`. The data is in the folder
     twice (`mlijobs.txt` for RC code, `rsc/mlijobs.txt` for the user files); the copies are identical.
+- `05_CodeQualityAndVerification`: 2 folders, verified 2026-12-09 (W2), under D13 and D14.
+  - TestAFunction: all 18 pass. Shared data: main_py's 9 cases plus the 2^15 long strings; prints
+    "All tests passed!". RC code (test frameworks removed) for c, cpp, go, kt, java, swift, cs, js, jl; the other
+    six transliterate main_py. Dart, Kotlin and Java use always-on checks (their assert is off by default).
+  - Assertions: 17 of 18 pass; prints "Assertion passed: the value is 42". User files: the failing `x == 5` assert
+    became a comment and a print line was added (D13). main_c is blocked from running by the endpoint protection
+    agent. The old `Assertions_c.c` was removed on the owner's word.
