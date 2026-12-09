@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Text processing/Max licenses in use - https://rosettacode.org/wiki/Text_processing/Max_licenses_in_use
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use std::env;
 use std::fs::File;
@@ -12,7 +14,7 @@ fn main() -> io::Result<()> {
     let mut max_times: Vec<String> = Vec::new();
 
     let cwd = env::current_dir()?;
-    let file_path = cwd.join("/rsc/mlijobs.txt");
+    let file_path = cwd.join("rsc/mlijobs.txt");
 
     let file = File::open(file_path)?;
     let lines = io::BufReader::new(file).lines();

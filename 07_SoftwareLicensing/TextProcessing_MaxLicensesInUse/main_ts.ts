@@ -1,3 +1,5 @@
+// Rosetta Code: Text processing/Max licenses in use - https://rosettacode.org/wiki/Text_processing/Max_licenses_in_use
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import process from 'node:process';

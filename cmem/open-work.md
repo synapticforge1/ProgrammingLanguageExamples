@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W1 | 07_SoftwareLicensing | 1 | Keep as it is (D1) |
 | W2 | 05_CodeQualityAndVerification | 2 | |
 | W3 | 04_ReportComponents | 5 | HTML tables, a stem-and-leaf plot, a tree display, a plot |
 | W4 | 33_ConcurrencyAndPerformance | 5 | Timings vary: needs a comparison rule; threads limited in WASM |
@@ -27,6 +26,5 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 ## Open questions and checks
 
-- Q1. Rosetta Code fetching was blocked by its bot check on 2026-12-08; check `bun scripts/rcfetch.ts` before W1.
 - Q2. W4: how timing benchmarks are judged (no `expected_output.txt`; deterministic parts only?).
 - Q3. W11 and W14: which languages and examples count as complete when a task cannot be done (GUI in WASM, FFI).
