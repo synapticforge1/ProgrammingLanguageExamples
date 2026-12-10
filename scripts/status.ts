@@ -1,7 +1,7 @@
 // Progress of the 18-language conversion, per category.
 // usage: bun scripts/status.ts [--folders]     --folders also lists every example folder that is not complete
 // An example folder is a directory holding ATTRIBUTION.md or any main_<lang> file; other directories are walked.
-// "complete" = all 18 main_<lang> files present (it does not run them; scripts/verify.ts does that).
+// "complete" = all main_<lang> files of LANG_FILES present (it does not run them; scripts/verify.ts does that).
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { REPO, LANG_FILES } from "./lib/paths.ts";
@@ -15,7 +15,7 @@ function examples(dir: string, out: Ex[]) {
   const files = new Set(ents.filter(e => e.isFile()).map(e => e.name));
   if (files.has("ATTRIBUTION.md") || [...files].some(f => f.startsWith("main_"))) {
     const missing = Object.entries(LANG_FILES).filter(([, f]) => !files.has(f)).map(([l]) => l);
-    out.push({ path: relative(REPO, dir).replace(/\\/g, "/"), have: 18 - missing.length, missing });
+    out.push({ path: relative(REPO, dir).replace(/\\/g, "/"), have: Object.keys(LANG_FILES).length - missing.length, missing });
     return;
   }
   for (const e of ents) if (e.isDirectory() && !SKIP.has(e.name)) examples(join(dir, e.name), out);
@@ -30,6 +30,6 @@ for (const c of cats) {
   const missing = ex.reduce((a, e) => a + e.missing.length, 0);
   total += ex.length; done += complete;
   console.log(`${c}\t${ex.length}\t${complete}\t${missing}`);
-  if (showFolders) for (const e of ex) if (e.missing.length) console.log(`    ${e.path}  (${e.have}/18; missing ${e.missing.join(" ")})`);
+  if (showFolders) for (const e of ex) if (e.missing.length) console.log(`    ${e.path}  (${e.have}/${Object.keys(LANG_FILES).length}; missing ${e.missing.join(" ")})`);
 }
 console.log(`TOTAL\t${total}\t${done}`);

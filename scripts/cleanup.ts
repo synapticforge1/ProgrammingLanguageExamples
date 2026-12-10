@@ -15,7 +15,8 @@ const results: Record<string, { status: string }> = JSON.parse(readFileSync(res,
 const passed = (l: string) => results[l]?.status === "pass";
 const EXT: Record<string, string> = { ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".dart": "dart", ".go": "go", ".kt": "kt", ".java": "java",
   ".py": "py", ".rs": "rs", ".zig": "zig", ".swift": "swift", ".cs": "cs", ".v": "v", ".vsh": "v", ".ts": "ts", ".js": "js",
-  ".jl": "jl", ".nu": "nu", ".vala": "vala" };
+  ".jl": "jl", ".nu": "nu", ".vala": "vala",
+  ".c3": "c3", ".odin": "odin", ".d": "d", ".fsx": "fsx", ".gr": "grain" };
 const JUNK = new Set([".exe", ".pdb", ".jar", ".ilk", ".obj", ".o"]);
 const KEEP = new Set(["ATTRIBUTION.md", "expected_output.txt"]);
 

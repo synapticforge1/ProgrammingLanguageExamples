@@ -7,10 +7,10 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W7 | 21_HashingChecksumsAndValidation | 9 | MD5, SHA, CRC by hand where there is no library (WAT) |
+| R1 | the finished categories (04, 05, 07, 10, 12, 15, 21, 33, 40) | 92 | Add the 6 new languages (D26), category by category |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
-| W10 | 20_Cryptography | 12 | Longest code on average |
+| W10 | 20_Cryptography | 13 | Longest code on average |
 | W11 | 32_OSSystemAndInterop | 9 | FFI, machine code, Windows event log: needs owner decisions on scope |
 | W12 | 02_StringsAndText | 24 | Unicode handling differs per language |
 | W13 | 31_InterpretersParsersAndVMs | 11 | Large programs (compiler, Turing machine, REPL) |

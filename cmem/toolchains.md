@@ -25,8 +25,17 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | jl | Julia 1.13 | `julia --startup-file=no` |
 | nu | Nu 0.117 | `nu --no-config-file` |
 | vala | Vala 0.56 | `valac` inside WSL Ubuntu, from a micromamba environment |
+| c3 | C3 0.8.6 | `c3c -q compile-run -O2 main_c3.c3 -o <build>/c3` |
+| odin | Odin nightly 2026-12 | `odin build main_odin.odin -file -o:speed -out:<build>/odin.exe`, then run it |
+| d | LDC 1.43 | `ldc2 -O -of=<build>/d.exe`, then run it (ldc2 has no PATH shim; `scripts/lib/paths.ts` finds it, `PLE_LDC2` overrides) |
+| fsx | F# 11 (.NET 11) | `dotnet11 fsi --quiet main_fsx.fsx` |
+| as | AssemblyScript 0.28 | `bun <AS_DIR>/.../asc.js main_as.ts --config <wasi-shim asconfig> -O`, then `wasmtime run --dir .` |
+| grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
 ## Language notes
+
+- AssemblyScript: asc runs only through bun (its .exe shim and deno fail). It and the WASI shim are installed with bun
+  outside the repository (`AS_DIR` in `scripts/lib/paths.ts`, `PLE_AS_DIR` overrides).
 
 - C, C++ and Zig run through `zig run` (D15, 2026-12-09): all 50 complete folders passed. C and C++ use ReleaseFast
   (like -O2); ReleaseSafe would add undefined-behaviour traps that gcc builds never had.

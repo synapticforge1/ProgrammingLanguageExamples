@@ -1,15 +1,15 @@
 // Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
-//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala
+//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx as grain
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
 // Owner-approved per-folder exceptions (a longer timeout, exempt languages) are in scripts/lib/exceptions.ts.
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, folderKey } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, folderKey } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -47,9 +47,27 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],
+  // D26: C3, Odin and D build to an exe in the build dir that stays until clean.ts (see D15 on the antivirus).
+  c3:    f => [["c3c", "-q", "compile-run", "-O2", f, "-o", join(BUILD, "c3")]],
+  odin:  f => [["odin", "build", f, "-file", "-o:speed", "-out:" + exe("odin")], [exe("odin")]],
+  d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
+  fsx:   f => [["dotnet11", "fsi", "--quiet", f]],
+  // AssemblyScript: asc (run by bun; its Windows shim fails) with the WASI shim, then wasmtime like main_wasm.wat.
+  as:    f => [["bun", join(AS_DIR, "node_modules", "assemblyscript", "bin", "asc.js"), f, "--config",
+                 join(AS_DIR, "node_modules", "@assemblyscript", "wasi-shim", "asconfig.json"), "-O", "-o", join(BUILD, "as.wasm")],
+                ["wasmtime", "run", "--dir", ".", join(BUILD, "as.wasm")]],
+  // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
+  // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
+  grain: f => grainSteps(f),
   vala:  f => [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
                    `mkdir -p /tmp/vvala && valac -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
+
+function grainSteps(f: string): Step[] {
+  const dir = join(BUILD, "grain"); mkdirSync(dir, { recursive: true });
+  const src = join(dir, "main_grain.gr"); copyFileSync(f, src);
+  return [["@cwd=" + dir, "grain", "compile", "--release", src, "-o", join(dir, "grain.wasm")], ["wasmtime", "run", "--dir", ".", join(dir, "grain.wasm")]];
+}
 
 /** A command run by bash inside WSL Ubuntu, in the example folder, with RC_OFFLINE=1. */
 function wsl(cmd: string): Step {
@@ -80,10 +98,12 @@ function rustSteps(f: string): Step[] {
           [join(tgt, "release", "example" + (isWin ? ".exe" : ""))]];
 }
 
-async function run(cmd: Step) {
+async function run(step: Step) {
+  const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
+  const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
     ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") };
-  const p = Bun.spawn(cmd, { cwd: folder, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
+  const p = Bun.spawn(cmd, { cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
   const timer = setTimeout(() => p.kill(), TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
   const code = await p.exited; clearTimeout(timer);

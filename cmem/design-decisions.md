@@ -82,3 +82,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   `-prod`, so V's sha256 is slow (about 93 s for the 8.3 million double hashes); the owner chose a longer timeout
   over `-prod` builds or a hand-written V SHA-256. `scripts/cleanup.ts` now keeps a source file a main_ file names
   (miniMiner's `worker.ts`).
+- **D26 (2026-12-09): 24 languages.** The owner added C3, Odin, D (LDC), F# script, AssemblyScript and Grain
+  (keys c3, odin, d, fsx, as, grain; `LANG_FILES` in `scripts/lib/paths.ts`). AssemblyScript and its WASI shim were
+  installed with bun into a tools folder outside the repository, on the owner's word. The owner chose to add the six
+  to the 92 finished folders first (R1), category by category, before W8; until then status counts 0 complete.
+  New-language files follow the same rules (R1-R7, headers); AssemblyScript and Grain run as WASI under wasmtime.
