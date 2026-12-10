@@ -1,13 +1,13 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-09, after W7 and the 24-language setup (D26), committed to `move-in`
+Updated: 2026-12-09, after W7, the 24-language setup (D26) and TinyGo (D27), committed to `move-in`
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
 - Working branch: `move-in` (created 2026-12-09; the moved collection is committed there, not pushed)
 
 ## Now
-- Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (18 until D26).
+- Rosetta Code examples, one folder per task, each to hold a verified program in 25 languages (18 until D26; TinyGo, D27, reuses main_go.go).
 - 367 example folders in 19 categories; 92 complete (`04_ReportComponents`, `05_CodeQualityAndVerification`,
   `07_SoftwareLicensing`, `10_SortingAndSearching`, `12_TextProcessingAndWordGames`, `15_CombinatoricsAndPuzzles`, `21_HashingChecksumsAndValidation`,
   `33_ConcurrencyAndPerformance`, `40_NetworkingAndWeb`). Rosetta Code fetching works again (`scripts/rcfetch.ts`, 2026-12-09).

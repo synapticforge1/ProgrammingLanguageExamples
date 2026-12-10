@@ -87,3 +87,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   installed with bun into a tools folder outside the repository, on the owner's word. The owner chose to add the six
   to the 92 finished folders first (R1), category by category, before W8; until then status counts 0 complete.
   New-language files follow the same rules (R1-R7, headers); AssemblyScript and Grain run as WASI under wasmtime.
+- **D27 (2026-12-09): TinyGo, a 25th language with no file of its own.** Key `tinygo`: verify builds `main_tinygo.go`
+  if the folder has one, else `main_go.go` (`LANG_FALLBACK` and `langFile` in `scripts/lib/paths.ts`; status and
+  verify-all count it the same way). A folder gets a `main_tinygo.go` only where TinyGo cannot build or run its
+  `main_go.go`. Before deciding, all 92 finished folders' main_go.go passed under TinyGo 0.45 (Calc_N in 101 s, inside its
+  300 s limit). The owner chose this over a separate file in every folder.

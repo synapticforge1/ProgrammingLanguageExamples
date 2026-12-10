@@ -7,9 +7,9 @@
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
-import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, folderKey } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -33,6 +33,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   cpp:   f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c++23", "--", f, "-lc++"]],
   dart:  f => [["dart", "run", f]],
   go:    f => [["go", "run", f]],
+  tinygo: f => [["tinygo", "build", "-o", exe("tinygo"), f], [exe("tinygo")]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
   py:    f => [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
@@ -114,10 +115,12 @@ const results: Record<string, { status: string; output?: string; error?: string 
 const norm = (t: string) => t.replace(/\r\n/g, "\n").split("\n").map(l => l.trimEnd()).join("\n").trim();
 const expFile = join(folder, "expected_output.txt");
 const expected = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
-for (const [lang, file] of Object.entries(LANG_FILES)) {
+const folderFiles = new Set(readdirSync(folder));
+for (const lang of Object.keys(LANG_FILES)) {
   if (only.length && !only.includes(lang)) continue;
+  const file = langFile(folderFiles, lang);
+  if (!file) { results[lang] = { status: "missing" }; continue; }
   const f = join(folder, file);
-  if (!existsSync(f)) { results[lang] = { status: "missing" }; continue; }
   if (EXC.exempt?.[lang] && !only.includes(lang)) { results[lang] = { status: "exempt", output: EXC.exempt[lang] }; continue; }
   let last: Awaited<ReturnType<typeof run>> | undefined, failed = false;
   for (const step of STEPS[lang](f)) {

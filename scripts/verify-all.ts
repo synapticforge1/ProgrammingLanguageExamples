@@ -4,7 +4,7 @@
 // Each folder's build dir is removed afterwards (scripts/clean.ts), keeping its result in cmem/local/results/.
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { REPO, LANG_FILES } from "./lib/paths.ts";
+import { REPO, LANG_FILES, langFile } from "./lib/paths.ts";
 
 const args = process.argv.slice(2);
 const jobsAt = args.indexOf("--jobs");
@@ -15,7 +15,7 @@ const SKIP = new Set([".git", "scripts", "cmem", "node_modules"]);
 function complete(dir: string, out: string[]) {
   const ents = readdirSync(dir, { withFileTypes: true });
   const files = new Set(ents.filter(e => e.isFile()).map(e => e.name));
-  if (Object.values(LANG_FILES).every(f => files.has(f))) { out.push(dir); return; }
+  if (Object.keys(LANG_FILES).every(l => langFile(files, l))) { out.push(dir); return; }
   for (const e of ents) if (e.isDirectory() && !SKIP.has(e.name)) complete(join(dir, e.name), out);
 }
 const folders: string[] = []; complete(REPO, folders);

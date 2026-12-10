@@ -11,6 +11,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | cpp | Zig 0.17 (Clang, libc++) | `zig run -O ReleaseFast -cflags -std=c++23 -- main_cpp.cpp -lc++` (std::print works) |
 | dart | Dart 3.14 | `dart run` |
 | go | Go 1.27 | `go run` |
+| tinygo | TinyGo 0.45 (go1.27) | `tinygo build`, then run; builds `main_tinygo.go` if present, else `main_go.go` (D27) |
 | kt | Kotlin 2.5 | `kotlinc -include-runtime`, then `java -jar` (about 10 s; verify it near the end) |
 | java | Java 25 | `java main_java.java` (single-file launch) |
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |

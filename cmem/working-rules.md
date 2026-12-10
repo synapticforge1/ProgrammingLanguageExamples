@@ -6,9 +6,11 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 
 ## What a finished example folder holds
 
-- One file per language, named `main_<key>.<ext>`, for all 24 keys in `scripts/lib/paths.ts` (`LANG_FILES`):
+- One file per language, named `main_<key>.<ext>`, for the keys in `scripts/lib/paths.ts` (`LANG_FILES`):
   c, cpp, dart, go, kt, java, py, rs, zig, swift, cs, v, ts, js, wasm (`main_wasm.wat`), jl, nu, vala, and (D26) c3,
   odin, d, fsx (F# script), as (AssemblyScript, `main_as.ts`), grain (`main_grain.gr`).
+  Key tinygo (D27) has no file of its own: verify builds `main_go.go` with TinyGo. Write a `main_tinygo.go` only when
+  TinyGo cannot build or run `main_go.go`; it then follows the same rules as any language file.
 - `expected_output.txt`: the output every language must print (compared after trimming line ends; CRLF ignored).
 - `ATTRIBUTION.md` (the Rosetta Code task link and licence). Never edit it from a folder task.
 - Data files the example reads (saved pages, word lists), opened by relative path from the folder.

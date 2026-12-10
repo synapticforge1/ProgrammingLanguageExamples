@@ -1,10 +1,10 @@
 // Progress of the 18-language conversion, per category.
 // usage: bun scripts/status.ts [--folders]     --folders also lists every example folder that is not complete
 // An example folder is a directory holding ATTRIBUTION.md or any main_<lang> file; other directories are walked.
-// "complete" = all main_<lang> files of LANG_FILES present (it does not run them; scripts/verify.ts does that).
+// "complete" = a file for every language of LANG_FILES present (TinyGo may use main_go.go, D27) (it does not run them; scripts/verify.ts does that).
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { REPO, LANG_FILES } from "./lib/paths.ts";
+import { REPO, LANG_FILES, langFile } from "./lib/paths.ts";
 
 const SKIP = new Set([".git", "scripts", "cmem", "node_modules"]);
 const showFolders = process.argv.includes("--folders");
@@ -14,7 +14,7 @@ function examples(dir: string, out: Ex[]) {
   const ents = readdirSync(dir, { withFileTypes: true });
   const files = new Set(ents.filter(e => e.isFile()).map(e => e.name));
   if (files.has("ATTRIBUTION.md") || [...files].some(f => f.startsWith("main_"))) {
-    const missing = Object.entries(LANG_FILES).filter(([, f]) => !files.has(f)).map(([l]) => l);
+    const missing = Object.keys(LANG_FILES).filter(l => !langFile(files, l));
     out.push({ path: relative(REPO, dir).replace(/\\/g, "/"), have: Object.keys(LANG_FILES).length - missing.length, missing });
     return;
   }
