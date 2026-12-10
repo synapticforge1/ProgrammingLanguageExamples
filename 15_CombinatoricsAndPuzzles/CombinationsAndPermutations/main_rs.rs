@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Combinations and permutations - https://rosettacode.org/wiki/Combinations_and_permutations
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn gcd(mut a: u128, mut b: u128) -> u128 {
     while b != 0 {
         let t = b;
@@ -52,13 +54,13 @@ fn main() {
 
     let mut j = 1;
     while j < P {
-        println!("P({},{}) = {}", P, j, perm(P, j));
+        println!("P({:?},{:?}) = {}", P as f64, j as f64, perm(P, j));
         j += 1;
     }
 
     let mut k = 10;
     while k < C {
-        println!("C({},{}) = {}", C, k, comb(C, k));
+        println!("C({:?},{:?}) = {}", C as f64, k as f64, comb(C, k));
         k += 10;
     }
 }

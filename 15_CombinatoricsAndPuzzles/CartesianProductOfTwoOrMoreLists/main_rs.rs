@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Cartesian product of two or more lists - https://rosettacode.org/wiki/Cartesian_product_of_two_or_more_lists
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn cartesian_product(lists: Vec<Vec<i32>>) -> Vec<Vec<i32>> {
     let mut res: Vec<Vec<i32>> = Vec::new();
     let mut list_iter = lists.into_iter();
@@ -34,9 +36,9 @@ fn main() {
         vec![vec![1, 2, 3], vec![], vec![500, 100]],
     ];
     for case_ in cases {
-        let case_str: String = case_.iter().map(|arr| arr.iter().map(|&x| x.to_string()).collect::<Vec<_>>().join(",")).collect::<Vec<_>>().join(" x ");
+        let case_str: String = case_.iter().map(|arr| format!("{:?}", arr)).collect::<Vec<_>>().join(" x ");
         let product = cartesian_product(case_);
-        let json_like: String = format!("{:?}", product.iter().map(|p| format!("{:?}", p.iter().map(|&x| x).collect::<Vec<_>>())).collect::<Vec<_>>());
+        let json_like: String = format!("{:?}", product);
         println!("{}\n{}\n", case_str, json_like);
     }
 }

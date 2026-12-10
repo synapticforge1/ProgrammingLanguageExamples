@@ -1,3 +1,5 @@
+# Rosetta Code: Combinations and permutations - https://rosettacode.org/wiki/Combinations_and_permutations
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import math
 
 def perm(n: float, k: float) -> float:

@@ -1,3 +1,5 @@
+// Rosetta Code: Combinations and permutations - https://rosettacode.org/wiki/Combinations_and_permutations
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function perm(n: number, k: number): number {
     let result = 1;
     let i = 0;
@@ -18,11 +20,11 @@ function comb(n: number, k: number): number {
     let j = 1;
     let k = 10;
     while (j < P) {
-        console.log(`P(${P},${j}) = ${Math.floor(perm(P, j))}`);
+        console.log(`P(${P.toFixed(1)},${j.toFixed(1)}) = ${BigInt(Math.floor(perm(P, j)))}`);
         j += 1;
     }
     while (k < C) {
-        console.log(`C(${C},${k}) = ${Math.floor(comb(C, k))}`);
+        console.log(`C(${C.toFixed(1)},${k.toFixed(1)}) = ${BigInt(Math.floor(comb(C, k)))}`);
         k += 10;
     }
 })();

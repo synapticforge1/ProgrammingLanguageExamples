@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Combinations - https://rosettacode.org/wiki/Combinations
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 struct Combinations {
     m: usize,
     n: usize,

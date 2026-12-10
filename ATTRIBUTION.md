@@ -8,7 +8,7 @@ Task descriptions, and any code adapted or translated from Rosetta Code task pag
 Rosetta Code contributors. Each page's history tab lists them.
 
 Every example folder that is based on a Rosetta Code task has an `ATTRIBUTION.md` file linking to the
-task page it implements. 356 folders are attributed this way.
+task page it implements. 357 folders are attributed this way.
 
 ## Modifications
 
@@ -221,6 +221,7 @@ The SpeedTest/Microbenchmarks-master folder is third-party code. Its own LICENSE
 | `08_DataStructures/AssociativeArray_Iteration` | [Associative array/Iteration](https://rosettacode.org/wiki/Associative_array/Iteration) |
 | `08_DataStructures/CompoundDataType` | [Compound data type](https://rosettacode.org/wiki/Compound_data_type) |
 | `08_DataStructures/CreateATwo-DimensionalArrayAtRuntime` | [Create a two-dimensional array at runtime](https://rosettacode.org/wiki/Create_a_two-dimensional_array_at_runtime) |
+| `08_DataStructures/DijkstrasAlgorithm` | [Dijkstra's algorithm](https://rosettacode.org/wiki/Dijkstra's_algorithm) |
 | `08_DataStructures/K-d-Tree` | [K-d tree](https://rosettacode.org/wiki/K-d_tree) |
 | `08_DataStructures/LoopOverMultipleArraysSimultaneously` | [Loop over multiple arrays simultaneously](https://rosettacode.org/wiki/Loop_over_multiple_arrays_simultaneously) |
 | `08_DataStructures/MultidimensionalArray` | [Multi-dimensional array](https://rosettacode.org/wiki/Multi-dimensional_array) |
@@ -293,7 +294,7 @@ The SpeedTest/Microbenchmarks-master folder is third-party code. Its own LICENSE
 | `15_CombinatoricsAndPuzzles/CombinationsAndPermutations` | [Combinations and permutations](https://rosettacode.org/wiki/Combinations_and_permutations) |
 | `15_CombinatoricsAndPuzzles/Combinations` | [Combinations](https://rosettacode.org/wiki/Combinations) |
 | `15_CombinatoricsAndPuzzles/CutARectangle` | [Cut a rectangle](https://rosettacode.org/wiki/Cut_a_rectangle) |
-| `15_CombinatoricsAndPuzzles/DijkstrasMultiple-DwellingProblem` | [Dinesman's multiple-dwelling problem](https://rosettacode.org/wiki/Dinesman's_multiple-dwelling_problem) |
+| `15_CombinatoricsAndPuzzles/DinesmansMultiple-DwellingProblem` | [Dinesman's multiple-dwelling problem](https://rosettacode.org/wiki/Dinesman's_multiple-dwelling_problem) |
 | `15_CombinatoricsAndPuzzles/IntersectingNumberWheels` | [Intersecting number wheels](https://rosettacode.org/wiki/Intersecting_number_wheels) |
 | `15_CombinatoricsAndPuzzles/OrderedPartitions` | [Ordered partitions](https://rosettacode.org/wiki/Ordered_partitions) |
 | `15_CombinatoricsAndPuzzles/PowerSet` | [Power set](https://rosettacode.org/wiki/Power_set) |

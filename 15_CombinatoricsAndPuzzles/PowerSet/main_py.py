@@ -1,3 +1,5 @@
+# Rosetta Code: Power set - https://rosettacode.org/wiki/Power_set
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def powersetlist(s):
     r = [[]]
     for e in s:

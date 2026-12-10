@@ -1,3 +1,5 @@
+// Rosetta Code: Ordered partitions - https://rosettacode.org/wiki/Ordered_partitions
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // partitions.ts
 
 /**
@@ -62,10 +64,10 @@ function main() {
   const f = partitions;
   console.log(
     fTable("Tests of the partitions function:")(
-      (x) => `\n${f.name}(${JSON.stringify(x)})`
+      (x) => `\n${f.name}([${x.join(", ")}])`
     )(
       (ps: number[][][]) => '\n\n' + ps.map(
-        p => '    ' + JSON.stringify(p)
+        p => "    [" + p.map(b => "[" + b.join(", ") + "]").join(", ") + "]"
       ).join('\n')
     )(f)([
       [2, 0, 2],

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Power set - https://rosettacode.org/wiki/Power_set
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn powerset(s: &[i32]) -> Vec<Vec<i32>> {
     // Initialize the result with an empty vector: [[]]
     let mut r: Vec<Vec<i32>> = vec![vec![]];
@@ -27,5 +29,5 @@ fn main() {
     let s = vec![0, 1, 2, 3];
     let result = powerset(&s);
 
-    println!("\npowerset({:?}) =\n  {:?}", s, result);
+    println!("\npowersetlist({:?}) =\n  {:?}", s, result);
 }

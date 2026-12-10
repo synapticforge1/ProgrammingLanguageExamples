@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::collections::{HashSet, VecDeque};
 use std::time::Instant;
 
@@ -13,19 +15,20 @@ fn main() {
 
     println!("Generate a short Superpermutation of n characters A... as a string using various algorithms.");
 
-    let algorithms: Vec<(&str, fn(usize) -> String)> = vec![
-        ("sPerm0", s_perm_0),
-        ("sPerm1", s_perm_1),
-        ("sPerm2", s_perm_2),
-        ("sPerm3Max", s_perm_3_max),
-        ("sPerm3Min", s_perm_3_min),
+    let algorithms: Vec<(&str, &str, fn(usize) -> String)> = vec![
+        ("s_perm0", "Uses greedy algorithm of adding another char (or two, or three, ...)\nuntil an unseen perm is formed in the last n chars", s_perm_0),
+        ("s_perm1", "Uses algorithm of concatenating all perms in order if not already part\nof concatenation.", s_perm_1),
+        ("s_perm2", "Uses algorithm of concatenating all perms in order first-last-nextfirst-\nnextlast... if not already part of concatenation.", s_perm_2),
+        ("s_perm3_max", "Uses algorithm of concatenating all perms in order first,\nnext_with_MOST_chars_in_same_position_as_last_n_chars, ...", s_perm_3_max),
+        ("s_perm3_min", "Uses algorithm of concatenating all perms in order first,\nnext_with_LEAST_chars_in_same_position_as_last_n_chars, ...", s_perm_3_min),
     ];
 
     let mut weights: Vec<(&str, f64)> = Vec::new();
     let mut runtimes: Vec<(&str, f64)> = Vec::new();
 
-    for (name, func) in algorithms {
+    for (name, doc, func) in algorithms {
         println!("\n###\n### {}\n###", name);
+        println!("\n{}\n", doc);
         let mut total_weight = 1.0;
         let mut total_runtime = 0.0;
 
@@ -38,19 +41,16 @@ fn main() {
             let len_sp = sp.len();
             let wt = (len_sp as f64 / longest[n] as f64).powi(2);
             println!(
-                "  For N={}: SP length {} Max: {} Weight: {:.2}",
+                "  For N={}: SP length {:5} Max: {:5} Weight: {:5.2}",
                 n, len_sp, longest[n], wt
             );
             total_weight *= wt;
         }
 
         let overall_weight = 1.0 / total_weight.powf(1.0 / maxn as f64);
-        println!(
-            "{:>29} Overall Weight: {:.2} in {:.1} seconds.",
-            "",
-            overall_weight,
-            total_runtime / 1000.0
-        );
+        println!("{:>29} Overall Weight: {:5.2}", "", overall_weight);
+        // Timings differ on every run: they go to stderr (D18), not into the compared output.
+        eprintln!("  {}: {:.1} seconds", name, total_runtime / 1000.0);
 
         weights.push((name, overall_weight));
         runtimes.push((name, total_runtime));
@@ -62,10 +62,10 @@ fn main() {
         println!("{:>12} ({:.3})", name, weight);
     }
 
-    println!("\n###\n### Algorithms ordered by shortest runtime first\n###");
+    eprintln!("\n###\n### Algorithms ordered by shortest runtime first\n###");
     runtimes.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
     for (name, time) in runtimes {
-        println!("{:>12} ({:.3})", name, time / 1000.0);
+        eprintln!("{:>12} ({:.3})", name, time / 1000.0);
     }
 }
 

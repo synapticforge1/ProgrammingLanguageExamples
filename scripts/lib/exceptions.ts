@@ -9,4 +9,7 @@ export const EXCEPTIONS: Record<string, { timeout?: number; exempt?: Record<stri
     timeout: 300,
     exempt: { nu: "the interpreter cannot finish n = 300..600 in reasonable time (D20)" },
   },
+  // D22: Nu scores about 12.7 million permutations twice at N = 7 and takes about 6.5 min; the owner chose a longer
+  // timeout over an exemption, so Nu is still checked.
+  "15_CombinatoricsAndPuzzles/SuperpermutationMinimisation": { timeout: 480 },
 };

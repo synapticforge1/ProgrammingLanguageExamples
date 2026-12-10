@@ -1,3 +1,5 @@
+// Rosetta Code: Intersecting number wheels - https://rosettacode.org/wiki/Intersecting_number_wheels
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function nextfrom(w: Record<string, string[]>, name: string): string {
         while (true) {
             const nxt = w[name][0];
@@ -17,7 +19,7 @@ function nextfrom(w: Record<string, string[]>, name: string): string {
             A: 1 B C; B: 3 4; C: 5 B`.trim().split('\n');
     
         for (const group of groups) {
-            console.log(`Intersecting Number Wheel group:\n  ${group}`);
+            console.log(`Intersecting Number Wheel group:\n  ${group.trim()}`);
             const wheel: Record<string, string[]> = {};
             let first: string | null = null;
     

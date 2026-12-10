@@ -1,3 +1,5 @@
+# Rosetta Code: Intersecting number wheels - https://rosettacode.org/wiki/Intersecting_number_wheels
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def nextfrom(w, name):
     while True:
         nxt, w[name] = w[name][0], w[name][1:] + w[name][:1]
@@ -11,7 +13,7 @@ if __name__ == '__main__':
         A: 1 B 2; B: 3 4
         A: 1 D D; D: 6 7 8
         A: 1 B C; B: 3 4; C: 5 B'''.strip().split('\n'):
-        print(f"Intersecting Number Wheel group:\n  {group}")
+        print(f"Intersecting Number Wheel group:\n  {group.strip()}")
         wheel, first = {}, None
         for w in group.strip().split(';'):
             name, *values = w.strip().split()

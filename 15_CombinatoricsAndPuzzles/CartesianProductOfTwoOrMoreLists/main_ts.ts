@@ -1,3 +1,5 @@
+// Rosetta Code: Cartesian product of two or more lists - https://rosettacode.org/wiki/Cartesian_product_of_two_or_more_lists
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function cartesianProduct(lists: number[][]): number[][] {
     let res: number[][] = [];
     const listIter = lists[Symbol.iterator]();
@@ -21,6 +23,8 @@ function cartesianProduct(lists: number[][]): number[][] {
     return res;
 }
 
+const show = (x: unknown): string => JSON.stringify(x).replace(/,/g, ", ");
+
 (function main() {
     const cases: number[][][] = [
         [[1, 2], [3, 4]],
@@ -33,7 +37,7 @@ function cartesianProduct(lists: number[][]): number[][] {
     ];
     for (const case_ of cases) {
         console.log(
-            `${case_.map(arr => arr.toString()).join(" x ")}\n${JSON.stringify(cartesianProduct(case_))}\n`
+            `${case_.map(show).join(" x ")}\n${show(cartesianProduct(case_))}\n`
         );
     }
 })();

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Ordered partitions - https://rosettacode.org/wiki/Ordered_partitions
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn main() {
     let f = partitions;
     let inputs = vec![vec![2, 0, 2], vec![1, 1, 1]];

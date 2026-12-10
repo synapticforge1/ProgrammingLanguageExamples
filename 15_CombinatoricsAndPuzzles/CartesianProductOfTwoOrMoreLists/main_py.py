@@ -1,3 +1,5 @@
+# Rosetta Code: Cartesian product of two or more lists - https://rosettacode.org/wiki/Cartesian_product_of_two_or_more_lists
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def cartesian_product(lists):
     res = []
     list_iter = iter(lists)

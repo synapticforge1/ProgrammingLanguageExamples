@@ -7,11 +7,10 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W5 | 15_CombinatoricsAndPuzzles | 10 | Pure logic, fixed output |
 | W6 | 12_TextProcessingAndWordGames | 13 | Word lists are in the folders |
 | W7 | 21_HashingChecksumsAndValidation | 9 | MD5, SHA, CRC by hand where there is no library (WAT) |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
-| W9 | 08_DataStructures | 19 | Generic containers in C, WAT and Nu |
+| W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
 | W10 | 20_Cryptography | 12 | Longest code on average |
 | W11 | 32_OSSystemAndInterop | 9 | FFI, machine code, Windows event log: needs owner decisions on scope |
 | W12 | 02_StringsAndText | 24 | Unicode handling differs per language |

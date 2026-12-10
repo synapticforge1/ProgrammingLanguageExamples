@@ -40,3 +40,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - _SpeedTest/Looping and _SpeedTest/_Calc_N (D19, the owner's own benchmarks): Looping prints a two-line summary of
     the 1,000,000-number string; Calc_N prints `n = N, ans = A`. Calc_N has a 300 s timeout and Nu exempt (D20);
     its stale compiled `main_ts.js` was deleted on the owner's word.
+- `15_CombinatoricsAndPuzzles`: 10 folders, verified 2026-12-09 (W5, sub-agents, re-verified by the main session).
+  - DijkstrasMultiple-DwellingProblem held Dijkstra's algorithm, not Dinesman: split (D21) into
+    `DinesmansMultiple-DwellingProblem` (all 18 new, from RC Python) and `08_DataStructures/DijkstrasAlgorithm` (for W9).
+  - User files changed for output only: CartesianProduct rs/ts list printing; CombinationsAndPermutations rs/ts
+    print "12.0" and exact big values (ts BigInt); IntersectingNumberWheels py/ts trim the echoed group; OrderedPartitions
+    and WaterCollected ts array printing; PowerSet ts spacing and rs label `powersetlist(`; SuperpermutationMinimisation
+    py/rs/ts timings and the runtime ranking to stderr (D18), rs/ts names and padding as py.
+  - RC fixes: Java OrderedPartitions skipped the first permutation; C/Go sorted to the task order.
+  - SuperpermutationMinimisation: RC solutions use a different single algorithm, so all 15 new files transliterate
+    main_py's five-algorithm comparison. Nu takes about 6.5 min: 480 s timeout (D22).

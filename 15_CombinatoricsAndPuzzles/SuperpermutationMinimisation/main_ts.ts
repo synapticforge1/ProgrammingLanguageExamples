@@ -1,3 +1,5 @@
+// Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function sPerm0(n: number): string {
         const allChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".substring(0, n);
         const allPerms = generatePermutations(allChars);
@@ -145,6 +147,7 @@ function factorial(n: number): number {
     
 interface SuperpermutationAlgorithm {
         name: string;
+        doc: string;
         function: (n: number) => string;
 }
 
@@ -157,15 +160,16 @@ interface SuperpermutationAlgorithm {
     console.log("Generate a short Superpermutation of n characters A... as a string using various algorithms.");
     
     const algorithms: SuperpermutationAlgorithm[] = [
-        { name: "sPerm0", function: sPerm0 },
-        { name: "sPerm1", function: sPerm1 },
-        { name: "sPerm2", function: sPerm2 },
-        { name: "sPerm3Max", function: sPerm3Max },
-        { name: "sPerm3Min", function: sPerm3Min }
+        { name: "s_perm0", doc: "Uses greedy algorithm of adding another char (or two, or three, ...)\nuntil an unseen perm is formed in the last n chars", function: sPerm0 },
+        { name: "s_perm1", doc: "Uses algorithm of concatenating all perms in order if not already part\nof concatenation.", function: sPerm1 },
+        { name: "s_perm2", doc: "Uses algorithm of concatenating all perms in order first-last-nextfirst-\nnextlast... if not already part of concatenation.", function: sPerm2 },
+        { name: "s_perm3_max", doc: "Uses algorithm of concatenating all perms in order first,\nnext_with_MOST_chars_in_same_position_as_last_n_chars, ...", function: sPerm3Max },
+        { name: "s_perm3_min", doc: "Uses algorithm of concatenating all perms in order first,\nnext_with_LEAST_chars_in_same_position_as_last_n_chars, ...", function: sPerm3Min }
     ];
     
     for (const algo of algorithms) {
         console.log(`\n###\n### ${algo.name}\n###`);
+        console.log(`\n${algo.doc}\n`);
         weight[algo.name] = 1.0;
         runtime[algo.name] = 0;
     
@@ -177,13 +181,15 @@ interface SuperpermutationAlgorithm {
     
             const lenSp = sp.length;
             const wt = Math.pow(lenSp / longest[n], 2);
-            console.log(`  For N=${n}: SP length ${lenSp} Max: ${longest[n]} Weight: ${wt.toFixed(2)}`);
+            console.log(`  For N=${n}: SP length ${String(lenSp).padStart(5)} Max: ${String(longest[n]).padStart(5)} Weight: ${wt.toFixed(2).padStart(5)}`);
             weight[algo.name] *= wt;
         }
     
         weight[algo.name] = Math.pow(weight[algo.name], 1.0 / MAXN);
         weight[algo.name] = 1 / weight[algo.name];
-        console.log(`${" ".repeat(29)} Overall Weight: ${weight[algo.name].toFixed(2)} in ${(runtime[algo.name] / 1000).toFixed(1)} seconds.`);
+        console.log(`${" ".repeat(29)} Overall Weight: ${weight[algo.name].toFixed(2).padStart(5)}`);
+        // Timings differ on every run: they go to stderr (D18), not into the compared output.
+        console.error(`  ${algo.name}: ${(runtime[algo.name] / 1000).toFixed(1)} seconds`);
     }
     
     console.log("\n###\n### Algorithms ordered by shortest superpermutations first\n###");
@@ -191,8 +197,8 @@ interface SuperpermutationAlgorithm {
         .sort(([, a], [, b]) => b - a)
         .forEach(([key, value]) => console.log(`${key.padStart(12)} (${value.toFixed(3)})`));
     
-    console.log("\n###\n### Algorithms ordered by shortest runtime first\n###");
+    console.error("\n###\n### Algorithms ordered by shortest runtime first\n###");
     Object.entries(runtime)
         .sort(([, a], [, b]) => a - b)
-        .forEach(([key, value]) => console.log(`${key.padStart(12)} (${(value / 1000).toFixed(3)})`));
+        .forEach(([key, value]) => console.error(`${key.padStart(12)} (${(value / 1000).toFixed(3)})`));
 })()

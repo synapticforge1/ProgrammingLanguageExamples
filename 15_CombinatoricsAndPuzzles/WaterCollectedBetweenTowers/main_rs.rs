@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Water collected between towers - https://rosettacode.org/wiki/Water_collected_between_towers
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::cmp;
 
 fn water_collected(tower: &[i32]) -> i32 {

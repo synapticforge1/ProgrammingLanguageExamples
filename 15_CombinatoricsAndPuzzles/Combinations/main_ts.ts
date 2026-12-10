@@ -1,3 +1,5 @@
+// Rosetta Code: Combinations - https://rosettacode.org/wiki/Combinations
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Combinations {
     private combination: number[];
 

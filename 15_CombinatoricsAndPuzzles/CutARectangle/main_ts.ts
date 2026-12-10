@@ -1,3 +1,5 @@
+// Rosetta Code: Cut a rectangle - https://rosettacode.org/wiki/Cut_a_rectangle
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function cutIt(h: number, w: number): number {
     const dirs: [number, number][] = [[1, 0], [-1, 0], [0, -1], [0, 1]];
     if (h % 2) [h, w] = [w, h];

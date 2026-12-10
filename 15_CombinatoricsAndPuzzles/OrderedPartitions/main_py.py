@@ -1,3 +1,5 @@
+# Rosetta Code: Ordered partitions - https://rosettacode.org/wiki/Ordered_partitions
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 '''Ordered Partitions'''
 
 from typing import List, Tuple

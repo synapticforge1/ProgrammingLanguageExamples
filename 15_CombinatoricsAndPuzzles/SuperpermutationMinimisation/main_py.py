@@ -1,3 +1,5 @@
+# Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 "Generate a short Superpermutation of n characters A... as a string using various algorithms."
 
 from __future__ import print_function, division
@@ -6,6 +8,7 @@ from math import factorial
 import string
 import datetime
 import gc
+import sys
 
 MAXN = 7
 
@@ -123,13 +126,14 @@ if __name__=="__main__":
             weight[algo.__name__] *= wt
         weight[algo.__name__] **= 1 / n  # Geometric mean
         weight[algo.__name__] = 1 / weight[algo.__name__]
-        print('%*s Overall Weight: %5.2f in %.1f seconds.'
-            % (29, '', weight[algo.__name__], runtime[algo.__name__].total_seconds()))
+        print('%*s Overall Weight: %5.2f' % (29, '', weight[algo.__name__]))
+        # Timings differ on every run: they go to stderr (D18), not into the compared output.
+        print('  %s: %.1f seconds' % (algo.__name__, runtime[algo.__name__].total_seconds()), file=sys.stderr)
 
     print('\n###\n### Algorithms ordered by shortest superpermutations first\n###')
     print('\n'.join('%12s (%.3f)' % kv for kv in
                     sorted(weight.items(), key=lambda keyvalue: -keyvalue[1])))
         
-    print('\n###\n### Algorithms ordered by shortest runtime first\n###')
+    print('\n###\n### Algorithms ordered by shortest runtime first\n###', file=sys.stderr)
     print('\n'.join('%12s (%.3f)' % (k, v.total_seconds()) for k, v in
-                    sorted(runtime.items(), key=lambda keyvalue: keyvalue[1])))
+                    sorted(runtime.items(), key=lambda keyvalue: keyvalue[1])), file=sys.stderr)

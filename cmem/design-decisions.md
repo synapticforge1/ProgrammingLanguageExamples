@@ -61,3 +61,11 @@ The rules these produce are stated in working-rules.md; this file says why.
   (WASM, which has no threads, takes about 143 s) and exempts Nu, whose interpreter would take hours. verify reports
   an exempt language as `exempt`, which counts as passing. Any new exception needs the owner's approval. The folder's
   stale compiled `main_ts.js` was deleted on the owner's word.
+- **D21 (2026-12-09): the Dinesman/Dijkstra mix-up.** `15_.../DijkstrasMultiple-DwellingProblem` was linked to
+  Dinesman's multiple-dwelling problem, but the user's main_py/rs/ts (and the old c/py/rs copies) solved Dijkstra's
+  shortest path. The owner chose to split it: the folder became `DinesmansMultiple-DwellingProblem` (all 18 written
+  for Dinesman), and the Dijkstra files moved to a new `08_DataStructures/DijkstrasAlgorithm` (its own
+  ATTRIBUTION.md and a row in the root ATTRIBUTION.md, 357 folders), to be done with W9.
+- **D22 (2026-12-09): SuperpermutationMinimisation gets a 480 s timeout** (`scripts/lib/exceptions.ts`). Nu takes
+  about 6.5 min (two algorithms score about 12.7 million permutations each at N = 7). The owner chose a longer
+  timeout over an exemption, so Nu is still checked; the gate takes about 7 minutes longer.

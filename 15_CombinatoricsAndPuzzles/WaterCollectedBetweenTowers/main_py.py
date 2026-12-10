@@ -1,3 +1,5 @@
+# Rosetta Code: Water collected between towers - https://rosettacode.org/wiki/Water_collected_between_towers
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def water_collected(tower):
     N = len(tower)
     highest_left = [0] + [max(tower[:n]) for n in range(1,N)]

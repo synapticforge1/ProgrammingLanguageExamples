@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Cut a rectangle - https://rosettacode.org/wiki/Cut_a_rectangle
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn cut_it(mut h: usize, mut w: usize) -> u64 {
     let dirs: [[isize; 2]; 4] = [[1, 0], [-1, 0], [0, -1], [0, 1]];
     if h % 2 == 1 {
