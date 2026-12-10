@@ -81,3 +81,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
 - 2026-12-09, R1 05_CodeQualityAndVerification (2 folders, 25/25 each): C3 (Assertions), Odin (TestAFunction) and D
   (both) from RC; D's RC unittest needs -unittest, so its asserts also run from main; Odin's core:testing became plain
   asserts (verify runs odin build). The rest transliterated.
+- 2026-12-09, R1 07_SoftwareLicensing (1 folder, 25/25): D adapted from RC; the rest transliterated. AssemblyScript
+  and Grain read mlijobs.txt through WASI calls. C# failed after a dotnet-sdk-lts update until D28.

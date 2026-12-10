@@ -18,7 +18,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | rs | Rust nightly 1.101 | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly) |
-| cs | .NET 11 | `dotnet11 build main_cs.cs`, then `dotnet11 run --no-build main_cs.cs` (file-based app) |
+| cs | .NET 11 | `dotnet11 build main_cs.cs`, then `dotnet11 run --no-build main_cs.cs` (file-based app); verify points DOTNET_ROOT at .NET 11 and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.2 | `v -o` |
 | ts | Deno 2.9 | `deno run -A` |
 | js | Bun | `bun` |

@@ -23,7 +23,7 @@ Updated: 2026-12-09, after W7, the 24-language setup (D26) and TinyGo (D27), com
 - Platforms passed: not applicable
 
 ## Next
-1. R1: add C3, Odin, D, F# script, AssemblyScript and Grain to the 85 remaining finished folders (D26; 04, 05 done), then W8.
+1. R1: add C3, Odin, D, F# script, AssemblyScript and Grain to the 84 remaining finished folders (D26; 04, 05, 07 done), then W8.
 2. D17 placeholders: 86 main_rs and 63 main_ts are templates; handle them folder by folder as categories come up.
 
 ## Waiting on owner

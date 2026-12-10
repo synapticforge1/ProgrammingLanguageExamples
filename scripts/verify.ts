@@ -9,7 +9,7 @@
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, folderKey, langFile } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET11_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -103,7 +103,11 @@ async function run(step: Step) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
-    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") };
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") } as Record<string, string | undefined>;
+  if (cmd[0] === "dotnet11") { // use the .NET 11 SDK, not one another install points the user variables at (D28)
+    for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
+    if (DOTNET11_ROOT) env.DOTNET_ROOT = DOTNET11_ROOT;
+  }
   const p = Bun.spawn(cmd, { cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
   const timer = setTimeout(() => p.kill(), TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);

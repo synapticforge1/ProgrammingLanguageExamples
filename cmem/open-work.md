@@ -7,7 +7,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| R1 | the finished categories (07, 10, 12, 15, 21, 33, 40; 04, 05 done) | 85 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27) |
+| R1 | the finished categories (10, 12, 15, 21, 33, 40; 04, 05, 07 done) | 84 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27) |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
 | W10 | 20_Cryptography | 13 | Longest code on average |
@@ -21,4 +21,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 ## Open questions and checks
 
+- Later cleanup: `07_.../TextProcessing_MaxLicensesInUse` has `mlijobs.txt` and an identical `rsc/mlijobs.txt` (the
+  owner's py/rs/ts read the latter). The owner chose to keep both for now (2026-12-09).
 - Q3. W11 and W14: which languages and examples count as complete when a task cannot be done (GUI in WASM, FFI).

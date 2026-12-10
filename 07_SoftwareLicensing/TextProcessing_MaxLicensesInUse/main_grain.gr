@@ -1,0 +1,60 @@
+// Rosetta Code: Text processing/Max licenses in use - https://rosettacode.org/wiki/Text_processing/Max_licenses_in_use
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let lines = String.split("\n", readTextFile("mlijobs.txt"))
+
+let mut inUse = 0
+let mut maxInUse = -1
+let mut maxInUseAt = []
+
+List.forEach(line => {
+  if (String.length(line) > 0) {
+    if (String.contains("OUT", line)) {
+      inUse += 1
+    } else {
+      inUse -= 1
+    }
+    let time = Array.get(3, String.split(" ", line))
+    if (inUse > maxInUse) {
+      maxInUse = inUse
+      maxInUseAt = [time]
+    } else if (inUse == maxInUse) {
+      maxInUseAt = [time, ...maxInUseAt]
+    }
+  }
+}, Array.toList(lines))
+
+print("Maximum simultaneous license use is " ++ toString(maxInUse) ++ " at the following times:")
+List.forEach(t => print("  " ++ t), List.reverse(maxInUseAt))
