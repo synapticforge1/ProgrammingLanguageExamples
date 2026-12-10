@@ -1,9 +1,11 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Textonyms - https://rosettacode.org/wiki/Textonyms
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead};
 use std::path::Path;
 
 fn main() {
@@ -17,6 +19,7 @@ fn main() {
     }
 
     // 2. Read File
+    let local_path = "rsc/unixdict.txt";
     let path = Path::new("rsc").join("unixdict.txt");
     let file = File::open(&path).expect("Could not open file in rsc/unixdict.txt");
     let reader = io::BufReader::new(file);
@@ -54,45 +57,71 @@ fn main() {
         }
     }
 
-    println!("Read {} words. Rejections: {}", total_count, reject);
+    println!("Read {} words from '{}'", total_count, local_path);
 
-    // 3. Interactive Conversion
-    loop {
-        print!("\nType a number or word (Enter to quit): ");
-        io::stdout().flush().unwrap();
+    // Report (same wording as the Rosetta Code Python solution)
+    let more_than_1 = num2words.values().filter(|v| v.len() > 1).count();
+    let max_per_num = num2words.values().map(|v| v.len()).max().unwrap_or(0);
+    println!(
+        "\nThere are {} words in {} which can be represented by the Textonyms mapping.",
+        total_count - reject,
+        local_path
+    );
+    println!(
+        "They require {} digit combinations to represent them.",
+        num2words.len()
+    );
+    println!("{} digit combinations represent Textonyms.", more_than_1);
+    println!(
+        "\nThe numbers mapping to the most words map to {} words each:",
+        max_per_num
+    );
+    let mut most: Vec<(&String, &Vec<String>)> = num2words
+        .iter()
+        .filter(|(_, v)| v.len() == max_per_num)
+        .collect();
+    most.sort();
+    for (num, words) in most {
+        println!("  {} maps to: {}", num, words.join(", "));
+    }
 
-        let mut input = String::new();
-        io::stdin().read_line(&mut input).unwrap();
+    // 3. Interactive Conversion (fixed moves instead of stdin, so the output is deterministic)
+    let script = ["269", "paw", "home", "12", "9999999999", ""];
+    for input in script {
+        println!("\nType a number or a word to get the translation and textonyms: {}", input);
         let input = input.trim().to_lowercase();
 
         if input.is_empty() {
+            println!("Thank you");
             break;
         }
 
-        if input.chars().all(|c| c.is_digit(10)) {
+        if input.chars().all(|c| ('2'..='9').contains(&c)) {
             if let Some(matches) = num2words.get(&input) {
-                println!("  Matches: {}", matches.join(", "));
+                println!(
+                    "  Number {} has the following textonyms in the dictionary: {}",
+                    input,
+                    matches.join(", ")
+                );
             } else {
-                println!("  No textonyms found.");
+                println!("  Number {} has no textonyms in the dictionary.", input);
             }
-        } else {
+        } else if input.chars().all(|c| ch2num.contains_key(&c)) {
             let num: String = input
                 .chars()
                 .filter_map(|c| ch2num.get(&c).cloned())
                 .collect();
-            let status = if word_set.contains(&input) {
-                "is"
-            } else {
-                "is NOT"
-            };
+            let status = if word_set.contains(&input) { "" } else { "n't" };
             let textonyms = num2words
                 .get(&num)
                 .map(|v| v.join(", "))
                 .unwrap_or_default();
             println!(
-                "  Word '{}' {} in dictionary. Number: {}. Textonyms: {}",
+                "  Word {} is{} in the dictionary and is number {} with textonyms: {}",
                 input, status, num, textonyms
             );
+        } else {
+            println!("  I don't understand '{}'", input);
         }
     }
 }

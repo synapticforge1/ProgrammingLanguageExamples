@@ -1,9 +1,11 @@
+# Rosetta Code: Isograms and heterograms - https://rosettacode.org/wiki/Isograms_and_heterograms
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from collections import Counter
 import os
 
 # Reading lines from file
 cwd = os.path.dirname(os.path.abspath(__file__))
-with open(cwd + "\\rsc\\unixdict.txt", "r") as file:
+with open(cwd + "/rsc/unixdict.txt", "r") as file:
     words = [line.strip() for line in file]
 
 # Grouping words by their character count uniqueness

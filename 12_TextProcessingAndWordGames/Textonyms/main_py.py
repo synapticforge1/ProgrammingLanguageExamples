@@ -1,3 +1,5 @@
+# Rosetta Code: Textonyms - https://rosettacode.org/wiki/Textonyms
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # run from terminal
 import os
 from collections import defaultdict
@@ -6,7 +8,7 @@ from collections import defaultdict
 CH2NUM = {ch: str(num) for num, chars in enumerate('abc def ghi jkl mno pqrs tuv wxyz'.split(), 2) for ch in chars}
 
 # Path to the local file
-LOCAL_PATH = os.path.join('rsc', 'unixdict.txt')
+LOCAL_PATH = 'rsc/unixdict.txt'
 
 def getwords(filepath):
     """Reads words from a local file instead of a URL."""
@@ -28,10 +30,16 @@ def mapnum2words(words):
             reject += 1
     return dict(number2words), reject
 
+# Fixed moves replace the keyboard so the output is deterministic
+SCRIPT = iter(['269', 'paw', 'home', '12', '9999999999', ''])
+
 def interactiveconversions():
     # Note: Removed unnecessary globals for cleaner practice
     while True:
-        inp = input("\nType a number or a word to get the translation and textonyms: ").strip().lower()
+        prompt = "\nType a number or a word to get the translation and textonyms: "
+        inp = next(SCRIPT)
+        print(prompt + inp)
+        inp = inp.strip().lower()
         if inp:
             if all(ch in '23456789' for ch in inp):
                 if inp in num2words:

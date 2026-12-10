@@ -1,10 +1,9 @@
 ---
 [dependencies]
-rand = "0.8"
 regex = "1"
 ---
-use rand::seq::SliceRandom;
-use rand::Rng;
+// Rosetta Code: Word search - https://rosettacode.org/wiki/Word_search
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use regex::Regex;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -14,6 +13,24 @@ const N_COLS: usize = 10;
 const GRID_SIZE: usize = N_ROWS * N_COLS;
 const MIN_WORDS: usize = 25;
 const DIRS: [[i32; 2]; 8] = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
+
+// Shared generator (same in every language of this example): 32-bit LCG, fixed seed.
+struct Lcg(u32);
+
+impl Lcg {
+    // Next pseudo-random integer in 0..n-1.
+    fn rnd(&mut self, n: usize) -> usize {
+        self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
+        ((self.0 >> 8) as usize) % n
+    }
+
+    fn shuffle<T>(&mut self, a: &mut [T]) {
+        for i in (1..a.len()).rev() {
+            let j = self.rnd(i + 1);
+            a.swap(i, j);
+        }
+    }
+}
 
 struct Grid {
     cells: [[char; N_COLS]; N_ROWS],
@@ -44,7 +61,7 @@ fn read_words(filename: &str) -> Vec<String> {
         .collect()
 }
 
-fn place_message(grid: &mut Grid, msg: &str) -> usize {
+fn place_message(grid: &mut Grid, msg: &str, rng: &mut Lcg) -> usize {
     let clean_msg: Vec<char> = msg.to_uppercase()
         .chars()
         .filter(|c| c.is_ascii_alphabetic())
@@ -52,11 +69,10 @@ fn place_message(grid: &mut Grid, msg: &str) -> usize {
     
     if clean_msg.is_empty() || clean_msg.len() >= GRID_SIZE { return 0; }
 
-    let mut rng = rand::thread_rng();
     let gap_size = GRID_SIZE / clean_msg.len();
 
     for (i, &ch) in clean_msg.iter().enumerate() {
-        let pos = i * gap_size + rng.gen_range(0..gap_size);
+        let pos = i * gap_size + rng.rnd(gap_size + 1);
         grid.cells[pos / N_COLS][pos % N_COLS] = ch;
     }
     clean_msg.len()
@@ -74,7 +90,7 @@ fn try_location(grid: &mut Grid, word: &str, dir_idx: usize, pos: usize) -> usiz
         return 0;
     }
 
-    let word_chars: Vec<char> = word.to_uppercase().chars().collect();
+    let word_chars: Vec<char> = word.chars().collect();
     let (mut rr, mut cc) = (r as i32, c as i32);
 
     // Check cells
@@ -132,19 +148,19 @@ fn print_result(grid: &Grid) {
 }
 
 fn main() {
-    let mut words = read_words("rsc/unixdict.txt"); // Adjusted path
-    let mut rng = rand::thread_rng();
+    let mut words = read_words("rsc/unixdict.txt");
+    let mut rng = Lcg(12345);
 
     for attempt in 1..=100 {
-        words.shuffle(&mut rng);
+        rng.shuffle(&mut words);
         let mut grid = Grid::new();
-        let msg_len = place_message(&mut grid, "Rosetta Code");
+        let msg_len = place_message(&mut grid, "Rosetta Code", &mut rng);
         let target = GRID_SIZE - msg_len;
 
         let mut filled = 0;
         for word in &words {
-            let rand_dir = rng.gen_range(0..DIRS.len());
-            let rand_pos = rng.gen_range(0..GRID_SIZE);
+            let rand_dir = rng.rnd(DIRS.len());
+            let rand_pos = rng.rnd(GRID_SIZE);
 
             'outer: for d in 0..DIRS.len() {
                 let dir = (d + rand_dir) % DIRS.len();

@@ -1,5 +1,21 @@
-// @ts-ignore
-import { shuffle, randomIntegerBetween } from "jsr:@std/random";
+// Rosetta Code: Word search - https://rosettacode.org/wiki/Word_search
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+
+// Shared generator (same in every language of this example): 32-bit LCG, fixed seed.
+let state = 12345;
+
+// Next pseudo-random integer in 0..n-1.
+function rnd(n: number): number {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return (state >>> 8) % n;
+}
+
+function shuffle<T>(a: T[]): void {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = rnd(i + 1);
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+}
 
 const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
 const N_ROWS = 10;
@@ -21,11 +37,10 @@ async function readWords(filename: string): Promise<string[]> {
         
         const words = text.split(/\r?\n/)
             .map((line: string) => {
-                return line.trim().toLowerCase().replace(/[^a-z]/g, "");
+                return line.trim().toLowerCase();
             })
-            .filter((s: string) => s.length >= 3 && s.length <= maxLen);
-        
-        console.log(`Loaded ${words.length} valid words from ${filename}.`);
+            .filter((s: string) => s.length >= 3 && s.length <= maxLen && /^[a-z]+$/.test(s));
+
         return words;
     } catch (error: unknown) {
         // Type guard to satisfy the linter
@@ -44,8 +59,7 @@ function placeMessage(grid: Grid, msg: string): number {
 
     const gapSize = Math.floor(GRID_SIZE / cleanMsg.length);
     for (let i = 0; i < cleanMsg.length; i++) {
-        // Corrected: randomIntegerBetween is inclusive, mirroring Python's randint
-        const pos = i * gapSize + randomIntegerBetween(0, gapSize - 1);
+        const pos = i * gapSize + rnd(gapSize + 1);
         grid.cells[Math.floor(pos / N_COLS)][pos % N_COLS] = cleanMsg[i];
     }
     return cleanMsg.length;
@@ -67,16 +81,16 @@ function tryLocation(grid: Grid, word: string, direction: number, pos: number): 
     let rr = r, cc = c, overlaps = 0;
     for (let i = 0; i < length; i++) {
         const cell = grid.cells[rr][cc];
-        if (cell !== ' ' && cell !== word[i].toUpperCase()) return 0;
+        if (cell !== ' ' && cell !== word[i]) return 0;
         cc += dc; rr += dr;
     }
 
     rr = r; cc = c;
     for (let i = 0; i < length; i++) {
-        if (grid.cells[rr][cc] === word[i].toUpperCase()) {
+        if (grid.cells[rr][cc] === word[i]) {
             overlaps++;
         } else {
-            grid.cells[rr][cc] = word[i].toUpperCase();
+            grid.cells[rr][cc] = word[i];
         }
         if (i < length - 1) { cc += dc; rr += dr; }
     }
@@ -89,8 +103,8 @@ function tryLocation(grid: Grid, word: string, direction: number, pos: number): 
 }
 
 function tryPlaceWord(grid: Grid, word: string): number {
-    const randDir = randomIntegerBetween(0, DIRS.length - 1);
-    const randPos = randomIntegerBetween(0, GRID_SIZE - 1);
+    const randDir = rnd(DIRS.length);
+    const randPos = rnd(GRID_SIZE);
 
     for (let d = 0; d < DIRS.length; d++) {
         const direction = (d + randDir) % DIRS.length;
@@ -105,14 +119,13 @@ function tryPlaceWord(grid: Grid, word: string): number {
 
 function printResult(grid: Grid | null) {
     if (!grid || grid.numAttempts === 0) {
-        console.log("\nNo grid to display after 100 attempts.");
+        console.log("No grid to display");
         return;
     }
 
-    console.log(`\nSuccess!`);
     console.log(`Attempts: ${grid.numAttempts}`);
-    console.log(`Number of words: ${grid.solutions.length}\n`);
-    console.log("     0  1  2  3  4  5  6  7  8  9\n");
+    console.log(`Number of words: ${grid.solutions.length}`);
+    console.log("\n     0  1  2  3  4  5  6  7  8  9\n");
 
     grid.cells.forEach((row: string[], i: number) => {
         const formattedRow = row.map(c => ` ${c} `).join("");
@@ -134,7 +147,6 @@ async function main() {
     let finalGrid: Grid | null = null;
 
     for (let attempt = 1; attempt <= 100; attempt++) {
-        if (attempt % 10 === 0) console.log(`Searching... Attempt ${attempt}`);
         
         shuffle(words);
         const grid = new Grid();

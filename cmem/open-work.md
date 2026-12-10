@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W6 | 12_TextProcessingAndWordGames | 13 | Word lists are in the folders |
 | W7 | 21_HashingChecksumsAndValidation | 9 | MD5, SHA, CRC by hand where there is no library (WAT) |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |

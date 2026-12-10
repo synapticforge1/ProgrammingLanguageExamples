@@ -1,3 +1,5 @@
+# Rosetta Code: Text processing/2 - https://rosettacode.org/wiki/Text_processing/2
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import re, os
 
 def main():
@@ -22,7 +24,7 @@ def main():
             else:
                 invalid += 1
 
-    print(f"File = {file_path}")
+    print("File = rsc/readings.txt")
     print("\nDuplicated dates:")
     for k, v in date_map.items():
         if v > 1:

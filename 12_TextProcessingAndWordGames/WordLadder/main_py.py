@@ -1,3 +1,5 @@
+# Rosetta Code: Word ladder - https://rosettacode.org/wiki/Word_ladder
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import os
 
 def build_map(words):

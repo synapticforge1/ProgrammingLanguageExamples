@@ -1,15 +1,17 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Text processing/2 - https://rosettacode.org/wiki/Text_processing/2
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
 
 fn main() -> io::Result<()> {
     // Determine path relative to the current working directory
     let mut file_path = std::env::current_dir()?;
-    file_path.push("/rsc/readings.txt");
+    file_path.push("rsc/readings.txt");
 
     let file = File::open(&file_path)?;
     let reader = BufReader::new(file);
@@ -17,7 +19,7 @@ fn main() -> io::Result<()> {
     let mut count = 0;
     let mut invalid = 0;
     let mut all_good = 0;
-    let mut date_map: HashMap<String, i32> = HashMap::new();
+    let mut date_map: BTreeMap<String, i32> = BTreeMap::new();
 
     for line_result in reader.lines() {
         let line = line_result?;
@@ -52,7 +54,7 @@ fn main() -> io::Result<()> {
         }
     }
 
-    println!("File = {}", file_path.display());
+    println!("File = rsc/readings.txt");
     println!("\nDuplicated dates:");
     for (date, v) in &date_map {
         if *v > 1 {

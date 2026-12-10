@@ -1,5 +1,23 @@
+# Rosetta Code: Word search - https://rosettacode.org/wiki/Word_search
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import re
-from random import shuffle, randint
+
+# Shared generator (same in every language of this example): 32-bit LCG, fixed seed.
+_state = 12345
+
+
+def rnd(n):
+    """Next pseudo-random integer in 0..n-1."""
+    global _state
+    _state = (_state * 1664525 + 1013904223) & 0xFFFFFFFF
+    return (_state >> 8) % n
+
+
+def shuffle(a):
+    for i in range(len(a) - 1, 0, -1):
+        j = rnd(i + 1)
+        a[i], a[j] = a[j], a[i]
+
 
 dirs = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]]
 n_rows = 10
@@ -36,7 +54,7 @@ def place_message(grid, msg):
         gap_size = grid_size // message_len
 
         for i in range(0, message_len):
-            pos = i * gap_size + randint(0, gap_size)
+            pos = i * gap_size + rnd(gap_size + 1)
             grid.cells[pos // n_cols][pos % n_cols] = msg[i]
 
         return message_len
@@ -93,8 +111,8 @@ def try_location(grid, word, direction, pos):
 
 
 def try_place_word(grid, word):
-    rand_dir = randint(0, len(dirs))
-    rand_pos = randint(0, grid_size)
+    rand_dir = rnd(len(dirs))
+    rand_pos = rnd(grid_size)
 
     for direction in range(0, len(dirs)):
         direction = (direction + rand_dir) % len(dirs)
@@ -160,4 +178,4 @@ def print_result(grid):
 
 
 if __name__ == "__main__":
-    print_result(create_word_search(read_words("rsc\\unixdict.txt")))
+    print_result(create_word_search(read_words("rsc/unixdict.txt")))

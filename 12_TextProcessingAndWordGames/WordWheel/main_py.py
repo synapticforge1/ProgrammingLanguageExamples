@@ -1,3 +1,5 @@
+# Rosetta Code: Word wheel - https://rosettacode.org/wiki/Word_wheel
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import os
 from collections import Counter
 from pathlib import Path

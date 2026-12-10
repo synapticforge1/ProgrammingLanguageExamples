@@ -50,3 +50,18 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - RC fixes: Java OrderedPartitions skipped the first permutation; C/Go sorted to the task order.
   - SuperpermutationMinimisation: RC solutions use a different single algorithm, so all 15 new files transliterate
     main_py's five-algorithm comparison. Nu takes about 6.5 min: 480 s timeout (D22).
+- `12_TextProcessingAndWordGames`: 13 folders, verified 2026-12-09 (W6, sub-agents, re-verified by the main session).
+  - Data paths use forward slashes (`rsc/...`) so Swift and Vala in WSL read the same path; no program prints a
+    machine path (TextProcessing_2 printed one: now `rsc/readings.txt`).
+  - Anagrams_DerangedAnagrams had no main_ files: all 18 new; `unixdict.txt` copied in from Anagrams.
+  - Interactive tasks use a fixed script of moves: Textonyms (269, paw, home, 12, 9999999999, empty line), Wordiff
+    (players alice and bob, start word boat, a rejected last move). WordSearch uses a shared 32-bit LCG, seed 12345.
+  - User files with real changes: hash order made fixed (Anagrams rs, TextProcessing_2 rs, WordLadder rs, WordFrequency
+    rs), Python-style list printing (several rs/ts), WordFrequency n fixed at 10 (no prompt) and ts Unicode words,
+    Textonyms and Wordiff rs/ts printing (and Wordiff game rules) rewritten to match main_py and the RC task,
+    WordSearch py/rs/ts use the LCG (rs lost `rand`, ts its network import), WordleComparison py writes UTF-8.
+  - RC fixes: WordLadder JS searched a list it was shrinking; WordleComparison C/Java could turn green into yellow.
+  - WordSearch Nu takes about 75 s (limit 90 s). TextProcessing_1 Zig uses the standard File.Writer (a Windows-only
+    WriteFile workaround from a sub-agent was removed; large pipe output works).
+  - Deleted on the owner's word: unused data copies (Anagrams, IsogramsAndHeterograms and WordSearch `unixdict.txt`,
+    TextProcessing_1/2 `readings.txt`, Wordiff `rsc/unixdict.txt`) and TextProcessing_1 `V0.txt` (old C output).

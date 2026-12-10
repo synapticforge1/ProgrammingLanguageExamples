@@ -1,7 +1,10 @@
+# Rosetta Code: Wordle comparison - https://rosettacode.org/wiki/Wordle_comparison
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 '''Wordle comparison'''
 
 from functools import reduce
 from operator import add
+import sys
 
 
 # wordleScore :: String -> String -> [Int]
@@ -57,6 +60,7 @@ def amber(tally, cn):
 def main():
     '''Scores for a set of (Target, Guess) pairs.
     '''
+    sys.stdout.reconfigure(encoding="utf-8")
     print(' -> '.join(['Target', 'Guess', 'Scores']))
     print()
     print(

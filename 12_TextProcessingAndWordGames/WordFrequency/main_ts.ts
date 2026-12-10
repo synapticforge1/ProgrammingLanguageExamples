@@ -1,10 +1,12 @@
+// Rosetta Code: Word frequency - https://rosettacode.org/wiki/Word_frequency
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const lesMisFile = "rsc/les_mis_135-0.txt";
 
 async function countWords(fname: string): Promise<Map<string, number>> {
   // @ts-ignore
   const text = await Deno.readTextFile(fname);
-  // Match all alphanumeric word sequences
-  const words = text.toLowerCase().match(/\w+/g) || [];
+  // Match all word sequences: letters, digits and underscore (Unicode-aware, like Python's \w)
+  const words = text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [];
   
   const counts = new Map<string, number>();
   for (const word of words) {
@@ -16,7 +18,7 @@ async function countWords(fname: string): Promise<Map<string, number>> {
 async function mostCommonWordsInFile(fname: string, n: number) {
   const countsMap = await countWords(fname);
   
-  // Convert Map to Array and sort by count (descending)
+  // Convert Map to Array and sort by count (descending); the sort is stable, so ties keep first-seen order
   const sorted = Array.from(countsMap.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, n);
@@ -27,9 +29,5 @@ async function mostCommonWordsInFile(fname: string, n: number) {
   }
 }
 
-const input = prompt("How many?: ");
-const n = parseInt(input || "0");
-
-if (!isNaN(n)) {
-  mostCommonWordsInFile(lesMisFile, n);
-}
+const n = 10;
+mostCommonWordsInFile(lesMisFile, n);

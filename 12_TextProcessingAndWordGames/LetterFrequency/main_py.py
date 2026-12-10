@@ -1,3 +1,5 @@
+# Rosetta Code: Letter frequency - https://rosettacode.org/wiki/Letter_frequency
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import string,sys
 import os
 
@@ -21,7 +23,7 @@ def countletters(file_handle):
 
 if __name__ == "__main__":
     cwd = os.path.dirname(os.path.abspath(__file__))
-    sourcedata = open(cwd + "\\rsc\\unixdict.txt")
+    sourcedata = open(cwd + "/rsc/unixdict.txt")
     lettercounts = countletters(sourcedata)
     for i in range(len(lettercounts)):
         print ("%s=%d" % (chr(i + ord('a')), lettercounts[i]),)

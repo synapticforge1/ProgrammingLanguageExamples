@@ -1,3 +1,5 @@
+# Rosetta Code: Text processing/1 - https://rosettacode.org/wiki/Text_processing/1
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import re
 from pathlib import Path
 import os

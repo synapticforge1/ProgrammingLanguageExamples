@@ -1,10 +1,23 @@
+// Rosetta Code: Text processing/1 - https://rosettacode.org/wiki/Text_processing/1
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { join, fromFileUrl, dirname } from "jsr:@std/path";
 // @ts-ignore
 import { existsSync } from "jsr:@std/fs";
 
+// toFixed rounds an exact tie (such as 1.0625) up; Python, C and the expected output round it to even.
+function f3(value: number): string {
+  const n = value * 2000;
+  if (Number.isInteger(n) && n % 2 === 1 && n % 125 === 0 && n / 2000 === value) {
+    let m = (n - 1) / 2;
+    if (m % 2 === 1) m++;
+    return (m / 1000).toFixed(3);
+  }
+  return value.toFixed(3);
+}
+
 const __dirname = dirname(fromFileUrl(import.meta.url));
-const filePath = join(__dirname, "/rsc/readings.txt");
+const filePath = join(__dirname, "rsc/readings.txt");
 
 if (!existsSync(filePath)) {
   console.error(`Error: ${filePath} not found.`);
@@ -60,8 +73,8 @@ for (const line of lines) {
     console.log(
       `Line:  ${date}  Reject: ${reject.toString().padStart(2)}  ` +
       `Accept: ${accept.toString().padStart(2)}  ` +
-      `Line_tot: ${total.toFixed(3).padStart(7)}  ` +
-      `Line_avg: ${avg.toFixed(3).padStart(7)}`
+      `Line_tot: ${f3(total).padStart(7)}  ` +
+      `Line_avg: ${f3(avg).padStart(7)}`
     );
   } else {
     console.log(`Line:  ${date} does not have 49 fields and has been ignored`);
@@ -70,15 +83,15 @@ for (const line of lines) {
 
 if (run > maxRun) {
     // @ts-ignore
-  max_run = run;
-  finishLine = lines[lines.length - 1].split(rx)[0];
+  maxRun = run;
+  finishLine = lines.filter((l: string) => l.trim()).pop()!.trim().split(rx)[0];
 }
 
 const average = readingsCount > 0 ? grandTotal / readingsCount : 0;
 
 console.log(`\nFile     = readings.txt`);
-console.log(`Total    = ${grandTotal.toFixed(3)}`);
+console.log(`Total    = ${f3(grandTotal)}`);
 console.log(`Readings = ${readingsCount}`);
-console.log(`Average  = ${average.toFixed(3)}`);
+console.log(`Average  = ${f3(average)}`);
 console.log(`\nMaximum run of ${maxRun} consecutive false readings`);
 console.log(`ends at line starting with date: ${finishLine}`);

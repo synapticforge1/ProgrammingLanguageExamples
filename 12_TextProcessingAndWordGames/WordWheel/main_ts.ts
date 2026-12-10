@@ -1,3 +1,5 @@
+// Rosetta Code: Word wheel - https://rosettacode.org/wiki/Word_wheel
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { join } from "jsr:@std/path";
 // @ts-ignore

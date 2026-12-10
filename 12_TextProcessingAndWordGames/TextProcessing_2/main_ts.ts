@@ -1,3 +1,5 @@
+// Rosetta Code: Text processing/2 - https://rosettacode.org/wiki/Text_processing/2
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { join, fromFileUrl, dirname } from "jsr:@std/path";
 // @ts-ignore
@@ -52,7 +54,7 @@ async function main() {
     }
 
     // Output results
-    console.log(`File = ${filePath}`);
+    console.log("File = rsc/readings.txt");
     console.log("\nDuplicated dates:");
     for (const [date, v] of dateMap.entries()) {
       if (v > 1) {

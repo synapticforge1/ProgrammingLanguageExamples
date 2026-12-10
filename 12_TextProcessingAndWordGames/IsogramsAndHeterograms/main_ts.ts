@@ -1,3 +1,5 @@
+// Rosetta Code: Isograms and heterograms - https://rosettacode.org/wiki/Isograms_and_heterograms
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import * as fs from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,7 +40,7 @@ for (const word of words) {
 
 // 4. Sorting logic (Descending length, then alphabetical)
 for (const key in isograms) {
-    isograms[key].sort((a, b) => b.length - a.length || a.localeCompare(b));
+    isograms[key].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 const keys = Object.keys(isograms).map(Number).sort((a, b) => b - a);
@@ -46,8 +48,8 @@ const keys = Object.keys(isograms).map(Number).sort((a, b) => b - a);
 // 5. Printing results to match Python/Rust output
 for (const k of keys) {
     if (k > 1) {
-        // We use join(", ") to show all items without truncation
-        console.log(`(${isograms[k].length}) ${k}-isograms: ${isograms[k].join(", ")}`);
+        // Python-style list: ['a', 'b']
+        console.log(`(${isograms[k].length}) ${k}-isograms: [${isograms[k].map(w => `'${w}'`).join(", ")}]`);
     }
 }
 
@@ -55,4 +57,4 @@ const minChars = 10;
 const largeHeterograms = (isograms[1] || []).filter((word: string) => word.length > minChars);
 
 console.log(`\n(${largeHeterograms.length}) heterograms with more than ${minChars} chars:`);
-console.log(largeHeterograms.join(", "));
+console.log("[" + largeHeterograms.map(w => `'${w}'`).join(", ") + "]");

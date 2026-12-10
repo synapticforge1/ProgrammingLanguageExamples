@@ -1,12 +1,14 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Text processing/1 - https://rosettacode.org/wiki/Text_processing/1
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 fn main() {
-    let path = Path::new("/rsc/readings.txt");
+    let path = Path::new("rsc/readings.txt");
     let file = match File::open(path) {
         Ok(f) => f,
         Err(_) => {
@@ -79,7 +81,7 @@ fn main() {
 
     let average = if readings_count > 0 { grand_total / readings_count as f64 } else { 0.0 };
 
-    println!("\nFile     = \"readings.txt\"");
+    println!("\nFile     = readings.txt");
     println!("Total    = {:7.3}", grand_total);
     println!("Readings = {}", readings_count);
     println!("Average  = {:<7.3}", average);

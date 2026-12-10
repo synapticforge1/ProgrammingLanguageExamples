@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Letter frequency - https://rosettacode.org/wiki/Letter_frequency
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
@@ -29,7 +31,7 @@ fn count_letters<P: AsRef<Path>>(file_path: P) -> io::Result<[u32; 26]> {
 
 fn main() -> io::Result<()> {
     // Note: In Rust, you'd typically place 'unixdict.txt' in the project root
-    let source_data = "rsc\\unixdict.txt";
+    let source_data = "rsc/unixdict.txt";
     
     match count_letters(source_data) {
         Ok(counts) => {

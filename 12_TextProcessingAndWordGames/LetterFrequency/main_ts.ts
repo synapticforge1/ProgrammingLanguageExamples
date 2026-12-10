@@ -1,3 +1,5 @@
+// Rosetta Code: Letter frequency - https://rosettacode.org/wiki/Letter_frequency
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +26,7 @@ function countLetters(filePath: string): number[] {
 (function main() {
     const __filename = fileURLToPath(import.meta.url);
     const __dirname = path.dirname(__filename);
-    const sourceData = path.join(__dirname, 'rsc\\unixdict.txt');
+    const sourceData = path.join(__dirname, 'rsc/unixdict.txt');
     const letterCounts = countLetters(sourceData);
     
     let output = '';

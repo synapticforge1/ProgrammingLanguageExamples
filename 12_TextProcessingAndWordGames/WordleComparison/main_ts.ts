@@ -1,3 +1,5 @@
+// Rosetta Code: Wordle comparison - https://rosettacode.org/wiki/Wordle_comparison
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // wordle.ts
 
 type Dict<K extends string | number | symbol, V> = Record<K, V>;

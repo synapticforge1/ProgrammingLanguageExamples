@@ -1,0 +1,27 @@
+Read 25104 words from 'rsc/unixdict.txt'
+
+There are 24978 words in rsc/unixdict.txt which can be represented by the Textonyms mapping.
+They require 22903 digit combinations to represent them.
+1473 digit combinations represent Textonyms.
+
+The numbers mapping to the most words map to 9 words each:
+  269 maps to: amy, any, bmw, bow, box, boy, cow, cox, coy
+  729 maps to: paw, pax, pay, paz, raw, ray, saw, sax, say
+
+Type a number or a word to get the translation and textonyms: 269
+  Number 269 has the following textonyms in the dictionary: amy, any, bmw, bow, box, boy, cow, cox, coy
+
+Type a number or a word to get the translation and textonyms: paw
+  Word paw is in the dictionary and is number 729 with textonyms: paw, pax, pay, paz, raw, ray, saw, sax, say
+
+Type a number or a word to get the translation and textonyms: home
+  Word home is in the dictionary and is number 4663 with textonyms: gone, good, goof, home, hone, hood, hoof
+
+Type a number or a word to get the translation and textonyms: 12
+  I don't understand '12'
+
+Type a number or a word to get the translation and textonyms: 9999999999
+  Number 9999999999 has no textonyms in the dictionary.
+
+Type a number or a word to get the translation and textonyms:
+Thank you

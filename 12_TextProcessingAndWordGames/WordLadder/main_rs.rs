@@ -1,13 +1,17 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Word ladder - https://rosettacode.org/wiki/Word_ladder
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::collections::{HashMap, VecDeque};
 use std::fs;
 
 type WordMap = Vec<(String, Vec<usize>)>;
 
 fn build_map(words: Vec<String>) -> WordMap {
-    let mut buckets: HashMap<String, Vec<usize>> = HashMap::new();
+    // Buckets are kept in first-seen order (like Python's dict) so the output does not depend on hash order
+    let mut bucket_ids: HashMap<String, usize> = HashMap::new();
+    let mut buckets: Vec<Vec<usize>> = Vec::new();
     let mut adj_map: WordMap = words.into_iter().map(|w| (w, Vec::new())).collect();
 
     for i in 0..adj_map.len() {
@@ -17,12 +21,16 @@ fn build_map(words: Vec<String>) -> WordMap {
             // Handle multi-byte characters safely, though unixdict is usually ASCII
             if let Some((offset, _)) = pattern.char_indices().nth(j) {
                 pattern.replace_range(offset..offset+1, "_");
-                buckets.entry(pattern).or_insert(Vec::new()).push(i);
+                let id = *bucket_ids.entry(pattern).or_insert_with(|| {
+                    buckets.push(Vec::new());
+                    buckets.len() - 1
+                });
+                buckets[id].push(i);
             }
         }
     }
 
-    for neighbors in buckets.values() {
+    for neighbors in &buckets {
         for &i in neighbors {
             for &j in neighbors {
                 if i != j {

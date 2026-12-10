@@ -1,3 +1,5 @@
+// Rosetta Code: Anagrams - https://rosettacode.org/wiki/Anagrams
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { join, dirname, fromFileUrl } from "jsr:@std/path";
 
@@ -31,7 +33,7 @@ async function findAnagrams(): Promise<void> {
 
     for (const list of anagramMap.values()) {
       if (list.length === maxCount) {
-        console.log(list);
+        console.log("[" + list.map((w) => `'${w}'`).join(", ") + "]");
       }
     }
   } catch (error: unknown) {

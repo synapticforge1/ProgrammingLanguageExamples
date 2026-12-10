@@ -1,0 +1,19 @@
+--- WELCOME TO WORDIFF ---
+HOW TO PLAY: Enter a word that changes, adds, or removes exactly ONE letter.
+Example: CAT -> COAT -> BOAT -> BOT
+--------------------------
+Initializing dictionary...
+Space separated list of contestants (leave empty for single player): alice bob
+
+Starting word: boat
+Alice (boat): coat
+Bob (coat): cat
+Alice (cat): cart
+Bob (cart): dart
+Alice (dart): dirt
+Bob (dirt): dirty
+Alice (dirty): dusty
+More or less than exactly one character changed.
+
+GAME OVER Alice!
+You could have used: dicty, diety, dirgy, dirity, dirts, disty, ditty, dorty
