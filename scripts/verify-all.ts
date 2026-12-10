@@ -1,4 +1,4 @@
-// The gate: run scripts/verify.ts on every complete example folder (all 18 main_ files present), a few at a time.
+// The gate: run scripts/verify.ts on every complete example folder (a file for every language present), a few at a time.
 // usage: bun scripts/verify-all.ts [pathPrefix] [--jobs N]      (default: every category, 3 jobs)
 // Prints one summary line per folder and a total; exits 1 if any folder has a language that is not "pass".
 // Each folder's build dir is removed afterwards (scripts/clean.ts), keeping its result in cmem/local/results/.

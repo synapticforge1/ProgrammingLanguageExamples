@@ -75,3 +75,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - User files: ParallelBruteForce py/rs/ts print in the task's hash order; MD5, ISIN, UPC, SHA-256, Verhoeff mostly
     headers or print format only.
   - RC fixes: ISIN V reported valid ISINs invalid, Dart read past short input; UPC C dropped the last digit.
+- 2026-12-09, R1 04_ReportComponents (5 folders, 25/25 each): D from RC in 4 folders, F# from RC in 2; C3, Odin,
+  AssemblyScript and Grain transliterated (RC has none). AssemblyScript and Grain write plot.svg through WASI calls
+  (`bindings/wasi_snapshot_preview1`; Grain `wasi/file`). `rcfetch.ts` now finds the six new languages' sections.

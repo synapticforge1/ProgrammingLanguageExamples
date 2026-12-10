@@ -12,7 +12,8 @@ const prefix = process.argv[2];
 if (!prefix) { console.error("usage: bun scripts/rcfetch.ts <pathPrefix>"); process.exit(2); }
 const HEAD: Record<string, string[]> = { c: ["C"], cpp: ["C++"], dart: ["Dart"], go: ["Go"], kt: ["Kotlin"], java: ["Java"],
   py: ["Python"], rs: ["Rust"], zig: ["Zig"], swift: ["Swift"], cs: ["C sharp", "C#", "C_sharp"], v: ["V (Vlang)", "V"],
-  ts: ["TypeScript"], js: ["JavaScript"], wasm: ["WebAssembly"], jl: ["Julia"], nu: ["Nu"], vala: ["Vala"] };
+  ts: ["TypeScript"], js: ["JavaScript"], wasm: ["WebAssembly"], jl: ["Julia"], nu: ["Nu"], vala: ["Vala"],
+  c3: ["C3"], odin: ["Odin"], d: ["D"], fsx: ["F Sharp", "F#"], as: ["AssemblyScript"], grain: ["Grain"] };
 const rows = [...readFileSync(join(REPO, "ATTRIBUTION.md"), "utf8").matchAll(/^\| `([^`]+)` \| (.+) \|$/gm)]
   .filter(m => m[1].startsWith(prefix)).map(m => ({ path: m[1], tasks: [...m[2].matchAll(/\[([^\]]+)\]\(/g)].map(x => x[1]) }));
 if (!rows.length) { console.error(`no folder in ATTRIBUTION.md starts with ${prefix}`); process.exit(1); }
@@ -28,7 +29,8 @@ for (const r of rows) {
     writeFileSync(join(dir, "_task_" + t.replace(/[^\w]+/g, "_") + ".wiki"), wt.split(/\n=={{header\|/)[0]);
     const parts = wt.split(/\n(?==={{header\|)/);
     for (const [lang, heads] of Object.entries(HEAD)) {
-      const sec = parts.find(p => heads.some(h => p.startsWith(`=={{header|${h}}}==`)));
+      // A heading may carry a display name: =={{header|F Sharp|F#}}==
+      const sec = parts.find(p => heads.some(h => p.startsWith(`=={{header|${h}}}`) || p.startsWith(`=={{header|${h}|`)));
       if (!sec) continue;
       const blocks = [...sec.matchAll(/<(syntaxhighlight|lang)[^>]*>([\s\S]*?)<\/\1>/g)].map(m => m[2].trim());
       const outs = [...sec.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1].trim());

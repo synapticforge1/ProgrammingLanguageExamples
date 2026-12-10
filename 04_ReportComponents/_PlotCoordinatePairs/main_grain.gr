@@ -1,0 +1,60 @@
+// Rosetta Code: Plot coordinate pairs - https://rosettacode.org/wiki/Plot_coordinate_pairs
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "list" include List
+from "number" include Number
+
+// Integer division, rounding toward zero (all values here are non-negative)
+let idiv = (a, b) => Number.trunc(a / b)
+
+// Write text to a file in the preopened directory (fd 3), creating or truncating it.
+let writeTextFile = (path, text) => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      let r = File.fdWrite(fd, String.encode(text, String.UTF8))
+      ignore(File.fdClose(fd))
+      match (r) {
+        Ok(_) => true,
+        Err(_) => false,
+      }
+    },
+    Err(_) => false,
+  }
+}
+
+let x = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+// y in tenths: 2.7, 2.8, 31.4, 38.1, 58.0, 76.2, 100.5, 130.0, 149.3, 180.0
+let y10 = [27, 28, 314, 381, 580, 762, 1005, 1300, 1493, 1800]
+
+let px = List.map(a => 40 + 36 * a, x)
+let py = List.map(b => 260 - idiv(b * 12 + 50, 100), y10)
+
+let line = (s) => s ++ "\n"
+
+let header = line("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\" viewBox=\"0 0 400 300\">")
+  ++ line("<rect width=\"400\" height=\"300\" fill=\"white\"/>")
+  ++ line("<line x1=\"40\" y1=\"260\" x2=\"380\" y2=\"260\" stroke=\"black\"/>")
+  ++ line("<line x1=\"40\" y1=\"260\" x2=\"40\" y2=\"20\" stroke=\"black\"/>")
+
+let xlabels = List.reduce((acc, a) =>
+  acc ++ line("<text x=\"" ++ toString(40 + 36 * a) ++ "\" y=\"276\" font-size=\"11\" text-anchor=\"middle\">" ++ toString(a) ++ "</text>"), "", x)
+
+let ylabels = List.reduce((acc, v) =>
+  acc ++ line("<text x=\"34\" y=\"" ++ toString(260 - idiv(v * 12, 10) + 4) ++ "\" font-size=\"11\" text-anchor=\"end\">" ++ toString(v) ++ "</text>"), "", [0, 50, 100, 150, 200])
+
+let pairs = List.map(((a, b)) => toString(a) ++ "," ++ toString(b), List.zip(px, py))
+let polyline = line("<polyline fill=\"none\" stroke=\"blue\" points=\"" ++ List.reduce((acc, p) => if (acc == "") p else acc ++ " " ++ p, "", pairs) ++ "\"/>")
+
+let circles = List.reduce((acc, (a, b)) =>
+  acc ++ line("<circle cx=\"" ++ toString(a) ++ "\" cy=\"" ++ toString(b) ++ "\" r=\"3\" fill=\"red\"/>"), "", List.zip(px, py))
+
+let svg = header ++ xlabels ++ ylabels ++ polyline ++ circles ++ line("</svg>")
+
+if (writeTextFile("plot.svg", svg)) {
+  print("Wrote plot.svg with " ++ toString(List.length(x)) ++ " points")
+} else {
+  print("could not write plot.svg")
+}
