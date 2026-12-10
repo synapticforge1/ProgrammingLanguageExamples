@@ -35,6 +35,10 @@ Machine facts (install locations, environment names) are in `local/environment.m
 
 ## Language notes
 
+- Git: the repository sits on the exFAT drive, where git's default geometric repack fails after commits
+  ("renaming pack ... File exists", "could not write multi-pack-index"). Use the workspace fix (its machine-setup.md):
+  `git gc --prune=now`, then `git config --local maintenance.strategy gc` in every clone (set here 2026-12-10).
+
 - AssemblyScript: asc runs only through bun (its .exe shim and deno fail). It and the WASI shim are installed with bun
   outside the repository (`AS_DIR` in `scripts/lib/paths.ts`, `PLE_AS_DIR` overrides).
 
