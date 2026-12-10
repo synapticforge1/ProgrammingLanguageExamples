@@ -1,0 +1,35 @@
+// Rosetta Code: Test a function - https://rosettacode.org/wiki/Test_a_function
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "array" include Array
+
+let isPalindrome = (s: String) => {
+  let chars = String.explode(s)
+  let n = Array.length(chars)
+  let mut ok = true
+  for (let mut i = 0; i < n / 2; i += 1) {
+    if (chars[i] != chars[n - 1 - i]) ok = false
+  }
+  ok
+}
+
+assert isPalindrome("")
+assert isPalindrome("a")
+assert isPalindrome("aa")
+assert !isPalindrome("baa")
+assert isPalindrome("baab")
+assert isPalindrome("ba_ab")
+assert !isPalindrome("ba_ ab")
+assert isPalindrome("ba _ ab")
+assert !isPalindrome("abab")
+
+let x = String.repeat(1 << 15, "ab")
+assert String.length(x) == 65536
+let reversed = String.implode(Array.reverse(String.explode(x)))
+let longPalindrome = x ++ reversed
+assert isPalindrome(longPalindrome)
+assert String.length(longPalindrome) == 131072
+
+print("All tests passed!")

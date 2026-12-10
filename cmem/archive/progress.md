@@ -78,3 +78,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
 - 2026-12-09, R1 04_ReportComponents (5 folders, 25/25 each): D from RC in 4 folders, F# from RC in 2; C3, Odin,
   AssemblyScript and Grain transliterated (RC has none). AssemblyScript and Grain write plot.svg through WASI calls
   (`bindings/wasi_snapshot_preview1`; Grain `wasi/file`). `rcfetch.ts` now finds the six new languages' sections.
+- 2026-12-09, R1 05_CodeQualityAndVerification (2 folders, 25/25 each): C3 (Assertions), Odin (TestAFunction) and D
+  (both) from RC; D's RC unittest needs -unittest, so its asserts also run from main; Odin's core:testing became plain
+  asserts (verify runs odin build). The rest transliterated.
