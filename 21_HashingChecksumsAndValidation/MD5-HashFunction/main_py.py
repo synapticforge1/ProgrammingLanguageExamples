@@ -1,3 +1,5 @@
+# Rosetta Code: MD5 - https://rosettacode.org/wiki/MD5
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import hashlib
 
 def generate_md5(text):

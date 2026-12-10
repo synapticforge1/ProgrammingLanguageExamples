@@ -4,9 +4,11 @@ clap = { version = "4.5", features = ["derive"] }
 sha2 = "0.10"
 hex = "0.4"
 ---
+// Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use clap::Parser;
 use sha2::{Digest, Sha256};
-use std::io::{self, Read, Cursor};
+use std::io::{self, Read};
 use std::fs::File;
 use std::path::Path;
 
@@ -16,7 +18,7 @@ struct Cli {
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     args: Vec<String>,
 
-    #[arg(long, default_value_t = 1048576)]
+    #[arg(long, default_value_t = 1024)]
     block_size: usize,
 }
 
@@ -31,11 +33,11 @@ fn main() -> io::Result<()> {
             Box::new(File::open(path)?)
         } else {
             // If the file doesn't exist or it's just the script path, use default
-            Box::new(Cursor::new("God is good ... all the time"))
+            Box::new(File::open("title.png")?)
         }
     } else {
-        // No arguments provided
-        Box::new(Cursor::new("God is good ... all the time"))
+        // No arguments provided: the task's title.png
+        Box::new(File::open("title.png")?)
     };
 
     let mut stack: Vec<(u32, Vec<u8>)> = Vec::new();

@@ -12,4 +12,6 @@ export const EXCEPTIONS: Record<string, { timeout?: number; exempt?: Record<stri
   // D22: Nu scores about 12.7 million permutations twice at N = 7 and takes about 6.5 min; the owner chose a longer
   // timeout over an exemption, so Nu is still checked.
   "15_CombinatoricsAndPuzzles/SuperpermutationMinimisation": { timeout: 480 },
+  // D25: V (built without -prod) takes about 93 s for about 8.3 million double SHA-256s; the owner chose a longer timeout.
+  "21_HashingChecksumsAndValidation/miniMiner": { timeout: 240 },
 };

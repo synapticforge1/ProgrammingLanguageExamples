@@ -1,3 +1,5 @@
+// Rosetta Code: Validate International Securities Identification Number - https://rosettacode.org/wiki/Validate_International_Securities_Identification_Number
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 /**
  * Validates an ISIN string using the Luhn algorithm.
  */
@@ -43,5 +45,5 @@ const testIsins = [
   "US0378331005", "US0373831005", "U50378331005", 
   "US03378331005", "AU0000XVGZA3", "AU0000VXGZA3", "FR0000988040"
 ];
-console.log(testIsins.map(checkIsin)); 
+console.log("[" + testIsins.map((s) => (checkIsin(s) ? "True" : "False")).join(", ") + "]");
 // Output: [true, false, false, false, true, true, true]

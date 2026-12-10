@@ -1,3 +1,5 @@
+// Rosetta Code: UPC - https://rosettacode.org/wiki/UPC
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const LEFT_DIGITS: Record<string, number> = {
   "   ## #": 0, "  ##  #": 1, "  #  ##": 2, " #### #": 3, " #   ##": 4,
   " ##   #": 5, " # ####": 6, " ### ##": 7, " ## ###": 8, "   # ##": 9,

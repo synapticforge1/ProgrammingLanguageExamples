@@ -3,21 +3,17 @@
 #     "argh>=0.31.3",
 # ]
 # ///
+# Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 import argh
 import hashlib  
 import sys
-import io
 
-@argh.arg('filename', nargs='?', default=None)
-def main(filename, block_size=1024*1024):
-    # If a filename is provided, open it. 
-    # Otherwise, use the default string immediately.
-    if filename:
-        fin = open(filename, 'rb')
-    else: 
-        default_text = "God is good ... all the time"
-        fin = io.BytesIO(default_text.encode('utf-8'))
+@argh.arg('filename', nargs='?', default='title.png')
+def main(filename, block_size=1024):
+    # Hash the given file; with no argument, the task's title.png in 1024-byte blocks.
+    fin = open(filename, 'rb')
     
     stack = []
     
@@ -37,9 +33,7 @@ def main(filename, block_size=1024*1024):
 
             block = fin.read(block_size)
     finally:
-        # Only close if it was an actual file
-        if filename:
-            fin.close()
+        fin.close()
     
     # Finalize the Merkle Tree
     while len(stack) > 1:

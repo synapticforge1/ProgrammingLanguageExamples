@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Validate International Securities Identification Number - https://rosettacode.org/wiki/Validate_International_Securities_Identification_Number
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn check_isin(isin: &str) -> bool {
     if isin.len() != 12 {
         return false;
@@ -57,6 +59,7 @@ fn main() {
     ];
 
     let results: Vec<bool> = test_cases.into_iter().map(check_isin).collect();
-    println!("{:?}", results);
+    let shown: Vec<&str> = results.iter().map(|&b| if b { "True" } else { "False" }).collect();
+    println!("[{}]", shown.join(", "));
     // Output: [true, false, false, false, true, true, true]
 }

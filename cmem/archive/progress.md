@@ -65,3 +65,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     WriteFile workaround from a sub-agent was removed; large pipe output works).
   - Deleted on the owner's word: unused data copies (Anagrams, IsogramsAndHeterograms and WordSearch `unixdict.txt`,
     TextProcessing_1/2 `readings.txt`, Wordiff `rsc/unixdict.txt`) and TextProcessing_1 `V0.txt` (old C output).
+- `21_HashingChecksumsAndValidation`: 9 folders, verified 2026-12-09 (W7, sub-agents, re-verified by the main session).
+  - SHA-1's user files were an XOR "vault": moved to `20_Cryptography/SHA1Vault` (D24); SHA-1 written fresh, data
+    from RC Python ("Ars longa, vita brevis").
+  - SHA-256-MerkleTree reads the task's `title.png` (D23); user files default to it with 1024-byte blocks.
+  - miniMiner (owner's demo, D23): nonce 3803385; rs/ts data aligned to main_py (6 zeros, 13,000,000); ts prints
+    deterministically after all workers reply; `worker.ts` kept; 240 s timeout for V (D25).
+  - Hashes by hand where no standard library has them (C, C++, Dart, Swift, WASM; some single-block only).
+  - User files: ParallelBruteForce py/rs/ts print in the task's hash order; MD5, ISIN, UPC, SHA-256, Verhoeff mostly
+    headers or print format only.
+  - RC fixes: ISIN V reported valid ISINs invalid, Dart read past short input; UPC C dropped the last digit.

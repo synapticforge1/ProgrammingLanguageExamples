@@ -1,3 +1,5 @@
+# Original example from this collection (not a Rosetta Code task): miniMiner
+# Existing Python version from this collection (written before the 18-language conversion).
 import hashlib
 
 # 1 zero -> average guesses req'd = 16

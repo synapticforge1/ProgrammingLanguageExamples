@@ -1,9 +1,11 @@
+// Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import { parseArgs } from "jsr:@std/cli@1.0.22/parse-args";
 import { iterateReader } from "jsr:@std/io@0.225.2/iterate-reader";
 
 const args = parseArgs(Deno.args, {
   string: ["block-size"],
-  default: { "block-size": 1024 * 1024 },
+  default: { "block-size": 1024 },
 });
 
 const filename = args._[0] as string | undefined;
@@ -17,12 +19,9 @@ async function main() {
     const file = await Deno.open(filename, { read: true });
     source = iterateReader(file, { bufSize: blockSize });
   } else {
-    // Use the default string immediately to avoid hanging on stdin
-    const defaultText = "God is good ... all the time";
-    const data = new TextEncoder().encode(defaultText);
-    source = (async function* () {
-      yield data;
-    })();
+    // No argument: the task's title.png
+    const file = await Deno.open("title.png", { read: true });
+    source = iterateReader(file, { bufSize: blockSize });
   }
 
   const stack: [number, Uint8Array][] = [];

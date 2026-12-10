@@ -2,6 +2,8 @@
 [dependencies]
 sha2 = "0.10"
 ---
+// Rosetta Code: SHA-256 - https://rosettacode.org/wiki/SHA-256
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use sha2::{Digest, Sha256};
 
 fn main() {

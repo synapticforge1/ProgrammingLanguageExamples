@@ -2,6 +2,8 @@
 [dependencies]
 sha2 = "0.10"
 ---
+// Original example from this collection (not a Rosetta Code task): miniMiner
+// Existing Rust version from this collection (written before the 18-language conversion).
 use sha2::{Sha256, Digest};
 // 1 zero -> average guesses req'd = 16
 // 2 zero -> average guesses req'd = 295
@@ -37,8 +39,8 @@ fn mine(text: &str, difficulty: &str, start_nonce: u64, step_by: u64, limit: u64
 
 fn main() {
     let text = "Rosetta code";
-    let difficulty = "00000000";
-    let range_limit = 4100000000; // Check the first 100k numbers
+    let difficulty = "000000";
+    let range_limit = 13000000;
 
     // PASS 1: EVEN
     println!("Starting PASS 1: Even numbers only...");

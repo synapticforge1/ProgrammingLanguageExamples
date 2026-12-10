@@ -2,6 +2,8 @@
 [dependencies]
 md-5 = "0.10"
 ---
+// Rosetta Code: MD5 - https://rosettacode.org/wiki/MD5
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use md5::{Digest, Md5};
 
 fn generate_md5(text: &str) -> String {

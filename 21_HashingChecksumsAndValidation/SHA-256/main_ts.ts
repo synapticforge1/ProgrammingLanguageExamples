@@ -1,3 +1,5 @@
+// Rosetta Code: SHA-256 - https://rosettacode.org/wiki/SHA-256
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const text = "Rosetta code";
 const data = new TextEncoder().encode(text);
 

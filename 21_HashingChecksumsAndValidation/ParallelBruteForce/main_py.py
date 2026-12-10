@@ -1,3 +1,5 @@
+# Rosetta Code: Parallel brute force - https://rosettacode.org/wiki/Parallel_brute_force
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import multiprocessing
 from hashlib import sha256
 
@@ -7,6 +9,7 @@ h3 = bytes().fromhex("74e1bb62f8dabb8125a58852b63bdf6eaef667cb56ac7f7cdba6d7305c
 
 def brute(firstletterascii: int):
     global h1, h2, h3
+    found = []
     letters = bytearray(5)
     letters[0] = firstletterascii
     for letters[1] in range(97, 97 + 26):
@@ -16,12 +19,17 @@ def brute(firstletterascii: int):
                     digest = sha256(letters).digest()
                     if digest == h1 or digest == h2 or digest == h3:
                         password = "".join(chr(x) for x in letters)
-                        print(password + " => " + digest.hex())
-    return 0
+                        found.append((password, digest.hex()))
+    return found
 
 def main():
     with multiprocessing.Pool() as p:
-        p.map(brute, range(97, 97 + 26))
+        results = p.map(brute, range(97, 97 + 26))
+    # Print in the task's hash order, not in the order the workers finish.
+    matches = {digest: password for found in results for password, digest in found}
+    for h in (h1, h2, h3):
+        if h.hex() in matches:
+            print(matches[h.hex()] + " => " + h.hex())
 
 if __name__ == "__main__":
     main()

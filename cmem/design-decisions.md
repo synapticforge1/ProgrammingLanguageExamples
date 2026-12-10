@@ -69,3 +69,16 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D22 (2026-12-09): SuperpermutationMinimisation gets a 480 s timeout** (`scripts/lib/exceptions.ts`). Nu takes
   about 6.5 min (two algorithms score about 12.7 million permutations each at N = 7). The owner chose a longer
   timeout over an exemption, so Nu is still checked; the gate takes about 7 minutes longer.
+- **D23 (2026-12-09): W7 data and the miniMiner demo.** SHA-256-MerkleTree: the user's files hashed a built-in
+  sentence in 1 MB blocks (a single SHA-256). The owner chose to add the task's `title.png` (22 KB; rosettacode.org
+  no longer serves it, so it came from the Internet Archive's 2019 copy, whose Merkle root in 1024-byte blocks is the
+  task's a4f902cf...5c2c); with no argument the programs read it. `miniMiner` (the owner's proof-of-work demo, not
+  an RC task) is converted like D19, header line 1 `Original example from this collection (not a Rosetta Code task): miniMiner`.
+- **D24 (2026-12-09): the SHA-1 vault.** `21_.../SHA-1`'s user files were a "vault" (SHA-1 of a key as an XOR
+  mask over a message), not the SHA-1 task. The owner chose to split it like D21: the files moved to
+  `20_Cryptography/SHA1Vault`, an original example (no ATTRIBUTION.md; listed in the root ATTRIBUTION.md's
+  "not derived" table), done with W10; SHA-1 gets all 18 languages from the RC task.
+- **D25 (2026-12-09): miniMiner gets a 240 s timeout** (`scripts/lib/exceptions.ts`). verify builds V without
+  `-prod`, so V's sha256 is slow (about 93 s for the 8.3 million double hashes); the owner chose a longer timeout
+  over `-prod` builds or a hand-written V SHA-256. `scripts/cleanup.ts` now keeps a source file a main_ file names
+  (miniMiner's `worker.ts`).

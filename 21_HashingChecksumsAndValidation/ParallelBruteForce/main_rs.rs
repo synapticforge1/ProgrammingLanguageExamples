@@ -3,6 +3,8 @@
 sha2 = "0.10"
 hex = "0.4"
 ---
+// Rosetta Code: Parallel brute force - https://rosettacode.org/wiki/Parallel_brute_force
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use sha2::{Digest, Sha256};
 
 fn main() {
@@ -17,6 +19,8 @@ fn main() {
 
     // Using a single buffer to avoid repeated allocations
     let mut letters = [0u8; 5];
+    // One slot per hash, so the results print in the task's hash order
+    let mut found: [Option<String>; 3] = [None, None, None];
 
     // Simple nested loops (ASCII 97-122 is 'a'-'z')
     for i0 in 97..123u8 {
@@ -36,15 +40,19 @@ fn main() {
                         let result = hasher.finalize();
 
                         // Compare against our target list
-                        for target in targets.iter() {
+                        for (t, target) in targets.iter().enumerate() {
                             if result.as_slice() == *target {
                                 let password = std::str::from_utf8(&letters).unwrap();
-                                println!("{} => {:x}", password, result);
+                                found[t] = Some(format!("{} => {:x}", password, result));
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    for line in found.iter().flatten() {
+        println!("{}", line);
     }
 }
