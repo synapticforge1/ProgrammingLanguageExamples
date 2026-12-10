@@ -1,0 +1,17 @@
+ones          1000: sorted, sum 1000, min 1, max 1
+ones         10000: sorted, sum 10000, min 1, max 1
+ones        100000: sorted, sum 100000, min 1, max 1
+ones       1000000: sorted, sum 1000000, min 1, max 1
+ascending     1000: sorted, sum 499500, min 0, max 999
+ascending    10000: sorted, sum 49995000, min 0, max 9999
+ascending   100000: sorted, sum 4999950000, min 0, max 99999
+ascending  1000000: sorted, sum 499999500000, min 0, max 999999
+random        1000: sorted, sum 487396, min 0, max 1000
+random       10000: sorted, sum 50181447, min 0, max 9999
+random      100000: sorted, sum 4998533985, min 0, max 100000
+random     1000000: sorted, sum 499741739530, min 2, max 999999
+descending    1000: sorted, sum 500500, min 1, max 1000
+descending   10000: sorted, sum 50005000, min 1, max 10000
+descending  100000: sorted, sum 5000050000, min 1, max 100000
+descending 1000000: sorted, sum 500000500000, min 1, max 1000000
+All sorts agree.

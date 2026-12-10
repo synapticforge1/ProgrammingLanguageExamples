@@ -1,0 +1,38 @@
+// Rosetta Code: Quickselect algorithm - https://rosettacode.org/wiki/Quickselect_algorithm
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+let swap = (v, a, b) => {
+  let t = v[a]
+  v[a] = v[b]
+  v[b] = t
+}
+
+let rec qselect = (v, left, right, k) => {
+  if (left == right) {
+    v[left]
+  } else {
+    let pivotValue = v[right]
+    let mut st = left
+    for (let mut i = left; i < right; i += 1) {
+      if (v[i] < pivotValue) {
+        swap(v, i, st)
+        st += 1
+      }
+    }
+    swap(v, right, st)
+    if (k == st) v[st]
+    else if (k < st) qselect(v, left, st - 1, k)
+    else qselect(v, st + 1, right, k)
+  }
+}
+
+let x = [> 9, 8, 7, 6, 5, 0, 1, 2, 3, 4]
+let mut out = "["
+for (let mut i = 0; i < 10; i += 1) {
+  if (i > 0) out = out ++ ", "
+  out = out ++ toString(qselect(Array.copy(x), 0, 9, i))
+}
+print(out ++ "]")

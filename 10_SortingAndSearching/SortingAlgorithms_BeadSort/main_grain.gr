@@ -1,0 +1,49 @@
+// Rosetta Code: Sorting algorithms/Bead sort - https://rosettacode.org/wiki/Sorting_algorithms/Bead_sort
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+let beadSort = (a) => {
+  let n = Array.length(a)
+  let mut mx = a[0]
+  for (let mut i = 1; i < n; i += 1) {
+    if (a[i] > mx) mx = a[i]
+  }
+  let beads = Array.make(n * mx, 0)
+  for (let mut i = 0; i < n; i += 1) {
+    for (let mut j = 0; j < a[i]; j += 1) {
+      beads[i * mx + j] = 1
+    }
+  }
+  for (let mut j = 0; j < mx; j += 1) {
+    let mut sum = 0
+    for (let mut i = 0; i < n; i += 1) {
+      sum += beads[i * mx + j]
+      beads[i * mx + j] = 0
+    }
+    for (let mut i = n - sum; i < n; i += 1) {
+      beads[i * mx + j] = 1
+    }
+  }
+  for (let mut i = 0; i < n; i += 1) {
+    let mut j = 0
+    while (j < mx && beads[i * mx + j] == 1) {
+      j += 1
+    }
+    a[i] = j
+  }
+}
+
+let show = (a) => {
+  let mut s = ""
+  for (let mut i = 0; i < Array.length(a); i += 1) {
+    s = if (i == 0) toString(a[i]) else s ++ " " ++ toString(a[i])
+  }
+  print(s)
+}
+
+let x = [> 5, 3, 1, 7, 4, 1, 1, 20]
+show(x)
+beadSort(x)
+show(x)

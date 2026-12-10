@@ -1,0 +1,62 @@
+// Rosetta Code: Ordered words - https://rosettacode.org/wiki/Ordered_words
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let isOrdered = w => {
+  let chars = String.explode(w)
+  let mut ok = true
+  for (let mut i = 1; i < Array.length(chars); i += 1) {
+    if (Char.code(Array.get(i - 1, chars)) > Char.code(Array.get(i, chars))) ok = false
+  }
+  ok
+}
+
+let mut maxLen = 0
+let mut result = []
+
+List.forEach(line => {
+  let w = String.trim(line)
+  let len = String.length(w)
+  if (len > 0 && isOrdered(w)) {
+    if (len > maxLen) {
+      maxLen = len
+      result = [w]
+    } else if (len == maxLen) {
+      result = [w, ...result]
+    }
+  }
+}, Array.toList(String.split("\n", readTextFile("rsc/unixdict.txt"))))
+
+List.forEach(w => print(w), List.reverse(result))

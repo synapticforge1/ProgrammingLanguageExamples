@@ -1,0 +1,40 @@
+// Rosetta Code: Sorting algorithms/Bogosort - https://rosettacode.org/wiki/Sorting_algorithms/Bogosort
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Deterministic LCG shared by every language version of this example.
+module Main
+
+from "array" include Array
+from "number" include Number
+
+let mut state = 12345
+
+let rnd = () => {
+  state = (state * 1664525 + 1013904223) % 4294967296
+  Number.trunc(state / 65536)
+}
+
+let isSorted = (a: Array<Number>) => {
+  let mut ok = true
+  for (let mut i = 1; i < Array.length(a); i += 1) {
+    if (a[i] < a[i - 1]) ok = false
+  }
+  ok
+}
+
+let shuffle = (a: Array<Number>) => {
+  for (let mut i = Array.length(a) - 1; i >= 1; i -= 1) {
+    let j = rnd() % (i + 1)
+    let t = a[i]
+    a[i] = a[j]
+    a[j] = t
+  }
+}
+
+let show = (a: Array<Number>) => {
+  print(Array.join(" ", Array.map(toString, a)))
+}
+
+let numbers = [> 4, 2, 5, 1, 3, 2]
+show(numbers)
+while (!isSorted(numbers)) shuffle(numbers)
+show(numbers)

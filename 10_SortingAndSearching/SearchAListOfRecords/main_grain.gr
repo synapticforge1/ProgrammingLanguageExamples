@@ -1,0 +1,42 @@
+// Rosetta Code: Search a list of records - https://rosettacode.org/wiki/Search_a_list_of_records
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+
+record Element {
+  name: String,
+  population: Number,
+}
+
+let list = [>
+  { name: "Lagos", population: 21.0 },
+  { name: "Cairo", population: 15.2 },
+  { name: "Kinshasa-Brazzaville", population: 11.3 },
+  { name: "Greater Johannesburg", population: 7.55 },
+  { name: "Mogadishu", population: 5.85 },
+  { name: "Khartoum-Omdurman", population: 4.98 },
+  { name: "Dar Es Salaam", population: 4.7 },
+  { name: "Alexandria", population: 4.58 },
+  { name: "Abidjan", population: 4.4 },
+  { name: "Casablanca", population: 3.98 },
+]
+
+let find = (cond) => {
+  let mut result = -1
+  let mut i = 0
+  while (result < 0 && i < Array.length(list)) {
+    if (cond(list[i])) result = i
+    i += 1
+  }
+  result
+}
+
+print(find((e) => e.name == "Dar Es Salaam"))
+
+let i = find((e) => e.population < 5.0)
+if (i < 0) print("*** not found ***") else print(list[i].name)
+
+let j = find((e) => String.startsWith("A", e.name))
+if (j < 0) print("*** not found ***") else print(list[j].population)

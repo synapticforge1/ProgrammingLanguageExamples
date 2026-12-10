@@ -36,3 +36,12 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - Anything not passing and why; languages that cannot do the task fully and what they do instead.
 - Every change made to a user-owned `main_py`, `main_rs` or `main_ts`, exactly.
 - What cleanup deleted and kept.
+
+## R1 (adding the six D26 languages to a finished folder)
+
+- Never change `expected_output.txt` or an existing `main_*`; if a new language cannot match, stop and report.
+- Start from the RC solution where `rc_code` has one (`Based on` / `Adapted from ... updated for ...`); otherwise
+  `Transliterated from main_<x> (Rosetta Code has no <Language> solution)`. Say "F#", not "F# script".
+- AssemblyScript and Grain: data files through WASI calls with `--dir .` (working examples:
+  `07_.../TextProcessing_MaxLicensesInUse/main_as.ts` and `main_grain.gr`). No threads under WASI: say so and report.
+- Finish with the full verify (all 25 keys) and `git status --short <folder>` showing only the six new files.

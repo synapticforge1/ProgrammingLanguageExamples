@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or the C library qsort otherwise.
 #include <stdio.h>
@@ -53,18 +54,19 @@ static void hybrid_sort(int *a, int n) {
     else engine_sort(a, n);
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 static unsigned long long seed;
-static unsigned lcg(void) {
-    seed = (seed * 1664525ULL + 1013904223ULL) & 0xFFFFFFFFULL;
+static unsigned minstd(void) {
+    seed = seed * 48271ULL % 2147483647ULL;
     return (unsigned)seed;
 }
 
 static void make_data(int scene, int size, int *d) {
-    seed = 12345;
+    seed = 1;
     for (int i = 0; i < size; i++) {
         if (scene == 0) d[i] = 1;
         else if (scene == 1) d[i] = i;
-        else if (scene == 2) d[i] = (int)((lcg() >> 8) % (unsigned)(size + 1));
+        else if (scene == 2) d[i] = (int)(minstd() % (unsigned)(size + 1));
         else d[i] = size - i;
     }
 }
@@ -79,15 +81,17 @@ int main(void) {
     int sizes[] = {1000, 10000, 100000, 1000000};
     const char *scenes[] = {"ones", "ascending", "random", "descending"};
     const char *names[] = {"qsort_builtin", "RADIX_ENGINE", "C_HYBRID"};
-    int ok = 1;
-    printf("%-20s", "Algorithm");
-    for (int s = 0; s < 4; s++) printf(" %-10d", sizes[s]);
-    printf("\n");
+    fprintf(stderr, "%-20s", "Algorithm");
+    for (int s = 0; s < 4; s++) fprintf(stderr, " %-10d", sizes[s]);
+    fprintf(stderr, "\n");
     int *d = malloc(1000000 * sizeof(int));
+    int *first[4];  // the first algorithm's result for each size
+    for (int s = 0; s < 4; s++) first[s] = malloc((size_t)sizes[s] * sizeof(int));
     for (int sc = 0; sc < 4; sc++) {
-        printf("\n--- Data: %s ---\n", scenes[sc]);
+        fprintf(stderr, "\n--- Data: %s ---\n", scenes[sc]);
+        int agree[4] = {1, 1, 1, 1};  // every result so far sorted and equal to the first
         for (int al = 0; al < 3; al++) {
-            printf("%-20s", names[al]);
+            fprintf(stderr, "%-20s", names[al]);
             for (int s = 0; s < 4; s++) {
                 int n = sizes[s];
                 make_data(sc, n, d);
@@ -99,15 +103,24 @@ int main(void) {
                 else hybrid_sort(d, n);
                 double t1 = now();
                 long long sum2 = 0;
-                for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) ok = 0; }
-                if (sum != sum2) ok = 0;
-                printf("%-11.4f", t1 - t0);
+                for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) agree[s] = 0; }
+                if (sum != sum2) agree[s] = 0;
+                if (al == 0) memcpy(first[s], d, (size_t)n * sizeof(int));
+                else if (memcmp(first[s], d, (size_t)n * sizeof(int)) != 0) agree[s] = 0;
+                fprintf(stderr, "%-11.4f", t1 - t0);
             }
-            printf("\n");
+            fprintf(stderr, "\n");
+        }
+        for (int s = 0; s < 4; s++) {
+            int n = sizes[s];
+            if (!agree[s]) { printf("MISMATCH in %s %d\n", scenes[sc], n); return 1; }
+            long long sum = 0;
+            for (int i = 0; i < n; i++) sum += first[s][i];
+            printf("%-10s %7d: sorted, sum %lld, min %d, max %d\n", scenes[sc], n, sum, first[s][0], first[s][n - 1]);
         }
     }
     free(d);
-    if (!ok) { printf("verified: FAILED\n"); return 1; }
-    printf("verified: all results sorted\n");
+    for (int s = 0; s < 4; s++) free(first[s]);
+    printf("All sorts agree.\n");
     return 0;
 }

@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or V's built-in array sort() otherwise.
 import time
@@ -103,14 +104,15 @@ fn hybrid_sort(mut a []int) {
 
 fn make_data(scene int, size int) []int {
 	mut d := []int{len: size}
-	mut seed := u64(12345)
+	// Park-Miller "minstd": state starts at 1 for each size.
+	mut seed := u64(1)
 	for i in 0 .. size {
 		d[i] = match scene {
 			0 { 1 }
 			1 { i }
 			2 {
-				seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF
-				int((seed >> 8) % u64(size + 1))
+				seed = seed * 48271 % 2147483647
+				int(seed % u64(size + 1))
 			}
 			else { size - i }
 		}
@@ -129,17 +131,18 @@ fn main() {
 	sizes := [1000, 10000, 100000, 1000000]
 	scenes := ['ones', 'ascending', 'random', 'descending']
 	names := ['array_sort_builtin', 'RADIX_ENGINE', 'V_HYBRID']
-	mut ok := true
 	mut head := pad('Algorithm', 20)
 	for s in sizes {
 		head += ' ' + pad(s.str(), 10)
 	}
-	println(head)
+	eprintln(head)
 	for sc in 0 .. 4 {
-		println('\n--- Data: ${scenes[sc]} ---')
+		eprintln('\n--- Data: ${scenes[sc]} ---')
+		mut first := [][]int{len: 4} // the first algorithm's result for each size
+		mut agree := [true, true, true, true] // every result so far sorted and equal to the first
 		for al in 0 .. 3 {
 			mut row := pad(names[al], 20)
-			for n in sizes {
+			for si, n in sizes {
 				mut d := make_data(sc, n)
 				mut sum := i64(0)
 				for v in d {
@@ -156,20 +159,33 @@ fn main() {
 				for i in 0 .. n {
 					sum2 += d[i]
 					if i > 0 && d[i] < d[i - 1] {
-						ok = false
+						agree[si] = false
 					}
 				}
 				if sum != sum2 {
-					ok = false
+					agree[si] = false
+				}
+				if al == 0 {
+					first[si] = d.clone()
+				} else if d != first[si] {
+					agree[si] = false
 				}
 				row += pad('${el:.4f}', 11)
 			}
-			println(row)
+			eprintln(row)
+		}
+		for si, n in sizes {
+			if !agree[si] {
+				println('MISMATCH in ${scenes[sc]} ${n}')
+				exit(1)
+			}
+			mut sum := i64(0)
+			for v in first[si] {
+				sum += v
+			}
+			ns := n.str()
+			println(pad(scenes[sc], 10) + ' ' + ' '.repeat(7 - ns.len) + ns + ': sorted, sum ${sum}, min ${first[si][0]}, max ${first[si][n - 1]}')
 		}
 	}
-	if !ok {
-		println('verified: FAILED')
-		exit(1)
-	}
-	println('verified: all results sorted')
+	println('All sorts agree.')
 }

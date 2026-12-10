@@ -1,0 +1,28 @@
+// Rosetta Code: Sort disjoint sublist - https://rosettacode.org/wiki/Sort_disjoint_sublist
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "list" include List
+
+let sortDisjointSublist = (data, indices) => {
+  // Sort the indices, then sort the values found at those indices
+  let sortedIdx = List.sort(indices)
+  let sortedVals = List.sort(List.map(i => data[i], sortedIdx))
+
+  // Reassign the sorted values back to the original indices
+  let mut vals = sortedVals
+  List.forEach(i => {
+    match (vals) {
+      [v, ...rest] => {
+        data[i] = v
+        vals = rest
+      },
+      [] => void,
+    }
+  }, sortedIdx)
+}
+
+let values = [> 7, 6, 5, 4, 3, 2, 1, 0]
+sortDisjointSublist(values, [6, 1, 7])
+print("[" ++ Array.join(", ", Array.map(toString, values)) ++ "]")

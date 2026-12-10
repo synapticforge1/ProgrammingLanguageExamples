@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or Arrays.sort(int[]) (dual-pivot quicksort) otherwise.
 import java.util.Arrays;
@@ -48,19 +49,20 @@ public class Main {
         else engineSort(a);
     }
 
+    // Park-Miller "minstd": state starts at 1 for each size.
     static long seed;
-    static long lcg() {
-        seed = (seed * 1664525L + 1013904223L) & 0xFFFFFFFFL;
+    static long minstd() {
+        seed = seed * 48271L % 2147483647L;
         return seed;
     }
 
     static int[] makeData(int scene, int size) {
         int[] d = new int[size];
-        seed = 12345;
+        seed = 1;
         for (int i = 0; i < size; i++) {
             if (scene == 0) d[i] = 1;
             else if (scene == 1) d[i] = i;
-            else if (scene == 2) d[i] = (int) ((lcg() >> 8) % (size + 1));
+            else if (scene == 2) d[i] = (int) (minstd() % (size + 1));
             else d[i] = size - i;
         }
         return d;
@@ -70,15 +72,17 @@ public class Main {
         int[] sizes = {1000, 10000, 100000, 1000000};
         String[] scenes = {"ones", "ascending", "random", "descending"};
         String[] names = {"Arrays_sort_builtin", "RADIX_ENGINE", "JAVA_HYBRID"};
-        boolean ok = true;
         StringBuilder sb = new StringBuilder(String.format("%-20s", "Algorithm"));
         for (int s : sizes) sb.append(String.format(" %-10d", s));
-        System.out.println(sb);
+        System.err.println(sb);
         for (int sc = 0; sc < 4; sc++) {
-            System.out.println("\n--- Data: " + scenes[sc] + " ---");
+            System.err.println("\n--- Data: " + scenes[sc] + " ---");
+            int[][] first = new int[4][];  // the first algorithm's result for each size
+            boolean[] agree = {true, true, true, true};  // every result so far sorted and equal to the first
             for (int al = 0; al < 3; al++) {
                 StringBuilder row = new StringBuilder(String.format("%-20s", names[al]));
-                for (int n : sizes) {
+                for (int si = 0; si < 4; si++) {
+                    int n = sizes[si];
                     int[] d = makeData(sc, n);
                     long sum = 0;
                     for (int v : d) sum += v;
@@ -88,14 +92,22 @@ public class Main {
                     else hybridSort(d);
                     long t1 = System.nanoTime();
                     long sum2 = 0;
-                    for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) ok = false; }
-                    if (sum != sum2) ok = false;
+                    for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) agree[si] = false; }
+                    if (sum != sum2) agree[si] = false;
+                    if (al == 0) first[si] = d;
+                    else if (!Arrays.equals(d, first[si])) agree[si] = false;
                     row.append(String.format("%-11.4f", (t1 - t0) / 1e9));
                 }
-                System.out.println(row);
+                System.err.println(row);
+            }
+            for (int si = 0; si < 4; si++) {
+                int n = sizes[si];
+                if (!agree[si]) { System.out.println("MISMATCH in " + scenes[sc] + " " + n); System.exit(1); }
+                long sum = 0;
+                for (int v : first[si]) sum += v;
+                System.out.println(String.format("%-10s %7d: sorted, sum %d, min %d, max %d", scenes[sc], n, sum, first[si][0], first[si][n - 1]));
             }
         }
-        if (!ok) { System.out.println("verified: FAILED"); System.exit(1); }
-        System.out.println("verified: all results sorted");
+        System.out.println("All sorts agree.");
     }
 }

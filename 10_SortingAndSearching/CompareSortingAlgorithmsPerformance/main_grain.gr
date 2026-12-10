@@ -1,0 +1,174 @@
+// Rosetta Code: Compare sorting algorithms' performance - https://rosettacode.org/wiki/Compare_sorting_algorithms'_performance
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "int64" include Int64
+from "bytes" include Bytes
+from "runtime/wasi" include Wasi
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/dataStructures" include DataStructures
+from "wasi/file" include File
+
+let swap = (a, i, j) => {
+  let t = a[i]
+  a[i] = a[j]
+  a[j] = t
+}
+
+let bubbleSort = a => {
+  let mut n = Array.length(a)
+  while (n != 0) {
+    let mut n2 = 0
+    for (let mut i = 1; i < n; i += 1) {
+      if (a[i - 1] > a[i]) {
+        swap(a, i, i - 1)
+        n2 = i
+      }
+    }
+    n = n2
+  }
+}
+
+let insertionSort = a => {
+  for (let mut index = 1; index < Array.length(a); index += 1) {
+    let value = a[index]
+    let mut sub = index - 1
+    while (sub >= 0 && a[sub] > value) {
+      a[sub + 1] = a[sub]
+      sub -= 1
+    }
+    a[sub + 1] = value
+  }
+}
+
+let rec quickRec = (a, first, last) => {
+  if (last - first >= 1) {
+    let pivot = a[first + Number.trunc((last - first) / 2)]
+    let mut left = first
+    let mut right = last
+    while (left <= right) {
+      while (a[left] < pivot) left += 1
+      while (a[right] > pivot) right -= 1
+      if (left <= right) {
+        swap(a, left, right)
+        left += 1
+        right -= 1
+      }
+    }
+    if (first < right) quickRec(a, first, right)
+    if (left < last) quickRec(a, left, last)
+  }
+}
+
+let quickSort = a => quickRec(a, 0, Array.length(a) - 1)
+
+let radixSort = a => {
+  let size = Array.length(a)
+  let output = Array.make(size, 0)
+  let mut max = a[0]
+  for (let mut i = 1; i < size; i += 1) {
+    if (a[i] > max) max = a[i]
+  }
+  let mut exponent = 1
+  while (Number.trunc(max / exponent) > 0) {
+    let count = Array.make(10, 0)
+    for (let mut i = 0; i < size; i += 1) {
+      let d = Number.trunc(a[i] / exponent) % 10
+      count[d] += 1
+    }
+    for (let mut i = 1; i <= 9; i += 1) {
+      count[i] += count[i - 1]
+    }
+    for (let mut i = size - 1; i >= 0; i -= 1) {
+      let t = Number.trunc(a[i] / exponent) % 10
+      output[count[t] - 1] = a[i]
+      count[t] -= 1
+    }
+    for (let mut i = 0; i < size; i += 1) {
+      a[i] = output[i]
+    }
+    exponent *= 10
+  }
+}
+
+// Marcin Ciura's gap sequence
+let gaps = [> 701, 301, 132, 57, 23, 10, 4, 1]
+
+let shellSort = a => {
+  let size = Array.length(a)
+  for (let mut g = 0; g < Array.length(gaps); g += 1) {
+    let gap = gaps[g]
+    for (let mut i = gap; i < size; i += 1) {
+      let temp = a[i]
+      let mut j = i
+      while (j >= gap && a[j - gap] > temp) {
+        a[j] = a[j - gap]
+        j -= gap
+      }
+      a[j] = temp
+    }
+  }
+}
+
+let ones = n => Array.make(n, 1)
+let ascending = n => Array.init(n, i => i + 1)
+
+// Fixed-seed LCG so every language produces the same sequence
+let random = n => {
+  let mut state = 12345
+  Array.init(n, (_) => {
+    state = (state * 1103515245 + 12345) % 2147483648
+    1 + Number.trunc(state / 256) % (10 * n)
+  })
+}
+
+let sortNames = [> "Bubble", "Insert", "Quick", "Radix", "Shell"]
+let sorts = [> bubbleSort, insertionSort, quickSort, radixSort, shellSort]
+let seqNames = [> "All Ones", "Ascending", "Random"]
+let seqs = [> ones, ascending, random]
+
+// Monotonic clock through WASI clock_time_get, in microseconds (timings go to stderr only)
+@unsafe
+let nowMicros = () => {
+  let ptr = Memory.malloc(8n)
+  Wasi.clock_time_get(1n, 1000N, ptr)
+  let t = WasmI64.load(ptr, 0n)
+  Memory.free(ptr)
+  let ns: Int64 = WasmI32.toGrain(DataStructures.newInt64(t))
+  Int64.toNumber(ns) / 1000
+}
+
+for (let mut l = 0; l < 4; l += 1) {
+  let n = [> 1, 10, 100, 300][l]
+  for (let mut s = 0; s < 3; s += 1) {
+    for (let mut k = 0; k < 5; k += 1) {
+      let a = seqs[s](n)
+      let start = nowMicros()
+      sorts[k](a)
+      let micros = nowMicros() - start
+      let mut ok = true
+      let mut sum = 0
+      for (let mut i = 0; i < n; i += 1) {
+        if (i > 0 && a[i - 1] > a[i]) ok = false
+        sum += a[i]
+      }
+      print(
+        seqNames[s] ++ " " ++ sortNames[k] ++ " n=" ++ toString(n) ++ " sorted="
+          ++ (if (ok) "true" else "false") ++ " sum=" ++ toString(sum)
+      )
+      ignore(
+        File.fdWrite(
+          File.stderr,
+          Bytes.fromString(
+            "time " ++ seqNames[s] ++ " " ++ sortNames[k] ++ " n=" ++ toString(n) ++ ": "
+              ++ toString(micros) ++ " us\n"
+          )
+        )
+      )
+    }
+  }
+}

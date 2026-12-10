@@ -1,0 +1,49 @@
+// Rosetta Code: Sorting algorithms/Cocktail sort with shifting bounds - https://rosettacode.org/wiki/Sorting_algorithms/Cocktail_sort_with_shifting_bounds
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "number" include Number
+
+let sortArray = (a) => {
+  let mut b = 0
+  let mut e = Array.length(a) - 1
+  while (b <= e) {
+    let mut nb = e
+    let mut ne = b
+    for (let mut i = b; i < e; i += 1) {
+      if (a[i] > a[i + 1]) {
+        let t = a[i]
+        a[i] = a[i + 1]
+        a[i + 1] = t
+        ne = i
+      }
+    }
+    e = ne
+    for (let mut i = e - 1; i >= b; i -= 1) {
+      if (a[i] > a[i + 1]) {
+        let t = a[i]
+        a[i] = a[i + 1]
+        a[i + 1] = t
+        nb = i
+      }
+    }
+    b = nb + 1
+  }
+}
+
+let show = (a) => {
+  let mut s = ""
+  for (let mut i = 0; i < Array.length(a); i += 1) {
+    if (i > 0) {
+      s = s ++ " "
+    }
+    s = s ++ toString(a[i])
+  }
+  print(s)
+}
+
+let a = [> 7, 6, 5, 9, 8, 4, 3, 1, 2, 0]
+show(a)
+sortArray(a)
+show(a)

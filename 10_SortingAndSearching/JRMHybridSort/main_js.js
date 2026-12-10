@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or Int32Array.prototype.sort() (numeric typed-array sort) otherwise.
 
@@ -43,19 +44,20 @@ function hybridSort(a) {
   else engineSort(a);
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 let seed = 0;
-function lcg() {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+function minstd() {
+  seed = (seed * 48271) % 2147483647;
   return seed;
 }
 
 function makeData(scene, size) {
   const d = new Int32Array(size);
-  seed = 12345;
+  seed = 1;
   for (let i = 0; i < size; i++) {
     if (scene === 0) d[i] = 1;
     else if (scene === 1) d[i] = i;
-    else if (scene === 2) d[i] = (lcg() >>> 8) % (size + 1);
+    else if (scene === 2) d[i] = minstd() % (size + 1);
     else d[i] = size - i;
   }
   return d;
@@ -64,13 +66,15 @@ function makeData(scene, size) {
 const sizes = [1000, 10000, 100000, 1000000];
 const scenes = ["ones", "ascending", "random", "descending"];
 const names = ["typedarray_builtin", "RADIX_ENGINE", "JS_HYBRID"];
-let ok = true;
-console.log("Algorithm".padEnd(20) + sizes.map(s => " " + String(s).padEnd(10)).join(""));
+console.error("Algorithm".padEnd(20) + sizes.map(s => " " + String(s).padEnd(10)).join(""));
 for (let sc = 0; sc < 4; sc++) {
-  console.log(`\n--- Data: ${scenes[sc]} ---`);
+  console.error(`\n--- Data: ${scenes[sc]} ---`);
+  const first = [];                           // the first algorithm's result for each size
+  const agree = [true, true, true, true];     // every result so far sorted and equal to the first
   for (let al = 0; al < 3; al++) {
     let row = names[al].padEnd(20);
-    for (const n of sizes) {
+    for (let si = 0; si < 4; si++) {
+      const n = sizes[si];
       const d = makeData(sc, n);
       let sum = 0;
       for (let i = 0; i < n; i++) sum += d[i];
@@ -80,12 +84,20 @@ for (let sc = 0; sc < 4; sc++) {
       else hybridSort(d);
       const t1 = performance.now();
       let sum2 = 0;
-      for (let i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) ok = false; }
-      if (sum !== sum2) ok = false;
+      for (let i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) agree[si] = false; }
+      if (sum !== sum2) agree[si] = false;
+      if (al === 0) first[si] = d;
+      else for (let i = 0; i < n; i++) if (d[i] !== first[si][i]) { agree[si] = false; break; }
       row += ((t1 - t0) / 1000).toFixed(4).padEnd(11);
     }
-    console.log(row);
+    console.error(row);
+  }
+  for (let si = 0; si < 4; si++) {
+    const n = sizes[si];
+    if (!agree[si]) { console.log(`MISMATCH in ${scenes[sc]} ${n}`); process.exit(1); }
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += first[si][i];
+    console.log(`${scenes[sc].padEnd(10)} ${String(n).padStart(7)}: sorted, sum ${sum}, min ${first[si][0]}, max ${first[si][n - 1]}`);
   }
 }
-if (!ok) { console.log("verified: FAILED"); process.exit(1); }
-console.log("verified: all results sorted");
+console.log("All sorts agree.");

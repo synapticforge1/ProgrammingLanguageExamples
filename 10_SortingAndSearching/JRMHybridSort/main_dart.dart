@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or Int32List.sort() otherwise.
 import 'dart:io';
@@ -71,15 +72,16 @@ void hybridSort(Int32List a) {
   }
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 int seed = 0;
-int lcg() {
-  seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF;
+int minstd() {
+  seed = seed * 48271 % 2147483647;
   return seed;
 }
 
 Int32List makeData(int scene, int size) {
   final d = Int32List(size);
-  seed = 12345;
+  seed = 1;
   for (var i = 0; i < size; i++) {
     switch (scene) {
       case 0:
@@ -87,7 +89,7 @@ Int32List makeData(int scene, int size) {
       case 1:
         d[i] = i;
       case 2:
-        d[i] = (lcg() >> 8) % (size + 1);
+        d[i] = minstd() % (size + 1);
       default:
         d[i] = size - i;
     }
@@ -99,17 +101,19 @@ void main() {
   const sizes = [1000, 10000, 100000, 1000000];
   const scenes = ['ones', 'ascending', 'random', 'descending'];
   const names = ['Int32List_builtin', 'RADIX_ENGINE', 'DART_HYBRID'];
-  var ok = true;
   final out = StringBuffer('Algorithm'.padRight(20));
   for (final s in sizes) {
     out.write(' ${s.toString().padRight(10)}');
   }
-  print(out);
+  stderr.writeln(out);
   for (var sc = 0; sc < 4; sc++) {
-    print('\n--- Data: ${scenes[sc]} ---');
+    stderr.writeln('\n--- Data: ${scenes[sc]} ---');
+    final first = List<Int32List?>.filled(4, null); // the first algorithm's result for each size
+    final agree = List<bool>.filled(4, true); // every result so far sorted and equal to the first
     for (var al = 0; al < 3; al++) {
       final row = StringBuffer(names[al].padRight(20));
-      for (final n in sizes) {
+      for (var si = 0; si < 4; si++) {
+        final n = sizes[si];
         final d = makeData(sc, n);
         var sum = 0;
         for (final v in d) {
@@ -127,17 +131,37 @@ void main() {
         var sum2 = 0;
         for (var i = 0; i < n; i++) {
           sum2 += d[i];
-          if (i > 0 && d[i] < d[i - 1]) ok = false;
+          if (i > 0 && d[i] < d[i - 1]) agree[si] = false;
         }
-        if (sum != sum2) ok = false;
+        if (sum != sum2) agree[si] = false;
+        if (al == 0) {
+          first[si] = d;
+        } else {
+          final f = first[si]!;
+          for (var i = 0; i < n; i++) {
+            if (d[i] != f[i]) {
+              agree[si] = false;
+              break;
+            }
+          }
+        }
         row.write((sw.elapsedMicroseconds / 1e6).toStringAsFixed(4).padRight(11));
       }
-      print(row);
+      stderr.writeln(row);
+    }
+    for (var si = 0; si < 4; si++) {
+      final n = sizes[si];
+      if (!agree[si]) {
+        print('MISMATCH in ${scenes[sc]} $n');
+        exit(1);
+      }
+      final f = first[si]!;
+      var sum = 0;
+      for (final v in f) {
+        sum += v;
+      }
+      print('${scenes[sc].padRight(10)} ${n.toString().padLeft(7)}: sorted, sum $sum, min ${f[0]}, max ${f[n - 1]}');
     }
   }
-  if (!ok) {
-    print('verified: FAILED');
-    exit(1);
-  }
-  print('verified: all results sorted');
+  print('All sorts agree.');
 }

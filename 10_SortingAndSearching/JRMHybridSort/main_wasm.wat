@@ -1,10 +1,12 @@
-;; JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+;; Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 ;; Transliterated from main_py.py.
+;; Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 ;; WebAssembly text format using WASI (fd_write, clock_time_get, proc_exit). Run: wasmtime run main_wasm.wat
 ;; The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort (dense
 ;; non-negative range) or a hand-written quicksort (median-of-3 Hoare partition + insertion sort).
 ;; The "builtin" column is that same quicksort, since WASM has no library sort. All four sizes
 ;; (1000 .. 1000000) of main_py.py are used.
+;; Timings are written to stderr (fd 2) and the sorted/sum lines to stdout (fd 1), each from its own buffer.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -12,15 +14,18 @@
     (func $clock_time_get (param i32 i64 i32) (result i32)))
   (import "wasi_snapshot_preview1" "proc_exit" (func $proc_exit (param i32)))
 
-  (memory (export "memory") 130)
+  (memory (export "memory") 200)
   ;; Memory layout:
   ;;   0..7 iovec  8..11 nwritten  16..63 int->text scratch  72..79 clock result
-  ;;   512.. string lengths (i32 x12)   576.. sizes (i32 x4)   1024.. string slots (32 bytes each)
-  ;;   2048.. radix count table (257 x i32)   4096.. output buffer (flushed once at the end)
+  ;;   512.. string lengths (i32 x15)   576.. sizes (i32 x4)   592.. result array addresses (i32 x4)
+  ;;   608.. sum of each result (i64 x4)   640.. mismatch flags (i32 x4)   1024.. string slots (32 bytes each)
+  ;;   2048.. radix count table (257 x i32)   4096.. timing buffer (stderr, flushed once at the end)
+  ;;   32768.. result-line buffer (stdout, flushed once at the end)
   ;;   65536.. data array (1,000,000 x i32)   4100000.. scratch array for radix sort
+  ;;   8200000.. the first algorithm's result for each size (1,111,000 x i32)
   (global $out (mut i32) (i32.const 4096))
+  (global $out2 (mut i32) (i32.const 32768))
   (global $seed (mut i64) (i64.const 0))
-  (global $ok (mut i32) (i32.const 1))
   (global $data i32 (i32.const 65536))
   (global $tmp i32 (i32.const 4100000))
   (global $cnt i32 (i32.const 2048))
@@ -28,9 +33,12 @@
   ;; lengths of the 12 string slots
   (data (i32.const 512)
     "\09\00\00\00" "\04\00\00\00" "\09\00\00\00" "\06\00\00\00" "\0a\00\00\00" "\0d\00\00\00"
-    "\0c\00\00\00" "\0a\00\00\00" "\0a\00\00\00" "\04\00\00\00" "\1c\00\00\00" "\10\00\00\00")
+    "\0c\00\00\00" "\0a\00\00\00" "\0a\00\00\00" "\04\00\00\00" "\10\00\00\00" "\0c\00\00\00"
+    "\0e\00\00\00" "\06\00\00\00" "\06\00\00\00")
   ;; sizes: 1000 10000 100000 1000000
   (data (i32.const 576) "\e8\03\00\00" "\10\27\00\00" "\a0\86\01\00" "\40\42\0f\00")
+  ;; addresses of the stored results for the four sizes
+  (data (i32.const 592) "\40\1f\7d\00" "\e0\2e\7d\00" "\20\cb\7d\00" "\a0\e5\83\00")
   ;; string slots, 32 bytes apart
   (data (i32.const 1024) "Algorithm")
   (data (i32.const 1056) "ones")
@@ -42,8 +50,11 @@
   (data (i32.const 1248) "WAT_HYBRID")
   (data (i32.const 1280) "--- Data: ")
   (data (i32.const 1312) " ---")
-  (data (i32.const 1344) "verified: all results sorted")
-  (data (i32.const 1376) "verified: FAILED")
+  (data (i32.const 1344) "All sorts agree.")
+  (data (i32.const 1376) "MISMATCH in ")
+  (data (i32.const 1408) ": sorted, sum ")
+  (data (i32.const 1440) ", min ")
+  (data (i32.const 1472) ", max ")
 
   ;; ---- output helpers ----
   (func $putc (param $c i32)
@@ -66,6 +77,40 @@
       (call $putc (i32.load8_u (local.get $p)))
       (local.set $p (i32.add (local.get $p) (i32.const 1)))
       (br_if $emit (i32.lt_u (local.get $p) (i32.const 64)))))
+
+  (func $put_i64 (param $v i64) (local $p i32)
+    (local.set $p (i32.const 64))
+    (loop $digits
+      (local.set $p (i32.sub (local.get $p) (i32.const 1)))
+      (i32.store8 (local.get $p)
+        (i32.add (i32.const 48) (i32.wrap_i64 (i64.rem_u (local.get $v) (i64.const 10)))))
+      (local.set $v (i64.div_u (local.get $v) (i64.const 10)))
+      (br_if $digits (i64.ne (local.get $v) (i64.const 0))))
+    (loop $emit
+      (call $putc (i32.load8_u (local.get $p)))
+      (local.set $p (i32.add (local.get $p) (i32.const 1)))
+      (br_if $emit (i32.lt_u (local.get $p) (i32.const 64)))))
+
+  ;; a non-negative int right-aligned in a field $w characters wide
+  (func $put_int_r (param $v i32) (param $w i32) (local $d i32) (local $t i32)
+    (local.set $t (local.get $v))
+    (loop $count
+      (local.set $d (i32.add (local.get $d) (i32.const 1)))
+      (local.set $t (i32.div_u (local.get $t) (i32.const 10)))
+      (br_if $count (i32.ne (local.get $t) (i32.const 0))))
+    (block $done
+      (loop $sp
+        (br_if $done (i32.ge_u (local.get $d) (local.get $w)))
+        (call $putc (i32.const 32))
+        (local.set $w (i32.sub (local.get $w) (i32.const 1)))
+        (br $sp)))
+    (call $put_int (local.get $v)))
+
+  ;; exchange the timing buffer pointer and the stdout buffer pointer
+  (func $swap (local $t i32)
+    (local.set $t (global.get $out))
+    (global.set $out (global.get $out2))
+    (global.set $out2 (local.get $t)))
 
   (func $put_str (param $ptr i32) (param $len i32) (local $i i32)
     (block $done
@@ -100,11 +145,17 @@
     (call $putc (i32.add (i32.const 48) (i32.rem_u (i32.div_u (local.get $f) (i32.const 10)) (i32.const 10))))
     (call $putc (i32.add (i32.const 48) (i32.rem_u (local.get $f) (i32.const 10)))))
 
-  (func $flush
-    (i32.store (i32.const 0) (i32.const 4096))
-    (i32.store (i32.const 4) (i32.sub (global.get $out) (i32.const 4096)))
-    (drop (call $fd_write (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 8)))
-    (global.set $out (i32.const 4096)))
+  ;; write the bytes base..end to file descriptor fd
+  (func $flush (param $fd i32) (param $base i32) (param $end i32)
+    (i32.store (i32.const 0) (local.get $base))
+    (i32.store (i32.const 4) (i32.sub (local.get $end) (local.get $base)))
+    (drop (call $fd_write (local.get $fd) (i32.const 0) (i32.const 1) (i32.const 8))))
+
+  ;; flush the timings (stderr, $out) and the result lines (stdout, $out2), then exit when $code is not 0
+  (func $finish (param $code i32)
+    (call $flush (i32.const 2) (i32.const 4096) (global.get $out))
+    (call $flush (i32.const 1) (i32.const 32768) (global.get $out2))
+    (if (local.get $code) (then (call $proc_exit (local.get $code)))))
 
   (func $now (result i64)
     (drop (call $clock_time_get (i32.const 1) (i64.const 1) (i32.const 72)))
@@ -116,9 +167,9 @@
   (func $st (param $b i32) (param $i i32) (param $v i32)
     (i32.store (i32.add (local.get $b) (i32.shl (local.get $i) (i32.const 2))) (local.get $v)))
 
-  ;; ---- data generation (LCG: s = (s*1664525 + 1013904223) mod 2^32; value = (s >> 8) mod (n+1)) ----
+  ;; ---- data generation (Park-Miller minstd: s = s * 48271 mod 2147483647, starting at 1; value = s mod (n+1)) ----
   (func $make_data (param $sc i32) (param $n i32) (local $i i32) (local $v i32)
-    (global.set $seed (i64.const 12345))
+    (global.set $seed (i64.const 1))
     (block $done
       (loop $next
         (br_if $done (i32.ge_s (local.get $i) (local.get $n)))
@@ -130,11 +181,10 @@
               (else
                 (if (i32.eq (local.get $sc) (i32.const 2))
                   (then
-                    (global.set $seed (i64.and
-                      (i64.add (i64.mul (global.get $seed) (i64.const 1664525)) (i64.const 1013904223))
-                      (i64.const 0xFFFFFFFF)))
+                    (global.set $seed
+                      (i64.rem_u (i64.mul (global.get $seed) (i64.const 48271)) (i64.const 2147483647)))
                     (local.set $v (i32.wrap_i64
-                      (i64.rem_u (i64.shr_u (global.get $seed) (i64.const 8))
+                      (i64.rem_u (global.get $seed)
                                  (i64.extend_i32_u (i32.add (local.get $n) (i32.const 1)))))))
                   (else (local.set $v (i32.sub (local.get $n) (local.get $i)))))))))
         (call $st (global.get $data) (local.get $i) (local.get $v))
@@ -160,6 +210,28 @@
         (br_if $done (i32.ge_s (local.get $i) (local.get $n)))
         (if (i32.lt_s (call $ld (global.get $data) (local.get $i))
                       (call $ld (global.get $data) (i32.sub (local.get $i) (i32.const 1))))
+          (then (return (i32.const 0))))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $next)))
+    (i32.const 1))
+
+  ;; ---- the first algorithm's result for each size: save it, then compare the others with it ----
+  (func $save_ref (param $si i32) (param $n i32) (local $r i32) (local $i i32)
+    (local.set $r (i32.load (i32.add (i32.const 592) (i32.shl (local.get $si) (i32.const 2)))))
+    (block $done
+      (loop $next
+        (br_if $done (i32.ge_s (local.get $i) (local.get $n)))
+        (call $st (local.get $r) (local.get $i) (call $ld (global.get $data) (local.get $i)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $next))))
+
+  ;; 1 when data[0..n) equals the saved result for size index $si
+  (func $same_ref (param $si i32) (param $n i32) (result i32) (local $r i32) (local $i i32)
+    (local.set $r (i32.load (i32.add (i32.const 592) (i32.shl (local.get $si) (i32.const 2)))))
+    (block $done
+      (loop $next
+        (br_if $done (i32.ge_s (local.get $i) (local.get $n)))
+        (if (i32.ne (call $ld (local.get $r) (local.get $i)) (call $ld (global.get $data) (local.get $i)))
           (then (return (i32.const 0))))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
         (br $next)))
@@ -347,9 +419,9 @@
 
   ;; ---- benchmark runner ----
   (func (export "_start")
-    (local $sc i32) (local $al i32) (local $si i32) (local $n i32) (local $start i32)
+    (local $sc i32) (local $al i32) (local $si i32) (local $n i32) (local $start i32) (local $r i32)
     (local $sum i64) (local $t0 i64) (local $t1 i64)
-    ;; header line
+    ;; header line (stderr)
     (local.set $start (global.get $out))
     (call $put_slot (i32.const 0))
     (call $pad (local.get $start) (i32.const 20))
@@ -385,8 +457,16 @@
                 (then (call $engine (local.get $n)))
                 (else (call $hybrid (local.get $n))))))
           (local.set $t1 (call $now))
+          ;; sorted, same sum as the input, and (after the first algorithm) equal to the first result
           (if (i32.eqz (call $verify (local.get $n) (local.get $sum)))
-            (then (global.set $ok (i32.const 0))))
+            (then (i32.store (i32.add (i32.const 640) (i32.shl (local.get $si) (i32.const 2))) (i32.const 1))))
+          (if (i32.eqz (local.get $al))
+            (then
+              (call $save_ref (local.get $si) (local.get $n))
+              (i64.store (i32.add (i32.const 608) (i32.shl (local.get $si) (i32.const 3))) (local.get $sum)))
+            (else
+              (if (i32.eqz (call $same_ref (local.get $si) (local.get $n)))
+                (then (i32.store (i32.add (i32.const 640) (i32.shl (local.get $si) (i32.const 2))) (i32.const 1))))))
           (local.set $start (global.get $out))
           (call $put_secs (i64.sub (local.get $t1) (local.get $t0)))
           (call $pad (local.get $start) (i32.const 11))
@@ -395,11 +475,40 @@
         (call $putc (i32.const 10))
         (local.set $al (i32.add (local.get $al) (i32.const 1)))
         (br_if $algos (i32.lt_u (local.get $al) (i32.const 3))))
+      ;; the result lines of this scenario (stdout)
+      (local.set $si (i32.const 0))
+      (loop $results
+        (local.set $n (i32.load (i32.add (i32.const 576) (i32.shl (local.get $si) (i32.const 2)))))
+        (local.set $r (i32.load (i32.add (i32.const 592) (i32.shl (local.get $si) (i32.const 2)))))
+        (call $swap)
+        (if (i32.load (i32.add (i32.const 640) (i32.shl (local.get $si) (i32.const 2))))
+          (then
+            (call $put_slot (i32.const 11))
+            (call $put_slot (i32.add (i32.const 1) (local.get $sc)))
+            (call $putc (i32.const 32))
+            (call $put_int (local.get $n))
+            (call $putc (i32.const 10))
+            (call $swap)
+            (call $finish (i32.const 1))))
+        (local.set $start (global.get $out))
+        (call $put_slot (i32.add (i32.const 1) (local.get $sc)))
+        (call $pad (local.get $start) (i32.const 10))
+        (call $putc (i32.const 32))
+        (call $put_int_r (local.get $n) (i32.const 7))
+        (call $put_slot (i32.const 12))
+        (call $put_i64 (i64.load (i32.add (i32.const 608) (i32.shl (local.get $si) (i32.const 3)))))
+        (call $put_slot (i32.const 13))
+        (call $put_int (call $ld (local.get $r) (i32.const 0)))
+        (call $put_slot (i32.const 14))
+        (call $put_int (call $ld (local.get $r) (i32.sub (local.get $n) (i32.const 1))))
+        (call $putc (i32.const 10))
+        (call $swap)
+        (local.set $si (i32.add (local.get $si) (i32.const 1)))
+        (br_if $results (i32.lt_u (local.get $si) (i32.const 4))))
       (local.set $sc (i32.add (local.get $sc) (i32.const 1)))
       (br_if $scenes (i32.lt_u (local.get $sc) (i32.const 4))))
-    (if (global.get $ok)
-      (then (call $put_slot (i32.const 10)))
-      (else (call $put_slot (i32.const 11))))
+    (call $swap)
+    (call $put_slot (i32.const 10))
     (call $putc (i32.const 10))
-    (call $flush)
-    (if (i32.eqz (global.get $ok)) (then (call $proc_exit (i32.const 1))))))
+    (call $swap)
+    (call $finish (i32.const 0))))

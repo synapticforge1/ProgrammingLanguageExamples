@@ -1,0 +1,23 @@
+// Rosetta Code: Sort an array of composite structures - https://rosettacode.org/wiki/Sort_an_array_of_composite_structures
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+record Employee {
+  name: String,
+  category: String,
+}
+
+let employees = [
+  { name: "David", category: "Manager" }, { name: "Alice", category: "Sales" },
+  { name: "Joanna", category: "Director" }, { name: "Henry", category: "Admin" },
+  { name: "Tim", category: "Sales" }, { name: "Juan", category: "Admin" },
+]
+
+let sorted = List.sort(compare=(a, b) => compare(a.name, b.name), employees)
+
+let pad = (s) => if (String.length(s) < 6) s ++ String.repeat(6 - String.length(s), " ") else s
+
+List.forEach((e) => print(pad(e.name) ++ " : " ++ e.category), sorted)

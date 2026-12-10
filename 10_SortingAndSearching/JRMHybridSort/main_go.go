@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or slices.Sort (pdqsort) otherwise.
 package main
@@ -80,16 +81,17 @@ func hybridSort(a []int32) {
 	}
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 var seed uint64
 
-func lcg() uint32 {
-	seed = (seed*1664525 + 1013904223) & 0xFFFFFFFF
+func minstd() uint32 {
+	seed = seed * 48271 % 2147483647
 	return uint32(seed)
 }
 
 func makeData(scene, size int) []int32 {
 	d := make([]int32, size)
-	seed = 12345
+	seed = 1
 	for i := 0; i < size; i++ {
 		switch scene {
 		case 0:
@@ -97,7 +99,7 @@ func makeData(scene, size int) []int32 {
 		case 1:
 			d[i] = int32(i)
 		case 2:
-			d[i] = int32((lcg() >> 8) % uint32(size+1))
+			d[i] = int32(minstd() % uint32(size+1))
 		default:
 			d[i] = int32(size - i)
 		}
@@ -109,17 +111,18 @@ func main() {
 	sizes := []int{1000, 10000, 100000, 1000000}
 	scenes := []string{"ones", "ascending", "random", "descending"}
 	names := []string{"slices_sort_builtin", "RADIX_ENGINE", "GO_HYBRID"}
-	ok := true
-	fmt.Printf("%-20s", "Algorithm")
+	fmt.Fprintf(os.Stderr, "%-20s", "Algorithm")
 	for _, s := range sizes {
-		fmt.Printf(" %-10d", s)
+		fmt.Fprintf(os.Stderr, " %-10d", s)
 	}
-	fmt.Println()
+	fmt.Fprintln(os.Stderr)
 	for sc, scene := range scenes {
-		fmt.Printf("\n--- Data: %s ---\n", scene)
+		fmt.Fprintf(os.Stderr, "\n--- Data: %s ---\n", scene)
+		first := make([][]int32, 4)       // the first algorithm's result for each size
+		agree := []bool{true, true, true, true} // every result so far sorted and equal to the first
 		for al, name := range names {
-			fmt.Printf("%-20s", name)
-			for _, n := range sizes {
+			fmt.Fprintf(os.Stderr, "%-20s", name)
+			for si, n := range sizes {
 				d := makeData(sc, n)
 				var sum int64
 				for _, v := range d {
@@ -139,20 +142,32 @@ func main() {
 				for i, v := range d {
 					sum2 += int64(v)
 					if i > 0 && v < d[i-1] {
-						ok = false
+						agree[si] = false
 					}
 				}
 				if sum != sum2 {
-					ok = false
+					agree[si] = false
 				}
-				fmt.Printf("%-11.4f", el)
+				if al == 0 {
+					first[si] = d
+				} else if !slices.Equal(d, first[si]) {
+					agree[si] = false
+				}
+				fmt.Fprintf(os.Stderr, "%-11.4f", el)
 			}
-			fmt.Println()
+			fmt.Fprintln(os.Stderr)
+		}
+		for si, n := range sizes {
+			if !agree[si] {
+				fmt.Printf("MISMATCH in %s %d\n", scene, n)
+				os.Exit(1)
+			}
+			var sum int64
+			for _, v := range first[si] {
+				sum += int64(v)
+			}
+			fmt.Printf("%-10s %7d: sorted, sum %d, min %d, max %d\n", scene, n, sum, first[si][0], first[si][n-1])
 		}
 	}
-	if !ok {
-		fmt.Println("verified: FAILED")
-		os.Exit(1)
-	}
-	fmt.Println("verified: all results sorted")
+	fmt.Println("All sorts agree.")
 }

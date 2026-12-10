@@ -3,8 +3,11 @@
 #     "numpy>=2.4.1",
 # ]
 # ///
+# Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
+# Existing Python version from this collection (written before the 18-language conversion).
+# Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
+import sys
 import time
-import random
 import numpy as np # type: ignore
 
 def numpy_engine_sort(arr):
@@ -47,15 +50,26 @@ def python_hybrid_sort(arr):
         # It looks messy and it's large: Switch to the NumPy C-Engine.
         return numpy_engine_sort(arr)
 
+# Park-Miller "minstd" data, the same in every language: state starts at 1 for each size.
+def minstd_data(size):
+    state = 1
+    out = []
+    for _ in range(size):
+        state = state * 48271 % 2147483647
+        out.append(state % (size + 1))
+    return out
+
 # --- Benchmark Runner ---
 def run_benchmark():
     sizes = [1000, 10000, 100000, 1000000]
     scenarios = ["ones", "ascending", "random", "descending"]
 
-    print(f"{'Algorithm':<20} {' '.join(f'{s:<10}' for s in sizes)}")
+    print(f"{'Algorithm':<20} {' '.join(f'{s:<10}' for s in sizes)}", file=sys.stderr)
 
     for scene in scenarios:
-        print(f"\n--- Data: {scene} ---")
+        print(f"\n--- Data: {scene} ---", file=sys.stderr)
+        first = {}    # the first algorithm's result for each size
+        agree = {}    # every result so far sorted and equal to the first
         
         algos = [
             ("timsort_builtin", lambda a: sorted(a)),
@@ -69,14 +83,27 @@ def run_benchmark():
                 if scene == "ones": test_data = [1] * size
                 elif scene == "ascending": test_data = list(range(size))
                 elif scene == "descending": test_data = list(range(size, 0, -1))
-                else: test_data = [random.randint(0, size) for _ in range(size)]
+                else: test_data = minstd_data(size)
 
                 start = time.perf_counter()
-                func(test_data)
+                result = np.asarray(func(test_data), dtype=np.int64)
                 end = time.perf_counter()
-                
+
+                good = bool(np.all(result[1:] >= result[:-1]))
+                if name == algos[0][0]: first[size] = result
+                else: good = good and np.array_equal(result, first[size])
+                agree[size] = agree.get(size, True) and good
+
                 row += f"{end - start:<11.4f}"
-            print(row)
+            print(row, file=sys.stderr)
+
+        for size in sizes:
+            if not agree[size]:
+                print(f"MISMATCH in {scene} {size}")
+                sys.exit(1)
+            r = first[size]
+            print(f"{scene:<10} {size:>7}: sorted, sum {int(r.sum())}, min {int(r[0])}, max {int(r[-1])}")
+    print("All sorts agree.")
 
 if __name__ == "__main__":
     run_benchmark()

@@ -1,0 +1,90 @@
+// Rosetta Code: Ranking methods - https://rosettacode.org/wiki/Ranking_methods
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+
+record Entry {
+  score: Number,
+  name: String,
+}
+
+let scores = [>
+  { score: 44, name: "Solomon" },
+  { score: 42, name: "Jason" },
+  { score: 42, name: "Errol" },
+  { score: 41, name: "Garry" },
+  { score: 41, name: "Bernard" },
+  { score: 41, name: "Barry" },
+  { score: 39, name: "Stephen" },
+]
+let len = Array.length(scores)
+
+// Index of the last entry that ties with entry n.
+let tieEnd = (n) => {
+  let mut end = n
+  while (end + 1 < len && scores[end + 1].score == scores[n].score) {
+    end += 1
+  }
+  end
+}
+
+// Ranks are kept in tenths so every method prints without float formatting.
+// Standard competition ranking (1224)
+let scRank = (i) => {
+  let mut k = 0
+  while (k < i && scores[k].score != scores[i].score) k += 1
+  (k + 1) * 10
+}
+
+// Modified competition ranking (1334)
+let mcRank = (i) => (tieEnd(i) + 1) * 10
+
+// Dense ranking (1223)
+let dRank = (i) => {
+  let mut rank = 1
+  for (let mut k = 1; k <= i; k += 1) {
+    if (scores[k].score != scores[k - 1].score) rank += 1
+  }
+  rank * 10
+}
+
+// Ordinal ranking (1234)
+let oRank = (i) => (i + 1) * 10
+
+// Fractional ranking (1, 2.5, 2.5, 5)
+let fRank = (i) => {
+  let mut first = i
+  while (first > 0 && scores[first - 1].score == scores[i].score) first -= 1
+  (first + tieEnd(i)) * 5 + 10
+}
+
+let pad3 = (s) => {
+  let mut r = s
+  while (String.length(r) < 3) r = " " ++ r
+  r
+}
+
+let show = (title, rank, fractional) => {
+  print("")
+  print(title ++ ":")
+  for (let mut i = 0; i < len; i += 1) {
+    let t = rank(i)
+    let whole = (t - t % 10) / 10
+    let text = if (fractional) toString(whole) ++ "." ++ toString(t % 10) else toString(whole)
+    print("  " ++ pad3(text) ++ ", [" ++ toString(scores[i].score) ++ ", '" ++ scores[i].name ++ "']")
+  }
+}
+
+print("")
+print("Scores to be ranked (best first):")
+for (let mut i = 0; i < len; i += 1) {
+  print("        " ++ toString(scores[i].score) ++ " " ++ scores[i].name)
+}
+
+show("scRank", scRank, false)
+show("mcRank", mcRank, false)
+show("dRank", dRank, false)
+show("oRank", oRank, false)
+show("fRank", fRank, true)

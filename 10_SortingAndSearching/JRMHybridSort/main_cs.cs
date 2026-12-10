@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or Array.Sort(int[]) (introsort) otherwise.
 using System.Diagnostics;
@@ -51,24 +52,25 @@ static void HybridSort(int[] a)
     else EngineSort(a);
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 ulong seed = 0;
-uint Lcg()
+uint Minstd()
 {
-    seed = (seed * 1664525UL + 1013904223UL) & 0xFFFFFFFFUL;
+    seed = seed * 48271UL % 2147483647UL;
     return (uint)seed;
 }
 
 int[] MakeData(int scene, int size)
 {
     var d = new int[size];
-    seed = 12345;
+    seed = 1;
     for (int i = 0; i < size; i++)
     {
         d[i] = scene switch
         {
             0 => 1,
             1 => i,
-            2 => (int)((Lcg() >> 8) % (uint)(size + 1)),
+            2 => (int)(Minstd() % (uint)(size + 1)),
             _ => size - i,
         };
     }
@@ -78,19 +80,21 @@ int[] MakeData(int scene, int size)
 int[] sizes = { 1000, 10000, 100000, 1000000 };
 string[] scenes = { "ones", "ascending", "random", "descending" };
 string[] names = { "Array_Sort_builtin", "RADIX_ENGINE", "CS_HYBRID" };
-bool ok = true;
 var inv = CultureInfo.InvariantCulture;
 var head = new StringBuilder("Algorithm".PadRight(20));
 foreach (var s in sizes) head.Append(' ').Append(s.ToString(inv).PadRight(10));
-Console.WriteLine(head);
+Console.Error.WriteLine(head);
 for (int sc = 0; sc < 4; sc++)
 {
-    Console.WriteLine($"\n--- Data: {scenes[sc]} ---");
+    Console.Error.WriteLine($"\n--- Data: {scenes[sc]} ---");
+    var first = new int[4][];                          // the first algorithm's result for each size
+    var agree = new bool[] { true, true, true, true }; // every result so far sorted and equal to the first
     for (int al = 0; al < 3; al++)
     {
         var row = new StringBuilder(names[al].PadRight(20));
-        foreach (int n in sizes)
+        for (int s = 0; s < 4; s++)
         {
+            int n = sizes[s];
             var d = MakeData(sc, n);
             long sum = 0;
             foreach (var v in d) sum += v;
@@ -100,14 +104,23 @@ for (int sc = 0; sc < 4; sc++)
             else HybridSort(d);
             long t1 = Stopwatch.GetTimestamp();
             long sum2 = 0;
-            for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) ok = false; }
-            if (sum != sum2) ok = false;
+            for (int i = 0; i < n; i++) { sum2 += d[i]; if (i > 0 && d[i] < d[i - 1]) agree[s] = false; }
+            if (sum != sum2) agree[s] = false;
+            if (al == 0) first[s] = d;
+            else if (!d.AsSpan().SequenceEqual(first[s])) agree[s] = false;
             double secs = (double)(t1 - t0) / Stopwatch.Frequency;
             row.Append(secs.ToString("F4", inv).PadRight(11));
         }
-        Console.WriteLine(row);
+        Console.Error.WriteLine(row);
+    }
+    for (int s = 0; s < 4; s++)
+    {
+        int n = sizes[s];
+        if (!agree[s]) { Console.WriteLine($"MISMATCH in {scenes[sc]} {n}"); return 1; }
+        long sum = 0;
+        foreach (var v in first[s]) sum += v;
+        Console.WriteLine($"{scenes[sc],-10} {n,7}: sorted, sum {sum}, min {first[s][0]}, max {first[s][n - 1]}");
     }
 }
-if (!ok) { Console.WriteLine("verified: FAILED"); return 1; }
-Console.WriteLine("verified: all results sorted");
+Console.WriteLine("All sorts agree.");
 return 0;

@@ -41,6 +41,12 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - C, C++ and Zig run through `zig run` (D15, 2026-12-09): all 50 complete folders passed. C and C++ use ReleaseFast
   (like -O2); ReleaseSafe would add undefined-behaviour traps that gcc builds never had.
 
+- C3 0.8.6: braces are required around if/else branches; no `isz` (use `int`/`sz`); stdlib quicksort is quadratic on
+  equal keys (use mergesort for large data).
+- Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `List.sort(compare=f, l)` with a named
+  argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.
+- AssemblyScript: no closures over locals, no tuples, no `toFixed`; `console.error` goes to stdout under the WASI
+  shim (use `process.stderr.write`).
 - Java: `public class Main` with `public static void main(String[] args)`.
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.

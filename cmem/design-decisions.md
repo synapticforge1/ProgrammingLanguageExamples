@@ -97,3 +97,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   folder. The owner chose an override in verify over changing the machine's variables: for `dotnet11` steps verify
   removes both and sets DOTNET_ROOT to the .NET 11 SDK (`DOTNET11_ROOT` in `scripts/lib/paths.ts`, overridable by
   PLE_DOTNET11_ROOT).
+- **D29 (2026-12-09): no expected_output.txt is a failure; JRMHybridSort converted like D19.** verify passed a folder
+  with no expected_output.txt, so `10_.../JRMHybridSort` (the owner's benchmark, timings only) was never checked.
+  The owner chose: verify reports such a folder as "no-expected" (a failure) unless `scripts/lib/exceptions.ts` gives
+  a `noExpected` reason; and JRMHybridSort is converted like D19: timings to stderr, shared minstd data (state 1,
+  `state * 48271 mod 2147483647`, value `state mod (size + 1)`), and per scenario and size a sorted/sum/min/max line.

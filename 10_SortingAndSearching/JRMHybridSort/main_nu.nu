@@ -1,9 +1,9 @@
-# JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+# Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 # Transliterated from main_py.py.
+# Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 # The "NumPy engine" is replaced by: structure scan (window/all, math min/max) + a base-256 LSD
 # radix sort built from `group-by` (dense non-negative range) or Nu's built-in `sort` otherwise.
-# Nu lists are immutable, so the sorts return new lists. Because Nu is interpreted, the sizes are
-# reduced to 1000, 10000 and 100000 (the 1,000,000 column of main_py.py is omitted).
+# Nu lists are immutable, so the sorts return new lists.
 
 def builtin_sort [a: list<int>] {
     $a | sort
@@ -57,11 +57,11 @@ def make_data [scene: int, size: int] {
     } else if $scene == 1 {
         0..<$size | each {|i| $i }
     } else if $scene == 2 {
-        # LCG: s = (s * 1664525 + 1013904223) mod 2^32 ; value = (s >> 8) mod (size + 1)
+        # Park-Miller minstd: s = s * 48271 mod 2147483647, starting at 1 ; value = s mod (size + 1)
         generate {|s|
-            let nx = (($s * 1664525 + 1013904223) mod 4294967296)
-            { out: (($nx // 256) mod ($size + 1)), next: $nx }
-        } 12345 | first $size
+            let nx = (($s * 48271) mod 2147483647)
+            { out: ($nx mod ($size + 1)), next: $nx }
+        } 1 | first $size
     } else {
         0..<$size | each {|i| $size - $i }
     }
@@ -83,31 +83,44 @@ def is_sorted [a: list<int>] {
 }
 
 def main [] {
-    let sizes = [1000 10000 100000]
+    let sizes = [1000 10000 100000 1000000]
     let scenes = [ones ascending random descending]
     let names = [nu_sort_builtin RADIX_ENGINE NU_HYBRID]
-    mut ok = true
-    print ((pad "Algorithm" 20) + ($sizes | each {|s| " " + (pad ($s | into string) 10) } | str join))
+    print -e ((pad "Algorithm" 20) + ($sizes | each {|s| " " + (pad ($s | into string) 10) } | str join))
     for sc in 0..3 {
-        print $"\n--- Data: ($scenes | get $sc) ---"
+        let scene = ($scenes | get $sc)
+        print -e $"\n--- Data: ($scene) ---"
+        mut first = [[] [] [] []]              # the first algorithm's result for each size
+        mut agree = [true true true true]      # every result so far sorted and equal to the first
         for al in 0..2 {
             mut row = (pad ($names | get $al) 20)
-            for n in $sizes {
+            for si in 0..3 {
+                let n = ($sizes | get $si)
                 let d = (make_data $sc $n)
                 let s1 = ($d | math sum)
                 let t0 = (date now)
                 let r = (if $al == 0 { builtin_sort $d } else if $al == 1 { engine_sort $d } else { hybrid_sort $d })
                 let el = ((date now) - $t0)
                 let good = ((($r | length) == $n) and ($r | math sum) == $s1 and (is_sorted $r))
-                if not $good { $ok = false }
+                if not $good { $agree = ($agree | update $si false) }
+                if $al == 0 {
+                    $first = ($first | update $si $r)
+                } else if $r != ($first | get $si) {
+                    $agree = ($agree | update $si false)
+                }
                 $row = $row + (pad (fmt_secs $el) 11)
             }
-            print $row
+            print -e $row
+        }
+        for si in 0..3 {
+            let n = ($sizes | get $si)
+            if not ($agree | get $si) {
+                print $"MISMATCH in ($scene) ($n)"
+                exit 1
+            }
+            let f = ($first | get $si)
+            print $"((pad $scene 10)) ($n | into string | fill --alignment right --width 7): sorted, sum ($f | math sum), min ($f | first), max ($f | last)"
         }
     }
-    if not $ok {
-        print "verified: FAILED"
-        exit 1
-    }
-    print "verified: all results sorted"
+    print "All sorts agree."
 }

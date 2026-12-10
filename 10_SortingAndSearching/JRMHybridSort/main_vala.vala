@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or GLib's qsort_with_data (C qsort) otherwise.
 
@@ -73,19 +74,20 @@ void hybrid_sort (int[] a) {
     else engine_sort (a);
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 uint64 seed = 0;
-uint32 lcg () {
-    seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF;
+uint32 minstd () {
+    seed = seed * 48271 % 2147483647;
     return (uint32) seed;
 }
 
 int[] make_data (int scene, int size) {
     int[] d = new int[size];
-    seed = 12345;
+    seed = 1;
     for (int i = 0; i < size; i++) {
         if (scene == 0) d[i] = 1;
         else if (scene == 1) d[i] = i;
-        else if (scene == 2) d[i] = (int) ((lcg () >> 8) % (uint32) (size + 1));
+        else if (scene == 2) d[i] = (int) (minstd () % (uint32) (size + 1));
         else d[i] = size - i;
     }
     return d;
@@ -101,15 +103,17 @@ int main () {
     int[] sizes = { 1000, 10000, 100000, 1000000 };
     string[] scenes = { "ones", "ascending", "random", "descending" };
     string[] names = { "qsort_builtin", "RADIX_ENGINE", "VALA_HYBRID" };
-    bool ok = true;
     var head = new StringBuilder (pad ("Algorithm", 20));
     foreach (int s in sizes) head.append (" " + pad (s.to_string (), 10));
-    print ("%s\n", head.str);
+    stderr.printf ("%s\n", head.str);
     for (int sc = 0; sc < 4; sc++) {
-        print ("\n--- Data: %s ---\n", scenes[sc]);
+        stderr.printf ("\n--- Data: %s ---\n", scenes[sc]);
+        int[,] first = new int[4, 1000000];  // the first algorithm's result for each size
+        bool[] agree = { true, true, true, true };  // every result so far sorted and equal to the first
         for (int al = 0; al < 3; al++) {
             var row = new StringBuilder (pad (names[al], 20));
-            foreach (int n in sizes) {
+            for (int si = 0; si < 4; si++) {
+                int n = sizes[si];
                 int[] d = make_data (sc, n);
                 int64 sum = 0;
                 for (int i = 0; i < n; i++) sum += d[i];
@@ -123,15 +127,26 @@ int main () {
                 int64 sum2 = 0;
                 for (int i = 0; i < n; i++) {
                     sum2 += d[i];
-                    if (i > 0 && d[i] < d[i - 1]) ok = false;
+                    if (i > 0 && d[i] < d[i - 1]) agree[si] = false;
                 }
-                if (sum != sum2) ok = false;
+                if (sum != sum2) agree[si] = false;
+                if (al == 0) {
+                    for (int i = 0; i < n; i++) first[si, i] = d[i];
+                } else {
+                    for (int i = 0; i < n; i++) if (first[si, i] != d[i]) { agree[si] = false; break; }
+                }
                 row.append (pad ("%.4f".printf (el), 11));
             }
-            print ("%s\n", row.str);
+            stderr.printf ("%s\n", row.str);
+        }
+        for (int si = 0; si < 4; si++) {
+            int n = sizes[si];
+            if (!agree[si]) { print ("MISMATCH in %s %d\n", scenes[sc], n); return 1; }
+            int64 sum = 0;
+            for (int i = 0; i < n; i++) sum += first[si, i];
+            print ("%s %7d: sorted, sum %s, min %d, max %d\n", pad (scenes[sc], 10), n, sum.to_string (), first[si, 0], first[si, n - 1]);
         }
     }
-    if (!ok) { print ("verified: FAILED\n"); return 1; }
-    print ("verified: all results sorted\n");
+    print ("All sorts agree.\n");
     return 0;
 }

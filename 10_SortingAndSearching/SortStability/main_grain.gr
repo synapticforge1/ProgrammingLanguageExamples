@@ -1,0 +1,42 @@
+// Rosetta Code: Sort stability - https://rosettacode.org/wiki/Sort_stability
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+// The sort is not assumed stable, so each record carries its original position
+// and the comparators break ties with it, which makes the sort stable.
+record CountryCity {
+  country: String,
+  city: String,
+  pos: Number,
+}
+
+let compareStr = (a, b) => {
+  compare(a, b)
+}
+
+let sortRecords = (items, byCity) => {
+  List.sort(compare=(a, b) => {
+    let c = if (byCity) compareStr(a.city, b.city) else compareStr(a.country, b.country)
+    if (c != 0) c else a.pos - b.pos
+  }, items)
+}
+
+let show = items => {
+  List.forEach(it => print(it.country ++ " " ++ it.city), items)
+}
+
+let countryCity = [
+  { country: "UK", city: "London", pos: 0 },
+  { country: "US", city: "New York", pos: 1 },
+  { country: "US", city: "Birmingham", pos: 2 },
+  { country: "UK", city: "Birmingham", pos: 3 },
+]
+
+print("Original:")
+show(countryCity)
+print("\nWhen sorted by city:")
+show(sortRecords(countryCity, true))
+print("\nWhen sorted by country:")
+show(sortRecords(countryCity, false))

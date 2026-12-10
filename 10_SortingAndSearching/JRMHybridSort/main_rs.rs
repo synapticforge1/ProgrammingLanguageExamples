@@ -1,9 +1,7 @@
----
-[dependencies]
-rand = "0.8"
----
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
+// Existing Rust version from this collection (written before the 18-language conversion).
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 use std::time::Instant;
-use rand::Rng;
 
 fn radix_sort(arr: &mut [i32], max: i32) {
     let n = arr.len();
@@ -67,27 +65,37 @@ fn deno_hybrid_sort(arr: &mut [i32]) {
     }
 }
 
+// Park-Miller "minstd" data, the same in every language: state starts at 1 for each size.
+fn minstd_data(size: usize) -> Vec<i32> {
+    let mut state: u64 = 1;
+    (0..size)
+        .map(|_| {
+            state = state * 48271 % 2147483647;
+            (state % (size as u64 + 1)) as i32
+        })
+        .collect()
+}
+
 fn main() {
     let sizes = [1000, 10000, 100000, 1000000];
     let scenarios = ["ones", "ascending", "random", "descending"];
 
-    println!("{:<20} {:<10} {:<10} {:<10} {:<10}", "Algorithm", "1000", "10000", "100000", "1000000");
+    eprintln!("{:<20} {:<10} {:<10} {:<10} {:<10}", "Algorithm", "1000", "10000", "100000", "1000000");
 
     for scene in scenarios {
-        println!("\n--- Data: {} ---", scene);
+        eprintln!("\n--- Data: {} ---", scene);
+        let mut first: Vec<Vec<i32>> = Vec::new(); // the first algorithm's result for each size
+        let mut agree = [true; 4];                 // every result so far sorted and equal to the first
 
         let names = ["pdq_builtin", "DENO_HYBRID"];
         for name in names {
-            print!("{:<20}", name);
-            for &size in &sizes {
+            eprint!("{:<20}", name);
+            for (si, &size) in sizes.iter().enumerate() {
                 let mut data: Vec<i32> = match scene {
                     "ones" => vec![1; size],
                     "ascending" => (0..size as i32).collect(),
-                    "descending" => (0..size as i32).rev().collect(),
-                    _ => {
-                        let mut rng = rand::thread_rng();
-                        (0..size).map(|_| rng.gen_range(0..size as i32)).collect()
-                    }
+                    "descending" => (1..=size as i32).rev().collect(),
+                    _ => minstd_data(size),
                 };
 
                 let start = Instant::now();
@@ -97,9 +105,30 @@ fn main() {
                     deno_hybrid_sort(&mut data);
                 }
                 let duration = start.elapsed().as_secs_f64();
-                print!("{:<11.4}", duration);
+                eprint!("{:<11.4}", duration);
+
+                let mut good = data.windows(2).all(|w| w[0] <= w[1]);
+                if name == names[0] {
+                    first.push(data);
+                } else {
+                    good = good && data == first[si];
+                }
+                if !good {
+                    agree[si] = false;
+                }
             }
-            println!();
+            eprintln!();
+        }
+
+        for (si, &size) in sizes.iter().enumerate() {
+            if !agree[si] {
+                println!("MISMATCH in {} {}", scene, size);
+                std::process::exit(1);
+            }
+            let r = &first[si];
+            let sum: i64 = r.iter().map(|&v| v as i64).sum();
+            println!("{:<10} {:>7}: sorted, sum {}, min {}, max {}", scene, size, sum, r[0], r[size - 1]);
         }
     }
+    println!("All sorts agree.");
 }

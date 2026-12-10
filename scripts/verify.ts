@@ -134,7 +134,8 @@ for (const lang of Object.keys(LANG_FILES)) {
   const out = last!.out;
   results[lang] = failed
     ? { status: last!.timedOut ? "timeout" : "fail", output: out.slice(-1500), error: last!.err.slice(-2500) }
-    : { status: expected === null ? "pass" : norm(out) === expected ? "pass" : "MISMATCH",
+    // A folder without expected_output.txt fails unless exceptions.ts says otherwise (D29).
+    : { status: expected === null ? (EXC.noExpected ? "pass" : "no-expected") : norm(out) === expected ? "pass" : "MISMATCH",
         output: out.length > 4000 ? out.slice(0, 4000) + "\n...[truncated]" : out };
 }
 console.log(`${basename(folder)} => ${Object.entries(results).map(([l, r]) => `${l}:${r.status}`).join(" ")}`);

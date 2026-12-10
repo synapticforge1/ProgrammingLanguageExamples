@@ -1,5 +1,6 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or std.sort.pdq (pattern-defeating quicksort) otherwise.
 const std = @import("std");
@@ -72,20 +73,21 @@ fn hybridSort(a: []i32, tmp: []i32) void {
     if (structured) builtinSort(a) else engineSort(a, tmp);
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 var seed: u64 = 0;
-fn lcg() u32 {
-    seed = (seed *% 1664525 +% 1013904223) & 0xFFFFFFFF;
+fn minstd() u32 {
+    seed = seed * 48271 % 2147483647;
     return @intCast(seed);
 }
 
 fn makeData(scene: usize, d: []i32) void {
     const size = d.len;
-    seed = 12345;
+    seed = 1;
     for (d, 0..) |*p, i| {
         p.* = switch (scene) {
             0 => 1,
             1 => @intCast(i),
-            2 => @intCast((lcg() >> 8) % @as(u32, @intCast(size + 1))),
+            2 => @intCast(minstd() % @as(u32, @intCast(size + 1))),
             else => @intCast(size - i),
         };
     }
@@ -95,24 +97,30 @@ pub fn main(init: std.process.Init) !void {
     var buf: [4096]u8 = undefined;
     var fw: std.Io.File.Writer = .init(.stdout(), init.io, &buf);
     const w = &fw.interface;
+    var ebuf: [4096]u8 = undefined;
+    var ew: std.Io.File.Writer = .init(.stderr(), init.io, &ebuf);
+    const e = &ew.interface;
     const gpa = init.gpa;
     const sizes = [_]usize{ 1000, 10000, 100000, 1000000 };
     const scenes = [_][]const u8{ "ones", "ascending", "random", "descending" };
     const names = [_][]const u8{ "pdq_builtin", "RADIX_ENGINE", "ZIG_HYBRID" };
-    var ok = true;
     const data = try gpa.alloc(i32, 1000000);
     defer gpa.free(data);
     const tmp = try gpa.alloc(i32, 1000000);
     defer gpa.free(tmp);
+    var first: [4][]i32 = undefined; // the first algorithm's result for each size
+    for (sizes, 0..) |n, si| first[si] = try gpa.alloc(i32, n);
+    defer for (first) |f| gpa.free(f);
 
-    try w.print("{s:<20}", .{"Algorithm"});
-    for (sizes) |s| try w.print(" {d:<10}", .{s});
-    try w.print("\n", .{});
+    try e.print("{s:<20}", .{"Algorithm"});
+    for (sizes) |s| try e.print(" {d:<10}", .{s});
+    try e.print("\n", .{});
     for (scenes, 0..) |scene, sc| {
-        try w.print("\n--- Data: {s} ---\n", .{scene});
+        try e.print("\n--- Data: {s} ---\n", .{scene});
+        var agree = [_]bool{ true, true, true, true }; // every result so far sorted and equal to the first
         for (names, 0..) |name, al| {
-            try w.print("{s:<20}", .{name});
-            for (sizes) |n| {
+            try e.print("{s:<20}", .{name});
+            for (sizes, 0..) |n, si| {
                 const d = data[0..n];
                 makeData(sc, d);
                 var sum: i64 = 0;
@@ -127,22 +135,29 @@ pub fn main(init: std.process.Init) !void {
                 var sum2: i64 = 0;
                 for (d, 0..) |v, i| {
                     sum2 += v;
-                    if (i > 0 and v < d[i - 1]) ok = false;
+                    if (i > 0 and v < d[i - 1]) agree[si] = false;
                 }
-                if (sum != sum2) ok = false;
+                if (sum != sum2) agree[si] = false;
+                if (al == 0) @memcpy(first[si], d) else if (!std.mem.eql(i32, first[si], d)) agree[si] = false;
                 const secs: f64 = @as(f64, @floatFromInt(t0.durationTo(t1).nanoseconds)) / 1e9;
                 var tb: [32]u8 = undefined;
                 const ts = try std.fmt.bufPrint(&tb, "{d:.4}", .{secs});
-                try w.print("{s:<11}", .{ts});
+                try e.print("{s:<11}", .{ts});
             }
-            try w.print("\n", .{});
+            try e.print("\n", .{});
+        }
+        try e.flush();
+        for (sizes, 0..) |n, si| {
+            if (!agree[si]) {
+                try w.print("MISMATCH in {s} {d}\n", .{ scene, n });
+                try w.flush();
+                std.process.exit(1);
+            }
+            var sum: i64 = 0;
+            for (first[si]) |v| sum += v;
+            try w.print("{s:<10} {d:>7}: sorted, sum {d}, min {d}, max {d}\n", .{ scene, n, sum, first[si][0], first[si][n - 1] });
         }
     }
-    if (!ok) {
-        try w.print("verified: FAILED\n", .{});
-        try w.flush();
-        std.process.exit(1);
-    }
-    try w.print("verified: all results sorted\n", .{});
+    try w.print("All sorts agree.\n", .{});
     try w.flush();
 }

@@ -1,0 +1,164 @@
+// Rosetta Code: Sort an outline at every level - https://rosettacode.org/wiki/Sort_an_outline_at_every_level
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "array" include Array
+from "char" include Char
+from "number" include Number
+
+record Node {
+  text: String,
+  level: Number,
+  parent: Number,
+}
+
+record Outline {
+  nodes: Array<Node>,
+  indent: String,
+  error: String,
+}
+
+// length of the leading blank run, or -1 when the line is all blank
+// (like the Python split_line, which then gives (line, " "))
+let blankLength = line => {
+  let cs = String.explode(line)
+  let mut r = -1
+  let mut i = 0
+  while (r < 0 && i < Array.length(cs)) {
+    let c = Char.code(cs[i])
+    if (c != 32 && c != 9) r = i
+    i += 1
+  }
+  r
+}
+
+let hasChar = (s, code) => {
+  let cs = String.explode(s)
+  let mut found = false
+  for (let mut i = 0; i < Array.length(cs); i += 1) {
+    if (Char.code(cs[i]) == code) found = true
+  }
+  found
+}
+
+let parse = text => {
+  let lines = String.split("\n", text)
+  let mut indent = "    "
+  let mut searching = true
+  for (let mut i = 0; i < Array.length(lines); i += 1) {
+    if (searching) {
+      let n = blankLength(lines[i])
+      let len = if (n < 0) String.length(lines[i]) else n
+      if (len > 0) {
+        indent = String.slice(0, end=len, lines[i])
+        searching = false
+      }
+    }
+  }
+  if (hasChar(indent, 32) && hasChar(indent, 9)) {
+    {
+      nodes: [> ],
+      indent,
+      error: "Mixed tabs and spaces are not allowed",
+    }
+  } else {
+    let mut nodes = [> { text: "", level: 0, parent: -1 }]
+    let mut parent = 0
+    let mut prev = 0
+    let mut error = ""
+    let ilen = String.length(indent)
+    let mut i = 0
+    while (error == "" && i < Array.length(lines)) {
+      let line = lines[i]
+      let n = blankLength(line)
+      let blank = if (n < 0) line else String.slice(0, end=n, line)
+      let content = if (n < 0) " " else String.slice(n, line)
+      let blen = String.length(blank)
+      let cur = Number.trunc(blen / ilen)
+      if (cur * ilen != blen) {
+        error = "Invalid indentation on line " ++ toString(i)
+      } else {
+        if (cur > prev) {
+          parent = i
+        } else if (cur < prev) {
+          parent = -1
+          let mut k = Array.length(nodes) - 1
+          while (parent < 0 && k >= 0) {
+            if (nodes[k].level == cur) parent = k
+            k -= 1
+          }
+        }
+        prev = cur
+        nodes = Array.append(nodes, [> { text: content, level: cur + 1, parent }])
+      }
+      i += 1
+    }
+    { nodes, indent, error }
+  }
+}
+
+// byte-wise comparison: negative, zero or positive
+let compareStr = (a, b) => {
+  let ca = String.explode(a)
+  let cb = String.explode(b)
+  let na = Array.length(ca)
+  let nb = Array.length(cb)
+  let n = if (na < nb) na else nb
+  let mut r = 0
+  let mut i = 0
+  while (r == 0 && i < n) {
+    r = Char.code(ca[i]) - Char.code(cb[i])
+    i += 1
+  }
+  if (r == 0) na - nb else r
+}
+
+// mode: 0 as given, 1 ascending, 2 descending
+let rec render = (o, n, mode) => {
+  let node = o.nodes[n]
+  let mut out = String.repeat(node.level, o.indent) ++ node.text ++ "\n"
+  let mut kids = [> ]
+  for (let mut i = 0; i < Array.length(o.nodes); i += 1) {
+    if (o.nodes[i].parent == n) kids = Array.append(kids, [> i])
+  }
+  // insertion sort keeps equal keys in their original order
+  if (mode != 0) {
+    for (let mut i = 1; i < Array.length(kids); i += 1) {
+      let mut j = i
+      let mut going = true
+      while (going && j > 0) {
+        let c = compareStr(o.nodes[kids[j - 1]].text, o.nodes[kids[j]].text)
+        let outOfOrder = if (mode == 1) c > 0 else c < 0
+        if (!outOfOrder) {
+          going = false
+        } else {
+          let tmp = kids[j - 1]
+          kids[j - 1] = kids[j]
+          kids[j] = tmp
+          j -= 1
+        }
+      }
+    }
+  }
+  for (let mut i = 0; i < Array.length(kids); i += 1) {
+    out = out ++ render(o, kids[i], mode)
+  }
+  out
+}
+
+let spaces = parse("\nzeta\n    beta\n    gamma\n        lambda\n        kappa\n        mu\n    delta\nalpha\n    theta\n    iota\n    epsilon")
+let tabs = parse("\nzeta\n\tgamma\n\t\tmu\n\t\tlambda\n\t\tkappa\n\tdelta\n\tbeta\nalpha\n\ttheta\n\tiota\n\tepsilon")
+print("Given the text containing spaces: " ++ render(spaces, 0, 0))
+print("The ascending sorted text is: " ++ render(spaces, 0, 1))
+print("The descending sorted text is: " ++ render(spaces, 0, 2))
+print("Given the text containing tabs: " ++ render(tabs, 0, 0))
+print("The ascending sorted text is: " ++ render(tabs, 0, 1))
+print("The descending sorted text is: " ++ render(tabs, 0, 2))
+
+print("Trying to parse the first bad outline:")
+let bad1 = parse("\nalpha\n    epsilon\n\tiota\n    theta\nzeta\n    beta\n    delta\n    gamma\n    \tkappa\n        lambda\n        mu")
+if (bad1.error != "") print("Error: " ++ bad1.error)
+print("Trying to parse the second bad outline:")
+let bad2 = parse("\nzeta\n    beta\n   gamma\n        lambda\n         kappa\n        mu\n    delta\nalpha\n    theta\n    iota\n    epsilon")
+if (bad2.error != "") print("Error: " ++ bad2.error)

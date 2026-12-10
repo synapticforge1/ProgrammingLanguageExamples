@@ -83,3 +83,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   asserts (verify runs odin build). The rest transliterated.
 - 2026-12-09, R1 07_SoftwareLicensing (1 folder, 25/25): D adapted from RC; the rest transliterated. AssemblyScript
   and Grain read mlijobs.txt through WASI calls. C# failed after a dotnet-sdk-lts update until D28.
+- 2026-12-09, R1 10_SortingAndSearching, part 1 (32 of 44 folders, 25/25 each, committed): D from RC
+  in most folders, F# from RC in about 10, C3 (BinarySearch) and Odin (SearchAList) from RC; the rest transliterated.
+  JRMHybridSort had no expected_output.txt and printed only timings: converted under D29 (all 24 files; owner files
+  py/rs/ts: minstd data, timings to stderr, sorted/agree checks; rs dropped the rand crate and its descending data now
+  runs size..1). Nu now runs all four sizes (about 55 s).

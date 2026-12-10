@@ -1,8 +1,13 @@
-// JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_py.py.
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 // (dense non-negative range) or Array.sort() (introsort/timsort hybrid) otherwise.
 import Foundation
+
+func eprint(_ s: String, terminator: String = "\n") {
+    FileHandle.standardError.write((s + terminator).data(using: .utf8)!)
+}
 
 func builtinSort(_ a: inout [Int32]) { a.sort() }
 
@@ -65,20 +70,21 @@ func hybridSort(_ a: inout [Int32]) {
     if structured { builtinSort(&a) } else { engineSort(&a) }
 }
 
+// Park-Miller "minstd": state starts at 1 for each size.
 var seed: UInt64 = 0
-func lcg() -> UInt32 {
-    seed = (seed &* 1664525 &+ 1013904223) & 0xFFFF_FFFF
+func minstd() -> UInt32 {
+    seed = seed * 48271 % 2147483647
     return UInt32(seed)
 }
 
 func makeData(_ scene: Int, _ size: Int) -> [Int32] {
     var d = [Int32](repeating: 0, count: size)
-    seed = 12345
+    seed = 1
     for i in 0..<size {
         switch scene {
         case 0: d[i] = 1
         case 1: d[i] = Int32(i)
-        case 2: d[i] = Int32((lcg() >> 8) % UInt32(size + 1))
+        case 2: d[i] = Int32(minstd() % UInt32(size + 1))
         default: d[i] = Int32(size - i)
         }
     }
@@ -92,13 +98,14 @@ func pad(_ s: String, _ w: Int) -> String {
 let sizes = [1000, 10000, 100000, 1000000]
 let scenes = ["ones", "ascending", "random", "descending"]
 let names = ["Array_sort_builtin", "RADIX_ENGINE", "SWIFT_HYBRID"]
-var ok = true
-print(pad("Algorithm", 20) + sizes.map { " " + pad(String($0), 10) }.joined())
+eprint(pad("Algorithm", 20) + sizes.map { " " + pad(String($0), 10) }.joined())
 for sc in 0..<4 {
-    print("\n--- Data: \(scenes[sc]) ---")
+    eprint("\n--- Data: \(scenes[sc]) ---")
+    var first = [[Int32]](repeating: [], count: 4)  // the first algorithm's result for each size
+    var agree = [true, true, true, true]            // every result so far sorted and equal to the first
     for al in 0..<3 {
         var row = pad(names[al], 20)
-        for n in sizes {
+        for (si, n) in sizes.enumerated() {
             var d = makeData(sc, n)
             var sum: Int64 = 0
             for v in d { sum += Int64(v) }
@@ -112,13 +119,20 @@ for sc in 0..<4 {
             var sum2: Int64 = 0
             for i in 0..<n {
                 sum2 += Int64(d[i])
-                if i > 0 && d[i] < d[i - 1] { ok = false }
+                if i > 0 && d[i] < d[i - 1] { agree[si] = false }
             }
-            if sum != sum2 { ok = false }
+            if sum != sum2 { agree[si] = false }
+            if al == 0 { first[si] = d } else if d != first[si] { agree[si] = false }
             row += pad(String(format: "%.4f", Double(t1 - t0) / 1e9), 11)
         }
-        print(row)
+        eprint(row)
+    }
+    for (si, n) in sizes.enumerated() {
+        if !agree[si] { print("MISMATCH in \(scenes[sc]) \(n)"); exit(1) }
+        var sum: Int64 = 0
+        for v in first[si] { sum += Int64(v) }
+        let pn = String(n)
+        print(pad(scenes[sc], 10) + " " + String(repeating: " ", count: 7 - pn.count) + pn + ": sorted, sum \(sum), min \(first[si][0]), max \(first[si][n - 1])")
     }
 }
-if !ok { print("verified: FAILED"); exit(1) }
-print("verified: all results sorted")
+print("All sorts agree.")

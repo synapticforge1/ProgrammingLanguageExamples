@@ -1,3 +1,6 @@
+// Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
+// Existing TypeScript version from this collection (written before the 18-language conversion).
+// Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 /**
  * SortSpeedDemons.ts - Stack-Safe Ultimate Hybrid
  */
@@ -143,15 +146,28 @@ function denoHybridSort(arr: number[]): void {
   }
 }
 
+// Park-Miller "minstd" data, the same in every language: state starts at 1 for each size.
+function minstdData(size: number): number[] {
+  let state = 1;
+  const out = new Array<number>(size);
+  for (let i = 0; i < size; i++) {
+    state = (state * 48271) % 2147483647;
+    out[i] = state % (size + 1);
+  }
+  return out;
+}
+
 // --- 5. BENCHMARK RUNNER ---
 const sizes = [1000, 10000, 100000, 1000000];
 const scenarios = ["ones", "ascending", "random", "descending"];
 
-console.log(`${"Algorithm".padEnd(20)} ${sizes.map(s => s.toString().padEnd(10)).join("")}`);
+console.error(`${"Algorithm".padEnd(20)} ${sizes.map(s => s.toString().padEnd(10)).join("")}`);
 
 for (const scene of scenarios) {
-  console.log(`\n--- Data: ${scene} ---`);
-  
+  console.error(`\n--- Data: ${scene} ---`);
+  const first: number[][] = [];                 // the first algorithm's result for each size
+  const agree = [true, true, true, true];       // every result so far sorted and equal to the first
+
   const algos = [
     { name: "timsort_builtin", func: (arr: number[]) => arr.sort((a, b) => a - b) },
     { name: "pdq_manual", func: (arr: number[]) => pdqSort(arr) },
@@ -164,18 +180,33 @@ for (const scene of scenarios) {
 
   for (const algo of algos) {
     let row = algo.name.padEnd(20);
-    for (const size of sizes) {
+    for (const [si, size] of sizes.entries()) {
       let data: number[];
       if (scene === "ones") data = new Array(size).fill(1);
       else if (scene === "ascending") data = Array.from({length: size}, (_, i) => i);
       else if (scene === "descending") data = Array.from({length: size}, (_, i) => size - i);
-      else data = Array.from({length: size}, () => Math.floor(Math.random() * size));
+      else data = minstdData(size);
 
       const start = performance.now();
       algo.func(data);
       const end = performance.now();
+      let good = true;
+      for (let i = 1; i < size; i++) if (data[i] < data[i - 1]) { good = false; break; }
+      if (algo === algos[0]) first[si] = data;
+      else for (let i = 0; i < size; i++) if (data[i] !== first[si][i]) { good = false; break; }
+      if (!good) agree[si] = false;
+
       row += ((end - start) / 1000).toFixed(4).padEnd(11);
     }
-    console.log(row);
+    console.error(row);
+  }
+
+  for (const [si, size] of sizes.entries()) {
+    if (!agree[si]) { console.log(`MISMATCH in ${scene} ${size}`); Deno.exit(1); }
+    const r = first[si];
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += r[i];
+    console.log(`${scene.padEnd(10)} ${String(size).padStart(7)}: sorted, sum ${sum}, min ${r[0]}, max ${r[size - 1]}`);
   }
 }
+console.log("All sorts agree.");

@@ -1,0 +1,36 @@
+// Rosetta Code: Sorting algorithms/Bubble sort - https://rosettacode.org/wiki/Sorting_algorithms/Bubble_sort
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+let bubbleSort = (values) => {
+  let mut n = Array.length(values)
+  let mut swapped = true
+  while (swapped) {
+    swapped = false
+    for (let mut i = 1; i < n; i += 1) {
+      if (values[i - 1] > values[i]) {
+        let t = values[i - 1]
+        values[i - 1] = values[i]
+        values[i] = t
+        swapped = true
+      }
+    }
+    n -= 1
+  }
+}
+
+let join = (values) => {
+  let mut s = ""
+  for (let mut i = 0; i < Array.length(values); i += 1) {
+    if (i > 0) s = s ++ " "
+    s = s ++ toString(values[i])
+  }
+  s
+}
+
+let numbers = [> 4, 65, 2, -31, 0, 99, 2, 83, 782, 1]
+print(join(numbers))
+bubbleSort(numbers)
+print(join(numbers))

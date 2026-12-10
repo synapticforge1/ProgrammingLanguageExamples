@@ -1,0 +1,28 @@
+// Rosetta Code: Sort three variables - https://rosettacode.org/wiki/Sort_three_variables
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let show = (x, y, z) => x ++ "; y = " ++ y ++ "; z = " ++ z
+
+let sortStrings = (x: String, y: String, z: String) => {
+  print("Before: x = " ++ show(x, y, z))
+  let s = List.sort([x, y, z])
+  match (s) {
+    [a, b, c] => print("After:  x = " ++ show(a, b, c)),
+    _ => void,
+  }
+}
+
+let sortInts = (x: Number, y: Number, z: Number) => {
+  print("Before: x = " ++ show(toString(x), toString(y), toString(z)))
+  let s = List.sort([x, y, z])
+  match (s) {
+    [a, b, c] => print("After:  x = " ++ show(toString(a), toString(b), toString(c))),
+    _ => void,
+  }
+}
+
+sortStrings("lions, tigers, and", "bears, oh my!", "(from the \"Wizard of OZ\")")
+sortInts(77444, -12, 0)

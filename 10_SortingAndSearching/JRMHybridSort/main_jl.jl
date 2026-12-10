@@ -1,5 +1,6 @@
-# JRMHybridSort - hybrid sort benchmark (original work; not a Rosetta Code task)
+# Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 # Transliterated from main_py.py.
+# Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 # The "NumPy engine" is replaced by: structure scan + hand-written base-256 LSD radix sort
 # (dense non-negative range) or Julia's built-in sort! (default algorithm) otherwise.
 using Printf
@@ -68,19 +69,20 @@ function hybrid_sort!(a::Vector{Int32})
     return structured ? builtin_sort!(a) : engine_sort!(a)
 end
 
+# Park-Miller "minstd": state starts at 1 for each size.
 const SEED = Ref(UInt64(0))
-function lcg()
-    SEED[] = (SEED[] * 1664525 + 1013904223) & 0xFFFFFFFF
+function minstd()
+    SEED[] = SEED[] * 48271 % 2147483647
     return SEED[]
 end
 
 function make_data(scene::Int, size::Int)
     d = Vector{Int32}(undef, size)
-    SEED[] = 12345
+    SEED[] = 1
     for i in 0:size-1
         d[i+1] = scene == 0 ? 1 :
                  scene == 1 ? i :
-                 scene == 2 ? Int32((lcg() >> 8) % (size + 1)) :
+                 scene == 2 ? Int32(minstd() % (size + 1)) :
                  size - i
     end
     return d
@@ -95,30 +97,40 @@ function main()
     for f in algos
         f(make_data(2, 20000))
     end
-    ok = true
-    println(rpad("Algorithm", 20) * join([" " * rpad(string(s), 10) for s in sizes]))
+    println(stderr, rpad("Algorithm", 20) * join([" " * rpad(string(s), 10) for s in sizes]))
     for sc in 0:3
-        println("\n--- Data: $(scenes[sc+1]) ---")
+        println(stderr, "\n--- Data: $(scenes[sc+1]) ---")
+        first = Vector{Vector{Int32}}(undef, 4)   # the first algorithm's result for each size
+        agree = [true, true, true, true]          # every result so far sorted and equal to the first
         for al in 1:3
             row = rpad(names[al], 20)
-            for n in sizes
+            for (si, n) in enumerate(sizes)
                 d = make_data(sc, n)
                 s1 = sum(Int64, d)
                 t0 = time_ns()
                 algos[al](d)
                 t1 = time_ns()
                 s2 = sum(Int64, d)
-                (issorted(d) && s1 == s2) || (ok = false)
+                (issorted(d) && s1 == s2) || (agree[si] = false)
+                if al == 1
+                    first[si] = d
+                elseif d != first[si]
+                    agree[si] = false
+                end
                 row *= rpad(@sprintf("%.4f", (t1 - t0) / 1e9), 11)
             end
-            println(row)
+            println(stderr, row)
+        end
+        for (si, n) in enumerate(sizes)
+            if !agree[si]
+                println("MISMATCH in $(scenes[sc+1]) $n")
+                exit(1)
+            end
+            println(rpad(scenes[sc+1], 10), " ", lpad(string(n), 7), ": sorted, sum ", sum(Int64, first[si]),
+                    ", min ", first[si][1], ", max ", first[si][end])
         end
     end
-    if !ok
-        println("verified: FAILED")
-        exit(1)
-    end
-    println("verified: all results sorted")
+    println("All sorts agree.")
 end
 
 main()
