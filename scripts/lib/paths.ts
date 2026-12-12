@@ -44,7 +44,9 @@ export function langFile(files: Set<string>, lang: string): string | null {
 const LDC_SCOOP = join(homedir(), "scoop", "apps", "ldc", "current", "bin", "ldc2.exe");
 export const LDC2 = process.env.PLE_LDC2 ?? (existsSync(LDC_SCOOP) ? LDC_SCOOP : "ldc2");
 export const AS_DIR = process.env.PLE_AS_DIR ?? join(homedir(), ".ple-tools", "assemblyscript");
-// The .NET 11 SDK that the dotnet11 shim runs. A scoop dotnet-sdk-lts install sets the user variables DOTNET_ROOT and
-// MSBuildSDKsPath to its own (older) SDK, which makes `dotnet11 build` fail (NETSDK1045); verify overrides both (D28).
-const DOTNET11_SCOOP = join(homedir(), "scoop", "apps", "dotnet-sdk", "current");
-export const DOTNET11_ROOT = process.env.PLE_DOTNET11_ROOT ?? (existsSync(DOTNET11_SCOOP) ? DOTNET11_SCOOP : undefined);
+// The .NET SDK for C# and F#: .NET 10 LTS from scoop's dotnet-sdk-lts (D30; .NET 11 until it was removed 2026-12-11).
+// verify runs its dotnet.exe directly and sets DOTNET_ROOT to it, clearing MSBuildSDKsPath, so no other install's user
+// variables can redirect the build (D28). PLE_DOTNET_ROOT overrides the folder.
+const DOTNET_SCOOP = join(homedir(), "scoop", "apps", "dotnet-sdk-lts", "current");
+export const DOTNET_ROOT = process.env.PLE_DOTNET_ROOT ?? (existsSync(DOTNET_SCOOP) ? DOTNET_SCOOP : undefined);
+export const DOTNET = DOTNET_ROOT ? join(DOTNET_ROOT, process.platform === "win32" ? "dotnet.exe" : "dotnet") : "dotnet";

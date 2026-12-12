@@ -9,7 +9,7 @@
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET11_ROOT, folderKey, langFile } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -41,7 +41,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
   swift: f => [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
-  cs:    f => [["dotnet11", "build", "-nologo", "-v", "q", f], ["dotnet11", "run", "--no-build", f]],
+  cs:    f => [[DOTNET, "build", "-nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
   v:     f => [["v", "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
   js:    f => [["bun", f]],
@@ -52,7 +52,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   c3:    f => [["c3c", "-q", "compile-run", "-O2", f, "-o", join(BUILD, "c3")]],
   odin:  f => [["odin", "build", f, "-file", "-o:speed", "-out:" + exe("odin")], [exe("odin")]],
   d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
-  fsx:   f => [["dotnet11", "fsi", "--quiet", f]],
+  fsx:   f => [[DOTNET, "fsi", "--quiet", f]],
   // AssemblyScript: asc (run by bun; its Windows shim fails) with the WASI shim, then wasmtime like main_wasm.wat.
   as:    f => [["bun", join(AS_DIR, "node_modules", "assemblyscript", "bin", "asc.js"), f, "--config",
                  join(AS_DIR, "node_modules", "@assemblyscript", "wasi-shim", "asconfig.json"), "-O", "-o", join(BUILD, "as.wasm")],
@@ -104,9 +104,9 @@ async function run(step: Step) {
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
     ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") } as Record<string, string | undefined>;
-  if (cmd[0] === "dotnet11") { // use the .NET 11 SDK, not one another install points the user variables at (D28)
+  if (cmd[0] === DOTNET) { // use this SDK, not one another install points the user variables at (D28, D30)
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
-    if (DOTNET11_ROOT) env.DOTNET_ROOT = DOTNET11_ROOT;
+    if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
   const p = Bun.spawn(cmd, { cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
   const timer = setTimeout(() => p.kill(), TIMEOUT);

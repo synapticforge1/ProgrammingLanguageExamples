@@ -7,7 +7,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| R1 | the finished categories (10, 12, 15, 21, 33, 40; 04, 05, 07 done) | 52 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27); see below |
+| R1 | the finished categories (12, 15, 21, 33, 40; 04, 05, 07, 10 done) | 40 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27); see below |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
 | W10 | 20_Cryptography | 13 | Longest code on average |
@@ -19,10 +19,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
 
-R1 in `10_SortingAndSearching`: 32 of 44 folders done (committed). Left, in folder order: the SortingAlgorithms_
-folders PancakeSort, PatienceSort, PermutationSort, QuickSort, RadixSort, SelectionSort, ShellSort, SleepSort,
-StoogeSort, StrandSort, then StreamMerge and TopologicalSort. SleepSort: AssemblyScript and Grain have no threads
-under WASI; use a single-threaded timer loop, say so in the header and report it as a compromise.
 
 ## Open questions and checks
 

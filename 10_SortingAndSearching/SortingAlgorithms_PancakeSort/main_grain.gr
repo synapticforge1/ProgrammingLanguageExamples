@@ -1,0 +1,47 @@
+// Rosetta Code: Sorting algorithms/Pancake sort - https://rosettacode.org/wiki/Sorting_algorithms/Pancake_sort
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+let flip = (v, num) => {
+  let mut lo = 0
+  let mut hi = num
+  while (lo < hi) {
+    let t = v[lo]
+    v[lo] = v[hi]
+    v[hi] = t
+    lo += 1
+    hi -= 1
+  }
+}
+
+let pancakeSort = v => {
+  let len = Array.length(v)
+  if (len >= 2) {
+    for (let mut i = len - 1; i >= 0; i -= 1) {
+      let mut maxIndex = 0
+      for (let mut j = 1; j <= i; j += 1) {
+        if (v[j] > v[maxIndex]) maxIndex = j
+      }
+      if (maxIndex != i) {
+        flip(v, maxIndex)
+        flip(v, i)
+      }
+    }
+  }
+}
+
+let join = values => {
+  let mut s = ""
+  for (let mut i = 0; i < Array.length(values); i += 1) {
+    if (i > 0) s = s ++ " "
+    s = s ++ toString(values[i])
+  }
+  s
+}
+
+let numbers = [> 4, 65, 2, -31, 0, 99, 2, 83, 782, 1]
+print(join(numbers))
+pancakeSort(numbers)
+print(join(numbers))

@@ -1,0 +1,48 @@
+// Rosetta Code: Stream merge - https://rosettacode.org/wiki/Stream_merge
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// N-stream merge: keep one buffered item per stream, write the smallest, then refill from that stream.
+module Main
+
+from "list" include List
+from "array" include Array
+
+// A stream is a list of words; the array holds each stream's remaining words.
+let merge = (streams: Array<List<String>>) => {
+  let rest = Array.copy(streams)
+  let mut go = true
+  while (go) {
+    let mut best = -1
+    for (let mut i = 0; i < Array.length(rest); i += 1) {
+      match (rest[i]) {
+        [] => void,
+        [h, ...t] => {
+          if (best < 0) {
+            best = i
+          } else {
+            match (rest[best]) {
+              [] => void,
+              [bh, ..._] => if (compare(h, bh) < 0) best = i,
+            }
+          }
+        },
+      }
+    }
+    if (best < 0) {
+      go = false
+    } else {
+      match (rest[best]) {
+        [] => void,
+        [h, ...t] => {
+          print(h)
+          rest[best] = t
+        },
+      }
+    }
+  }
+}
+
+merge([>
+  ["ant", "cat", "emu", "hen"],
+  ["bee", "cat", "dog", "hen", "owl"],
+  ["ape", "bat", "dog", "fox", "yak"],
+])

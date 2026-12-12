@@ -1,0 +1,101 @@
+// Rosetta Code: Topological sort - https://rosettacode.org/wiki/Topological_sort
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "list" include List
+from "string" include String
+
+let makeLines = (extra) => [>
+  "des_system_lib std synopsys std_cell_lib des_system_lib dw02 dw01 ramlib ieee",
+  "dw01 ieee dw01 dware gtech " ++ extra,
+  "dw02 ieee dw02 dware",
+  "dw03 std synopsys dware dw03 dw02 dw01 ieee gtech",
+  "dw04 dw04 ieee dw01 dware gtech",
+  "dw05 dw05 ieee dware",
+  "dw06 dw06 ieee dware",
+  "dw07 ieee dware",
+  "dware ieee dware",
+  "gtech ieee gtech",
+  "ramlib std ieee",
+  "std_cell_lib ieee std_cell_lib",
+  "synopsys",
+]
+
+let words = (line) => List.filter((w) => String.length(w) > 0, Array.toList(String.split(" ", line)))
+
+let indexOf = (names, name) => {
+  let mut r = -1
+  for (let mut i = 0; i < Array.length(names); i += 1) {
+    if (names[i] == name) r = i
+  }
+  r
+}
+
+let join = (items) => {
+  let mut s = ""
+  List.forEachi((w, i) => {
+    if (i > 0) s = s ++ " "
+    s = s ++ w
+  }, items)
+  s
+}
+
+// Kahn's algorithm, one dependency level at a time (each level sorted alphabetically).
+// Returns the levels, or an empty list when the dependencies cannot be ordered.
+let levels = (lines) => {
+  let goals = Array.length(lines)
+  let mut nameList = []
+  let mut depList = []
+  for (let mut i = 0; i < goals; i += 1) {
+    match (words(lines[i])) {
+      [head, ...rest] => {
+        nameList = [head, ...nameList]
+        depList = [List.filter((d) => d != head, rest), ...depList]
+      },
+      [] => void,
+    }
+  }
+  nameList = List.reverse(nameList)
+  depList = List.reverse(depList)
+  // a dependency that has no line of its own is a goal without dependencies
+  List.forEach((ds) => List.forEach((d) => {
+    if (!List.contains(d, nameList)) {
+      nameList = List.append(nameList, [d])
+      depList = List.append(depList, [[]])
+    }
+  }, ds), depList)
+  let names = Array.fromList(nameList)
+  let deps = Array.fromList(depList)
+  let n = Array.length(names)
+  let finished = Array.make(n, false)
+  let mut count = 0
+  let mut result = []
+  let mut failed = false
+  while (count < n && !failed) {
+    let mut ready = []
+    for (let mut i = 0; i < n; i += 1) {
+      if (!finished[i]) {
+        let ok = List.every((d) => {
+          let k = indexOf(names, d)
+          k >= 0 && finished[k]
+        }, deps[i])
+        if (ok) ready = [names[i], ...ready]
+      }
+    }
+    if (ready == []) {
+      failed = true
+    } else {
+      let sorted = List.sort(compare=(a, b) => compare(a, b), ready)
+      List.forEach((r) => finished[indexOf(names, r)] = true, sorted)
+      count += List.length(sorted)
+      result = [sorted, ...result]
+    }
+  }
+  if (failed) [] else List.reverse(result)
+}
+
+print("Compile order, one dependency level per line:")
+List.forEachi((level, i) => print(toString(i + 1) ++ ": " ++ join(level)), levels(makeLines("")))
+print("\nWith dw04 added to the dependencies of dw01:")
+print(if (levels(makeLines("dw04")) == []) "unorderable: dependency cycle detected" else "orderable")

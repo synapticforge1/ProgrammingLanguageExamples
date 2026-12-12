@@ -18,7 +18,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | rs | Rust nightly 1.101 | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly) |
-| cs | .NET 11 | `dotnet11 build main_cs.cs`, then `dotnet11 run --no-build main_cs.cs` (file-based app); verify points DOTNET_ROOT at .NET 11 and clears MSBuildSDKsPath (D28) |
+| cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.2 | `v -o` |
 | ts | Deno 2.9 | `deno run -A` |
 | js | Bun | `bun` |
@@ -29,7 +29,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | c3 | C3 0.8.6 | `c3c -q compile-run -O2 main_c3.c3 -o <build>/c3` |
 | odin | Odin nightly 2026-12 | `odin build main_odin.odin -file -o:speed -out:<build>/odin.exe`, then run it |
 | d | LDC 1.43 | `ldc2 -O -of=<build>/d.exe`, then run it (ldc2 has no PATH shim; `scripts/lib/paths.ts` finds it, `PLE_LDC2` overrides) |
-| fsx | F# 11 (.NET 11) | `dotnet11 fsi --quiet main_fsx.fsx` |
+| fsx | F# 10 (.NET 10 LTS, D30) | `<sdk>/dotnet.exe fsi --quiet main_fsx.fsx` |
 | as | AssemblyScript 0.28 | `bun <AS_DIR>/.../asc.js main_as.ts --config <wasi-shim asconfig> -O`, then `wasmtime run --dir .` |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
@@ -55,7 +55,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.
 - C#: top-level statements; a `static` local function declared before use is fine. First build takes 10-20 s. A rebuild prints warnings to stdout, so verify builds first.
-- `dotnet10` hangs on `run` and `build` here (its MSBuild loads SDK 11 tasks); use `dotnet11`. Plain `dotnet` has no SDK.
+- .NET: verify runs scoop dotnet-sdk-lts's `dotnet.exe` directly (`DOTNET` in `scripts/lib/paths.ts`, `PLE_DOTNET_ROOT`
+  overrides). The .NET 11 SDK (scoop dotnet-sdk) was removed 2026-12-11; its `dotnet11` shim is broken. Plain `dotnet`
+  (Program Files) has runtimes only, no SDK.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
 - Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   `a..<b` counts downward when b < a; print with `print`.

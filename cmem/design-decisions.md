@@ -102,3 +102,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   The owner chose: verify reports such a folder as "no-expected" (a failure) unless `scripts/lib/exceptions.ts` gives
   a `noExpected` reason; and JRMHybridSort is converted like D19: timings to stderr, shared minstd data (state 1,
   `state * 48271 mod 2147483647`, value `state mod (size + 1)`), and per scenario and size a sorted/sum/min/max line.
+- **D30 (2026-12-11): C# and F# on .NET 10 LTS.** Scoop's dotnet-sdk app (.NET 11) was removed from the machine, so
+  `dotnet11` failed and C# could not run anywhere. The owner chose .NET 10 over reinstalling .NET 11: verify runs
+  dotnet-sdk-lts's `dotnet.exe` (SDK 10.0.405) for cs and fsx, keeping D28's variable override. On 2026-12-11 every
+  main_cs of the 92 finished folders and every main_fsx written so far passed on it unchanged.

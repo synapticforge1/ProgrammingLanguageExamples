@@ -83,8 +83,11 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   asserts (verify runs odin build). The rest transliterated.
 - 2026-12-09, R1 07_SoftwareLicensing (1 folder, 25/25): D adapted from RC; the rest transliterated. AssemblyScript
   and Grain read mlijobs.txt through WASI calls. C# failed after a dotnet-sdk-lts update until D28.
-- 2026-12-09, R1 10_SortingAndSearching, part 1 (32 of 44 folders, 25/25 each, committed): D from RC
+- 2026-12-09, R1 10_SortingAndSearching, part 1 (32 of 44 folders, 25/25 each, committed): D from RC where
   in most folders, F# from RC in about 10, C3 (BinarySearch) and Odin (SearchAList) from RC; the rest transliterated.
   JRMHybridSort had no expected_output.txt and printed only timings: converted under D29 (all 24 files; owner files
   py/rs/ts: minstd data, timings to stderr, sorted/agree checks; rs dropped the rand crate and its descending data now
   runs size..1). Nu now runs all four sizes (about 55 s).
+- 2026-12-11, R1 10_SortingAndSearching, part 2 (folders 33-44, 25/25 each; the category gate passed 44/44): D from RC where
+  RC has one, F# from RC in QuickSort and SelectionSort. SleepSort: AssemblyScript and Grain sleep in
+  one timer loop (WASI has no threads). C# and F# moved to .NET 10 mid-batch (D30); every main_cs passed unchanged.
