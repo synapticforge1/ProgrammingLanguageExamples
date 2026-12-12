@@ -1,0 +1,65 @@
+// Rosetta Code: Wordle comparison - https://rosettacode.org/wiki/Wordle_comparison
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "array" include Array
+from "char" include Char
+
+// 2 = right letter and place, 1 = elsewhere in the answer, 0 = not in the answer
+let wordle = (answer, guess) => {
+  let n = Array.length(guess)
+  let answerCopy = Array.copy(answer)
+  let result = Array.make(n, 0)
+  for (let mut i = 0; i < n; i += 1) {
+    if (guess[i] == answerCopy[i]) {
+      answerCopy[i] = Char.fromCode(0)
+      result[i] = 2
+    }
+  }
+  for (let mut i = 0; i < n; i += 1) {
+    if (result[i] != 2) {
+      let mut j = 0
+      while (j < n) {
+        if (answerCopy[j] == guess[i]) {
+          answerCopy[j] = Char.fromCode(0)
+          result[i] = 1
+          j = n
+        } else {
+          j += 1
+        }
+      }
+    }
+  }
+  result
+}
+
+let names = [> "gray", "amber", "green"]
+let targets = [> "ALLOW", "CHANT", "ROBIN", "ROBIN", "ROBIN", "BULLY", "ADAPT", "Ukraine", "BBAAB", "BBAABBB"]
+let guesses = [> "LOLLY", "LATTE", "ALERT", "SONIC", "ROBIN", "LOLLY", "S\u{C5}L\u{C5}D", "Ukra\u{ED}ne", "BBBBBAA", "AABBBAA"]
+
+print("Target -> Guess -> Scores\n")
+for (let mut p = 0; p < Array.length(targets); p += 1) {
+  let target = targets[p]
+  let guess = guesses[p]
+  let a = String.explode(target)
+  let g = String.explode(guess)
+  if (Array.length(a) != 5) {
+    print(target ++ ": Expected 5 character target.")
+  } else if (Array.length(g) != 5) {
+    print(guess ++ ": Expected 5 character guess.")
+  } else {
+    let res = wordle(a, g)
+    let mut nums = ""
+    let mut words = ""
+    for (let mut i = 0; i < Array.length(res); i += 1) {
+      if (i > 0) {
+        nums = nums ++ ", "
+        words = words ++ " "
+      }
+      nums = nums ++ toString(res[i])
+      words = words ++ names[res[i]]
+    }
+    print(target ++ " -> " ++ guess ++ " -> [" ++ nums ++ "] -> " ++ words)
+  }
+}

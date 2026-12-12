@@ -1,0 +1,134 @@
+// Rosetta Code: Text processing/2 - https://rosettacode.org/wiki/Text_processing/2
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "map" include Map
+from "number" include Number
+from "uint8" include Uint8
+
+// Read a whole file from the preopened directory (fd 3).
+let readFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      all
+    },
+    Err(_) => Bytes.make(0),
+  }
+}
+
+// Grain has no toFixed: print a percentage with two decimals from integer arithmetic.
+let percent = (n, total) => {
+  let h = Number.trunc((n * 20000 + total) / (2 * total))
+  let whole = Number.trunc(h / 100)
+  let frac = h - whole * 100
+  toString(whole) ++ "." ++ (if (frac < 10) "0" else "") ++ toString(frac)
+}
+
+let isSpace = c => c == 32 || c == 9 || c == 13
+
+let fileName = "rsc/readings.txt"
+let data = readFile(fileName)
+let size = Bytes.length(data)
+let byteAt = i => Uint8.toNumber(Bytes.getUint8(i, data))
+
+let mut count = 0
+let mut invalid = 0
+let mut allGood = 0
+// dates with how often each occurs, and in first-seen order (newest first)
+let counts = Map.make()
+let mut order = []
+
+let mut pos = 0
+while (pos < size) {
+  // one line: pos until the next newline
+  let mut eol = pos
+  while (eol < size && byteAt(eol) != 10) {
+    eol += 1
+  }
+  let lineEnd = eol
+  if (lineEnd > pos) {
+    count += 1
+    // split on runs of whitespace into [start, end) pairs, counting fields
+    let mut nf = 0
+    let mut good = 0
+    let mut dateStart = 0
+    let mut dateEnd = 0
+    let mut p = pos
+    while (p < lineEnd) {
+      while (p < lineEnd && isSpace(byteAt(p))) {
+        p += 1
+      }
+      if (p < lineEnd) {
+        let mut q = p
+        while (q < lineEnd && !isSpace(byteAt(q))) {
+          q += 1
+        }
+        if (nf == 0) {
+          dateStart = p
+          dateEnd = q
+        }
+        // the flag fields are the even-numbered ones from 2: good when the value is >= 1
+        if (nf >= 2 && nf % 2 == 0) {
+          let neg = byteAt(p) == 45
+          let mut v = 0
+          let mut k = if (neg) p + 1 else p
+          while (k < q) {
+            v = v * 10 + (byteAt(k) - 48)
+            k += 1
+          }
+          if (!neg && v >= 1) good += 1
+        }
+        nf += 1
+        p = q
+      }
+    }
+    if (nf != 49) {
+      invalid += 1
+    } else {
+      let date = String.decode(Bytes.slice(dateStart, dateEnd - dateStart, data), String.UTF8)
+      match (Map.get(date, counts)) {
+        Some(c) => Map.set(date, c + 1, counts),
+        None => {
+          Map.set(date, 1, counts)
+          order = [date, ...order]
+        },
+      }
+      if (good == 24) allGood += 1
+    }
+  }
+  pos = lineEnd + 1
+}
+
+print("File = " ++ fileName)
+print("")
+print("Duplicated dates:")
+List.forEach(d => {
+  match (Map.get(d, counts)) {
+    Some(c) => if (c > 1) print("  " ++ d ++ " (" ++ toString(c) ++ " times)"),
+    None => void,
+  }
+}, List.reverse(order))
+print("")
+print("Total number of records   : " ++ toString(count))
+print("Number of invalid records : " ++ toString(invalid) ++ " (" ++ percent(invalid, count) ++ "%)")
+print("Number which are all good : " ++ toString(allGood) ++ " (" ++ percent(allGood, count) ++ "%)")

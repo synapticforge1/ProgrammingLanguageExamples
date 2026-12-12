@@ -1,0 +1,47 @@
+// Rosetta Code: Letter frequency - https://rosettacode.org/wiki/Letter_frequency
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "bytes" include Bytes
+from "array" include Array
+from "char" include Char
+from "uint8" include Uint8
+
+// Read a whole file from the preopened directory (fd 3) as raw bytes.
+let readBytes = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      all
+    },
+    Err(_) => Bytes.make(0),
+  }
+}
+
+let data = readBytes("rsc/unixdict.txt")
+let counts = Array.make(26, 0)
+
+for (let mut i = 0; i < Bytes.length(data); i += 1) {
+  let mut c = Uint8.toNumber(Bytes.getUint8(i, data))
+  if (c >= 65 && c <= 90) c += 32
+  if (c >= 97 && c <= 122) counts[c - 97] += 1
+}
+
+for (let mut i = 0; i < 26; i += 1) {
+  print(Char.toString(Char.fromCode(97 + i)) ++ "=" ++ toString(counts[i]))
+}

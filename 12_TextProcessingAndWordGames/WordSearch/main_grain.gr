@@ -1,0 +1,220 @@
+// Rosetta Code: Word search - https://rosettacode.org/wiki/Word_search
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "number" include Number
+from "char" include Char
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// The eight directions as (dc, dr): (1,0) (0,1) (1,1) (1,-1) (-1,0) (0,-1) (-1,-1) (-1,1)
+let dcs = [> 1, 0, 1, 1, -1, 0, -1, -1]
+let drs = [> 0, 1, 1, -1, 0, -1, -1, 1]
+let nRows = 10
+let nCols = 10
+let gridSize = 100
+let minWords = 25
+
+// Shared generator (same in every language of this example): 32-bit LCG, fixed seed.
+let mut state = 12345
+
+// Next pseudo-random integer in 0..n-1.
+let rnd = n => {
+  state = (state * 1664525 + 1013904223) % 4294967296
+  Number.trunc(state / 256) % n
+}
+
+let shuffle = a => {
+  for (let mut i = Array.length(a) - 1; i > 0; i -= 1) {
+    let j = rnd(i + 1)
+    let t = Array.get(i, a)
+    Array.set(i, Array.get(j, a), a)
+    Array.set(j, t, a)
+  }
+}
+
+let cells = Array.make(100, 32) // character codes, row-major
+let mut solutions = []
+let mut numAttempts = 0
+
+let readWords = filename => {
+  let mut words = []
+  List.forEach(line => {
+    let w = String.trim(line)
+    let len = String.length(w)
+    if (len >= 3 && len <= nCols) {
+      let mut ok = true
+      for (let mut i = 0; i < len; i += 1) {
+        let ch = String.charCodeAt(i, w)
+        if (ch < 97 || ch > 122) ok = false
+      }
+      if (ok) words = [w, ...words]
+    }
+  }, Array.toList(String.split("\n", readTextFile(filename))))
+  Array.fromList(List.reverse(words))
+}
+
+let placeMessage = msg => {
+  let mut clean = []
+  List.forEach(code => {
+    let ch = if (code >= 97 && code <= 122) code - 32 else code
+    if (ch >= 65 && ch <= 90) clean = [ch, ...clean]
+  }, List.map(ch => String.charCodeAt(ch, msg), List.init(String.length(msg), i => i)))
+  let clean = Array.fromList(List.reverse(clean))
+  let m = Array.length(clean)
+  if (m > 0 && m < gridSize) {
+    let gapSize = Number.trunc(gridSize / m)
+    for (let mut i = 0; i < m; i += 1) {
+      let pos = i * gapSize + rnd(gapSize + 1)
+      Array.set(pos, Array.get(i, clean), cells)
+    }
+    m
+  } else {
+    0
+  }
+}
+
+let padEnd10 = s => {
+  let mut r = s
+  while (String.length(r) < 10) r = r ++ " "
+  r
+}
+
+let tryLocation = (word, direction, pos) => {
+  let r = Number.trunc(pos / nCols)
+  let c = pos % nCols
+  let length = String.length(word)
+  let dc = Array.get(direction, dcs)
+  let dr = Array.get(direction, drs)
+  if ((dc == 1 && length + c > nCols) || (dc == -1 && length - 1 > c) || (dr == 1 && length + r > nRows) || (dr == -1 && length - 1 > r)) {
+    0
+  } else {
+    // check cells
+    let mut rr = r
+    let mut cc = c
+    let mut fits = true
+    for (let mut i = 0; i < length && fits; i += 1) {
+      let cell = Array.get(rr * nCols + cc, cells)
+      if (cell != 32 && cell != String.charCodeAt(i, word)) fits = false
+      cc += dc
+      rr += dr
+    }
+    if (!fits) {
+      0
+    } else {
+      // place
+      rr = r
+      cc = c
+      let mut overlaps = 0
+      for (let mut i = 0; i < length; i += 1) {
+        let code = String.charCodeAt(i, word)
+        if (Array.get(rr * nCols + cc, cells) == code) {
+          overlaps += 1
+        } else {
+          Array.set(rr * nCols + cc, code, cells)
+        }
+        if (i < length - 1) {
+          cc += dc
+          rr += dr
+        }
+      }
+      let placed = length - overlaps
+      if (placed > 0) {
+        solutions = [padEnd10(word) ++ " (" ++ toString(c) ++ "," ++ toString(r) ++ ")(" ++ toString(cc) ++ "," ++ toString(rr) ++ ")", ...solutions]
+      }
+      placed
+    }
+  }
+}
+
+let tryPlaceWord = word => {
+  let randDir = rnd(8)
+  let randPos = rnd(gridSize)
+  let mut result = 0
+  for (let mut d = 0; d < 8 && result == 0; d += 1) {
+    let direction = (d + randDir) % 8
+    for (let mut p = 0; p < gridSize && result == 0; p += 1) {
+      let pos = (p + randPos) % gridSize
+      result = tryLocation(word, direction, pos)
+    }
+  }
+  result
+}
+
+let words = readWords("rsc/unixdict.txt")
+let nWords = Array.length(words)
+
+let mut attempt = 1
+let mut done = false
+while (!done && attempt <= 100) {
+  shuffle(words)
+  Array.fill(32, cells)
+  solutions = []
+  let msgLen = placeMessage("Rosetta Code")
+  let target = gridSize - msgLen
+  let mut filled = 0
+  let mut k = 0
+  let mut stop = false
+  while (!stop && k < nWords) {
+    filled += tryPlaceWord(Array.get(k, words))
+    if (filled == target) {
+      if (List.length(solutions) >= minWords) {
+        numAttempts = attempt
+        done = true
+      }
+      stop = true // else: grid is full but we didn't pack enough words, start over
+    }
+    k += 1
+  }
+  if (!done) attempt += 1
+}
+
+if (numAttempts == 0) {
+  print("No grid to display")
+} else {
+  let sols = Array.fromList(List.reverse(solutions))
+  let size = Array.length(sols)
+  print("Attempts: " ++ toString(numAttempts))
+  print("Number of words: " ++ toString(size))
+  print("\n     0  1  2  3  4  5  6  7  8  9\n")
+  for (let mut r = 0; r < nRows; r += 1) {
+    let mut line = toString(r) ++ "   "
+    for (let mut c = 0; c < nCols; c += 1) {
+      line = line ++ " " ++ Char.toString(Char.fromCode(Array.get(r * nCols + c, cells))) ++ " "
+    }
+    print(line)
+  }
+  print("")
+  for (let mut i = 0; i + 1 < size; i += 2) {
+    print(Array.get(i, sols) ++ "   " ++ Array.get(i + 1, sols))
+  }
+  if (size % 2 == 1) print(Array.get(size - 1, sols))
+}

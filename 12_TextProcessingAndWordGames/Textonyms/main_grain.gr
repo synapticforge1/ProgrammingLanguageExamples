@@ -1,0 +1,164 @@
+// Rosetta Code: Textonyms - https://rosettacode.org/wiki/Textonyms
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+from "map" include Map
+from "set" include Set
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// the digit for a letter a-z, or "" for anything else
+let digitOf = code => {
+  if (code >= 97 && code <= 99) "2"
+  else if (code >= 100 && code <= 102) "3"
+  else if (code >= 103 && code <= 105) "4"
+  else if (code >= 106 && code <= 108) "5"
+  else if (code >= 109 && code <= 111) "6"
+  else if (code >= 112 && code <= 115) "7"
+  else if (code >= 116 && code <= 118) "8"
+  else if (code >= 119 && code <= 122) "9"
+  else ""
+}
+
+// the digit string of a word, or "" when it has a letter outside a-z
+let toNumber = word => {
+  let chars = String.explode(word)
+  let mut num = ""
+  let mut ok = true
+  for (let mut i = 0; i < Array.length(chars); i += 1) {
+    let d = digitOf(Char.code(chars[i]))
+    if (d == "") {
+      ok = false
+    } else {
+      num = num ++ d
+    }
+  }
+  if (ok) num else ""
+}
+
+let allIn = (s, lo, hi) => {
+  let chars = String.explode(s)
+  let mut ok = true
+  for (let mut i = 0; i < Array.length(chars); i += 1) {
+    let c = Char.code(chars[i])
+    if (c < lo || c > hi) ok = false
+  }
+  ok
+}
+
+let join = words => {
+  match (words) {
+    [] => "",
+    [first, ...rest] => List.reduce((acc, w) => acc ++ ", " ++ w, first, rest),
+  }
+}
+
+// each list is kept in reverse order of reading; this puts it back
+let wordsOf = (m, key) => {
+  match (Map.get(key, m)) {
+    Some(l) => List.reverse(l),
+    None => [],
+  }
+}
+
+let srcPath = "rsc/unixdict.txt"
+let lines = String.split("\n", String.map(c => if (Char.code(c) >= 65 && Char.code(c) <= 90) Char.fromCode(Char.code(c) + 32) else c, readTextFile(srcPath)))
+
+let num2words = Map.make()
+let wordSet = Set.make()
+let mut total = 0
+let mut reject = 0
+
+Array.forEach(line => {
+  let w = String.trim(line)
+  if (String.length(w) > 0) {
+    total += 1
+    let num = toNumber(w)
+    if (num != "") {
+      let prev = match (Map.get(num, num2words)) {
+        Some(l) => l,
+        None => [],
+      }
+      Map.set(num, [w, ...prev], num2words)
+      Set.add(w, wordSet)
+    } else {
+      reject += 1
+    }
+  }
+}, lines)
+
+// Stats
+let keys = Map.keys(num2words)
+let mut moreThanOne = 0
+let mut maxPerNum = 0
+List.forEach(k => {
+  let n = List.length(wordsOf(num2words, k))
+  if (n > 1) moreThanOne += 1
+  if (n > maxPerNum) maxPerNum = n
+}, keys)
+
+print("Read " ++ toString(total) ++ " words from '" ++ srcPath ++ "'")
+print("")
+print("There are " ++ toString(total - reject) ++ " words in " ++ srcPath ++ " which can be represented by the Textonyms mapping.")
+print("They require " ++ toString(Map.size(num2words)) ++ " digit combinations to represent them.")
+print(toString(moreThanOne) ++ " digit combinations represent Textonyms.")
+print("")
+print("The numbers mapping to the most words map to " ++ toString(maxPerNum) ++ " words each:")
+let topKeys = List.sort(compare=(a, b) => compare(a, b), List.filter(k => List.length(wordsOf(num2words, k)) == maxPerNum, keys))
+List.forEach(k => print("  " ++ k ++ " maps to: " ++ join(wordsOf(num2words, k))), topKeys)
+
+// Interactive Loop (fixed moves instead of stdin, so the output is deterministic)
+let script = ["269", "paw", "home", "12", "9999999999", ""]
+let mut running = true
+List.forEach(input => {
+  if (running) {
+    print("")
+    print("Type a number or a word to get the translation and textonyms: " ++ input)
+    if (input == "") {
+      print("Thank you")
+      running = false
+    } else if (allIn(input, 50, 57)) {
+      let matches = wordsOf(num2words, input)
+      if (matches == []) {
+        print("  Number " ++ input ++ " has no textonyms in the dictionary.")
+      } else {
+        print("  Number " ++ input ++ " has the following textonyms in the dictionary: " ++ join(matches))
+      }
+    } else if (allIn(input, 97, 122)) {
+      let num = toNumber(input)
+      let inDict = if (Set.contains(input, wordSet)) "" else "n't"
+      print("  Word " ++ input ++ " is" ++ inDict ++ " in the dictionary and is number " ++ num ++ " with textonyms: " ++ join(wordsOf(num2words, num)))
+    } else {
+      print("  I don't understand '" ++ input ++ "'")
+    }
+  }
+}, script)

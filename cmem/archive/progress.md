@@ -91,3 +91,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
 - 2026-12-11, R1 10_SortingAndSearching, part 2 (folders 33-44, 25/25 each; the category gate passed 44/44): D from RC where
   RC has one, F# from RC in QuickSort and SelectionSort. SleepSort: AssemblyScript and Grain sleep in
   one timer loop (WASI has no threads). C# and F# moved to .NET 10 mid-batch (D30); every main_cs passed unchanged.
+- 2026-12-11, R1 12_TextProcessingAndWordGames (13 folders, 25/25 each; the category gate passed 13/13): D from RC in 9
+  folders (not WordLadder, WordWheel, Wordiff, WordleComparison), F# from RC in Anagrams, TextProcessing_2 and
+  WordFrequency; the rest transliterated. TextProcessing_1 D parses with C strtod (to!double misrounded 3 values).
+  IsogramsAndHeterograms Grain pre-filters long level-1 words (stack depth); WordSearch Grain filters to a-z instead of
+  lowercasing (the dictionary is lowercase). Grain runs take up to about 41 s.

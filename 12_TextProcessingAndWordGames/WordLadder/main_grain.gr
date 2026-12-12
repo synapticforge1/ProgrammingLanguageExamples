@@ -1,0 +1,124 @@
+// Rosetta Code: Word ladder - https://rosettacode.org/wiki/Word_ladder
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Words as byte strings (lower case), so that comparing letters is a byte read.
+let words = Array.map(w => String.encode(String.trim(w), String.UTF8),
+  Array.filter(w => String.length(String.trim(w)) > 0, String.split("\n", String.map(c => if (Char.code(c) >= 65 && Char.code(c) <= 90) Char.fromCode(Char.code(c) + 32) else c, readTextFile("rsc/unixdict.txt")))))
+let count = Array.length(words)
+let strs = Array.map(b => String.decode(b, String.UTF8), words)
+
+// Returns true if byte strings a and b (same length) differ by exactly one character.
+let oneAway = (a, b) => {
+  let n = Bytes.length(a)
+  let mut diff = 0
+  let mut i = 0
+  while (i < n && diff < 2) {
+    if (Bytes.getInt8(i, a) != Bytes.getInt8(i, b)) diff += 1
+    i += 1
+  }
+  diff == 1
+}
+
+let find = w => {
+  let mut r = -1
+  let mut i = 0
+  while (r < 0 && i < count) {
+    if (Array.get(i, strs) == w) r = i
+    i += 1
+  }
+  r
+}
+
+// Breadth-first search over the words of the same length, neighbours in word-list order.
+let wordLadder = (src, to) => {
+  let s = find(src)
+  let t = find(to)
+  if (s < 0) {
+    print("Word '" ++ src ++ "' not in dictionary.")
+  } else if (t < 0) {
+    print("Word '" ++ to ++ "' not in dictionary.")
+  } else {
+    let len = String.length(src)
+    let parent = Array.make(count, -2)
+    let queue = Array.make(count, 0)
+    let sameLen = Array.make(count, false)
+    for (let mut i = 0; i < count; i += 1) {
+      sameLen[i] = Bytes.length(Array.get(i, words)) == len
+    }
+    let mut head = 0
+    let mut tail = 0
+    let mut found = false
+    parent[s] = -1
+    queue[tail] = s
+    tail += 1
+    while (!found && head < tail) {
+      let cur = queue[head]
+      head += 1
+      let curWord = Array.get(cur, words)
+      let mut i = 0
+      while (!found && i < count) {
+        if (parent[i] == -2 && sameLen[i] && oneAway(Array.get(i, words), curWord)) {
+          parent[i] = cur
+          if (i == t) {
+            found = true
+            let mut path = []
+            let mut k = i
+            while (k != -1) {
+              path = [Array.get(k, strs), ...path]
+              k = parent[k]
+            }
+            let mut line = ""
+            List.forEachi((w, idx) => {
+              line = if (idx == 0) w else line ++ " -> " ++ w
+            }, path)
+            print(line)
+          } else {
+            queue[tail] = i
+            tail += 1
+          }
+        }
+        i += 1
+      }
+    }
+    if (!found) print(src ++ " can not be turned into " ++ to)
+  }
+}
+
+wordLadder("boy", "man")
+wordLadder("girl", "lady")
+wordLadder("john", "jane")
+wordLadder("alien", "drool")
+wordLadder("child", "adult")

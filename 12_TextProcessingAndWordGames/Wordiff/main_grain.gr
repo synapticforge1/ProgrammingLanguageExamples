@@ -1,0 +1,216 @@
+// Rosetta Code: Wordiff - https://rosettacode.org/wiki/Wordiff
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+from "set" include Set
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Interactive game, run with a fixed script so the output is the same every time: the players'
+// line and the moves come from scriptedInput instead of the keyboard, and the start word is fixed.
+let startWord = "boat"
+let scriptedInput = [> "alice bob", "coat", "cat", "cart", "dart", "dirt", "dirty", "dusty"]
+let mut scriptPos = 0
+
+// readLine stands in for reading a line: print the prompt and the next scripted line.
+let readLine = prompt => {
+  let line = Array.get(scriptPos, scriptedInput)
+  scriptPos += 1
+  print(prompt ++ line)
+  line
+}
+
+let toLower = s => String.map(c => if (Char.code(c) >= 65 && Char.code(c) <= 90) Char.fromCode(Char.code(c) + 32) else c, s)
+
+// Same as /^[a-z]{3,}$/
+let validWord = w => {
+  let chars = String.explode(w)
+  let mut ok = Array.length(chars) >= 3
+  for (let mut i = 0; ok && i < Array.length(chars); i += 1) {
+    let c = Char.code(Array.get(i, chars))
+    if (c < 97 || c > 122) ok = false
+  }
+  ok
+}
+
+let loadDictionary = fname => {
+  let dic = Set.make()
+  let text = readTextFile(fname)
+  Array.forEach(line => {
+    let w = toLower(String.trim(line))
+    if (validWord(w)) Set.add(w, dic)
+  }, String.split("\n", text))
+  dic
+}
+
+let capitalize = n => {
+  let lower = toLower(n)
+  let first = String.slice(0, end=1, lower)
+  let up = String.map(c => if (Char.code(c) >= 97 && Char.code(c) <= 122) Char.fromCode(Char.code(c) - 32) else c, first)
+  up ++ String.slice(1, end=String.length(lower), lower)
+}
+
+let getPlayers = () => {
+  let names = String.trim(readLine("Space separated list of contestants (leave empty for single player): "))
+  if (names == "") {
+    [> "User"]
+  } else {
+    Array.map(capitalize, Array.filter(n => String.length(n) > 0, String.split(" ", names)))
+  }
+}
+
+// s with the character at index i removed
+let without = (s, i) => String.slice(0, end=i, s) ++ String.slice(i + 1, end=String.length(s), s)
+
+let isWordiff = (history, word, dic, comment) => {
+  if (!Set.contains(word, dic)) {
+    if (comment) print("That word is not in my dictionary")
+    false
+  } else if (List.contains(word, history)) {
+    if (comment) print("That word was already used.")
+    false
+  } else {
+    // history is newest first
+    let prev = match (history) {
+      [p, ..._] => p,
+      [] => "",
+    }
+    let wl = String.length(word)
+    let pl = String.length(prev)
+    if (wl < pl) {
+      let mut ans = false
+      for (let mut i = 0; !ans && i < pl; i += 1) {
+        if (without(prev, i) == word) ans = true
+      }
+      if (!ans && comment) print("Word is not derived by removal of one letter.")
+      ans
+    } else if (wl > pl) {
+      // the letters of word beyond those of prev must be exactly one
+      let diff = Array.make(26, 0)
+      Array.forEach(c => diff[Char.code(c) - 97] += 1, String.explode(word))
+      Array.forEach(c => diff[Char.code(c) - 97] -= 1, String.explode(prev))
+      let mut extra = 0
+      for (let mut i = 0; i < 26; i += 1) {
+        if (Array.get(i, diff) > 0) extra += Array.get(i, diff)
+      }
+      if (extra != 1) {
+        if (comment) print("More than one character insertion difference.")
+        false
+      } else {
+        let mut ans = false
+        for (let mut i = 0; !ans && i < wl; i += 1) {
+          if (without(word, i) == prev) ans = true
+        }
+        if (!ans && comment) print("Word is not derived by insertion of one letter.")
+        ans
+      }
+    } else {
+      let wc = String.explode(word)
+      let pc = String.explode(prev)
+      let mut diffs = 0
+      for (let mut i = 0; i < wl; i += 1) {
+        if (Array.get(i, wc) != Array.get(i, pc)) diffs += 1
+      }
+      if (diffs != 1) {
+        if (comment) print("More or less than exactly one character changed.")
+        false
+      } else {
+        true
+      }
+    }
+  }
+}
+
+// Byte-wise ordering of two strings.
+let compareStrings = (a, b) => {
+  let x = String.explode(a)
+  let y = String.explode(b)
+  let lx = Array.length(x)
+  let ly = Array.length(y)
+  let n = if (lx < ly) lx else ly
+  let mut r = 0
+  for (let mut i = 0; r == 0 && i < n; i += 1) {
+    r = Char.code(Array.get(i, x)) - Char.code(Array.get(i, y))
+  }
+  if (r == 0) lx - ly else r
+}
+
+// Valid alternative words, in alphabetical order, at most `limit` of them.
+let couldHaveGot = (history, dic, limit) => {
+  let found = List.sort(compare=compareStrings, List.filter(w => !List.contains(w, history) && isWordiff(history, w, dic, false), Set.toList(dic)))
+  List.filteri((_, i) => i < limit, found)
+}
+
+print("--- WELCOME TO WORDIFF ---")
+print("HOW TO PLAY: Enter a word that changes, adds, or removes exactly ONE letter.")
+print("Example: CAT -> COAT -> BOAT -> BOT")
+print("--------------------------")
+
+print("Initializing dictionary...")
+let dic = loadDictionary("rsc/words.txt")
+if (Set.size(dic) == 0) {
+  print("Dictionary could not be loaded. Please ensure 'rsc/words.txt' exists.")
+} else {
+  // The start word must be three or four letters long
+  let startLen = String.length(startWord)
+  if (!Set.contains(startWord, dic) || (startLen != 3 && startLen != 4)) fail "bad start word"
+  let mut history = [startWord]
+
+  let players = getPlayers()
+  print("\nStarting word: " ++ startWord)
+
+  let mut turn = 0
+  let mut playing = true
+  while (playing) {
+    let name = Array.get(turn % Array.length(players), players)
+    let current = match (history) {
+      [c, ..._] => c,
+      [] => "",
+    }
+    let word = toLower(String.trim(readLine(name ++ " (" ++ current ++ "): ")))
+    if (isWordiff(history, word, dic, true)) {
+      history = [word, ...history]
+      turn += 1
+    } else {
+      print("\nGAME OVER " ++ name ++ "!")
+      let suggestions = couldHaveGot(history, dic, 10)
+      if (suggestions != []) {
+        let mut line = ""
+        List.forEachi((w, i) => {
+          line = if (i == 0) w else line ++ ", " ++ w
+        }, suggestions)
+        print("You could have used: " ++ line)
+      }
+      playing = false
+    }
+  }
+}

@@ -1,0 +1,75 @@
+// Rosetta Code: Anagrams - https://rosettacode.org/wiki/Anagrams
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "map" include Map
+from "option" include Option
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Sorted letters of a word, used as the anagram key.
+let sortedKey = word => {
+  let chars = String.explode(word)
+  Array.sort(compare=(a, b) => compare(a, b), chars)
+  String.implode(chars)
+}
+
+let words = String.split("\n", readTextFile("rsc/unixdict.txt"))
+
+let groups = Map.make()
+let mut order = [] // keys in first-seen order (reversed), so the output is deterministic
+let mut maxCount = 0
+
+Array.forEach(line => {
+  let word = String.trim(line)
+  if (String.length(word) > 0) {
+    let key = sortedKey(word)
+    let existing = Map.get(key, groups)
+    match (existing) {
+      Some(l) => Map.set(key, [word, ...l], groups),
+      None => {
+        order = [key, ...order]
+        Map.set(key, [word], groups)
+      },
+    }
+    let n = List.length(Option.unwrapWithDefault([], Map.get(key, groups)))
+    if (n > maxCount) maxCount = n
+  }
+}, words)
+
+List.forEach(key => {
+  let l = List.reverse(Option.unwrapWithDefault([], Map.get(key, groups)))
+  if (List.length(l) == maxCount) {
+    let quoted = List.map(w => "'" ++ w ++ "'", l)
+    let joined = List.reduce((acc, s) => if (acc == "") s else acc ++ ", " ++ s, "", quoted)
+    print("[" ++ joined ++ "]")
+  }
+}, List.reverse(order))

@@ -1,0 +1,126 @@
+// Rosetta Code: Isograms and heterograms - https://rosettacode.org/wiki/Isograms_and_heterograms
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Returns n when every character of the word is used exactly n times, else 0
+let isogramLevel = word => {
+  let len = String.length(word)
+  let mut n = 0
+  let mut ok = len > 0
+  let mut i = 0
+  while (ok && i < len) {
+    let ci = String.charCodeAt(i, word)
+    let mut c = 0
+    for (let mut j = 0; j < len; j += 1) {
+      if (String.charCodeAt(j, word) == ci) c += 1
+    }
+    if (n == 0) {
+      n = c
+    } else if (c != n) {
+      ok = false
+    }
+    i += 1
+  }
+  if (ok) n else 0
+}
+
+// True when a sorts before b by character code (same length assumed)
+let alphaBefore = (a, b) => {
+  let len = String.length(a)
+  let mut i = 0
+  while (i < len && String.charCodeAt(i, a) == String.charCodeAt(i, b)) i += 1
+  i < len && String.charCodeAt(i, a) < String.charCodeAt(i, b)
+}
+
+// Longest first, then alphabetical
+let wordBefore = (a, b) => {
+  let la = String.length(a)
+  let lb = String.length(b)
+  if (la != lb) la > lb else alphaBefore(a, b)
+}
+
+let rec insert = (x, sorted) => {
+  match (sorted) {
+    [] => [x],
+    [h, ...t] => if (wordBefore(x, h)) [x, ...sorted] else [h, ...insert(x, t)],
+  }
+}
+
+let sortWords = words => List.reduce((acc, w) => insert(w, acc), [], words)
+
+// Python-style list: ['a', 'b']
+let pyList = words => {
+  let mut s = "["
+  let mut first = true
+  List.forEach(w => {
+    if (!first) s = s ++ ", "
+    first = false
+    s = s ++ "'" ++ w ++ "'"
+  }, words)
+  s ++ "]"
+}
+
+let lines = Array.toList(String.split("\n", readTextFile("rsc/unixdict.txt")))
+
+let mut leveled = []
+let mut maxLevel = 0
+List.forEach(line => {
+  let word = String.trim(line)
+  if (String.length(word) > 0) {
+    let n = isogramLevel(word)
+    // Only n > 1 and heterograms longer than 10 are ever printed
+    if (n > 1 || (n == 1 && String.length(word) > 10)) {
+      leveled = [(n, word), ...leveled]
+      if (n > maxLevel) maxLevel = n
+    }
+  }
+}, lines)
+
+let wordsOf = n => List.map(((_, w)) => w, List.filter(((k, _)) => k == n, leveled))
+
+// One line per n, from the largest n down
+let mut k = maxLevel
+while (k > 1) {
+  let group = sortWords(wordsOf(k))
+  if (List.length(group) > 0) {
+    print("(" ++ toString(List.length(group)) ++ ") " ++ toString(k) ++ "-isograms: " ++ pyList(group))
+  }
+  k -= 1
+}
+
+let minChars = 10
+let large = sortWords(List.filter(w => String.length(w) > minChars, wordsOf(1)))
+print("")
+print("(" ++ toString(List.length(large)) ++ ") heterograms with more than " ++ toString(minChars) ++ " chars:")
+print(pyList(large))
