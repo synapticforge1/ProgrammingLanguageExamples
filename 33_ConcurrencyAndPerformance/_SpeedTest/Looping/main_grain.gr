@@ -1,0 +1,72 @@
+// Original benchmark from this collection (not a Rosetta Code task): Looping
+// Transliterated from main_c.c. Single-threaded (WASI has no threads).
+// Grain's Number and String values are boxed and slow for a million appends, so the digits are written into a
+// byte buffer with the standard library's unsafe WasmI32 and Memory primitives, as in the C original.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/memory" include Memory
+
+// Small non-negative integers as Grain Numbers (tagged: n * 2 + 1).
+@unsafe
+let toNumber = (n: WasmI32) => {
+  use WasmI32.{ (|), (<<) }
+  let r: Number = WasmI32.toGrain((n << 1n) | 1n)
+  r
+}
+
+@unsafe
+let build = () => {
+  use WasmI32.{ (+), (-), (*), (|), (<<), (==), (!=), (<=), (>) }
+  // Pre-allocated buffer; 1,000,000 numbers need 6,888,896 bytes.
+  let output = Memory.malloc(8000000n)
+  let digits = Memory.malloc(16n)
+  let mut len = 0n
+  let mut i = 1n
+  while (i <= 1000000n) {
+    let mut n = i
+    let mut d = 0n
+    while (n > 0n) {
+      WasmI32.store8(digits, 48n + WasmI32.remU(n, 10n), d)
+      d += 1n
+      n = WasmI32.divU(n, 10n)
+    }
+    while (d > 0n) {
+      d -= 1n
+      WasmI32.store8(output, WasmI32.load8U(digits, d), len)
+      len += 1n
+    }
+    WasmI32.store8(output, 32n, len)
+    len += 1n
+    i += 1n
+  }
+
+  // The string itself is not printed (about 6.9 MB); a summary read back from it is.
+  let mut count = 0n
+  let mut k = 0n
+  while (k != len) {
+    if (WasmI32.load8U(output, k) == 32n) {
+      count += 1n
+    }
+    k += 1n
+  }
+  let end = len - 1n
+  let mut first = end
+  while (first > 0n && WasmI32.load8U(output, first - 1n) != 32n) {
+    first -= 1n
+  }
+  // The last number as an integer.
+  let mut last = 0n
+  let mut j = first
+  while (j != end) {
+    last = last * 10n + WasmI32.load8U(output, j) - 48n
+    j += 1n
+  }
+  Memory.free(output)
+  Memory.free(digits)
+  (toNumber(count), toNumber(len), toNumber(last))
+}
+
+let (count, len, last) = build()
+print("Built a string of " ++ toString(count) ++ " numbers: " ++ toString(len) ++ " characters")
+print("Last number: " ++ toString(last))

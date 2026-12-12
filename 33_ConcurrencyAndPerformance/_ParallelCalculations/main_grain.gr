@@ -1,0 +1,85 @@
+// Rosetta Code: Parallel calculations - https://rosettacode.org/wiki/Parallel_calculations
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Single-threaded (WASI has no threads): the six lowest-factor searches run one after another, with the same output.
+// Grain's Number and Int64 values are heap-boxed and far too slow for tens of millions of trial divisions, so the
+// division loop runs on the standard library's unsafe WasmI64 primitives; everything else uses Int64.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/dataStructures" include DataStructures
+from "int64" include Int64
+from "number" include Number
+from "list" include List
+from "string" include String
+from "array" include Array
+
+let numbers: Array<Int64> = [>
+  112272537195293L,
+  112582718962171L,
+  112272537095293L,
+  115280098190773L,
+  115797840077099L,
+  1099726829285419L,
+]
+
+// Trial division by the odd numbers start, start + 2, ... below searchMax; returns n when none divides it.
+@unsafe
+let scan = (n: Int64, start: Int64, searchMax: Int64) => {
+  use WasmI64.{ (+), (==), (<) }
+  let nn = WasmI64.load(WasmI32.fromGrain(n), 8n)
+  let mx = WasmI64.load(WasmI32.fromGrain(searchMax), 8n)
+  let mut i = WasmI64.load(WasmI32.fromGrain(start), 8n)
+  let mut found = nn
+  let mut go = true
+  while (go) {
+    if (i < mx) {
+      if (WasmI64.remU(nn, i) == 0N) {
+        found = i
+        go = false
+      } else {
+        i = i + 2N
+      }
+    } else {
+      go = false
+    }
+  }
+  WasmI32.toGrain(DataStructures.newInt64(found)): Int64
+}
+
+let lowestFactor = (n: Int64, start: Int64) => {
+  if (Int64.(==)(Int64.rem(n, 2L), 0L)) {
+    2L
+  } else {
+    let searchMax = Int64.(+)(Int64.fromNumber(Number.trunc(Number.sqrt(Int64.toNumber(n)))), 1L)
+    scan(n, start, searchMax)
+  }
+}
+
+let lowest = Array.map(n => lowestFactor(n, 3L), numbers)
+
+print("For these numbers:")
+Array.forEach(n => print(Int64.toNumber(n)), numbers)
+
+let mut best = 0
+for (let mut i = 1; i < 6; i += 1) {
+  if (Int64.(>)(lowest[i], lowest[best]) || (Int64.(==)(lowest[i], lowest[best]) && Int64.(>)(numbers[i], numbers[best]))) {
+    best = i
+  }
+}
+
+let mut n = numbers[best]
+let mut low = lowest[best]
+let mut out = ""
+let mut first = true
+while (Int64.(>)(n, 1L)) {
+  if (!first) {
+    out = out ++ ", "
+  }
+  first = false
+  out = out ++ toString(Int64.toNumber(low))
+  n = Int64.(/)(n, low)
+  low = lowestFactor(n, if (Int64.(>)(low, 3L)) low else 3L)
+}
+print("The one with the largest minimum prime factor is " ++ toString(Int64.toNumber(numbers[best])) ++ ":")
+print("All its prime factors in order are: [" ++ out ++ "]")

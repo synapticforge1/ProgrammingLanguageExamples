@@ -1,0 +1,83 @@
+// Original benchmark from this collection (not a Rosetta Code task): Calc_N
+// Transliterated from main_rs.rs.
+// Single-threaded (WASI has no threads): the first-level values a1 are summed in one loop instead of in worker threads.
+// Grain's Number values are boxed and slow for about 1e11 loop steps, so the loops run on the standard library's
+// unsafe WasmI32 (counters, which stay below 1024) and WasmI64 (the sum) primitives.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "string" include String
+
+@unsafe
+let partial = (n: WasmI32, a1: WasmI32) => {
+  use WasmI32.{ (+), (-), (^), (/), (<=) }
+  let mut acc = 0N
+  let r1 = n - a1
+  let mut a2 = a1
+  while (a2 <= r1 / 7n) {
+    let r2 = r1 - a2
+    let x2 = a1 ^ a2
+    let mut a3 = a2
+    while (a3 <= r2 / 6n) {
+      let r3 = r2 - a3
+      let x3 = x2 ^ a3
+      let mut a4 = a3
+      while (a4 <= r3 / 5n) {
+        let r4 = r3 - a4
+        let x4 = x3 ^ a4
+        let mut a5 = a4
+        while (a5 <= r4 / 4n) {
+          let r5 = r4 - a5
+          let x5 = x4 ^ a5
+          let mut a6 = a5
+          while (a6 <= r5 / 3n) {
+            let r6 = r5 - a6
+            let x6 = x5 ^ a6
+            let mut a7 = a6
+            while (a7 <= r6 / 2n) {
+              let a8 = r6 - a7
+              acc = WasmI64.(+)(acc, WasmI64.extendI32U(x6 ^ a7 ^ a8))
+              a7 = a7 + 1n
+            }
+            a6 = a6 + 1n
+          }
+          a5 = a5 + 1n
+        }
+        a4 = a4 + 1n
+      }
+      a3 = a3 + 1n
+    }
+    a2 = a2 + 1n
+  }
+  acc
+}
+
+@unsafe
+let calcN = (n: Number) => {
+  use WasmI32.{ (+), (/), (<=), (>>>), (<<), (|) }
+  let nn = WasmI32.fromGrain(n) >>> 1n
+  let maxA1 = nn / 8n
+  let mut ans = 0N
+  let mut a1 = 1n
+  while (a1 <= maxA1) {
+    ans = WasmI64.(+)(ans, partial(nn, a1))
+    a1 = a1 + 1n
+  }
+  // ans = q * 1e9 + r, with q and r small enough to be Grain Numbers
+  let q64 = WasmI64.(/)(ans, 1000000000N)
+  let q = WasmI32.wrapI64(q64)
+  let r = WasmI32.wrapI64(WasmI64.(-)(ans, WasmI64.(*)(q64, 1000000000N)))
+  let qn: Number = WasmI32.toGrain((q << 1n) | 1n)
+  let rn: Number = WasmI32.toGrain((r << 1n) | 1n)
+  (qn, rn)
+}
+
+for (let mut i = 0; i < 6; i += 1) {
+  let n = [> 100, 160, 300, 400, 500, 600][i]
+  let (q, r) = calcN(n)
+  let rs = toString(r)
+  let pad = "000000000"
+  let ans = if (q == 0) rs else toString(q) ++ String.slice(0, end=9 - String.length(rs), pad) ++ rs
+  print("n = " ++ toString(n) ++ ", ans = " ++ ans)
+}

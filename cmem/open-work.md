@@ -7,7 +7,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| R1 | the finished categories (33, 40; 04, 05, 07, 10, 12, 15, 21 done) | 8 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27); see below |
+| R1 | the finished categories (40; 04, 05, 07, 10, 12, 15, 21, 33 done) | 3 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27); see below |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
 | W10 | 20_Cryptography | 13 | Longest code on average |

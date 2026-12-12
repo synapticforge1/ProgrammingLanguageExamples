@@ -106,3 +106,9 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   standard library in C3, Odin, D and F#; AssemblyScript and Grain hash by hand. ParallelBruteForce and miniMiner:
   AssemblyScript and Grain are single-threaded; Grain hashes with runtime/unsafe WasmI32 and Memory (boxed Uint32 was
   about 50 times slower in one, out of memory in the other); Grain now 3 s and 9 s. C3 is 0.8.7 now.
+- 2026-12-12, R1 33_ConcurrencyAndPerformance (5 folders, 25/25 each, Calc_N Nu exempt; the category gate passed 5/5):
+  D from RC in SynchronousConcurrency, TimeAFunction and _ParallelCalculations, F# from RC in TimeAFunction; the rest
+  transliterated. Looping and Calc_N keep the owner-benchmark line 1, line 2 "Transliterated from main_x." only.
+  C3, Odin, D and F# use threads where the folder does; AssemblyScript and Grain run single-threaded (header says so).
+  Grain uses runtime/unsafe WasmI32/WasmI64 in Looping, _ParallelCalculations and Calc_N. Calc_N alone: Grain 110 s,
+  AssemblyScript 125 s (300 s limit).
