@@ -26,7 +26,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | jl | Julia 1.13 | `julia --startup-file=no` |
 | nu | Nu 0.117 | `nu --no-config-file` |
 | vala | Vala 0.56 | `valac` inside WSL Ubuntu, from a micromamba environment |
-| c3 | C3 0.8.6 | `c3c -q compile-run -O2 main_c3.c3 -o <build>/c3` |
+| c3 | C3 0.8.7 (0.8.6 until 2026-12-11) | `c3c -q compile-run -O2 main_c3.c3 -o <build>/c3` |
 | odin | Odin nightly 2026-12 | `odin build main_odin.odin -file -o:speed -out:<build>/odin.exe`, then run it |
 | d | LDC 1.43 | `ldc2 -O -of=<build>/d.exe`, then run it (ldc2 has no PATH shim; `scripts/lib/paths.ts` finds it, `PLE_LDC2` overrides) |
 | fsx | F# 10 (.NET 10 LTS, D30) | `<sdk>/dotnet.exe fsi --quiet main_fsx.fsx` |
@@ -45,10 +45,14 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - C, C++ and Zig run through `zig run` (D15, 2026-12-09): all 50 complete folders passed. C and C++ use ReleaseFast
   (like -O2); ReleaseSafe would add undefined-behaviour traps that gcc builds never had.
 
-- C3 0.8.6: braces are required around if/else branches; no `isz` (use `int`/`sz`); stdlib quicksort is quadratic on
+- C3 0.8.6/0.8.7: braces are required around if/else branches; no `isz` (use `int`/`sz`); stdlib quicksort is quadratic on
   equal keys (use mergesort for large data).
 - Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `List.sort(compare=f, l)` with a named
   argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.
+  32-bit ops are operator forms (`Uint32.(+)(a, b)`, `Uint32.(&)`, `Uint32.(>>>)`; no `Uint32.add`). Uint32 and
+  Number values are heap-boxed: for millions of hashes use `runtime/unsafe` WasmI32 and Memory (21 ParallelBruteForce,
+  miniMiner), and say why in the header.
+- Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
 - AssemblyScript: no closures over locals, no tuples, no `toFixed`; `console.error` goes to stdout under the WASI
   shim (use `process.stderr.write`).
 - Java: `public class Main` with `public static void main(String[] args)`.

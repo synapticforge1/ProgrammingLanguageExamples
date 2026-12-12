@@ -1,0 +1,268 @@
+// Original example from this collection (not a Rosetta Code task): miniMiner
+// Transliterated from main_c.c. Grain has no SHA-256 in its standard library, so it is hand-written (one block per message). Single-threaded (WASI has no threads).
+// Grain's Uint32 and Number values are heap-boxed (a version using them ran out of memory), so the hashing uses the standard library's unsafe WasmI32 and Memory primitives on one malloc'd buffer.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+from "int32" include Int32
+from "string" include String
+from "char" include Char
+
+// Buffer layout (bytes): K constants 0, schedule w 256, digest h 512, first block 576, text 640, difficulty 672, nonce digits 704.
+@unsafe
+let stw = (base, i, v) => {
+  use WasmI32.{ (+), (<<) }
+  WasmI32.store(base + (i << 2n), v, 0n)
+}
+
+@unsafe
+let setK = buf => {
+  stw(buf, 0n, 0x428a2f98n)
+  stw(buf, 1n, 0x71374491n)
+  stw(buf, 2n, 0xb5c0fbcfn)
+  stw(buf, 3n, 0xe9b5dba5n)
+  stw(buf, 4n, 0x3956c25bn)
+  stw(buf, 5n, 0x59f111f1n)
+  stw(buf, 6n, 0x923f82a4n)
+  stw(buf, 7n, 0xab1c5ed5n)
+  stw(buf, 8n, 0xd807aa98n)
+  stw(buf, 9n, 0x12835b01n)
+  stw(buf, 10n, 0x243185ben)
+  stw(buf, 11n, 0x550c7dc3n)
+  stw(buf, 12n, 0x72be5d74n)
+  stw(buf, 13n, 0x80deb1fen)
+  stw(buf, 14n, 0x9bdc06a7n)
+  stw(buf, 15n, 0xc19bf174n)
+  stw(buf, 16n, 0xe49b69c1n)
+  stw(buf, 17n, 0xefbe4786n)
+  stw(buf, 18n, 0x0fc19dc6n)
+  stw(buf, 19n, 0x240ca1ccn)
+  stw(buf, 20n, 0x2de92c6fn)
+  stw(buf, 21n, 0x4a7484aan)
+  stw(buf, 22n, 0x5cb0a9dcn)
+  stw(buf, 23n, 0x76f988dan)
+  stw(buf, 24n, 0x983e5152n)
+  stw(buf, 25n, 0xa831c66dn)
+  stw(buf, 26n, 0xb00327c8n)
+  stw(buf, 27n, 0xbf597fc7n)
+  stw(buf, 28n, 0xc6e00bf3n)
+  stw(buf, 29n, 0xd5a79147n)
+  stw(buf, 30n, 0x06ca6351n)
+  stw(buf, 31n, 0x14292967n)
+  stw(buf, 32n, 0x27b70a85n)
+  stw(buf, 33n, 0x2e1b2138n)
+  stw(buf, 34n, 0x4d2c6dfcn)
+  stw(buf, 35n, 0x53380d13n)
+  stw(buf, 36n, 0x650a7354n)
+  stw(buf, 37n, 0x766a0abbn)
+  stw(buf, 38n, 0x81c2c92en)
+  stw(buf, 39n, 0x92722c85n)
+  stw(buf, 40n, 0xa2bfe8a1n)
+  stw(buf, 41n, 0xa81a664bn)
+  stw(buf, 42n, 0xc24b8b70n)
+  stw(buf, 43n, 0xc76c51a3n)
+  stw(buf, 44n, 0xd192e819n)
+  stw(buf, 45n, 0xd6990624n)
+  stw(buf, 46n, 0xf40e3585n)
+  stw(buf, 47n, 0x106aa070n)
+  stw(buf, 48n, 0x19a4c116n)
+  stw(buf, 49n, 0x1e376c08n)
+  stw(buf, 50n, 0x2748774cn)
+  stw(buf, 51n, 0x34b0bcb5n)
+  stw(buf, 52n, 0x391c0cb3n)
+  stw(buf, 53n, 0x4ed8aa4an)
+  stw(buf, 54n, 0x5b9cca4fn)
+  stw(buf, 55n, 0x682e6ff3n)
+  stw(buf, 56n, 0x748f82een)
+  stw(buf, 57n, 0x78a5636fn)
+  stw(buf, 58n, 0x84c87814n)
+  stw(buf, 59n, 0x8cc70208n)
+  stw(buf, 60n, 0x90befffan)
+  stw(buf, 61n, 0xa4506cebn)
+  stw(buf, 62n, 0xbef9a3f7n)
+  stw(buf, 63n, 0xc67178f2n)
+}
+
+// SHA-256 of one padded 64-byte block, given as its 16 big-endian words in w[0..15]; the digest goes to h[0..7].
+@unsafe
+let compress = (k, w, h) => {
+  use WasmI32.{ (+), (-), (|), (&), (^), (>>>), (<<), (<) }
+  let mut i = 16n
+  while (i < 64n) {
+    let a = WasmI32.load(w, (i - 15n) << 2n)
+    let b = WasmI32.load(w, (i - 2n) << 2n)
+    let s0 = WasmI32.rotr(a, 7n) ^ WasmI32.rotr(a, 18n) ^ (a >>> 3n)
+    let s1 = WasmI32.rotr(b, 17n) ^ WasmI32.rotr(b, 19n) ^ (b >>> 10n)
+    WasmI32.store(w, WasmI32.load(w, (i - 16n) << 2n) + s0 + WasmI32.load(w, (i - 7n) << 2n) + s1, i << 2n)
+    i += 1n
+  }
+  let mut a = 0x6a09e667n
+  let mut b = 0xbb67ae85n
+  let mut c = 0x3c6ef372n
+  let mut d = 0xa54ff53an
+  let mut e = 0x510e527fn
+  let mut f = 0x9b05688cn
+  let mut g = 0x1f83d9abn
+  let mut hh = 0x5be0cd19n
+  i = 0n
+  while (i < 64n) {
+    let s1 = WasmI32.rotr(e, 6n) ^ WasmI32.rotr(e, 11n) ^ WasmI32.rotr(e, 25n)
+    let ch = (e & f) ^ ((e ^ 0xffffffffn) & g)
+    let t1 = hh + s1 + ch + WasmI32.load(k, (i) << 2n) + WasmI32.load(w, (i) << 2n)
+    let s0 = WasmI32.rotr(a, 2n) ^ WasmI32.rotr(a, 13n) ^ WasmI32.rotr(a, 22n)
+    let maj = (a & b) ^ (a & c) ^ (b & c)
+    let t2 = s0 + maj
+    hh = g
+    g = f
+    f = e
+    e = d + t1
+    d = c
+    c = b
+    b = a
+    a = t1 + t2
+    i += 1n
+  }
+  stw(h, 0n, 0x6a09e667n + a)
+  stw(h, 1n, 0xbb67ae85n + b)
+  stw(h, 2n, 0x3c6ef372n + c)
+  stw(h, 3n, 0xa54ff53an + d)
+  stw(h, 4n, 0x510e527fn + e)
+  stw(h, 5n, 0x9b05688cn + f)
+  stw(h, 6n, 0x1f83d9abn + g)
+  stw(h, 7n, 0x5be0cd19n + hh)
+}
+
+@unsafe
+let copyByte = (buf, off, c) => {
+  use WasmI32.{ (+) }
+  WasmI32.store8(buf + off, c, 0n)
+}
+
+// Returns the first nonce >= start (stepping by step, below limit) whose double SHA-256 hex digest starts with the
+// difficulty string (dlen characters at buf + 672), or -1. The text (tlen bytes) is at buf + 640.
+@unsafe
+let mineRaw = (buf, tlen, dlen, start, step, limit) => {
+  use WasmI32.{ (+), (-), (*), (|), (&), (<<), (>>>), (<), (>=), (==), (!=), (>) }
+  let k = buf
+  let w = buf + 256n
+  let h = buf + 512n
+  let blk = buf + 576n
+  let text = buf + 640n
+  let diff = buf + 672n
+  let num = buf + 704n
+  let mut nonce = start
+  let mut found = -1n
+  while (found == -1n && nonce < limit) {
+    // Create the input string: "Rosetta code" + nonce, then 0x80, zeros and the bit length in the 64-byte block
+    Memory.fill(blk, 0n, 64n)
+    Memory.copy(blk, text, tlen)
+    let mut n = tlen
+    let mut nd = 0n
+    let mut v = nonce
+    if (v == 0n) {
+      WasmI32.store8(num, 48n, 0n)
+      nd = 1n
+    }
+    while (v > 0n) {
+      WasmI32.store8(num + nd, 48n + WasmI32.remU(v, 10n), 0n)
+      v = WasmI32.divU(v, 10n)
+      nd += 1n
+    }
+    while (nd > 0n) {
+      nd -= 1n
+      WasmI32.store8(blk + n, WasmI32.load8U(num + nd, 0n), 0n)
+      n += 1n
+    }
+    WasmI32.store8(blk + n, 0x80n, 0n)
+    WasmI32.store8(blk + 63n, n * 8n, 0n)
+    let mut i = 0n
+    while (i < 16n) {
+      let p = blk + (i << 2n)
+      stw(w, i, (WasmI32.load8U(p, 0n) << 24n) | (WasmI32.load8U(p, 1n) << 16n) | (WasmI32.load8U(p, 2n) << 8n) | WasmI32.load8U(p, 3n))
+      i += 1n
+    }
+
+    // Double SHA-256: the second block is the first digest's 8 words, 0x80, zeros and the length 256
+    compress(k, w, h)
+    i = 0n
+    while (i < 8n) {
+      stw(w, i, WasmI32.load(h, (i) << 2n))
+      i += 1n
+    }
+    stw(w, 8n, 0x80000000n)
+    i = 9n
+    while (i < 15n) {
+      stw(w, i, 0n)
+      i += 1n
+    }
+    stw(w, 15n, 256n)
+    compress(k, w, h)
+
+    // Compare the start of the hex digest with the difficulty string
+    let mut ok = true
+    i = 0n
+    while (ok && i < dlen) {
+      let nib = (WasmI32.load(h, (WasmI32.divU(i, 8n)) << 2n) >>> (28n - 4n * WasmI32.remU(i, 8n))) & 15n
+      let hc = if (nib < 10n) 48n + nib else 97n + nib - 10n
+      if (hc != WasmI32.load8U(diff + i, 0n)) {
+        ok = false
+      }
+      i += 1n
+    }
+    if (ok) {
+      found = nonce
+    }
+    nonce += step
+  }
+  found
+}
+
+@unsafe
+let w32 = n => Conv.fromInt32(Int32.fromNumber(n))
+
+@unsafe
+let padd = (a, b, c) => {
+  use WasmI32.{ (+) }
+  a + b + c
+}
+
+// Fills the buffer with the K constants, the text and the difficulty, runs mineRaw and returns the nonce (or -1).
+@unsafe
+let mine = (text, difficulty, startNonce, stepBy, limit) => {
+  let buf = Memory.malloc(768n)
+  Memory.fill(buf, 0n, 768n)
+  setK(buf)
+  let tlen = String.length(text)
+  let dlen = String.length(difficulty)
+  for (let mut i = 0; i < tlen; i += 1) {
+    WasmI32.store8(padd(buf, 640n, w32(i)), w32(Char.code(String.charAt(i, text))), 0n)
+  }
+  for (let mut i = 0; i < dlen; i += 1) {
+    WasmI32.store8(padd(buf, 672n, w32(i)), w32(Char.code(String.charAt(i, difficulty))), 0n)
+  }
+  let r = mineRaw(buf, w32(tlen), w32(dlen), w32(startNonce), w32(stepBy), w32(limit))
+  Memory.free(buf)
+  Int32.toNumber(Conv.toInt32(r))
+}
+
+let text = "Rosetta code"
+let difficulty = "000000"
+let rangeLimit = 13000000
+
+// PASS 1: EVEN
+print("Starting PASS 1: Even numbers only...")
+let result = mine(text, difficulty, 0, 2, rangeLimit)
+if (result >= 0) {
+  print("Success! Found in Even Pass. Nonce: " ++ toString(result))
+} else {
+  // PASS 2: ODD
+  print("Even Pass failed. Starting PASS 2: Odd numbers only...")
+  let result2 = mine(text, difficulty, 1, 2, rangeLimit)
+  if (result2 >= 0) {
+    print("Success! Found in Odd Pass. Nonce: " ++ toString(result2))
+  } else {
+    print("No hash found within the range 0-" ++ toString(rangeLimit))
+  }
+}

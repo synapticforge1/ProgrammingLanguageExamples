@@ -1,0 +1,237 @@
+// Rosetta Code: Parallel brute force - https://rosettacode.org/wiki/Parallel_brute_force
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Single-threaded (WASI has no threads) and the SHA-256 is hand-written (one block, as in main_c.c).
+// Grain's Uint32 and Number values are boxed and far too slow for 11.9 million hashes, so the search runs on the
+// standard library's unsafe WasmI32 and Memory primitives; the three target hashes are stored as 32-bit words.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/memory" include Memory
+from "array" include Array
+from "string" include String
+from "char" include Char
+
+let hashes = [>
+  "1115dd800feaacefdf481f1f9070374a2a81e27880f187396db67958b207cbad",
+  "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+  "74e1bb62f8dabb8125a58852b63bdf6eaef667cb56ac7f7cdba6d7305c50a22f",
+]
+
+// res holds, for each hash t, the five letters of its password at byte offset t * 8 (zero while not found).
+@unsafe
+let res = Memory.malloc(32n)
+
+@unsafe
+let search = () => {
+  use WasmI32.{ (+), (-), (*), (&), (|), (^), (<<), (>>>), (==), (!=), (<), (<=) }
+  let kt = Memory.malloc(256n)
+  let tg = Memory.malloc(96n)
+  let w = Memory.malloc(256n)
+  // The 64 round constants.
+  WasmI32.store(kt, 0x428a2f98n, 0n)
+  WasmI32.store(kt, 0x71374491n, 4n)
+  WasmI32.store(kt, 0xb5c0fbcfn, 8n)
+  WasmI32.store(kt, 0xe9b5dba5n, 12n)
+  WasmI32.store(kt, 0x3956c25bn, 16n)
+  WasmI32.store(kt, 0x59f111f1n, 20n)
+  WasmI32.store(kt, 0x923f82a4n, 24n)
+  WasmI32.store(kt, 0xab1c5ed5n, 28n)
+  WasmI32.store(kt, 0xd807aa98n, 32n)
+  WasmI32.store(kt, 0x12835b01n, 36n)
+  WasmI32.store(kt, 0x243185ben, 40n)
+  WasmI32.store(kt, 0x550c7dc3n, 44n)
+  WasmI32.store(kt, 0x72be5d74n, 48n)
+  WasmI32.store(kt, 0x80deb1fen, 52n)
+  WasmI32.store(kt, 0x9bdc06a7n, 56n)
+  WasmI32.store(kt, 0xc19bf174n, 60n)
+  WasmI32.store(kt, 0xe49b69c1n, 64n)
+  WasmI32.store(kt, 0xefbe4786n, 68n)
+  WasmI32.store(kt, 0x0fc19dc6n, 72n)
+  WasmI32.store(kt, 0x240ca1ccn, 76n)
+  WasmI32.store(kt, 0x2de92c6fn, 80n)
+  WasmI32.store(kt, 0x4a7484aan, 84n)
+  WasmI32.store(kt, 0x5cb0a9dcn, 88n)
+  WasmI32.store(kt, 0x76f988dan, 92n)
+  WasmI32.store(kt, 0x983e5152n, 96n)
+  WasmI32.store(kt, 0xa831c66dn, 100n)
+  WasmI32.store(kt, 0xb00327c8n, 104n)
+  WasmI32.store(kt, 0xbf597fc7n, 108n)
+  WasmI32.store(kt, 0xc6e00bf3n, 112n)
+  WasmI32.store(kt, 0xd5a79147n, 116n)
+  WasmI32.store(kt, 0x06ca6351n, 120n)
+  WasmI32.store(kt, 0x14292967n, 124n)
+  WasmI32.store(kt, 0x27b70a85n, 128n)
+  WasmI32.store(kt, 0x2e1b2138n, 132n)
+  WasmI32.store(kt, 0x4d2c6dfcn, 136n)
+  WasmI32.store(kt, 0x53380d13n, 140n)
+  WasmI32.store(kt, 0x650a7354n, 144n)
+  WasmI32.store(kt, 0x766a0abbn, 148n)
+  WasmI32.store(kt, 0x81c2c92en, 152n)
+  WasmI32.store(kt, 0x92722c85n, 156n)
+  WasmI32.store(kt, 0xa2bfe8a1n, 160n)
+  WasmI32.store(kt, 0xa81a664bn, 164n)
+  WasmI32.store(kt, 0xc24b8b70n, 168n)
+  WasmI32.store(kt, 0xc76c51a3n, 172n)
+  WasmI32.store(kt, 0xd192e819n, 176n)
+  WasmI32.store(kt, 0xd6990624n, 180n)
+  WasmI32.store(kt, 0xf40e3585n, 184n)
+  WasmI32.store(kt, 0x106aa070n, 188n)
+  WasmI32.store(kt, 0x19a4c116n, 192n)
+  WasmI32.store(kt, 0x1e376c08n, 196n)
+  WasmI32.store(kt, 0x2748774cn, 200n)
+  WasmI32.store(kt, 0x34b0bcb5n, 204n)
+  WasmI32.store(kt, 0x391c0cb3n, 208n)
+  WasmI32.store(kt, 0x4ed8aa4an, 212n)
+  WasmI32.store(kt, 0x5b9cca4fn, 216n)
+  WasmI32.store(kt, 0x682e6ff3n, 220n)
+  WasmI32.store(kt, 0x748f82een, 224n)
+  WasmI32.store(kt, 0x78a5636fn, 228n)
+  WasmI32.store(kt, 0x84c87814n, 232n)
+  WasmI32.store(kt, 0x8cc70208n, 236n)
+  WasmI32.store(kt, 0x90befffan, 240n)
+  WasmI32.store(kt, 0xa4506cebn, 244n)
+  WasmI32.store(kt, 0xbef9a3f7n, 248n)
+  WasmI32.store(kt, 0xc67178f2n, 252n)
+  // targets: the 8 words of each of the three hashes, in order.
+  WasmI32.store(tg, 0x1115dd80n, 0n)
+  WasmI32.store(tg, 0x0feaacefn, 4n)
+  WasmI32.store(tg, 0xdf481f1fn, 8n)
+  WasmI32.store(tg, 0x9070374an, 12n)
+  WasmI32.store(tg, 0x2a81e278n, 16n)
+  WasmI32.store(tg, 0x80f18739n, 20n)
+  WasmI32.store(tg, 0x6db67958n, 24n)
+  WasmI32.store(tg, 0xb207cbadn, 28n)
+  WasmI32.store(tg, 0x3a7bd3e2n, 32n)
+  WasmI32.store(tg, 0x360a3d29n, 36n)
+  WasmI32.store(tg, 0xeea436fcn, 40n)
+  WasmI32.store(tg, 0xfb7e44c7n, 44n)
+  WasmI32.store(tg, 0x35d117c4n, 48n)
+  WasmI32.store(tg, 0x2d1c1835n, 52n)
+  WasmI32.store(tg, 0x420b6b99n, 56n)
+  WasmI32.store(tg, 0x42dd4f1bn, 60n)
+  WasmI32.store(tg, 0x74e1bb62n, 64n)
+  WasmI32.store(tg, 0xf8dabb81n, 68n)
+  WasmI32.store(tg, 0x25a58852n, 72n)
+  WasmI32.store(tg, 0xb63bdf6en, 76n)
+  WasmI32.store(tg, 0xaef667cbn, 80n)
+  WasmI32.store(tg, 0x56ac7f7cn, 84n)
+  WasmI32.store(tg, 0xdba6d730n, 88n)
+  WasmI32.store(tg, 0x5c50a22fn, 92n)
+  let mut a0 = 97n
+  while (a0 <= 122n) {
+    let mut b0 = 97n
+    while (b0 <= 122n) {
+      let mut c0 = 97n
+      while (c0 <= 122n) {
+        let mut d0 = 97n
+        while (d0 <= 122n) {
+          let mut e0 = 97n
+          while (e0 <= 122n) {
+            // SHA-256 of the 5-byte message: the padded message is a single 64-byte block.
+            WasmI32.store(w, (a0 << 24n) | (b0 << 16n) | (c0 << 8n) | d0, 0n)
+            WasmI32.store(w, (e0 << 24n) | 0x800000n, 4n)
+            let mut i = 2n
+            while (i < 15n) {
+              WasmI32.store(w, 0n, i << 2n)
+              i = i + 1n
+            }
+            WasmI32.store(w, 40n, 60n) // message length in bits
+            i = 16n
+            while (i < 64n) {
+              let x = WasmI32.load(w, (i - 15n) << 2n)
+              let y = WasmI32.load(w, (i - 2n) << 2n)
+              let s0 = WasmI32.rotr(x, 7n) ^ WasmI32.rotr(x, 18n) ^ (x >>> 3n)
+              let s1 = WasmI32.rotr(y, 17n) ^ WasmI32.rotr(y, 19n) ^ (y >>> 10n)
+              WasmI32.store(w, WasmI32.load(w, (i - 16n) << 2n) + s0 + WasmI32.load(w, (i - 7n) << 2n) + s1, i << 2n)
+              i = i + 1n
+            }
+            let mut a = 0x6a09e667n
+            let mut b = 0xbb67ae85n
+            let mut c = 0x3c6ef372n
+            let mut d = 0xa54ff53an
+            let mut e = 0x510e527fn
+            let mut f = 0x9b05688cn
+            let mut g = 0x1f83d9abn
+            let mut h = 0x5be0cd19n
+            i = 0n
+            while (i < 64n) {
+              let t1 = h + (WasmI32.rotr(e, 6n) ^ WasmI32.rotr(e, 11n) ^ WasmI32.rotr(e, 25n)) + ((e & f) ^ ((e ^ 0xffffffffn) & g)) + WasmI32.load(kt, i << 2n) + WasmI32.load(w, i << 2n)
+              let t2 = (WasmI32.rotr(a, 2n) ^ WasmI32.rotr(a, 13n) ^ WasmI32.rotr(a, 22n)) + ((a & b) ^ (a & c) ^ (b & c))
+              h = g
+              g = f
+              f = e
+              e = d + t1
+              d = c
+              c = b
+              b = a
+              a = t1 + t2
+              i = i + 1n
+            }
+            let r0 = a + 0x6a09e667n
+            let mut t = 0n
+            while (t < 3n) {
+              if (r0 == WasmI32.load(tg, t << 5n)) {
+                if ((b + 0xbb67ae85n) == WasmI32.load(tg, (t << 5n) + 4n)
+                  && (c + 0x3c6ef372n) == WasmI32.load(tg, (t << 5n) + 8n)
+                  && (d + 0xa54ff53an) == WasmI32.load(tg, (t << 5n) + 12n)
+                  && (e + 0x510e527fn) == WasmI32.load(tg, (t << 5n) + 16n)
+                  && (f + 0x9b05688cn) == WasmI32.load(tg, (t << 5n) + 20n)
+                  && (g + 0x1f83d9abn) == WasmI32.load(tg, (t << 5n) + 24n)
+                  && (h + 0x5be0cd19n) == WasmI32.load(tg, (t << 5n) + 28n)) {
+                  let o = t << 3n
+                  WasmI32.store8(res, a0, o)
+                  WasmI32.store8(res, b0, o + 1n)
+                  WasmI32.store8(res, c0, o + 2n)
+                  WasmI32.store8(res, d0, o + 3n)
+                  WasmI32.store8(res, e0, o + 4n)
+                }
+              }
+              t = t + 1n
+            }
+            e0 = e0 + 1n
+          }
+          d0 = d0 + 1n
+        }
+        c0 = c0 + 1n
+      }
+      b0 = b0 + 1n
+    }
+    a0 = a0 + 1n
+  }
+  Memory.free(kt)
+  Memory.free(tg)
+  Memory.free(w)
+}
+
+// Letter i (0 to 4) of the password found for hash t, or 0, as a Grain Number.
+@unsafe
+let letter = (t: Number, i: Number) => {
+  use WasmI32.{ (+), (<<), (|), (>>>) }
+  let tn = WasmI32.fromGrain(t) >>> 1n
+  let inn = WasmI32.fromGrain(i) >>> 1n
+  let r: Number = WasmI32.toGrain((WasmI32.load8U(res, (tn << 3n) + inn) << 1n) | 1n)
+  r
+}
+
+@unsafe
+let clearRes = () => {
+  WasmI32.store(res, 0n, 0n)
+  WasmI32.store(res, 0n, 4n)
+  WasmI32.store(res, 0n, 8n)
+  WasmI32.store(res, 0n, 12n)
+  WasmI32.store(res, 0n, 16n)
+  WasmI32.store(res, 0n, 20n)
+  WasmI32.store(res, 0n, 24n)
+  WasmI32.store(res, 0n, 28n)
+}
+
+clearRes()
+search()
+
+// Print in the task's hash order.
+for (let mut t = 0; t < 3; t += 1) {
+  if (letter(t, 0) != 0) {
+    let pw = String.implode(Array.init(5, i => Char.fromCode(letter(t, i))))
+    print(pw ++ " => " ++ hashes[t])
+  }
+}

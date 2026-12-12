@@ -101,3 +101,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   CartesianProduct and PowerSet; the rest transliterated. CombinationsAndPermutations C3/Odin/AS use f64 like main_c
   (C(60,30) is exact). SuperpermutationMinimisation Grain stores permutations as base-8 codes and tracks window
   codes instead of substring search (a string port took over 120 s; now about 42 s; same algorithms and output).
+- 2026-12-11, R1 21_HashingChecksumsAndValidation (9 folders, 25/25 each; the category gate passed 9/9): D from RC in
+  6 folders, no F# from RC; the rest transliterated (miniMiner keeps its own line-1 header, D23). Hashes come from the
+  standard library in C3, Odin, D and F#; AssemblyScript and Grain hash by hand. ParallelBruteForce and miniMiner:
+  AssemblyScript and Grain are single-threaded; Grain hashes with runtime/unsafe WasmI32 and Memory (boxed Uint32 was
+  about 50 times slower in one, out of memory in the other); Grain now 3 s and 9 s. C3 is 0.8.7 now.

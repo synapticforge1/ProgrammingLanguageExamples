@@ -1,0 +1,172 @@
+// Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
+// Transliterated from main_c.c (Rosetta Code has no Grain solution); SHA-256 is hand-written. Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "bytes" include Bytes
+from "array" include Array
+from "number" include Number
+from "uint32" include Uint32
+from "uint8" include Uint8
+from "string" include String
+from "char" include Char
+
+// Helpers on Uint32, kept in small functions so their operators do not shadow Number operators.
+let add32 = (a, b) => Uint32.(+)(a, b)
+let xor32 = (a, b) => Uint32.(^)(a, b)
+let and32 = (a, b) => Uint32.(&)(a, b)
+let or32 = (a, b) => Uint32.(|)(a, b)
+let not32 = a => Uint32.(^)(a, Uint32.fromNumber(0xffffffff))
+let shl32 = (a, n) => Uint32.(<<)(a, Uint32.fromNumber(n))
+let shr32 = (a, n) => Uint32.(>>>)(a, Uint32.fromNumber(n))
+let rotr32 = (a, n) => or32(shr32(a, n), shl32(a, 32 - n))
+let u32 = n => Uint32.fromNumber(n)
+let byteAt = (b, i) => Uint32.fromNumber(Uint8.toNumber(Bytes.getUint8(i, b)))
+
+let k = [>
+  u32(0x428a2f98), u32(0x71374491), u32(0xb5c0fbcf), u32(0xe9b5dba5), u32(0x3956c25b), u32(0x59f111f1), u32(0x923f82a4), u32(0xab1c5ed5),
+  u32(0xd807aa98), u32(0x12835b01), u32(0x243185be), u32(0x550c7dc3), u32(0x72be5d74), u32(0x80deb1fe), u32(0x9bdc06a7), u32(0xc19bf174),
+  u32(0xe49b69c1), u32(0xefbe4786), u32(0x0fc19dc6), u32(0x240ca1cc), u32(0x2de92c6f), u32(0x4a7484aa), u32(0x5cb0a9dc), u32(0x76f988da),
+  u32(0x983e5152), u32(0xa831c66d), u32(0xb00327c8), u32(0xbf597fc7), u32(0xc6e00bf3), u32(0xd5a79147), u32(0x06ca6351), u32(0x14292967),
+  u32(0x27b70a85), u32(0x2e1b2138), u32(0x4d2c6dfc), u32(0x53380d13), u32(0x650a7354), u32(0x766a0abb), u32(0x81c2c92e), u32(0x92722c85),
+  u32(0xa2bfe8a1), u32(0xa81a664b), u32(0xc24b8b70), u32(0xc76c51a3), u32(0xd192e819), u32(0xd6990624), u32(0xf40e3585), u32(0x106aa070),
+  u32(0x19a4c116), u32(0x1e376c08), u32(0x2748774c), u32(0x34b0bcb5), u32(0x391c0cb3), u32(0x4ed8aa4a), u32(0x5b9cca4f), u32(0x682e6ff3),
+  u32(0x748f82ee), u32(0x78a5636f), u32(0x84c87814), u32(0x8cc70208), u32(0x90befffa), u32(0xa4506ceb), u32(0xbef9a3f7), u32(0xc67178f2),
+]
+
+let compress = (h, p, off) => {
+  let w = Array.make(64, u32(0))
+  for (let mut i = 0; i < 16; i += 1) {
+    let o = off + 4 * i
+    w[i] = or32(or32(shl32(byteAt(p, o), 24), shl32(byteAt(p, o + 1), 16)), or32(shl32(byteAt(p, o + 2), 8), byteAt(p, o + 3)))
+  }
+  for (let mut i = 16; i < 64; i += 1) {
+    let a = w[i - 15]
+    let b = w[i - 2]
+    let s0 = xor32(xor32(rotr32(a, 7), rotr32(a, 18)), shr32(a, 3))
+    let s1 = xor32(xor32(rotr32(b, 17), rotr32(b, 19)), shr32(b, 10))
+    w[i] = add32(add32(w[i - 16], s0), add32(w[i - 7], s1))
+  }
+  let mut a = h[0]
+  let mut b = h[1]
+  let mut c = h[2]
+  let mut d = h[3]
+  let mut e = h[4]
+  let mut f = h[5]
+  let mut g = h[6]
+  let mut hh = h[7]
+  for (let mut i = 0; i < 64; i += 1) {
+    let s1 = xor32(xor32(rotr32(e, 6), rotr32(e, 11)), rotr32(e, 25))
+    let ch = xor32(and32(e, f), and32(not32(e), g))
+    let t1 = add32(add32(add32(hh, s1), add32(ch, k[i])), w[i])
+    let s0 = xor32(xor32(rotr32(a, 2), rotr32(a, 13)), rotr32(a, 22))
+    let maj = xor32(xor32(and32(a, b), and32(a, c)), and32(b, c))
+    let t2 = add32(s0, maj)
+    hh = g
+    g = f
+    f = e
+    e = add32(d, t1)
+    d = c
+    c = b
+    b = a
+    a = add32(t1, t2)
+  }
+  h[0] = add32(h[0], a)
+  h[1] = add32(h[1], b)
+  h[2] = add32(h[2], c)
+  h[3] = add32(h[3], d)
+  h[4] = add32(h[4], e)
+  h[5] = add32(h[5], f)
+  h[6] = add32(h[6], g)
+  h[7] = add32(h[7], hh)
+}
+
+// One-shot SHA-256 of the bytes data[start, start + len), returned as 32 bytes.
+let sha256 = (data, start, len) => {
+  let h = [>
+    u32(0x6a09e667), u32(0xbb67ae85), u32(0x3c6ef372), u32(0xa54ff53a),
+    u32(0x510e527f), u32(0x9b05688c), u32(0x1f83d9ab), u32(0x5be0cd19),
+  ]
+  let full = len / 64
+  let full = Number.trunc(full)
+  // Copy the message plus padding into one buffer, then compress block by block.
+  let rest = len - 64 * full
+  let total = if (rest < 56) 64 * full + 64 else 64 * full + 128
+  let pad = Bytes.make(total - len)
+  Bytes.setUint8(0, Uint8.fromNumber(0x80), pad)
+  let buf = Bytes.concat(Bytes.slice(start, len, data), pad)
+  let mut bits = len * 8
+  for (let mut i = 0; i < 8; i += 1) {
+    Bytes.setUint8(total - 1 - i, Uint8.fromNumber(bits % 256), buf)
+    bits = Number.trunc(bits / 256)
+  }
+  for (let mut off = 0; off < total; off += 64) {
+    compress(h, buf, off)
+  }
+  let out = Bytes.make(32)
+  for (let mut i = 0; i < 8; i += 1) {
+    for (let mut j = 0; j < 4; j += 1) {
+      Bytes.setUint8(4 * i + j, Uint8.fromNumber(Uint32.toNumber(and32(shr32(h[i], 24 - 8 * j), u32(255)))), out)
+    }
+  }
+  out
+}
+
+// Read a whole file as bytes from the preopened directory (fd 3).
+let readBytes = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      all
+    },
+    Err(_) => Bytes.make(0),
+  }
+}
+
+let blockSize = 1024
+let data = readBytes("title.png")
+let size = Bytes.length(data)
+let count = Number.trunc((size + blockSize - 1) / blockSize)
+let hashes = Array.make(count, Bytes.make(0))
+for (let mut i = 0; i < count; i += 1) {
+  let pos = i * blockSize
+  let n = if (size - pos < blockSize) size - pos else blockSize
+  hashes[i] = sha256(data, pos, n)
+}
+let mut length = count
+if (length > 0) {
+  while (length > 1) {
+    let mut j = 0
+    for (let mut i = 0; i < length; i += 2) {
+      if (i + 1 < length) {
+        hashes[j] = sha256(Bytes.concat(hashes[i], hashes[i + 1]), 0, 64)
+      } else {
+        hashes[j] = hashes[i]
+      }
+      j += 1
+    }
+    length = j
+  }
+  let digits = "0123456789abcdef"
+  let mut s = ""
+  let d = hashes[0]
+  for (let mut i = 0; i < 32; i += 1) {
+    let v = Uint8.toNumber(Bytes.getUint8(i, d))
+    s = s ++ String.slice(Number.trunc(v / 16), end=Number.trunc(v / 16) + 1, digits) ++ String.slice(v % 16, end=v % 16 + 1, digits)
+  }
+  print(s)
+}

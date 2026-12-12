@@ -1,0 +1,111 @@
+// Rosetta Code: MD5 - https://rosettacode.org/wiki/MD5
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The MD5 is hand-written (Grain's standard library has no hash functions), with Uint32 helpers.
+module Main
+
+from "uint32" include Uint32
+from "uint8" include Uint8
+from "number" include Number
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+
+// Small helpers so the Uint32 operators stay out of the Number code below.
+let add32 = (a, b) => Uint32.(+)(a, b)
+let and32 = (a, b) => Uint32.(&)(a, b)
+let or32 = (a, b) => Uint32.(|)(a, b)
+let xor32 = (a, b) => Uint32.(^)(a, b)
+let not32 = a => Uint32.(^)(a, Uint32.fromNumber(4294967295))
+let rol32 = (v, n) => Uint32.rotl(v, Uint32.fromNumber(n))
+let shr32 = (v, n) => Uint32.(>>>)(v, Uint32.fromNumber(n))
+let shl32 = (v, n) => Uint32.(<<)(v, Uint32.fromNumber(n))
+let u32 = n => Uint32.fromNumber(n)
+
+let s = [> 7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]
+
+let k = Array.make(64, u32(0))
+for (let mut i = 0; i < 64; i += 1) {
+  let v = Number.abs(Number.sin(i + 1)) * 4294967296
+  k[i] = u32(Number.trunc(v))
+}
+
+let md5 = (msg: String) => {
+  let data = String.encode(msg, String.UTF8)
+  let mlen = Bytes.length(data)
+  let grps = 1 + Number.trunc((mlen + 8) / 64)
+  let total = 64 * grps
+  let msg2 = Bytes.make(total)
+  Bytes.move(0, 0, mlen, data, msg2)
+  Bytes.setUint8(mlen, Uint8.fromNumber(0x80), msg2)
+  let bits = mlen * 8
+  let mut rest = bits
+  for (let mut i = 0; i < 4; i += 1) {
+    Bytes.setUint8(total - 8 + i, Uint8.fromNumber(rest % 256), msg2)
+    rest = Number.trunc(rest / 256)
+  }
+  let mut h0 = Uint32.fromNumber(0x67452301)
+  let mut h1 = Uint32.fromNumber(0xefcdab89)
+  let mut h2 = Uint32.fromNumber(0x98badcfe)
+  let mut h3 = Uint32.fromNumber(0x10325476)
+  let w = Array.make(16, u32(0))
+  for (let mut grp = 0; grp < grps; grp += 1) {
+    for (let mut i = 0; i < 16; i += 1) {
+      let o = grp * 64 + i * 4
+      let b0 = u32(Uint8.toNumber(Bytes.getUint8(o, msg2)))
+      let b1 = shl32(u32(Uint8.toNumber(Bytes.getUint8(o + 1, msg2))), 8)
+      let b2 = shl32(u32(Uint8.toNumber(Bytes.getUint8(o + 2, msg2))), 16)
+      let b3 = shl32(u32(Uint8.toNumber(Bytes.getUint8(o + 3, msg2))), 24)
+      w[i] = or32(or32(b0, b1), or32(b2, b3))
+    }
+    let mut a = h0
+    let mut b = h1
+    let mut c = h2
+    let mut d = h3
+    for (let mut i = 0; i < 64; i += 1) {
+      let p = Number.trunc(i / 16)
+      let mut f = u32(0)
+      let mut g = 0
+      if (p == 0) {
+        f = or32(and32(b, c), and32(not32(b), d))
+        g = i
+      } else if (p == 1) {
+        f = or32(and32(d, b), and32(not32(d), c))
+        g = (5 * i + 1) % 16
+      } else if (p == 2) {
+        f = xor32(xor32(b, c), d)
+        g = (3 * i + 5) % 16
+      } else {
+        f = xor32(c, or32(b, not32(d)))
+        g = (7 * i) % 16
+      }
+      let sum = add32(add32(a, f), add32(k[i], w[g]))
+      let t = add32(b, rol32(sum, s[p * 4 + i % 4]))
+      a = d
+      d = c
+      c = b
+      b = t
+    }
+    h0 = add32(h0, a)
+    h1 = add32(h1, b)
+    h2 = add32(h2, c)
+    h3 = add32(h3, d)
+  }
+  [> h0, h1, h2, h3]
+}
+
+let digits = "0123456789abcdef"
+let hexByte = (v) => {
+  let n = Uint32.toNumber(v)
+  String.slice(Number.trunc(n / 16), end=Number.trunc(n / 16) + 1, digits) ++ String.slice(n % 16, end=n % 16 + 1, digits)
+}
+
+let msg = "Hello, World!"
+let d = md5(msg)
+let mut hex = ""
+for (let mut j = 0; j < 4; j += 1) {
+  for (let mut i = 0; i < 4; i += 1) {
+    hex = hex ++ hexByte(and32(shr32(d[j], 8 * i), u32(255)))
+  }
+}
+print("Original Text: " ++ msg)
+print("MD5 Hash:      " ++ hex)
