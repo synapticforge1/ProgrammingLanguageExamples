@@ -1,0 +1,40 @@
+// Rosetta Code: Intersecting number wheels - https://rosettacode.org/wiki/Intersecting_number_wheels
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+
+record Wheel {
+  name: String,
+  values: String,
+  mut pos: Number,
+}
+
+let isDigit = (c: String) => String.length(c) == 1 && String.contains(c, "0123456789")
+
+let rec turn = (wheels: Array<Wheel>, name: String) => {
+  let mut found = wheels[0]
+  for (let mut i = 0; i < Array.length(wheels); i += 1) {
+    if (wheels[i].name == name) found = wheels[i]
+  }
+  let w = found
+  let c = String.slice(w.pos, end=w.pos + 1, w.values)
+  w.pos = (w.pos + 1) % String.length(w.values)
+  if (isDigit(c)) c else turn(wheels, c)
+}
+
+let show = (group: String, wheels: Array<Wheel>) => {
+  print("Intersecting Number Wheel group:\n  " ++ group)
+  let mut line = ""
+  for (let mut i = 0; i < 20; i += 1) {
+    if (i > 0) line = line ++ " "
+    line = line ++ turn(wheels, wheels[0].name)
+  }
+  print("  Generates:\n    " ++ line ++ " ...\n")
+}
+
+show("A: 1 2 3", [> { name: "A", values: "123", pos: 0 }])
+show("A: 1 B 2; B: 3 4", [> { name: "A", values: "1B2", pos: 0 }, { name: "B", values: "34", pos: 0 }])
+show("A: 1 D D; D: 6 7 8", [> { name: "A", values: "1DD", pos: 0 }, { name: "D", values: "678", pos: 0 }])
+show("A: 1 B C; B: 3 4; C: 5 B", [> { name: "A", values: "1BC", pos: 0 }, { name: "B", values: "34", pos: 0 }, { name: "C", values: "5B", pos: 0 }])

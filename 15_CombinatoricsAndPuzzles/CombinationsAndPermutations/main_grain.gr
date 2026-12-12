@@ -1,0 +1,29 @@
+// Rosetta Code: Combinations and permutations - https://rosettacode.org/wiki/Combinations_and_permutations
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+// Grain Numbers are exact (arbitrary-precision integers and rationals), so no rounding is needed.
+let perm = (n, k) => {
+  let mut result = 1
+  let mut i = 0
+  while (i < k) {
+    result = result * (n - i)
+    i += 1
+  }
+  result
+}
+
+let comb = (n, k) => perm(n, k) / perm(k, k)
+
+let p = 12
+let c = 60
+let mut j = 1
+let mut k = 10
+while (j < p) {
+  print("P(" ++ toString(p) ++ ".0," ++ toString(j) ++ ".0) = " ++ toString(perm(p, j)))
+  j += 1
+}
+while (k < c) {
+  print("C(" ++ toString(c) ++ ".0," ++ toString(k) ++ ".0) = " ++ toString(comb(c, k)))
+  k += 10
+}

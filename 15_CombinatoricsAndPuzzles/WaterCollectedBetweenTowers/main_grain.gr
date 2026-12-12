@@ -1,0 +1,49 @@
+// Rosetta Code: Water collected between towers - https://rosettacode.org/wiki/Water_collected_between_towers
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+
+let max = (a, b) => if (a > b) a else b
+let min = (a, b) => if (a < b) a else b
+
+let fmt = a => {
+  let mut s = "["
+  for (let mut i = 0; i < Array.length(a); i += 1) {
+    if (i > 0) s = s ++ ", "
+    s = s ++ toString(a[i])
+  }
+  s ++ "]"
+}
+
+let waterCollected = tower => {
+  let n = Array.length(tower)
+  let hl = Array.make(n, 0)
+  let hr = Array.make(n, 0)
+  let wl = Array.make(n, 0)
+  for (let mut i = 1; i < n; i += 1) {
+    hl[i] = max(hl[i - 1], tower[i - 1])
+  }
+  for (let mut i = n - 2; i >= 0; i -= 1) {
+    hr[i] = max(hr[i + 1], tower[i + 1])
+  }
+  let mut total = 0
+  for (let mut i = 0; i < n; i += 1) {
+    wl[i] = max(min(hl[i], hr[i]) - tower[i], 0)
+    total += wl[i]
+  }
+  print("highest_left:   " ++ fmt(hl))
+  print("highest_right:  " ++ fmt(hr))
+  print("water_level:    " ++ fmt(wl))
+  print("tower_level:    " ++ fmt(tower))
+  print("total_water:    " ++ toString(total) ++ "\n")
+}
+
+waterCollected([> 1, 5, 3, 7, 2])
+waterCollected([> 5, 3, 7, 2, 6, 4, 5, 9, 1, 2])
+waterCollected([> 2, 6, 3, 5, 2, 8, 1, 4, 2, 2, 5, 3, 5, 7, 4, 1])
+waterCollected([> 5, 5, 5, 5])
+waterCollected([> 5, 6, 7, 8])
+waterCollected([> 8, 7, 7, 6])
+waterCollected([> 6, 7, 10, 7, 6])

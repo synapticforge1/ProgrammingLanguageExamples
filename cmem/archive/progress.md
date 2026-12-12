@@ -96,3 +96,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   WordFrequency; the rest transliterated. TextProcessing_1 D parses with C strtod (to!double misrounded 3 values).
   IsogramsAndHeterograms Grain pre-filters long level-1 words (stack depth); WordSearch Grain filters to a-z instead of
   lowercasing (the dictionary is lowercase). Grain runs take up to about 41 s.
+- 2026-12-11, R1 15_CombinatoricsAndPuzzles (10 folders, 25/25 each; the category gate passed 10/10): D from RC in 9
+  folders (SuperpermutationMinimisation's RC D is greedy-only, so it is transliterated), F# from RC in
+  CartesianProduct and PowerSet; the rest transliterated. CombinationsAndPermutations C3/Odin/AS use f64 like main_c
+  (C(60,30) is exact). SuperpermutationMinimisation Grain stores permutations as base-8 codes and tracks window
+  codes instead of substring search (a string port took over 120 s; now about 42 s; same algorithms and output).

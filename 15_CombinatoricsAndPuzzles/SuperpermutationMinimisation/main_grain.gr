@@ -1,0 +1,316 @@
+// Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "float64" include Float64
+from "string" include String
+from "array" include Array
+
+// Grain strings are slow to index and search, so the characters A, B, C... are the digits 0, 1, 2...
+// A perm is an array of digits; a perm's code is its digits in base 8. "sp contains perm" is answered by
+// recording the code of every n-digit window of sp as it grows (the same answer as a substring search).
+let maxN = 7
+
+let fact = k => {
+  let mut f = 1
+  for (let mut i = 2; i <= k; i += 1) {
+    f = f * i
+  }
+  f
+}
+
+let pow8 = n => {
+  let mut p = 1
+  for (let mut i = 0; i < n; i += 1) {
+    p = p * 8
+  }
+  p
+}
+
+// All arrangements of 0..k-1, in lexicographic order, flat: k digits per arrangement.
+let permutations = k => {
+  let out = Array.make(fact(k) * k, 0)
+  let used = Array.make(k + 1, false)
+  let cur = Array.make(k + 1, 0)
+  let mut cnt = 0
+  let rec go = depth => {
+    if (depth == k) {
+      for (let mut i = 0; i < k; i += 1) {
+        out[cnt * k + i] = cur[i]
+      }
+      cnt += 1
+    } else {
+      for (let mut i = 0; i < k; i += 1) {
+        if (!used[i]) {
+          used[i] = true
+          cur[depth] = i
+          go(depth + 1)
+          used[i] = false
+        }
+      }
+    }
+  }
+  go(0)
+  out
+}
+
+let permTables = Array.make(maxN + 1, [> 0])
+for (let mut k = 1; k <= maxN; k += 1) {
+  permTables[k] = permutations(k)
+}
+
+// The state of a superpermutation under construction.
+let sp = Array.make(40000, 0)
+let mut spLen = 0
+let mut window = 0
+let mut top = 1
+let seen = Array.make(pow8(maxN), false)
+
+let reset = n => {
+  spLen = 0
+  window = 0
+  top = pow8(n)
+  for (let mut i = 0; i < top; i += 1) {
+    seen[i] = false
+  }
+}
+
+let push = (d, n) => {
+  sp[spLen] = d
+  spLen += 1
+  window = window * 8 + d
+  while (window >= top) {
+    window = window - top
+  }
+  if (spLen >= n) seen[window] = true
+}
+
+let appendPerm = (perms, i, n) => {
+  for (let mut j = 0; j < n; j += 1) {
+    push(perms[i * n + j], n)
+  }
+}
+
+let codeOf = (perms, i, n) => {
+  let mut c = 0
+  for (let mut j = 0; j < n; j += 1) {
+    c = c * 8 + perms[i * n + j]
+  }
+  c
+}
+
+let check = (perms, n) => {
+  let count = fact(n)
+  for (let mut i = 0; i < count; i += 1) {
+    if (!seen[codeOf(perms, i, n)]) throw Failure("Not all permutations are included in the result")
+  }
+}
+
+// Greedy: add another char (or two, or three, ...) until an unseen perm is formed in the last n chars.
+let sPerm0 = n => {
+  let perms = permTables[n]
+  let count = fact(n)
+  reset(n)
+  let toFind = Array.make(top, false)
+  for (let mut i = 1; i < count; i += 1) {
+    toFind[codeOf(perms, i, n)] = true
+  }
+  let mut left = count - 1
+  appendPerm(perms, 0, n)
+  while (left > 0) {
+    let mut found = false
+    let mut skip = 1
+    while (!found && skip < n) {
+      let trials = permTables[skip]
+      let nt = fact(skip)
+      let base = spLen - n
+      let mut tail = 0
+      for (let mut j = skip; j < n; j += 1) {
+        tail = tail * 8 + sp[base + j]
+      }
+      for (let mut t = 0; t < nt && !found; t += 1) {
+        let mut c = tail
+        for (let mut j = 0; j < skip; j += 1) {
+          c = c * 8 + sp[base + trials[t * skip + j]]
+        }
+        if (toFind[c]) {
+          let digits = Array.make(skip, 0)
+          for (let mut j = 0; j < skip; j += 1) {
+            digits[j] = sp[base + trials[t * skip + j]]
+          }
+          for (let mut j = 0; j < skip; j += 1) {
+            push(digits[j], n)
+          }
+          toFind[c] = false
+          left -= 1
+          found = true
+        }
+      }
+      skip += 1
+    }
+  }
+  check(perms, n)
+  spLen
+}
+
+// Concatenate all perms, last to first, if not already part of the concatenation.
+let sPerm1 = n => {
+  let perms = permTables[n]
+  reset(n)
+  for (let mut i = fact(n) - 1; i >= 0; i -= 1) {
+    if (!seen[codeOf(perms, i, n)]) appendPerm(perms, i, n)
+  }
+  check(perms, n)
+  spLen
+}
+
+// Concatenate all perms first-last-nextfirst-nextlast... if not already part of the concatenation.
+let sPerm2 = n => {
+  let perms = permTables[n]
+  reset(n)
+  let mut lo = 0
+  let mut hi = fact(n) - 1
+  while (lo <= hi) {
+    let nxt = lo
+    lo += 1
+    if (!seen[codeOf(perms, nxt, n)]) appendPerm(perms, nxt, n)
+    if (lo <= hi) {
+      let nxt2 = hi
+      hi -= 1
+      if (!seen[codeOf(perms, nxt2, n)]) appendPerm(perms, nxt2, n)
+    }
+  }
+  check(perms, n)
+  spLen
+}
+
+// First perm, then the one with the most (sign 1) or least (sign -1) chars in the same position as the last n chars.
+// A perm's score is found by walking, for each position j of the last n chars, the perms that have the same digit
+// at j (a bucket per position and digit), instead of comparing every perm with the last n chars.
+let sPerm3 = (sign, n) => {
+  let perms = permTables[n]
+  let count = fact(n)
+  let per = fact(n - 1)
+  let bucket = Array.make(n * n * per, 0)
+  let fill = Array.make(n * n, 0)
+  for (let mut i = 0; i < count; i += 1) {
+    for (let mut j = 0; j < n; j += 1) {
+      let slot = j * n + perms[i * n + j]
+      bucket[slot * per + fill[slot]] = i
+      fill[slot] += 1
+    }
+  }
+  let score = Array.make(count, 0)
+  let taken = Array.make(count, false)
+  reset(n)
+  for (let mut left = count; left > 0; left -= 1) {
+    let start = if (spLen < n) 0 else spLen - n
+    let m = spLen - start
+    for (let mut i = 0; i < count; i += 1) {
+      score[i] = 0
+    }
+    for (let mut j = 0; j < m; j += 1) {
+      let slot = (j * n + sp[start + j]) * per
+      for (let mut r = 0; r < per; r += 1) {
+        let i = bucket[slot + r]
+        score[i] += 1
+      }
+    }
+    let mut best = -1
+    let mut bestVal = -1000000
+    for (let mut i = 0; i < count; i += 1) {
+      if (!taken[i]) {
+        let v = sign * score[i]
+        if (v > bestVal) {
+          bestVal = v
+          best = i
+        }
+      }
+    }
+    taken[best] = true
+    if (!seen[codeOf(perms, best, n)]) appendPerm(perms, best, n)
+  }
+  check(perms, n)
+  spLen
+}
+
+let runAlgo = (a, n) => {
+  if (a == 0) sPerm0(n)
+  else if (a == 1) sPerm1(n)
+  else if (a == 2) sPerm2(n)
+  else if (a == 3) sPerm3(1, n)
+  else sPerm3(-1, n)
+}
+
+// Grain has no toFixed: scale, round and print the digits.
+let fixed = (x, decimals) => {
+  let scale = if (decimals == 2) 100 else 1000
+  let v = Number.round(x * scale)
+  let whole = Number.trunc(v / scale)
+  let frac = v - whole * scale
+  let mut fs = toString(frac)
+  while (String.length(fs) < decimals) {
+    fs = "0" ++ fs
+  }
+  toString(whole) ++ "." ++ fs
+}
+
+let padLeft = (s, w) => {
+  let mut r = s
+  while (String.length(r) < w) {
+    r = " " ++ r
+  }
+  r
+}
+
+let names = [> "s_perm0", "s_perm1", "s_perm2", "s_perm3_max", "s_perm3_min"]
+let docs = [>
+  "Uses greedy algorithm of adding another char (or two, or three, ...)\nuntil an unseen perm is formed in the last n chars",
+  "Uses algorithm of concatenating all perms in order if not already part\nof concatenation.",
+  "Uses algorithm of concatenating all perms in order first-last-nextfirst-\nnextlast... if not already part of concatenation.",
+  "Uses algorithm of concatenating all perms in order first,\nnext_with_MOST_chars_in_same_position_as_last_n_chars, ...",
+  "Uses algorithm of concatenating all perms in order first,\nnext_with_LEAST_chars_in_same_position_as_last_n_chars, ...",
+]
+
+// Max lengths: n! * n.
+let longest = Array.make(maxN + 1, 0)
+for (let mut n = 0; n <= maxN; n += 1) {
+  longest[n] = fact(n) * n
+}
+let weight = Array.make(5, 1.0)
+
+print("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
+for (let mut a = 0; a < 5; a += 1) {
+  print("\n###\n### " ++ names[a] ++ "\n###")
+  print("\n" ++ docs[a] ++ "\n")
+  let mut w = 1.0
+  for (let mut n = 1; n <= maxN; n += 1) {
+    let len = runAlgo(a, n)
+    let r = Float64.toNumber(Float64.fromNumber(len)) / Float64.toNumber(Float64.fromNumber(longest[n]))
+    let wt = r * r
+    print("  For N=" ++ toString(n) ++ ": SP length " ++ padLeft(toString(len), 5) ++ " Max: " ++ padLeft(toString(longest[n]), 5) ++ " Weight: " ++ padLeft(fixed(wt, 2), 5))
+    w = w * wt
+  }
+  let result = 1.0 / (w ** (1.0 / 7.0))
+  weight[a] = result
+  print("                             " ++ " Overall Weight: " ++ padLeft(fixed(result, 2), 5))
+}
+
+print("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
+let order = Array.make(5, 0)
+for (let mut i = 0; i < 5; i += 1) {
+  order[i] = i
+}
+for (let mut i = 1; i < 5; i += 1) {
+  let mut j = i
+  while (j > 0 && weight[order[j]] > weight[order[j - 1]]) {
+    let t = order[j]
+    order[j] = order[j - 1]
+    order[j - 1] = t
+    j -= 1
+  }
+}
+for (let mut i = 0; i < 5; i += 1) {
+  print(padLeft(names[order[i]], 12) ++ " (" ++ fixed(weight[order[i]], 3) ++ ")")
+}

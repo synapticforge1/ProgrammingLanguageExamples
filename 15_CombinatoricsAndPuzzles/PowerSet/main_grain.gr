@@ -1,0 +1,51 @@
+// Rosetta Code: Power set - https://rosettacode.org/wiki/Power_set
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+// Grain has no string join: join the texts with ", " by hand.
+let join = (texts: List<String>) => {
+  let mut out = ""
+  let mut first = true
+  List.forEach(t => {
+    if (first) {
+      first = false
+    } else {
+      out = out ++ ", "
+    }
+    out = out ++ t
+  }, texts)
+  out
+}
+
+let show = (s: List<Number>) => {
+  "[" ++ join(List.map(toString, s)) ++ "]"
+}
+
+let showSets = (ss: List<List<Number>>) => {
+  "[" ++ join(List.map(show, ss)) ++ "]"
+}
+
+let pad = (text: String, width: Number) => {
+  let mut t = text
+  while (String.length(t) < width) {
+    t = t ++ " "
+  }
+  t
+}
+
+let powerset = (s: List<Number>) => {
+  let mut r = [[]]
+  List.forEach(e => {
+    print("r: " ++ pad(showSets(r), 55) ++ " e: " ++ toString(e))
+    let updates = List.map(x => List.append(x, [e]), r)
+    r = List.append(r, updates)
+  }, s)
+  r
+}
+
+let s = [0, 1, 2, 3]
+let result = powerset(s)
+print("\npowersetlist(" ++ show(s) ++ ") =\n  " ++ showSets(result))

@@ -1,0 +1,62 @@
+// Rosetta Code: Ordered partitions - https://rosettacode.org/wiki/Ordered_partitions
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+// (m items chosen from n items, the rest)
+let rec choose = (xs, n, m) => {
+  if (m == 0) {
+    [([], xs)]
+  } else if (n == m) {
+    [(xs, [])]
+  } else {
+    match (xs) {
+      [first, ...tail] => {
+        let taken = List.map(p => match (p) {
+          (x, y) => ([first, ...x], y),
+        }, choose(tail, n - 1, m - 1))
+        let skipped = List.map(p => match (p) {
+          (x, y) => (x, [first, ...y]),
+        }, choose(tail, n - 1, m))
+        List.append(taken, skipped)
+      },
+      [] => [],
+    }
+  }
+}
+
+let rec go = (s, n, ys) => {
+  match (ys) {
+    [] => [[]],
+    [y, ...rest] => List.flatMap(c => match (c) {
+      (l, remaining) => List.map(r => [l, ...r], go(remaining, n - y, rest)),
+    }, choose(s, n, y)),
+  }
+}
+
+let partitions = xs => {
+  let n = List.reduce((a, b) => a + b, 0, xs)
+  go(List.init(n, i => i + 1), n, xs)
+}
+
+let rec join = (sep, strs) => {
+  match (strs) {
+    [] => "",
+    [s] => s,
+    [s, ...rest] => s ++ sep ++ join(sep, rest),
+  }
+}
+
+let showList = xs => "[" ++ join(", ", List.map(x => toString(x), xs)) ++ "]"
+
+print("Tests of the partitions function:")
+let tests = [[2, 0, 2], [1, 1, 1]]
+List.forEach(sizes => {
+  print("")
+  print("partitions(" ++ showList(sizes) ++ ") -> ")
+  print("")
+  List.forEach(p => {
+    print("    [" ++ join(", ", List.map(showList, p)) ++ "]")
+  }, partitions(sizes))
+}, tests)

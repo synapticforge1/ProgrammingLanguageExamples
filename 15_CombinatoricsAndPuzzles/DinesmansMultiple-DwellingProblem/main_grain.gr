@@ -1,0 +1,43 @@
+// Rosetta Code: Dinesman's multiple-dwelling problem - https://rosettacode.org/wiki/Dinesman's_multiple-dwelling_problem
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let names = ["Baker", "Cooper", "Fletcher", "Miller", "Smith"]
+
+let abs = x => if (x < 0) 0 - x else x
+
+// All permutations of items, in lexicographic order of the positions taken.
+let rec permutations = items => {
+  match (items) {
+    [] => [[]],
+    _ => List.flatMap(x => {
+      let rest = List.filter(y => y != x, items)
+      List.map(p => [x, ...p], permutations(rest))
+    }, items),
+  }
+}
+
+let ok = p => {
+  match (p) {
+    [b, c, f, m, s] => b != 5 && c != 1 && f != 1 && f != 5 && c < m && abs(s - f) > 1 && abs(c - f) > 1,
+    _ => false,
+  }
+}
+
+match (List.find(ok, permutations([1, 2, 3, 4, 5]))) {
+  Some(p) => {
+    let mut rest = names
+    List.forEach(floor => {
+      match (rest) {
+        [n, ...tl] => {
+          print(n ++ " " ++ toString(floor))
+          rest = tl
+        },
+        [] => void,
+      }
+    }, p)
+  },
+  None => print("No solution found."),
+}
