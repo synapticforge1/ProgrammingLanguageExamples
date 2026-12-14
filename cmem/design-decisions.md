@@ -106,3 +106,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   `dotnet11` failed and C# could not run anywhere. The owner chose .NET 10 over reinstalling .NET 11: verify runs
   dotnet-sdk-lts's `dotnet.exe` (SDK 10.0.405) for cs and fsx, keeping D28's variable override. On 2026-12-11 every
   main_cs of the 92 finished folders and every main_fsx written so far passed on it unchanged.
+- **D31 (2026-12-14): faithful ports, then speed-optimized versions (P1).** The owner added a final phase: once every
+  faithful port from the Rosetta Code base is done, each example folder gets a `faithfulPort/` subfolder holding
+  those programs and a `speedOptimized/` subfolder with a new version per language that gives the same results, not
+  based on the RC code, using all of the language's capabilities for the fastest time and lowest RAM use. Not to
+  start before W8-W17 are finished. Details in open-work.md (P1).

@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| R1 | the finished categories (40; 04, 05, 07, 10, 12, 15, 21, 33 done) | 3 | Add the 6 new languages (D26), category by category; the gate runs TinyGo too (D27); see below |
 | W8 | 22_EncodingAndCompression | 13 | Bit manipulation |
 | W9 | 08_DataStructures | 20 | Generic containers in C, WAT and Nu |
 | W10 | 20_Cryptography | 13 | Longest code on average |
@@ -18,7 +17,19 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | W15 | 30_ProgrammingLanguageComponents | 35 | Feature-specific; many languages lack RC solutions |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
+| P1 | every example folder | 367 | Not before W8-W17 are all done: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 
+
+## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
+
+Starts only when every folder holds its faithful ports in all 25 languages. Then, in each example folder:
+1. Move the faithful ports (the programs built from the Rosetta Code base) into a `faithfulPort/` subfolder.
+2. Write a `speedOptimized/` subfolder: one program per language with the same output, not based on the Rosetta Code
+   code, using everything the language offers to give the fastest time and the lowest RAM use.
+
+To settle with the owner when P1 starts: where expected_output.txt, data files and ATTRIBUTION.md live; how verify
+and the scripts find the subfolders; how time and peak RAM are measured and reported; how the owner's own files and
+benchmarks (D19, D23) are handled.
 
 ## Open questions and checks
 

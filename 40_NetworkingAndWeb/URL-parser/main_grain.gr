@@ -1,0 +1,118 @@
+// Rosetta Code: URL parser - https://rosettacode.org/wiki/URL_parser
+// Transliterated from main_c.c (Rosetta Code has no Grain solution); main_js.js uses the URL class, which Grain lacks. No network or data file is involved. Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "list" include List
+
+// RFC 3986 generic syntax: scheme, authority, path, query, fragment (Appendix B), then [userinfo@]host[:port].
+// No normalization, no percent-decoding.
+let indexOf = (s, ch) => {
+  let n = String.length(s)
+  let mut r = -1
+  let mut k = 0
+  while (r < 0 && k < n) {
+    if (String.charAt(k, s) == ch) r = k
+    k += 1
+  }
+  r
+}
+
+let lastIndexOf = (s, ch) => {
+  let n = String.length(s)
+  let mut r = -1
+  let mut k = 0
+  while (k < n) {
+    if (String.charAt(k, s) == ch) r = k
+    k += 1
+  }
+  r
+}
+
+let sub = (s, a, b) => String.slice(a, end=b, s)
+let tail = (s, a) => String.slice(a, s)
+
+let parse = url => {
+  let mut rest = url
+  let mut scheme = ""
+  let mut auth = ""
+  let mut query = ""
+  let mut frag = ""
+  let mut hasScheme = false
+  let mut hasAuth = false
+
+  let i = indexOf(rest, '#')
+  if (i >= 0) {
+    frag = tail(rest, i + 1)
+    rest = sub(rest, 0, i)
+  }
+  let i = indexOf(rest, '?')
+  if (i >= 0) {
+    query = tail(rest, i + 1)
+    rest = sub(rest, 0, i)
+  }
+  let i = indexOf(rest, ':')
+  if (i > 0 && indexOf(sub(rest, 0, i), '/') < 0) {
+    scheme = sub(rest, 0, i)
+    hasScheme = true
+    rest = tail(rest, i + 1)
+  }
+  if (String.startsWith("//", rest)) {
+    rest = tail(rest, 2)
+    let j = indexOf(rest, '/')
+    let j = if (j < 0) String.length(rest) else j
+    auth = sub(rest, 0, j)
+    hasAuth = true
+    rest = tail(rest, j)
+  }
+
+  print("Parsing " ++ url)
+  if (hasScheme) print("scheme: " ++ scheme)
+  if (hasAuth) {
+    let mut hostport = auth
+    let at = lastIndexOf(auth, '@')
+    if (at >= 0) {
+      let userinfo = sub(auth, 0, at)
+      hostport = tail(auth, at + 1)
+      let c = indexOf(userinfo, ':')
+      if (c >= 0) {
+        print("username: " ++ sub(userinfo, 0, c))
+        print("password: " ++ tail(userinfo, c + 1))
+      } else {
+        print("username: " ++ userinfo)
+      }
+    }
+    let mut host = hostport
+    let mut port = ""
+    let rb = indexOf(hostport, ']')
+    let colon = lastIndexOf(hostport, ':')
+    if (colon > rb) {
+      host = sub(hostport, 0, colon)
+      port = tail(hostport, colon + 1)
+    }
+    if (String.length(host) > 0) print("host: " ++ host)
+    if (String.length(port) > 0) print("port: " ++ port)
+  }
+  if (String.length(rest) > 0) print("path: " ++ rest)
+  if (String.length(query) > 0) print("query: " ++ query)
+  if (String.length(frag) > 0) print("fragment: " ++ frag)
+  print("")
+}
+
+let urls = [
+  "foo://example.com:8042/over/there?name=ferret#nose",
+  "urn:example:animal:ferret:nose",
+  "jdbc:mysql://test_user:ouupppssss@localhost:3306/sakila?profileSQL=true",
+  "ftp://ftp.is.co.za/rfc/rfc1808.txt",
+  "http://www.ietf.org/rfc/rfc2396.txt#header1",
+  "ldap://[2001:db8::7]/c=GB?objectClass=one&objectClass=two",
+  "mailto:John.Doe@example.com",
+  "news:comp.infosystems.www.servers.unix",
+  "tel:+1-816-555-1212",
+  "telnet://192.0.2.16:80/",
+  "urn:oasis:names:specification:docbook:dtd:xml:4.1.2",
+  "ssh://alice@example.com",
+  "https://bob:pass@example.com/place",
+  "http://example.com/?a=1&b=2+2&c=3&c=4&d=%65%6e%63%6F%64%65%64",
+]
+List.forEach(parse, urls)

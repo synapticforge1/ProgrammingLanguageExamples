@@ -112,3 +112,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   C3, Odin, D and F# use threads where the folder does; AssemblyScript and Grain run single-threaded (header says so).
   Grain uses runtime/unsafe WasmI32/WasmI64 in Looping, _ParallelCalculations and Calc_N. Calc_N alone: Grain 110 s,
   AssemblyScript 125 s (300 s limit).
+- 2026-12-14, R1 40_NetworkingAndWeb (3 folders, 25/25 each; the category gate passed 3/3), which finishes R1: all 92
+  folders hold 25 languages. D from RC in YahooSearchInterface and _WebScraping; the rest transliterated. Yahoo: all
+  six parse the saved pages only. _WebScraping: C3, Odin, D and F# fetch live (curl or HttpClient) with the saved-page
+  fallback; AssemblyScript and Grain always read the saved page (no network in WASI) and exit 1 with a stderr note
+  when the time is missing.
