@@ -1,0 +1,8 @@
+// Rosetta Code: Array length - https://rosettacode.org/wiki/Array_length
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+let array = [> "foo", "bar", "baz", "biff"]
+print("the array has " ++ toString(Array.length(array)) ++ " elements")

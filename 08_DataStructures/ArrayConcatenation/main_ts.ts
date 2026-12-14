@@ -1,3 +1,5 @@
+// Rosetta Code: Array concatenation - https://rosettacode.org/wiki/Array_concatenation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function concatenateArrays(x: number[], y: number[]): number[] {
     return [...x, ...y];
 }

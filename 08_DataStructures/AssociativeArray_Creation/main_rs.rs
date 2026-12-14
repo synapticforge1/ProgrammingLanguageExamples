@@ -2,6 +2,8 @@
 [dependencies]
 indexmap = "2.0"
 ---
+// Rosetta Code: Associative array/Creation - https://rosettacode.org/wiki/Associative_array/Creation
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // You would add `indexmap = "2.0"` to your [dependencies] in Cargo.toml
 use indexmap::IndexMap;
 

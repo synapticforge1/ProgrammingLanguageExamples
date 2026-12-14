@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Dijkstra's algorithm - https://rosettacode.org/wiki/Dijkstra's_algorithm
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the graph is directed as the task specifies (the reverse edges were removed), and the path prints as a Python-style list.
 
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::cmp::Ordering;
@@ -39,7 +42,6 @@ impl Graph {
             vertices.insert(start);
             vertices.insert(end);
             neighbors.entry(start).or_insert(Vec::new()).push((end, cost));
-            neighbors.entry(end).or_insert(Vec::new()).push((start, cost));
         }
 
         Graph { neighbors, vertices }
@@ -97,5 +99,6 @@ fn main() {
     ]);
 
     let path = graph.dijkstra("a", "e");
-    println!("{:?}", path);
+    let quoted: Vec<String> = path.iter().map(|s| format!("'{}'", s)).collect();
+    println!("[{}]", quoted.join(", "));
 }

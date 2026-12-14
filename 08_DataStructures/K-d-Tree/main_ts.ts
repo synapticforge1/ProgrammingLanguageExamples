@@ -1,3 +1,6 @@
+// Rosetta Code: K-d tree - https://rosettacode.org/wiki/K-d_tree
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D18): fixed minstd points, 1000 points as the task asks, no timing, fixed 6-decimal output.
 class KdNode {
     dom_elt: number[];
     split: number;
@@ -113,17 +116,30 @@ function find_nearest(k: number, t: KdTree, p: number[]): T3 {
     return nn(t.n, p, t.bounds, Infinity);
 }
 
+function fmt(p: number[]): string {
+    return "[" + p.map((c) => c.toFixed(6)).join(", ") + "]";
+}
+
 function show_nearest(k: number, heading: string, kd: KdTree, p: number[]): void {
     console.log(heading + ":");
-    console.log("Point:           ", p);
+    console.log("Point:            " + fmt(p));
     const n = find_nearest(k, kd, p);
-    console.log("Nearest neighbor:", n.nearest);
-    console.log("Distance:        ", Math.sqrt(n.dist_sqd));
-    console.log("Nodes visited:   ", n.nodes_visited, "\n");
+    console.log("Nearest neighbor: " + fmt(n.nearest));
+    console.log("Distance:         " + Math.sqrt(n.dist_sqd).toFixed(6));
+    console.log("Nodes visited:    " + n.nodes_visited);
+    console.log();
+}
+
+// Changed: minstd generator (state * 48271 mod 2147483647, start 1) so every language gets the same points.
+let state = 1;
+
+function random_value(): number {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647.0;
 }
 
 function random_point(k: number): number[] {
-    return Array.from({ length: k }, () => Math.random());
+    return Array.from({ length: k }, () => random_value());
 }
 
 function random_points(k: number, n: number): number[][] {
@@ -136,14 +152,10 @@ function main(): void {
                   new Orthotope(P(0, 0), P(10, 10)));
     show_nearest(2, "Wikipedia example data", kd1, P(9, 2));
 
-    const N = 400000;
-    const t0 = Date.now();
+    const N = 1000;
     const kd2 = new KdTree(random_points(3, N), new Orthotope(P(0, 0, 0), P(1, 1, 1)));
-    const t1 = Date.now();
     const text = (...parts: any[]): string => parts.map(String).join("");
-    show_nearest(2, text("k-d tree with ", N,
-                         " random 3D points (generation time: ",
-                         (t1-t0)/1000, "s)"),
+    show_nearest(2, text("k-d tree with ", N, " random 3D points"),
                  kd2, random_point(3));
 }
 

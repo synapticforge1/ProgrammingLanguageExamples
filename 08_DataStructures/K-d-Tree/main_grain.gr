@@ -1,0 +1,152 @@
+// Rosetta Code: K-d tree - https://rosettacode.org/wiki/K-d_tree
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The hyper-rectangle bookkeeping of main_py.py is left out (it never affects the result). No files or threads are used.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "string" include String
+from "float64" include Float64
+
+enum rec Tree {
+  Leaf,
+  // dom_elt, split, left, right
+  Node(Array<Number>, Number, Tree, Tree),
+}
+
+// Float64 arithmetic, kept in small functions so the Float64 operators do not replace the Number ones.
+let divF = (a: Float64, b: Float64) => {
+  use Float64.{ (/) }
+  a / b
+}
+let toF = n => Float64.fromNumber(n)
+
+let inf = Float64.toNumber(Float64.infinity)
+
+// Square of the euclidean distance.
+let sqd = (p1, p2) => {
+  let mut sum = 0
+  for (let mut i = 0; i < Array.length(p1); i += 1) {
+    let d = p1[i] - p2[i]
+    sum = sum + d * d
+  }
+  sum
+}
+
+// Stable insertion sort of the points on one coordinate.
+let sortPoints = (pts, split) => {
+  let n = Array.length(pts)
+  for (let mut i = 1; i < n; i += 1) {
+    let x = pts[i]
+    let mut j = i - 1
+    while (j >= 0 && pts[j][split] > x[split]) {
+      pts[j + 1] = pts[j]
+      j -= 1
+    }
+    pts[j + 1] = x
+  }
+}
+
+// pts[lo], ..., pts[hi - 1] as a new array
+let sub = (pts, lo, hi) => Array.init(hi - lo, i => pts[lo + i])
+
+// Construct the tree: sort on the split coordinate, take the median (largest index with the median value).
+let rec nk2 = (split, exset) => {
+  let n = Array.length(exset)
+  if (n == 0) {
+    Leaf
+  } else {
+    sortPoints(exset, split)
+    let mut m = Number.trunc(n / 2)
+    let d = exset[m]
+    while (m + 1 < n && exset[m + 1][split] == d[split]) {
+      m += 1
+    }
+    let s2 = (split + 1) % Array.length(d)
+    Node(exset[m], split, nk2(s2, sub(exset, 0, m)), nk2(s2, sub(exset, m + 1, n)))
+  }
+}
+
+// Moore's table 6.4, with a count of the nodes visited: (nearest, squared distance, nodes visited).
+let rec nn = (kd, target, maxDistSqd) => {
+  match (kd) {
+    Leaf => ([> ], inf, 0),
+    Node(pivot, s, left, right) => {
+      let (nearerKd, furtherKd) = if (target[s] <= pivot[s]) (left, right) else (right, left)
+      let (n1, d1, v1) = nn(nearerKd, target, maxDistSqd)
+      let mut nearest = n1
+      let mut distSqd = d1
+      let mut nodesVisited = 1 + v1
+      let mut m = if (distSqd < maxDistSqd) distSqd else maxDistSqd
+      let gap = pivot[s] - target[s]
+      if (gap * gap > m) {
+        (nearest, distSqd, nodesVisited)
+      } else {
+        let d = sqd(pivot, target)
+        if (d < distSqd) {
+          nearest = pivot
+          distSqd = d
+          m = d
+        }
+        let (n2, d2, v2) = nn(furtherKd, target, m)
+        nodesVisited += v2
+        if (d2 < distSqd) {
+          nearest = n2
+          distSqd = d2
+        }
+        (nearest, distSqd, nodesVisited)
+      }
+    },
+  }
+}
+
+// Grain has no toFixed: v scaled to millionths and rounded (the values printed here are never near a tie).
+let fixed6 = (v: Number) => {
+  let q = Number.trunc(Number.round(v * 1000000))
+  let whole = Number.trunc(q / 1000000)
+  let frac = q - whole * 1000000
+  let mut fs = toString(frac)
+  while (String.length(fs) < 6) {
+    fs = "0" ++ fs
+  }
+  toString(whole) ++ "." ++ fs
+}
+
+let fmt = p => {
+  let mut s = "["
+  for (let mut i = 0; i < Array.length(p); i += 1) {
+    if (i > 0) s = s ++ ", "
+    s = s ++ fixed6(p[i])
+  }
+  s ++ "]"
+}
+
+let showNearest = (heading, kd, p) => {
+  print(heading ++ ":")
+  print("Point:            " ++ fmt(p))
+  let (nearest, distSqd, nodesVisited) = nn(kd, p, inf)
+  print("Nearest neighbor: " ++ fmt(nearest))
+  print("Distance:         " ++ fixed6(Number.sqrt(distSqd)))
+  print("Nodes visited:    " ++ toString(nodesVisited))
+  print("")
+}
+
+// minstd generator (start 1), so every language gets the same points
+let mut state = 1
+
+let randomValue = () => {
+  state = state * 48271 % 2147483647
+  Float64.toNumber(divF(toF(state), toF(2147483647)))
+}
+
+let randomPoint = k => Array.init(k, i => randomValue())
+
+let randomPoints = (k, n) => Array.init(n, i => randomPoint(k))
+
+let wp = [> [> 2, 3], [> 5, 4], [> 9, 6], [> 4, 7], [> 8, 1], [> 7, 2]]
+showNearest("Wikipedia example data", nk2(0, wp), [> 9, 2])
+
+let n = 1000
+let cloud = randomPoints(3, n)
+let query = randomPoint(3)
+showNearest("k-d tree with " ++ toString(n) ++ " random 3D points", nk2(0, cloud), query)

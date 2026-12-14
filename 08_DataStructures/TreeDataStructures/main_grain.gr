@@ -1,0 +1,89 @@
+// Rosetta Code: Tree datastructures - https://rosettacode.org/wiki/Tree_datastructures
+// Transliterated from main_fsx.fsx (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+// nest form: a name and a (possibly empty) list of child nodes
+record rec Node {
+  name: String,
+  children: List<Node>,
+}
+
+let node = (name, kids) => { name, children: kids }
+
+// indent form: an ordered list of (depth, name)
+let rec toIndent = (n: Node, depth: Number) => {
+  [(depth, n.name), ...List.flatMap((c) => toIndent(c, depth + 1), n.children)]
+}
+
+// Takes the items at this depth from the front of the list; returns the nodes built and the items left over.
+let rec toNest = (flat: List<(Number, String)>, depth: Number) => {
+  match (flat) {
+    [(d, name), ...rest] when d == depth => {
+      let (kids, rest1) = toNest(rest, depth + 1)
+      let (siblings, rest2) = toNest(rest1, depth)
+      ([node(name, kids), ...siblings], rest2)
+    },
+    _ => ([], flat),
+  }
+}
+
+let rec join = (parts, sep) => {
+  match (parts) {
+    [] => "",
+    [only] => only,
+    [first, ...rest] => first ++ sep ++ join(rest, sep),
+  }
+}
+
+let rec spaces = (n) => if (n <= 0) "" else " " ++ spaces(n - 1)
+
+// Python repr of a nest node: ('name', [child, ...])
+let rec repr = (n: Node) => "('" ++ n.name ++ "', " ++ reprList(n.children) ++ ")"
+and reprList = (kids: List<Node>) => "[" ++ join(List.map(repr, kids), ", ") ++ "]"
+
+// pprint with width 25: break what does not fit
+let rec pp = (n: Node, indent: Number, allow: Number) => {
+  let r = repr(n)
+  if (String.length(r) <= 25 - indent - allow) {
+    r
+  } else {
+    "('" ++ n.name ++ "',\n" ++ spaces(indent + 1) ++ ppList(n.children, indent + 1, allow + 1) ++ ")"
+  }
+}
+and ppList = (kids: List<Node>, indent: Number, allow: Number) => {
+  let r = reprList(kids)
+  if (String.length(r) <= 25 - indent - allow) {
+    r
+  } else {
+    let last = List.length(kids) - 1
+    let parts = List.mapi((k, i) => pp(k, indent + 1, if (i == last) allow + 1 else 1), kids)
+    "[" ++ join(parts, ",\n" ++ spaces(indent + 1)) ++ "]"
+  }
+}
+
+let ppIndent = (flat) => {
+  let items = List.map(((d, name)) => "(" ++ toString(d) ++ ", '" ++ name ++ "')", flat)
+  let one = "[" ++ join(items, ", ") ++ "]"
+  if (String.length(one) <= 25) one else "[" ++ join(items, ",\n ") ++ "]"
+}
+
+print("Start Nest format:")
+let nest = node("RosettaCode", [
+  node("rocks", [node("code", []), node("comparison", []), node("wiki", [])]),
+  node("mocks", [node("trolling", [])]),
+])
+print(pp(nest, 0, 0))
+
+print("\n... To Indent format:")
+let asInd = toIndent(nest, 0)
+print(ppIndent(asInd))
+
+print("\n... To Nest format:")
+let (kids, _) = toNest(match (asInd) { [_, ...tl] => tl, [] => [] }, 1)
+let asNest = node(match (asInd) { [(_, name), ..._] => name, [] => "" }, kids)
+print(pp(asNest, 0, 0))
+
+if (nest != asNest) print("Whoops round-trip issues")

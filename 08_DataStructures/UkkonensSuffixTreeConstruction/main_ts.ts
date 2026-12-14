@@ -1,14 +1,17 @@
-const maxChar = 128;
+// Rosetta Code: Ukkonen’s suffix tree construction - https://rosettacode.org/wiki/Ukkonen%E2%80%99s_suffix_tree_construction
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): fixes so it runs and gives the Rosetta Code results: leaf ends are shared boxes, children start as null, the traversal result is kept in module variables, and the pi digits come from piDigits.txt; timings go to stderr.
+let maxChar = 128;
 
 class Node {
-    children: Node[];
-    suffixLink: Node;
+    children: (Node | null)[];
+    suffixLink: Node | null;
     start: number;
-    end: number;
+    end: { v: number };
     suffixIndex: number;
 
-    constructor(start: number, end: number) {
-        this.children = new Array<Node>(maxChar);
+    constructor(start: number, end: { v: number }) {
+        this.children = new Array<Node | null>(maxChar).fill(null);
         this.suffixLink = root;
         this.start = start;
         this.end = end;
@@ -18,17 +21,17 @@ class Node {
 
 let text: string;
 let root: Node;
-let lastNewNode: Node;
+let lastNewNode: Node | null;
 let activeNode: Node;
 let activeEdge = -1;
 let activeLength = 0;
 let remainingSuffixCount = 0;
-let leafEnd = -1;
-let rootEnd: number;
-let splitEnd: number;
+const leafEnd = { v: -1 };
+let rootEnd: { v: number };
+let splitEnd: { v: number };
 let size = -1;
 
-function newNode(start: number, end: number): Node {
+function newNode(start: number, end: { v: number }): Node {
     const node = new Node(start, end);
     node.suffixLink = root;
     node.start = start;
@@ -41,7 +44,7 @@ function edgeLength(n: Node): number {
     if (n === root) {
         return 0;
     }
-    return n.end - n.start + 1;
+    return n.end.v - n.start + 1;
 }
 
 function walkDown(currNode: Node): boolean {
@@ -55,7 +58,7 @@ function walkDown(currNode: Node): boolean {
 }
 
 function extendSuffixTree(pos: number): void {
-    leafEnd = pos;
+    leafEnd.v = pos;
     remainingSuffixCount++;
     lastNewNode = null;
     while (remainingSuffixCount > 0) {
@@ -81,8 +84,7 @@ function extendSuffixTree(pos: number): void {
                 activeLength++;
                 break;
             }
-            const temp = next.start + activeLength - 1;
-            splitEnd = temp;
+            splitEnd = { v: next.start + activeLength - 1 };
             const split = newNode(next.start, splitEnd);
             activeNode.children[text.charCodeAt(activeEdge)] = split;
             split.children[text.charCodeAt(pos)] = newNode(pos, leafEnd);
@@ -98,15 +100,12 @@ function extendSuffixTree(pos: number): void {
             activeLength--;
             activeEdge = pos - remainingSuffixCount + 1;
         } else if (activeNode !== root) {
-            activeNode = activeNode.suffixLink;
+            activeNode = activeNode.suffixLink!;
         }
     }
 }
 
 function setSuffixIndexByDFS(n: Node, labelHeight: number): void {
-    if (n === null) {
-        return;
-    }
     if (n.start !== -1) {
         // Do something
     }
@@ -114,7 +113,7 @@ function setSuffixIndexByDFS(n: Node, labelHeight: number): void {
     for (let i = 0; i < maxChar; i++) {
         if (n.children[i] !== null) {
             leaf = 0;
-            setSuffixIndexByDFS(n.children[i], labelHeight + edgeLength(n.children[i]));
+            setSuffixIndexByDFS(n.children[i]!, labelHeight + edgeLength(n.children[i]!));
         }
     }
     if (leaf === 1) {
@@ -125,8 +124,7 @@ function setSuffixIndexByDFS(n: Node, labelHeight: number): void {
 
 function buildSuffixTree(): void {
     size = text.length;
-    const temp = -1;
-    rootEnd = temp;
+    rootEnd = { v: -1 };
     root = newNode(-1, rootEnd);
     activeNode = root;
     for (let i = 0; i < size; i++) {
@@ -136,15 +134,14 @@ function buildSuffixTree(): void {
     setSuffixIndexByDFS(root, labelHeight);
 }
 
-function doTraversal(n: Node, labelHeight: number, maxHeight: number, substringStartIndex: number): void {
-    if (n === null) {
-        return;
-    }
+let maxHeight = 0;
+let substringStartIndex = 0;
+
+function doTraversal(n: Node, labelHeight: number): void {
     if (n.suffixIndex === -1) {
         for (let i = 0; i < maxChar; i++) {
             if (n.children[i] !== null) {
-                doTraversal(n.children[i], labelHeight + edgeLength(n.children[i]),
-                    maxHeight, substringStartIndex);
+                doTraversal(n.children[i]!, labelHeight + edgeLength(n.children[i]!));
             }
         }
     } else if (n.suffixIndex > -1 && maxHeight < labelHeight - edgeLength(n)) {
@@ -154,22 +151,16 @@ function doTraversal(n: Node, labelHeight: number, maxHeight: number, substringS
 }
 
 function getLongestRepeatedSubstring(s: string): void {
-    let maxHeight = 0;
-    let substringStartIndex = 0;
-    doTraversal(root, 0, maxHeight, substringStartIndex);
-    if (s === "") {
-        console.log(`  ${text} is: `);
+    maxHeight = 0;
+    substringStartIndex = 0;
+    doTraversal(root, 0);
+    let line = `  ${s === "" ? text : s} is: `;
+    if (maxHeight === 0) {
+        line += "No repeated substring";
     } else {
-        console.log(`  ${s} is: `);
+        line += text.substring(substringStartIndex, substringStartIndex + maxHeight);
     }
-    let k = 0;
-    for (; k < maxHeight; k++) {
-        console.log(text[k + substringStartIndex]);
-    }
-    if (k === 0) {
-        console.log("No repeated substring");
-    }
-    console.log();
+    console.log(line);
 }
 
 const tests = [
@@ -189,9 +180,7 @@ for (const test of tests) {
     getLongestRepeatedSubstring("");
 }
 console.log();
-const pi = Math.PI.toFixed(325);
-let piStr = pi.toString();
-piStr = piStr.substring(2);
+const piStr = Deno.readTextFileSync("piDigits.txt").trim();
 const numbers = [1e3, 1e4, 1e5];
 maxChar = 58;
 for (const number of numbers) {
@@ -200,5 +189,6 @@ for (const number of numbers) {
     buildSuffixTree();
     getLongestRepeatedSubstring(`first ${number} d.p. of Pi`);
     const elapsed = Date.now() - start;
-    console.log(`  (this took ${elapsed}ms)\n\n`);
+    console.error(`  (this took ${elapsed}ms)`);
 }
+console.log("\nTimings are written to stderr.");

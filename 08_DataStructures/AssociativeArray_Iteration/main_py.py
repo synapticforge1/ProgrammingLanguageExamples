@@ -1,3 +1,5 @@
+# Rosetta Code: Associative array/Iteration - https://rosettacode.org/wiki/Associative_array/Iteration
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 if __name__=="__main__":
     myDict = { 
         "hello": 13,

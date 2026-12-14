@@ -2,6 +2,8 @@
 [dependencies]
 ndarray = "0.16.1"
 ---
+// Rosetta Code: Multi-dimensional array - https://rosettacode.org/wiki/Multi-dimensional_array
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use ndarray::{Array2, ShapeBuilder};
 

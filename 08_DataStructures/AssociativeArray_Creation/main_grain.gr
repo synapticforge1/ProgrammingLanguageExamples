@@ -1,0 +1,31 @@
+// Rosetta Code: Associative array/Creation - https://rosettacode.org/wiki/Associative_array/Creation
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "map" include Map
+from "array" include Array
+
+record Triple {
+  gold: Number,
+  silver: Number,
+  bronze: Number,
+}
+
+let olympicMedals = Map.make()
+Map.set("United States", { gold: 1072, silver: 859, bronze: 749 }, olympicMedals)
+Map.set("Soviet Union", { gold: 473, silver: 376, bronze: 355 }, olympicMedals)
+Map.set("Great Britain", { gold: 246, silver: 276, bronze: 284 }, olympicMedals)
+Map.set("Germany", { gold: 252, silver: 260, bronze: 270 }, olympicMedals)
+
+// Print in the insertion order.
+let order = [> "United States", "Soviet Union", "Great Britain", "Germany"]
+for (let mut i = 0; i < Array.length(order); i += 1) {
+  let country = order[i]
+  match (Map.get(country, olympicMedals)) {
+    Some(t) => print(
+      country ++ ": Triple(gold=" ++ toString(t.gold) ++ ", silver=" ++ toString(t.silver) ++
+      ", bronze=" ++ toString(t.bronze) ++ ")"
+    ),
+    None => void,
+  }
+}

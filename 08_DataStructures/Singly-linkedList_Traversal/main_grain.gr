@@ -1,0 +1,28 @@
+// Rosetta Code: Singly-linked list/Traversal - https://rosettacode.org/wiki/Singly-linked_list/Traversal
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+record rec Node {
+  value: String,
+  next: Option<Node>,
+}
+
+let nymph = { value: "nymph", next: None }
+let waltz = { value: "waltz", next: Some(nymph) }
+let quick = { value: "quick", next: Some(waltz) }
+let vex = { value: "vex", next: Some(quick) }
+let fjords = { value: "fjords", next: Some(vex) }
+let big = { value: "big", next: Some(fjords) }
+
+let mut s = big.value
+let mut p = big.next
+while (true) {
+  match (p) {
+    Some(n) => {
+      s = s ++ " -> " ++ n.value
+      p = n.next
+    },
+    None => break,
+  }
+}
+print(s)

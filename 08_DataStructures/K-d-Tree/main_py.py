@@ -1,5 +1,6 @@
-from random import seed, random
-from time import time
+# Rosetta Code: K-d tree - https://rosettacode.org/wiki/K-d_tree
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D18): fixed minstd points, 1000 points as the task asks, no timing, fixed 6-decimal output.
 from operator import itemgetter
 from collections import namedtuple
 from math import sqrt
@@ -98,35 +99,45 @@ def find_nearest(k, t, p):
     return nn(t.n, p, t.bounds, float("inf"))
 
 
+def fmt(p):
+    return "[" + ", ".join("%.6f" % c for c in p) + "]"
+
+
 def show_nearest(k, heading, kd, p):
     print(heading + ":")
-    print("Point:           ", p)
+    print("Point:            " + fmt(p))
     n = find_nearest(k, kd, p)
-    print("Nearest neighbor:", n.nearest)
-    print("Distance:        ", sqrt(n.dist_sqd))
-    print("Nodes visited:   ", n.nodes_visited, "\n")
+    print("Nearest neighbor: " + fmt(n.nearest))
+    print("Distance:         %.6f" % sqrt(n.dist_sqd))
+    print("Nodes visited:    %d" % n.nodes_visited)
+    print()
+
+
+# Changed: minstd generator (state * 48271 mod 2147483647, start 1) so every language gets the same points.
+state = 1
+
+
+def random_value():
+    global state
+    state = state * 48271 % 2147483647
+    return state / 2147483647.0
 
 
 def random_point(k):
-    return [random() for _ in range(k)]
+    return [random_value() for _ in range(k)]
 
 
 def random_points(k, n):
     return [random_point(k) for _ in range(n)]
 
 if __name__ == "__main__":
-    seed(1)
     P = lambda *coords: list(coords)
     kd1 = KdTree([P(2, 3), P(5, 4), P(9, 6), P(4, 7), P(8, 1), P(7, 2)],
                   Orthotope(P(0, 0), P(10, 10)))
-    show_nearest(2, "Wikipedia example data", kd1, P(9, 2))
+    show_nearest(2, "Wikipedia example data", kd1, P(9.0, 2.0))
 
-    N = 400000
-    t0 = time()
+    N = 1000
     kd2 = KdTree(random_points(3, N), Orthotope(P(0, 0, 0), P(1, 1, 1)))
-    t1 = time()
     text = lambda *parts: "".join(map(str, parts))
-    show_nearest(2, text("k-d tree with ", N,
-                         " random 3D points (generation time: ",
-                         t1-t0, "s)"),
+    show_nearest(2, text("k-d tree with ", N, " random 3D points"),
                  kd2, random_point(3))

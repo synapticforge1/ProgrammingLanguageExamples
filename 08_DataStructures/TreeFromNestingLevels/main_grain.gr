@@ -1,0 +1,88 @@
+// Rosetta Code: Tree from nesting levels - https://rosettacode.org/wiki/Tree_from_nesting_levels
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Python's pprint (width 9) is reproduced by format(). Output only (WASI stdout); no data files, no threads.
+module Main
+
+from "list" include List
+from "array" include Array
+from "string" include String
+
+enum rec Node {
+  Leaf(Number),
+  Items(List<Node>),
+}
+
+// Python's to_tree: returns the index reached and the list built.
+let rec toTree = (x, start, depth) => {
+  let mut index = start
+  let mut soFar = []
+  let mut fin = false
+  while (index < Array.length(x) && !fin) {
+    let t = x[index]
+    if (t == depth) {
+      soFar = [Leaf(t), ...soFar]
+      index += 1
+    } else if (t > depth) {
+      let (i, deeper) = toTree(x, index, depth + 1)
+      index = i + 1
+      soFar = [deeper, ...soFar]
+    } else {
+      // Python steps back one on a shallower value, then adds one: the caller resumes at that value.
+      fin = true
+    }
+  }
+  (index - 1, Items(List.reverse(soFar)))
+}
+
+let rec joinStr = (xs, sep) => {
+  match (xs) {
+    [] => "",
+    [x] => x,
+    [x, ...rest] => x ++ sep ++ joinStr(rest, sep),
+  }
+}
+
+let rec spaces = n => if (n <= 0) "" else " " ++ spaces(n - 1)
+
+let rec repr = n => {
+  match (n) {
+    Leaf(v) => toString(v),
+    Items(xs) => "[" ++ joinStr(List.map(repr, xs), ", ") ++ "]",
+  }
+}
+
+// pprint's _format with width 9
+let rec format = (n, indent, allow) => {
+  let r = repr(n)
+  match (n) {
+    Items(xs) when List.length(xs) > 0 && String.length(r) > 9 - indent - allow => {
+      let count = List.length(xs)
+      let rec items = (ys, i) => {
+        match (ys) {
+          [] => [],
+          [y, ...rest] => [
+            format(y, indent + 1, if (i == count - 1) allow + 1 else 1),
+            ...items(rest, i + 1),
+          ],
+        }
+      }
+      "[" ++ joinStr(items(xs, 0), ",\n" ++ spaces(indent + 1)) ++ "]"
+    },
+    _ => r,
+  }
+}
+
+let show = flat => {
+  let (_, nest) = toTree(flat, 0, 1)
+  let flatNode = Items(List.map(v => Leaf(v), List.init(Array.length(flat), i => flat[i])))
+  print(repr(flatNode) ++ " NESTS TO: " ++ repr(nest))
+  let lines = String.split("\n", format(nest, 0, 0))
+  print(" OR " ++ joinStr(List.init(Array.length(lines), i => lines[i]), "\n    ") ++ "\n")
+}
+
+show([> ])
+show([> 1, 2, 4])
+show([> 3, 1, 3, 1])
+show([> 1, 2, 3, 1])
+show([> 3, 2, 1, 3])
+show([> 3, 3, 3, 1, 1, 3, 3, 3])

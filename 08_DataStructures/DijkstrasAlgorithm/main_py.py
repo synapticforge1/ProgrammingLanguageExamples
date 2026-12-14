@@ -1,3 +1,6 @@
+# Rosetta Code: Dijkstra's algorithm - https://rosettacode.org/wiki/Dijkstra's_algorithm
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D5): the graph is directed as the task specifies (the reverse edges were removed).
 import heapq
 from typing import List, Tuple, Dict, Set
 
@@ -13,7 +16,6 @@ class Graph:
         self.neighbors = {v: [] for v in self.vertices}
         for start, end, cost in edges:
             self.neighbors[start].append((end, cost))
-            self.neighbors[end].append((start, cost))
 
     def dijkstra(self, source: str, dest: str) -> List[str]:
         if source not in self.vertices:

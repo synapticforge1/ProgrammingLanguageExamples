@@ -1,0 +1,87 @@
+// Rosetta Code: Tree traversal - https://rosettacode.org/wiki/Tree_traversal
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+enum rec Tree {
+  Empty,
+  Node(Number, Tree, Tree),
+}
+
+let leaf = (v) => Node(v, Empty, Empty)
+
+let rec preorder = (t) => {
+  match (t) {
+    Empty => [],
+    Node(v, l, r) => List.flatten([[v], preorder(l), preorder(r)]),
+  }
+}
+
+let rec inorder = (t) => {
+  match (t) {
+    Empty => [],
+    Node(v, l, r) => List.flatten([inorder(l), [v], inorder(r)]),
+  }
+}
+
+let rec postorder = (t) => {
+  match (t) {
+    Empty => [],
+    Node(v, l, r) => List.flatten([postorder(l), postorder(r), [v]]),
+  }
+}
+
+// right, left, node
+let rec reversePreorder = (t) => {
+  match (t) {
+    Empty => [],
+    Node(v, l, r) =>
+      List.flatten([reversePreorder(r), reversePreorder(l), [v]]),
+  }
+}
+
+let rec loop = (queue, acc) => {
+  match (queue) {
+    [] => List.reverse(acc),
+    [Empty, ...rest] => loop(rest, acc),
+    [Node(v, l, r), ...rest] => loop(List.flatten([rest, [l, r]]), [v, ...acc]),
+  }
+}
+
+let levelorder = (t) => loop([t], [])
+
+// level order, read backwards
+let bottomUpOrder = (t) => List.reverse(levelorder(t))
+
+let join = (values) => {
+  let mut s = ""
+  let mut first = true
+  List.forEach((v) => {
+    if (first) {
+      first = false
+    } else {
+      s = s ++ " "
+    }
+    s = s ++ toString(v)
+  }, values)
+  s
+}
+
+let show = (label, values) => print(label ++ " " ++ join(values))
+
+let tree = Node(
+  1,
+  Node(2, Node(4, leaf(7), Empty), leaf(5)),
+  Node(3, Node(6, leaf(8), leaf(9)), Empty),
+)
+
+show("  preorder:", preorder(tree))
+show("   inorder:", inorder(tree))
+show(" postorder:", postorder(tree))
+show("levelorder:", levelorder(tree))
+print("")
+print("The generalisation of function dfs allows:")
+show("    reverse_preorder:", reversePreorder(tree))
+print("The generalisation of function ls allows:")
+show("     bottom_up_order:", bottomUpOrder(tree))

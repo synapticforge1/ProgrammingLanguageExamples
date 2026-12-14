@@ -1,3 +1,5 @@
+// Rosetta Code: Associative array/Creation - https://rosettacode.org/wiki/Associative_array/Creation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 interface Triple {
     gold: number;
     silver: number;

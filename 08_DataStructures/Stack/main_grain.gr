@@ -1,0 +1,33 @@
+// Rosetta Code: Stack - https://rosettacode.org/wiki/Stack
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+// An immutable stack: a list whose head is the top.
+let push = (x, stack) => [x, ...stack]
+
+let pop = stack => match (stack) {
+  [] => None,
+  [x, ...rest] => Some((x, rest)),
+}
+
+let isEmpty = stack => stack == []
+
+let mut s = []
+print("empty: " ++ toString(isEmpty(s)))
+for (let mut i = 1; i <= 3; i += 1) {
+  s = push(i, s)
+  print("push " ++ toString(i))
+}
+print("empty: " ++ toString(isEmpty(s)))
+while (!isEmpty(s)) {
+  match (pop(s)) {
+    Some((v, rest)) => {
+      print("pop " ++ toString(v))
+      s = rest
+    },
+    None => void,
+  }
+}
+print("empty: " ++ toString(isEmpty(s)))

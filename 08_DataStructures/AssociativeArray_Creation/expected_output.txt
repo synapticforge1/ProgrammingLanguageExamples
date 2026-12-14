@@ -1,0 +1,4 @@
+United States: Triple(gold=1072, silver=859, bronze=749)
+Soviet Union: Triple(gold=473, silver=376, bronze=355)
+Great Britain: Triple(gold=246, silver=276, bronze=284)
+Germany: Triple(gold=252, silver=260, bronze=270)

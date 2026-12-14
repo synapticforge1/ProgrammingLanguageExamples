@@ -127,3 +127,14 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     mapped to Latin letters, URL-Encoding ts double-encoded UTF-8); Huffman rs was a D17 placeholder (replaced).
   - scripts/cleanup.ts: a file name now matches only as a whole word ("_c.c" inside "main_c.c" no longer counts), and
     header lines (ending "See ATTRIBUTION.md.") no longer keep an old RC copy alive.
+- 2026-12-14, W9 08_DataStructures (20 folders, 25/25 each; the category gate passed 20/20): one sub-agent per folder.
+  Lists in the linked-list folders print as values joined by " -> ".
+  - Owner decisions: Dijkstra's graph is directed as the task says (py/rs/ts had reverse edges; now a->c->d->e);
+    K-d-Tree py/ts use a fixed minstd generator, 1000 points, no timing, 6 decimals (D18); thin demonstrations
+    are left for a later pass (E1 in open-work.md).
+  - User files changed: CompoundDataType rs/ts format; AssociativeArray_Iteration rs/ts keys loop;
+    RemoveDuplicateElements rs/ts single quotes; Stack py to Python 3 plus a demo; Ukkonen ts bug fixes (it crashed)
+    and py written new (it was empty). D17 placeholders replaced: rs in Stack, TreeTraversal, TreeDataStructures,
+    TreeFromNestingLevels, K-d-Tree and Ukkonen; ts in Stack, TreeTraversal, TreeDataStructures, TreeFromNestingLevels.
+  - Ukkonen adds piDigits.txt (100,000 decimals; results match RC Go and Java). Nu keeps its tree in in-memory SQLite
+    (stor), because list updates copy the whole list.

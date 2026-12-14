@@ -3,6 +3,8 @@
 #     "numpy>=2.4.0",
 # ]
 # ///
+# Rosetta Code: Multi-dimensional array - https://rosettacode.org/wiki/Multi-dimensional_array
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 import numpy as np # type: ignore
 

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Array concatenation - https://rosettacode.org/wiki/Array_concatenation
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn concatenate_arrays(x: &[i32], y: &[i32]) -> Vec<i32> {
     [x, y].concat()
 }

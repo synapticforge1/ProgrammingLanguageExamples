@@ -2,6 +2,8 @@
 [dependencies]
 indexmap = "2.13.0"
 ---
+// Rosetta Code: Associative array/Iteration - https://rosettacode.org/wiki/Associative_array/Iteration
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // You would add `indexmap = "2.0"` to your [dependencies] in Cargo.toml
 use indexmap::IndexMap;
 
@@ -21,6 +23,11 @@ fn main() {
 
     // Iterating over keys
     for key in my_dict.keys() {
+        println!("key = {key}");
+    }
+
+    // Iterating over keys again, from the pairs (the Python version shows both forms)
+    for (key, _) in &my_dict {
         println!("key = {key}");
     }
 

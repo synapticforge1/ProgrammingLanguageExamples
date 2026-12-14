@@ -1,3 +1,5 @@
+// Rosetta Code: Associative array/Iteration - https://rosettacode.org/wiki/Associative_array/Iteration
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 (function main() {
     const myDict: { [key: string]: number } = {
         hello: 13,
@@ -12,6 +14,10 @@
 
     // Iterating over keys
     for (const key in myDict) {
+        console.log(`key = ${key}`);
+    }
+    // (the same, with Object.keys)
+    for (const key of Object.keys(myDict)) {
         console.log(`key = ${key}`);
     }
 

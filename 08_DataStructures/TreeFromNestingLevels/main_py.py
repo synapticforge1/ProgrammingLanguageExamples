@@ -1,3 +1,5 @@
+# Rosetta Code: Tree from nesting levels - https://rosettacode.org/wiki/Tree_from_nesting_levels
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def to_tree(x, index=0, depth=1):
    so_far = []
    while index < len(x):

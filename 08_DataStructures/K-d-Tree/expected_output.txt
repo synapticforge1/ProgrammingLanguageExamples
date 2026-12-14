@@ -1,0 +1,11 @@
+Wikipedia example data:
+Point:            [9.000000, 2.000000]
+Nearest neighbor: [8.000000, 1.000000]
+Distance:         1.414214
+Nodes visited:    3
+
+k-d tree with 1000 random 3D points:
+Point:            [0.721834, 0.642274, 0.209335]
+Nearest neighbor: [0.737785, 0.627276, 0.254516]
+Distance:         0.050206
+Nodes visited:    32

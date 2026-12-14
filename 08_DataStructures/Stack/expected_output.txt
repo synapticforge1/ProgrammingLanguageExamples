@@ -1,0 +1,9 @@
+empty: true
+push 1
+push 2
+push 3
+empty: false
+pop 3
+pop 2
+pop 1
+empty: true

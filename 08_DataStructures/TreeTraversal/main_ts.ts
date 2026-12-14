@@ -1,11 +1,65 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Tree traversal - https://rosettacode.org/wiki/Tree_traversal
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D17): the file was a placeholder holding the Ackermann C code; replaced with a Tree traversal example.
+class BinaryTree {
+  constructor(
+    public value: number,
+    public left: BinaryTree | null = null,
+    public right: BinaryTree | null = null,
+  ) {}
+
+  preorder(f: (v: number) => void): void { this.walk(f, ["this", "left", "right"]); }
+  inorder(f: (v: number) => void): void { this.walk(f, ["left", "this", "right"]); }
+  postorder(f: (v: number) => void): void { this.walk(f, ["left", "right", "this"]); }
+  reverse_preorder(f: (v: number) => void): void { this.walk(f, ["right", "left", "this"]); }
+
+  walk(func: (v: number) => void, order: string[]): void {
+    for (const step of order) {
+      switch (step) {
+        case "this": func(this.value); break;
+        case "left": if (this.left) this.left.walk(func, order); break;
+        case "right": if (this.right) this.right.walk(func, order); break;
+      }
+    }
+  }
+
+  levelorder(func: (v: number) => void): void {
+    const queue: BinaryTree[] = [this];
+    while (queue.length !== 0) {
+      const node = queue.shift()!;
+      func(node.value);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+
+  // level order, collected and read backwards
+  bottom_up_order(func: (v: number) => void): void {
+    const seen: number[] = [];
+    this.levelorder((v) => seen.push(v));
+    seen.reverse().forEach(func);
+  }
+}
+
+function tree(value: number, left: BinaryTree | null = null, right: BinaryTree | null = null): BinaryTree {
+  return new BinaryTree(value, left, right);
+}
+
+const root = tree(1,
+  tree(2, tree(4, tree(7)), tree(5)),
+  tree(3, tree(6, tree(8), tree(9))));
+
+function show(label: string, traverse: (this: BinaryTree, f: (v: number) => void) => void): void {
+  const out: number[] = [];
+  traverse.call(root, (v) => out.push(v));
+  console.log(label + " " + out.join(" "));
+}
+
+show("  preorder:", root.preorder);
+show("   inorder:", root.inorder);
+show(" postorder:", root.postorder);
+show("levelorder:", root.levelorder);
+console.log("\nThe generalisation of function dfs allows:");
+show("    reverse_preorder:", root.reverse_preorder);
+console.log("The generalisation of function ls allows:");
+show("     bottom_up_order:", root.bottom_up_order);
