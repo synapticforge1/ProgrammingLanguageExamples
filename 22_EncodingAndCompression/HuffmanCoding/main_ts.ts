@@ -1,3 +1,5 @@
+// Rosetta Code: Huffman coding - https://rosettacode.org/wiki/Huffman_coding
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Node {
     symbol: string;
     weight: number;
@@ -17,14 +19,14 @@ class Node {
             this.weight = symbolOrWeight;
             this.left = weightOrLeft as Node;
             this.right = right as Node;
-            this.symbol = '';
+            this.symbol = (weightOrLeft as Node).symbol;
         }
         this.code = '';
     }
 }
 
 function encode(symb2freq: Map<string, number>): Node[] {
-    const heap = new PriorityQueue<Node>((a, b) => a.weight - b.weight);
+    const heap = new PriorityQueue<Node>((a, b) => a.weight - b.weight || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0));
     for (const [symbol, freq] of symb2freq.entries()) {
         heap.enqueue(new Node(symbol, freq));
     }

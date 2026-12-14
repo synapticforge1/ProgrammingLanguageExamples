@@ -1,0 +1,2 @@
+http%3A%2F%2Ffoo%20bar%2F
+Hello%2C%20World%21%20%7E%2D%2E%5F%2A%27%28%29%2B%20%C3%A9%E2%82%AC

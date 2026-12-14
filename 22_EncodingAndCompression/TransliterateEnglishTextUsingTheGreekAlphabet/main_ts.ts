@@ -1,12 +1,16 @@
+// Rosetta Code: Transliterate English text using the Greek alphabet - https://rosettacode.org/wiki/Transliterate_English_text_using_the_Greek_alphabet
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const replacements: { [key: string]: string } = {
-        "ch": "χ", "th": "θ", "ps": "ψ", "ph": "f", "Ch": "Χ",
-        "Th": "Θ", "Ps": "Ψ", "Ph": "F", "ee": "h", "ck": "κ", "rh": "r", "kh": "χ",
-        "Kh": "Χ", "oo": "w", "a": "α", "b": "β", "c": "κ", "d": "δ", "e": "ε",
+        "ch": "χ", "th": "θ", "ps": "ψ", "ph": "φ", "Ch": "Χ",
+        "Th": "Θ", "Ps": "Ψ", "Ph": "Φ", "ee": "η", "ck": "κ", "rh": "ρ", "kh": "χ",
+        "Kh": "Χ", "oo": "ω", "a": "α", "b": "β", "c": "κ", "d": "δ", "e": "ε",
         "f": "φ", "g": "γ", "h": "η", "i": "ι", "j": "ι", "k": "κ", "l": "λ",
         "m": "μ", "n": "ν", "o": "ο", "p": "π", "q": "κ", "r": "ρ", "s": "σ",
         "t": "τ", "u": "υ", "v": "β", "w": "ω", "x": "ξ", "y": "υ", "z": "ζ",
-        "D": "Δ", "F": "Φ", "G": "Γ", "J": "I", "L": "Λ", "P": "Π", "Q": "Κ",
-        "R": "Ρ", "S": "Σ", "Y": "U", "W": "Ω", "X": "Ξ"
+        "D": "Δ", "F": "Φ", "G": "Γ", "J": "Ι", "L": "Λ", "P": "Π", "Q": "Κ",
+        "R": "Ρ", "S": "Σ", "Y": "Υ", "W": "Ω", "X": "Ξ",
+        "A": "Α", "B": "Β", "C": "Κ", "E": "Ε", "H": "Η", "I": "Ι", "K": "Κ",
+        "M": "Μ", "N": "Ν", "O": "Ο", "T": "Τ", "U": "Υ", "V": "Β", "Z": "Ζ"
 };
 
 const pattern = new RegExp(Object.keys(replacements).join('|'), 'g');
@@ -19,7 +23,7 @@ const english =
         "caused a fragment of black pine wax to ooze on the velvet quilt\n" +
         "laying in my patio.";
 
-console.log(english.replace(pattern, matched => replacements[matched]).replace(/σ(\b)/g, "ς"));
+console.log(english.replace(pattern, matched => replacements[matched]).replace(/σ(?!\p{L})/gu, "ς"));
 }).call(this)
 
     

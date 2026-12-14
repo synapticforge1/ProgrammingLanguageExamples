@@ -1,0 +1,101 @@
+// Rosetta Code: LZW compression - https://rosettacode.org/wiki/LZW_compression
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Runs under WASI (wasmtime); the test string is built in, so no data file is read.
+module Main
+
+from "string" include String
+from "char" include Char
+from "list" include List
+from "array" include Array
+from "map" include Map
+
+// A one-character string for a code below 256.
+let oneChar = code => String.implode([> Char.fromCode(code)])
+
+// First character of a non-empty string.
+let firstChar = s => String.implode([> String.explode(s)[0]])
+
+let lookup = (key, dictionary) => {
+  match (Map.get(key, dictionary)) {
+    Some(v) => v,
+    None => -1,
+  }
+}
+
+// Compress a string to a list of output symbols.
+let compress = uncompressed => {
+  // Build the dictionary.
+  let dictionary = Map.make()
+  for (let mut i = 0; i < 256; i += 1) {
+    Map.set(oneChar(i), i, dictionary)
+  }
+  let mut dictSize = 256
+
+  let mut w = ""
+  let mut result = []
+  let chars = String.explode(uncompressed)
+  for (let mut i = 0; i < Array.length(chars); i += 1) {
+    let c = String.implode([> chars[i]])
+    let wc = w ++ c
+    if (Map.contains(wc, dictionary)) {
+      w = wc
+    } else {
+      // Write w to output.
+      result = [lookup(w, dictionary), ...result]
+      // wc is a new sequence; add it to the dictionary.
+      Map.set(wc, dictSize, dictionary)
+      dictSize += 1
+      w = c
+    }
+  }
+
+  // Output the code for w.
+  if (w != "") {
+    result = [lookup(w, dictionary), ...result]
+  }
+  List.reverse(result)
+}
+
+// Decompress a list of output symbols to a string.
+let decompress = compressed => {
+  // Build the dictionary.
+  let dictionary = Map.make()
+  for (let mut i = 0; i < 256; i += 1) {
+    Map.set(i, oneChar(i), dictionary)
+  }
+  let mut dictSize = 256
+
+  let codes = Array.fromList(compressed)
+  let first = match (Map.get(codes[0], dictionary)) {
+    Some(s) => s,
+    None => "",
+  }
+  let mut w = first
+  let mut result = first
+  for (let mut j = 1; j < Array.length(codes); j += 1) {
+    let k = codes[j]
+    let entry = match (Map.get(k, dictionary)) {
+      Some(s) => s,
+      None => w ++ firstChar(w), // k == dictSize: the sequence is not in the dictionary yet
+    }
+    result = result ++ entry
+
+    // Add w+entry[0] to the dictionary.
+    Map.set(dictSize, w ++ firstChar(entry), dictionary)
+    dictSize += 1
+
+    w = entry
+  }
+  result
+}
+
+let compressed = compress("TOBEORNOTTOBEORTOBEORNOT")
+let mut line = "["
+let mut index = 0
+List.forEach(code => {
+  if (index > 0) line = line ++ ", "
+  line = line ++ toString(code)
+  index += 1
+}, compressed)
+print(line ++ "]")
+print(decompress(compressed))

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: LZW compression - https://rosettacode.org/wiki/LZW_compression
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use std::collections::HashMap;
 
@@ -87,11 +89,11 @@ fn main() {
     let input = "TOBEORNOTTOBEORTOBEORNOT";
     
     let compressed = compress(input);
-    println!("Compressed: {:?}", compressed);
+    println!("{:?}", compressed);
 
     match decompress(&compressed) {
         Ok(decompressed) => {
-            println!("Decompressed: {}", decompressed);
+            println!("{}", decompressed);
             assert_eq!(input, decompressed);
         }
         Err(e) => println!("Error: {}", e),

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Variable-length quantity - https://rosettacode.org/wiki/Variable-length_quantity
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn to_bits(n: u32, group: usize, sep: &str, pad: bool) -> String {
     let mut bits = format!("{:b}", n);
     
@@ -27,7 +29,8 @@ fn to_bits(n: u32, group: usize, sep: &str, pad: bool) -> String {
 
     chunks.reverse();
     
-    let mut answer = chunks.join(sep);
+    let rsep: String = sep.chars().rev().collect();
+    let mut answer = chunks.join(&rsep);
     
     // Mimic the TS behavior: '0'.repeat(_sep.length - 1) + answer
     if pad && sep.len() > 1 {
@@ -44,7 +47,7 @@ fn to_vlq(n: u32) -> String {
 
 fn to_int(vlq: &str) -> u32 {
     // We need to strip out all continuation bits ("1_") to get the raw binary
-    let cleaned = vlq.replace("1_", "");
+    let cleaned = vlq.replace("_1", "");
     u32::from_str_radix(&cleaned, 2).unwrap_or(0)
 }
 

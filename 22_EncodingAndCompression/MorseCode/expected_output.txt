@@ -1,0 +1,3 @@
+Message: The red fox chased the black sheep.
+- .... .    .-. . -..    ..-. --- -..-    -.-. .... .- ... . -..    - .... .    -... .-.. .- -.-. -.-    ... .... . . .--. .-.-.-    
+Wrote morse.wav: 1340684 bytes, checksum 75438618

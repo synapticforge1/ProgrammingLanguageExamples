@@ -1,3 +1,5 @@
+# Rosetta Code: Huffman coding - https://rosettacode.org/wiki/Huffman_coding
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from heapq import heappush, heappop, heapify
 from collections import defaultdict
 

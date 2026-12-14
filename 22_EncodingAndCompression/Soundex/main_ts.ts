@@ -1,3 +1,5 @@
+// Rosetta Code: Soundex - https://rosettacode.org/wiki/Soundex
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // soundex.ts
 
 function getCode(c: string): string {

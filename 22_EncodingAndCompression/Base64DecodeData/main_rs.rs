@@ -2,6 +2,8 @@
 [dependencies]
 base64 = "0.22.1"
 ---
+// Rosetta Code: Base64 decode data - https://rosettacode.org/wiki/Base64_decode_data
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // main.rs
 use base64::{engine::general_purpose, Engine as _};
 

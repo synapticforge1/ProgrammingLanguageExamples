@@ -1,3 +1,5 @@
+// Rosetta Code: Base64 decode data - https://rosettacode.org/wiki/Base64_decode_data
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { Buffer } from 'npm:buffer';
 

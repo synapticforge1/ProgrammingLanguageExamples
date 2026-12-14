@@ -111,3 +111,16 @@ The rules these produce are stated in working-rules.md; this file says why.
   those programs and a `speedOptimized/` subfolder with a new version per language that gives the same results, not
   based on the RC code, using all of the language's capabilities for the fastest time and lowest RAM use. Not to
   start before W8-W17 are finished. Details in open-work.md (P1).
+- **D32 (2026-12-14): MorseCode writes a WAV file.** Sound on a device cannot be verified, and the user's py needs
+  sounddevice (not installable by verify). The owner chose, as D16 does for plots: every language prints the message
+  and its Morse codes (main_py.py's table, `.` = `.-.-.-`), writes the same `morse.wav` into the folder (1280 Hz, 50 ms
+  element, 44100 Hz, 16-bit mono, integer arithmetic) and prints its size and a byte checksum so verify compares it.
+  The user's py, rs and ts files change to do the same; nothing plays.
+- **D33 (2026-12-14): URL decoding and encoding test the task's cases.** The user's py tested one string. The owner
+  chose: URL-Decoding adds the task's `google.com/search?q=%60Abdu%27l-Bah%C3%A1` (UTF-8 out) and `%25%32%35` (one
+  pass, gives `%25`); URL-Encoding adds one string with reserved characters, `+` and UTF-8 bytes. The user's py, rs
+  and ts files change to print them too.
+- **D34 (2026-12-14): Base64 encode data uses a saved favicon.ico.** rosettacode.org answers scripts with 403, so the
+  user's live-fetch programs printed only an error. The owner chose the Internet Archive's copy (2015 and 2018 copies
+  identical; 3,638 bytes; its base64 matches every excerpt on the RC pages), saved as `favicon.ico` in the folder.
+  Every language encodes that file; the user's py, rs and ts keep the live fetch and read the file offline (D8).

@@ -1,13 +1,15 @@
+// Rosetta Code: Variable-length quantity - https://rosettacode.org/wiki/Variable-length_quantity
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function tobits(n: number, _group: number = 8, _sep: string = '_', _pad: boolean = false): string {
         let bits = n.toString(2).split('').reverse().join('');
         let answer: string;
     
         if (_pad) {
             bits = n.toString(2).padStart(Math.ceil(bits.length / _group) * _group, '0').split('').reverse().join('');
-            answer = bits.match(new RegExp(`.{1,${_group}}`, 'g'))!.reverse().join(_sep);
+            answer = bits.match(new RegExp(`.{1,${_group}}`, 'g'))!.join(_sep).split('').reverse().join('');
             answer = '0'.repeat(_sep.length - 1) + answer;
         } else {
-            answer = bits.match(new RegExp(`.{1,${_group}}`, 'g'))!.reverse().join(_sep);
+            answer = bits.match(new RegExp(`.{1,${_group}}`, 'g'))!.join(_sep).split('').reverse().join('');
         }
     
         return answer;

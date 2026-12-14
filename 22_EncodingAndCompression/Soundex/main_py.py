@@ -1,3 +1,5 @@
+# Rosetta Code: Soundex - https://rosettacode.org/wiki/Soundex
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def get_code(c):
     code_map = {
         'B': "1", 'F': "1", 'P': "1", 'V': "1",
@@ -47,7 +49,7 @@ def main():
         ("Example", "E251")
     ]
     for name, code in pairs:
-        print(f"{name:<9} -> {code} -> {soundex(name) == code}")
+        print(f"{name:<9} -> {code} -> {str(soundex(name) == code).lower()}")
 
 if __name__ == "__main__":
     main()

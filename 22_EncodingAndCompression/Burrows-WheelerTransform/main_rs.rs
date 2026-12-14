@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Burrows–Wheeler transform - https://rosettacode.org/wiki/Burrows%E2%80%93Wheeler_transform
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use std::io::{self, Write};
 
@@ -95,7 +97,7 @@ fn main() {
                 println!(" --> {}\n", d_printable);
             }
             Err(e) => {
-                println!(" --> {}", e);
+                println!("\n --> {}", e);
             }
         }
     }

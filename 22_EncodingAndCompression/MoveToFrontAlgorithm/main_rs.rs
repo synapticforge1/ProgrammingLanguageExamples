@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Move-to-front algorithm - https://rosettacode.org/wiki/Move-to-front_algorithm
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn m2f_encode(s: &str, st: &mut Vec<char>) -> Vec<usize> {
     s.chars()
         .map(|ch| {
@@ -47,8 +49,8 @@ fn main() {
         let decoded = m2f_decode(&encoded, &mut decoding_table);
 
         println!(
-            "{:?} encodes to {:?}, decodes back to {:?}",
-            s, encoded, decoded
+            "{:>14} encodes to {:?}, decodes back to '{}'",
+            format!("'{}'", s), encoded, decoded
         );
 
         // Ensure the transformation is lossless

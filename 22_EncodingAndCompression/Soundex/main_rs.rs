@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Soundex - https://rosettacode.org/wiki/Soundex
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // main.rs
 
 fn get_code(c: char) -> &'static str {

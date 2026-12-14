@@ -1,3 +1,5 @@
+# Rosetta Code: LZW compression - https://rosettacode.org/wiki/LZW_compression
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def compress(uncompressed):
     """Compress a string to a list of output symbols."""
 

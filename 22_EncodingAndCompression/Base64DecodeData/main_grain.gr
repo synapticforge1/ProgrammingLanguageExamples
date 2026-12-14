@@ -1,0 +1,56 @@
+// Rosetta Code: Base64 decode data - https://rosettacode.org/wiki/Base64_decode_data
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "bytes" include Bytes
+from "number" include Number
+from "uint8" include Uint8
+from "string" include String
+
+let findIndex = val => {
+  if (val >= 65 && val <= 90) {
+    val - 65
+  } else if (val >= 97 && val <= 122) {
+    val - 97 + 26
+  } else if (val >= 48 && val <= 57) {
+    val - 48 + 52
+  } else if (val == 43) {
+    62
+  } else if (val == 47) {
+    63
+  } else {
+    -1
+  }
+}
+
+let decode = source => {
+  let length = String.length(source)
+  let sink = Bytes.make(length)
+  let mut n = 0
+  let mut i = 0
+  while (i + 3 < length) {
+    let b3 = String.charCodeAt(i + 2, source) // might be the first padding byte
+    let b4 = String.charCodeAt(i + 3, source) // might be the first or second padding byte
+    let i1 = findIndex(String.charCodeAt(i, source))
+    let i2 = findIndex(String.charCodeAt(i + 1, source))
+
+    // the shifts are written as arithmetic: Number "/" gives a rational, so use Number.trunc
+    Bytes.setUint8(n, Uint8.fromNumber(i1 * 4 + Number.trunc(i2 / 16)), sink) // first byte
+    n += 1
+    if (b3 != 61) {
+      let i3 = findIndex(b3)
+      Bytes.setUint8(n, Uint8.fromNumber((i2 % 16) * 16 + Number.trunc(i3 / 4)), sink) // second byte
+      n += 1
+      if (b4 != 61) {
+        let i4 = findIndex(b4)
+        Bytes.setUint8(n, Uint8.fromNumber((i3 % 4) * 64 + i4), sink) // third byte
+        n += 1
+      }
+    }
+    i += 4
+  }
+  Bytes.toString(Bytes.slice(0, n, sink))
+}
+
+let data = "VG8gZXJyIGlzIGh1bWFuLCBidXQgdG8gcmVhbGx5IGZvdWwgdGhpbmdzIHVwIHlvdSBuZWVkIGEgY29tcHV0ZXIuCiAgICAtLSBQYXVsIFIuIEVocmxpY2g="
+print(decode(data))

@@ -1,3 +1,5 @@
+// Rosetta Code: UTF-8 encode and decode - https://rosettacode.org/wiki/UTF-8_encode_and_decode
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // main.ts
 
 /**
@@ -52,7 +54,7 @@ function encodeDecode() {
     const m = decodedCp <= 0xFFFF ? 12 : 11;
 
     console.log(
-      `${char.padEnd(n)}  ${name.padEnd(35)}  ${unicodeHex}  ${utf8Hex.padEnd(m)}  ${decodedChar}`
+      `${char.padEnd(n + char.length - 1)}  ${name.padEnd(35)}  ${unicodeHex}  ${utf8Hex.padEnd(m)}  ${decodedChar}`
     );
   }
 }

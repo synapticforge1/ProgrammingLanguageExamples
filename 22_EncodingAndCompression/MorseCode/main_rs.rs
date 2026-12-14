@@ -1,32 +1,28 @@
-#! rsxtk run $fileName && uv run rsc\play_sounds.py
 ---
 [dependencies]
 ---
-use std::f32::consts::PI;
+// Rosetta Code: Morse code - https://rosettacode.org/wiki/Morse_code
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D32): writes morse.wav (integer samples, no sound is played) and prints the codes and a checksum.
 use std::fs::File;
 use std::io::Write;
 
 const E_MS: u32 = 50;
-const FREQ: f32 = 1280.0;
+const FREQ: u32 = 1280;
 const SAMPLE_RATE: u32 = 44100;
 
-fn generate_segment(freq: f32, duration_ms: u32) -> Vec<f32> {
-    let num_samples = (SAMPLE_RATE as f32 * (duration_ms as f32 / 1000.0)) as usize;
+fn generate_segment(freq: u32, duration_ms: u32) -> Vec<i16> {
+    let num_samples = (SAMPLE_RATE * duration_ms / 1000) as usize;
     let mut samples = Vec::with_capacity(num_samples);
-    for t in 0..num_samples {
-        samples.push(if freq == 0.0 {
-            0.0
+    for t in 0..num_samples as u32 {
+        // integer-only triangle wave, so every language writes the same bytes
+        samples.push(if freq == 0 {
+            0
         } else {
-            (t as f32 * freq * 2.0 * PI / SAMPLE_RATE as f32).sin()
+            let p = t * freq % SAMPLE_RATE;
+            let q = if p < 11025 { p as i32 } else if p < 33075 { 22050 - p as i32 } else { p as i32 - SAMPLE_RATE as i32 };
+            (2 * q) as i16
         });
-    }
-    // Fade-out logic from your working Python script
-    let fade_len = (SAMPLE_RATE as f32 * 0.005) as usize;
-    if samples.len() > fade_len {
-        for i in 0..fade_len {
-            let index = samples.len() - 1 - i;
-            samples[index] *= i as f32 / fade_len as f32;
-        }
     }
     samples
 }
@@ -65,6 +61,7 @@ fn main() {
                 'X' => "-..-",
                 'Y' => "-.--",
                 'Z' => "--..",
+                '.' => ".-.-.-",
                 _ => "",
             };
             print!("{} ", code);
@@ -73,21 +70,34 @@ fn main() {
                     FREQ,
                     if symbol == '-' { E_MS * 3 } else { E_MS },
                 ));
-                full_samples.extend(generate_segment(0.0, E_MS));
+                full_samples.extend(generate_segment(0, E_MS));
             }
-            full_samples.extend(generate_segment(0.0, E_MS * 2));
+            full_samples.extend(generate_segment(0, E_MS * 2));
         }
-        full_samples.extend(generate_segment(0.0, E_MS * 4));
+        full_samples.extend(generate_segment(0, E_MS * 4));
+        print!("   ");
     }
+    println!();
 
-    // Convert and Save PCM data for the Python script to use
-    let mut pcm_data = Vec::new();
+    // RIFF/WAVE, PCM, 16-bit mono, written into the folder
+    let data_len = full_samples.len() as u32 * 2;
+    let mut wav = Vec::new();
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + data_len).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16u32.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    wav.extend_from_slice(&(SAMPLE_RATE * 2).to_le_bytes());
+    wav.extend_from_slice(&2u16.to_le_bytes());
+    wav.extend_from_slice(&16u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&data_len.to_le_bytes());
     for s in full_samples {
-        pcm_data.extend_from_slice(&((s.max(-1.0).min(1.0) * 32767.0) as i16).to_le_bytes());
+        wav.extend_from_slice(&s.to_le_bytes());
     }
-    File::create("rsc\\sound_data.bin")
-        .unwrap()
-        .write_all(&pcm_data)
-        .unwrap();
-    println!("\n[WASM logic finished, signal exported]");
+    File::create("morse.wav").unwrap().write_all(&wav).unwrap();
+    let sum = wav.iter().fold(0u32, |a, &b| a + b as u32);
+    println!("Wrote morse.wav: {} bytes, checksum {}", wav.len(), sum);
 }

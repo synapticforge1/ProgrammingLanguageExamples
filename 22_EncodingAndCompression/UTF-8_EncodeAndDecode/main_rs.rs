@@ -2,6 +2,8 @@
 [dependencies]
 unicode_names2 = "0.6.0"
 ---
+// Rosetta Code: UTF-8 encode and decode - https://rosettacode.org/wiki/UTF-8_encode_and_decode
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use unicode_names2;
 
@@ -19,7 +21,7 @@ fn utf8_decode(bytes: &[u8]) -> u32 {
 fn main() {
     let code_points = [0x0041, 0x00F6, 0x0416, 0x20AC, 0x1D11E];
 
-    println!("{:<5} {:<35} {:<10} {:<15} {}", "Char", "Name", "Unicode", "UTF-8", "Decoded");
+    println!("Char  Name                                 Unicode  UTF-8         Decoded");
 
     for &cp in &code_points {
         let character = std::char::from_u32(cp).unwrap_or(' ');
@@ -43,7 +45,7 @@ fn main() {
         let n = if cp <= 0xFFFF { 4 } else { 5 };
         let m = if decoded_cp <= 0xFFFF { 12 } else { 11 };
 
-        println!("{:<n$}  {:<35}  {:<10}  {:<m$}  {}", 
+        println!("{:<n$}  {:<35}  {}  {:<m$}  {}", 
             character, name, unicode_hex, utf8_hex, decoded_char,
             n=n, m=m
         );

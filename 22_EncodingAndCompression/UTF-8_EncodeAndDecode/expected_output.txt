@@ -1,0 +1,6 @@
+Char  Name                                 Unicode  UTF-8         Decoded
+A     LATIN CAPITAL LETTER A               U+00041  41            A
+ö     LATIN SMALL LETTER O WITH DIAERESIS  U+000F6  C3 B6         ö
+Ж     CYRILLIC CAPITAL LETTER ZHE          U+00416  D0 96         Ж
+€     EURO SIGN                            U+020AC  E2 82 AC      €
+𝄞      MUSICAL SYMBOL G CLEF                U+1D11E  F0 9D 84 9E  𝄞

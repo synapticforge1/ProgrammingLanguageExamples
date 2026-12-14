@@ -22,7 +22,9 @@ const KEEP = new Set(["ATTRIBUTION.md", "expected_output.txt"]);
 
 const del: string[] = [], kept: string[] = [];
 // A source file that a main_ file names (e.g. main_ts.ts starting worker.ts) is part of that program: keep it.
-const mains = readdirSync(folder).filter(f => f.startsWith("main_")).map(f => [f, readFileSync(join(folder, f), "utf8")]);
+// Header lines (they end with "See ATTRIBUTION.md.") only name a source file as provenance, so they do not count.
+const mains = readdirSync(folder).filter(f => f.startsWith("main_"))
+  .map(f => [f, readFileSync(join(folder, f), "utf8").split("\n").filter(l => !l.includes("ATTRIBUTION.md")).join("\n")]);
 for (const f of readdirSync(folder)) {
   const p = join(folder, f);
   if (!statSync(p).isFile() || KEEP.has(f) || f.startsWith("main_")) continue;
@@ -30,7 +32,9 @@ for (const f of readdirSync(folder)) {
   if (JUNK.has(ext)) { del.push(`${f} (build output)`); continue; }
   const lang = EXT[ext];
   if (!lang) { kept.push(`${f} (not a source file)`); continue; }
-  const user = mains.find(([, t]) => t.includes(f));
+  // Whole-name match only: "_c.c" must not match inside "main_c.c".
+  const named = new RegExp(`(^|[^A-Za-z0-9_.])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^A-Za-z0-9_])`);
+  const user = mains.find(([, t]) => named.test(t));
   if (user) { kept.push(`${f} (used by ${user[0]})`); continue; }
   const text = readFileSync(p, "utf8");
   const placeholder = text.trim().length === 0 ? "empty"

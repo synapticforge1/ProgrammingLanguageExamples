@@ -1,3 +1,5 @@
+// Rosetta Code: Move-to-front algorithm - https://rosettacode.org/wiki/Move-to-front_algorithm
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function m2f_e(s: string, st: string[]): number[] {
         return s.split('').map(ch => {
             const index = st.indexOf(ch);
@@ -20,7 +22,7 @@ function m2f_e(s: string, st: string[]): number[] {
     
     testStrings.forEach(s => {
         const encode = m2f_e(s, [...ST]);
-        console.log(`${JSON.stringify(s)} encodes to ${JSON.stringify(encode)}`, 'decodes back to', m2f_d(encode, [...ST]));
+        console.log(`${("'" + s + "'").padStart(14)} encodes to [${encode.join(', ')}], decodes back to '${m2f_d(encode, [...ST])}'`);
         console.assert(s === m2f_d(encode, [...ST]), 'Whoops!');
     });
 }).call(this)

@@ -1,3 +1,5 @@
+// Rosetta Code: LZW compression - https://rosettacode.org/wiki/LZW_compression
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function compress(uncompressed: string): number[] {
         // Build the dictionary.
         let dictSize = 256;
@@ -62,7 +64,7 @@ function decompress(compressed: number[]): string {
 (function main(){
     // How to use:
     const compressed = compress('TOBEORNOTTOBEORTOBEORNOT');
-    console.log(compressed);
+    console.log(`[${compressed.join(", ")}]`);
     const decompressed = decompress(compressed);
     console.log(decompressed);
     

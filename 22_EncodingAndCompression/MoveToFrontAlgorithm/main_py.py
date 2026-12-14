@@ -1,3 +1,5 @@
+# Rosetta Code: Move-to-front algorithm - https://rosettacode.org/wiki/Move-to-front_algorithm
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def m2f_e(s, st):
     return [[st.index(ch), st.insert(0, st.pop(st.index(ch)))][0] for ch in s]
 

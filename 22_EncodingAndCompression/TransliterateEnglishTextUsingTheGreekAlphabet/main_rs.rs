@@ -2,6 +2,8 @@
 [dependencies]
 regex = "1.10"
 ---
+// Rosetta Code: Transliterate English text using the Greek alphabet - https://rosettacode.org/wiki/Transliterate_English_text_using_the_Greek_alphabet
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use regex::{Captures, Regex};
 use std::collections::HashMap;
 
@@ -13,17 +15,17 @@ fn main() {
         ("ch", "χ"),
         ("th", "θ"),
         ("ps", "ψ"),
-        ("ph", "f"),
+        ("ph", "φ"),
         ("Ch", "Χ"),
         ("Th", "Θ"),
         ("Ps", "Ψ"),
-        ("Ph", "F"),
-        ("ee", "h"),
+        ("Ph", "Φ"),
+        ("ee", "η"),
         ("ck", "κ"),
-        ("rh", "r"),
+        ("rh", "ρ"),
         ("kh", "χ"),
         ("Kh", "Χ"),
-        ("oo", "w"),
+        ("oo", "ω"),
         ("a", "α"),
         ("b", "β"),
         ("c", "κ"),
@@ -53,15 +55,29 @@ fn main() {
         ("D", "Δ"),
         ("F", "Φ"),
         ("G", "Γ"),
-        ("J", "I"),
+        ("J", "Ι"),
         ("L", "Λ"),
         ("P", "Π"),
         ("Q", "Κ"),
         ("R", "Ρ"),
         ("S", "Σ"),
-        ("Y", "U"),
+        ("Y", "Υ"),
         ("W", "Ω"),
         ("X", "Ξ"),
+        ("A", "Α"),
+        ("B", "Β"),
+        ("C", "Κ"),
+        ("E", "Ε"),
+        ("H", "Η"),
+        ("I", "Ι"),
+        ("K", "Κ"),
+        ("M", "Μ"),
+        ("N", "Ν"),
+        ("O", "Ο"),
+        ("T", "Τ"),
+        ("U", "Υ"),
+        ("V", "Β"),
+        ("Z", "Ζ"),
     ];
 
     for (k, v) in pairs {

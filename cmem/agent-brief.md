@@ -45,3 +45,13 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - AssemblyScript and Grain: data files through WASI calls with `--dir .` (working examples:
   `07_.../TextProcessing_MaxLicensesInUse/main_as.ts` and `main_grain.gr`). No threads under WASI: say so and report.
 - Finish with the full verify (all 25 keys) and `git status --short <folder>` showing only the six new files.
+
+## W steps (a whole category in all 25 languages, one sub-agent per folder; W8 onward)
+
+- Run `bun scripts/rcfetch.ts <category>` first; read D13-D34. main_py.py's output decides expected_output.txt if it
+  matches the RC task (D5); fix user files with the smallest change and report it exactly; stop and report when a
+  user file solves another task, needs a device (sound, GUI) or unavailable data: those need an owner decision.
+- User-owned py/rs/ts get the standard two header lines (after Rust frontmatter), plus `Changed (Dnn): ...` when an
+  owner decision changed them. Check every one before the commit; agents often skip unchanged files.
+- Sources per language as in R1. Byte-exact UTF-8 stdout (Java/Kotlin PrintStream, C#/F# OutputEncoding, py reconfigure).
+- Full verify before `cleanup.ts --run`; cleanup deletes old copies only after their main_ file passes.

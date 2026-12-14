@@ -1,3 +1,5 @@
+# Rosetta Code: Burrows–Wheeler transform - https://rosettacode.org/wiki/Burrows%E2%80%93Wheeler_transform
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from functools import cmp_to_key
 
 STX, ETX = '\002', '\003'

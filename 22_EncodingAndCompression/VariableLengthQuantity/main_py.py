@@ -1,3 +1,5 @@
+# Rosetta Code: Variable-length quantity - https://rosettacode.org/wiki/Variable-length_quantity
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def tobits(n, _group=8, _sep='_', _pad=False):
     'Express n as binary bits with separator'
     bits = '{0:b}'.format(n)[::-1]

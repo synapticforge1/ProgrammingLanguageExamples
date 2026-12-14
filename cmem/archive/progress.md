@@ -117,3 +117,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   six parse the saved pages only. _WebScraping: C3, Odin, D and F# fetch live (curl or HttpClient) with the saved-page
   fallback; AssemblyScript and Grain always read the saved page (no network in WASI) and exit 1 with a stderr note
   when the time is missing.
+- 2026-12-14, W8 22_EncodingAndCompression (13 folders, 25/25 each; the category gate passed 13/13): one sub-agent
+  per folder, all 22 non-user languages written at once. RC solutions used where they exist (many fixed: buffer
+  overruns in C, Zig overlapping copy, Julia sort keys, Swift/D/Zig API drift); the rest transliterated.
+  - Owner decisions: MorseCode writes morse.wav (D32; 1.34 MB; rsc/ removed as unused); URL decoding and encoding
+    test the task's cases (D33); Base64 encode data reads the Internet Archive favicon.ico (D34).
+  - User files changed (each reported exactly by its agent): output format (LZW rs/ts, MoveToFront rs/ts, BWT rs,
+    UTF-8 rs/ts, Soundex py true/false); real bugs (Huffman ts tie-break, VLQ rs/ts bit order, Greek tables in py/rs/ts
+    mapped to Latin letters, URL-Encoding ts double-encoded UTF-8); Huffman rs was a D17 placeholder (replaced).
+  - scripts/cleanup.ts: a file name now matches only as a whole word ("_c.c" inside "main_c.c" no longer counts), and
+    header lines (ending "See ATTRIBUTION.md.") no longer keep an old RC copy alive.
