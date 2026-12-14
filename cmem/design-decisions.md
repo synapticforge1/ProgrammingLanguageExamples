@@ -124,3 +124,12 @@ The rules these produce are stated in working-rules.md; this file says why.
   user's live-fetch programs printed only an error. The owner chose the Internet Archive's copy (2015 and 2018 copies
   identical; 3,638 bytes; its base64 matches every excerpt on the RC pages), saved as `favicon.ico` in the folder.
   Every language encodes that file; the user's py, rs and ts keep the live fetch and read the file offline (D8).
+- **D35 (2026-12-14): RSA code is rewritten to the task.** The user's py, rs and ts in `20_.../RSA-Encryption` used
+  crypto libraries, a random 2048-bit key and OAEP padding (different every run), while the task says "do not call a
+  library" and gives a fixed key. The owner chose to rewrite all three to the RC task on its key, each with a
+  "Changed (D35)" header line; the library versions stay in git history.
+- **D36 (2026-12-14): One-time pad is a fixed demo on the task's pad.** The user's py and ts were interactive menu
+  programs with random pads (py also crashed on three options), and rs was empty. The owner chose to rewrite them as a
+  fixed demo: the task's Wikipedia example pad (7 lines, first 2 used) is saved in the folder, and every language
+  encrypts and decrypts a fixed message with the next unused line and marks it used, working on a temporary copy so
+  the saved pad never changes. Each rewritten file has a "Changed (D36)" line; the menu versions stay in git history.

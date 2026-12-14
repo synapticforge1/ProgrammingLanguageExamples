@@ -1,0 +1,105 @@
+// Rosetta Code: Bacon cipher - https://rosettacode.org/wiki/Bacon_cipher
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "char" include Char
+from "array" include Array
+from "buffer" include Buffer
+
+// Maps successively from 'a' to 'z' plus ' ' (index 26) to denote any non-letter.
+let codes = [>
+  "AAAAA", "AAAAB", "AAABA", "AAABB", "AABAA",
+  "AABAB", "AABBA", "AABBB", "ABAAA", "ABAAB",
+  "ABABA", "ABABB", "ABBAA", "ABBAB", "ABBBA",
+  "ABBBB", "BAAAA", "BAAAB", "BAABA", "BAABB",
+  "BABAA", "BABAB", "BABBA", "BABBB", "BBAAA",
+  "BBAAB", "BBBAA",
+]
+
+let isLower = c => {
+  let n = Char.code(c)
+  n >= 97 && n <= 122
+}
+
+let isUpper = c => {
+  let n = Char.code(c)
+  n >= 65 && n <= 90
+}
+
+let toLower = c => if (isUpper(c)) Char.fromCode(Char.code(c) + 32) else c
+
+let getCode = c => if (isLower(c)) codes[Char.code(c) - 97] else codes[26]
+
+let baconEncode = (plainText, message) => {
+  let etBuf = Buffer.make(256)
+  let pt = String.explode(plainText)
+  for (let mut i = 0; i < Array.length(pt); i += 1) {
+    Buffer.addString(getCode(toLower(pt[i])), etBuf)
+  }
+  let bits = String.explode(Buffer.toString(etBuf))
+  let out = Buffer.make(512)
+  let mg = String.explode(message)
+  let mut count = 0
+  let mut going = true
+  for (let mut i = 0; going && i < Array.length(mg); i += 1) {
+    let c = toLower(mg[i]) // 'A's to be in lower case, 'B's in upper case
+    if (isLower(c)) {
+      if (bits[count] == 'A') {
+        Buffer.addChar(c, out)
+      } else {
+        Buffer.addChar(Char.fromCode(Char.code(c) - 32), out) // upper case equivalent
+      }
+      count += 1
+      if (count == Array.length(bits)) going = false
+    } else {
+      Buffer.addChar(c, out)
+    }
+  }
+  Buffer.toString(out)
+}
+
+let baconDecode = message => {
+  let etBuf = Buffer.make(256)
+  let mg = String.explode(message)
+  for (let mut i = 0; i < Array.length(mg); i += 1) {
+    if (isLower(mg[i])) {
+      Buffer.addString("A", etBuf)
+    } else if (isUpper(mg[i])) {
+      Buffer.addString("B", etBuf)
+    }
+  }
+  let et = Buffer.toString(etBuf)
+  let n = String.length(et)
+  let out = Buffer.make(64)
+  let mut i = 0
+  while (i + 5 <= n) {
+    let quintet = String.slice(i, end=i + 5, et)
+    for (let mut k = 0; k < 27; k += 1) {
+      if (codes[k] == quintet) {
+        if (k == 26) {
+          Buffer.addString(" ", out)
+        } else {
+          Buffer.addChar(Char.fromCode(97 + k), out)
+        }
+      }
+    }
+    i += 5
+  }
+  Buffer.toString(out)
+}
+
+let plainText = "the quick brown fox jumps over the lazy dog"
+let message = "bacon's cipher is a method of steganography created by francis bacon. " ++
+  "this task is to implement a program for encryption and decryption of " ++
+  "plaintext using the simple alphabet of the baconian cipher or some " ++
+  "other kind of representation of this alphabet (make anything signify anything). " ++
+  "the baconian alphabet may optionally be extended to encode all lower " ++
+  "case characters individually and/or adding a few punctuation characters " ++
+  "such as the space."
+let cipherText = baconEncode(plainText, message)
+print("Cipher text ->")
+print(cipherText)
+print("")
+print("Hidden text ->")
+print(baconDecode(cipherText))

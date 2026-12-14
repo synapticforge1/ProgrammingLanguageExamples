@@ -47,7 +47,10 @@ Machine facts (install locations, environment names) are in `local/environment.m
 
 - C3 0.8.6/0.8.7: braces are required around if/else branches; no `isz` (use `int`/`sz`); stdlib quicksort is quadratic on
   equal keys (use mergesort for large data).
-- Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `List.sort(compare=f, l)` with a named
+  `std::math::bigint` mod_pow crashes in 0.8.7 (access violation in barrett_reduction): write square-and-multiply with
+  `%` instead (20 RSA-Encryption).
+- Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `%` and big division fail past 64
+  bits (use 32-bit limbs; 20 RSA-Encryption); `List.sort(compare=f, l)` with a named
   argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.
   32-bit ops are operator forms (`Uint32.(+)(a, b)`, `Uint32.(&)`, `Uint32.(>>>)`; no `Uint32.add`). Uint32 and
   Number values are heap-boxed: for millions of hashes use `runtime/unsafe` WasmI32 and Memory (21 ParallelBruteForce,

@@ -1,3 +1,5 @@
+# Rosetta Code: Bifid cipher - https://rosettacode.org/wiki/Bifid_cipher
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import math
 import pprint
 import string

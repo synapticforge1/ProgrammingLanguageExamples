@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Vigenère cipher - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 /// Vigenere encryption and decryption
 
 pub fn encrypt(message: &str, key: &str) -> String {

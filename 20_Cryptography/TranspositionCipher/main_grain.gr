@@ -1,0 +1,51 @@
+// Original example from this collection (not a Rosetta Code task): TranspositionCipher
+// Transliterated from main_ts.ts. Single-threaded (WASI has no threads).
+module Main
+
+from "string" include String
+from "array" include Array
+from "number" include Number
+
+let encryptTransposition = (key, message) => {
+  let clean = String.explode(String.replaceAll(" ", "", message))
+  let n = Array.length(clean)
+  let rows = Number.trunc((n + key - 1) / key)
+  let total = rows * key
+  let padded = Array.init(total, i => if (i < n) clean[i] else 'X')
+  let ct = Array.make(total, 'X')
+  let mut k = 0
+  for (let mut col = 0; col < key; col += 1) {
+    for (let mut row = 0; row < rows; row += 1) {
+      ct[k] = padded[col + row * key]
+      k += 1
+    }
+  }
+  String.implode(ct)
+}
+
+let decryptTransposition = (key, ciphertext) => {
+  let chars = String.explode(ciphertext)
+  let n = Array.length(chars)
+  let rows = Number.trunc((n + key - 1) / key)
+  let grid = Array.make(n, ' ')
+  let mut idx = 0
+  for (let mut col = 0; col < key; col += 1) {
+    for (let mut row = 0; row < rows; row += 1) {
+      let index = col + row * key
+      if (idx < n) {
+        grid[index] = chars[idx]
+        idx += 1
+      }
+    }
+  }
+  String.implode(grid)
+}
+
+let key = 4
+let original = "MEETMEATTHEPARK"
+let encrypted = encryptTransposition(key, original)
+let decrypted = decryptTransposition(key, encrypted)
+print("Key:       " ++ toString(key))
+print("Original:  " ++ original)
+print("Encrypted: " ++ encrypted)
+print("Decrypted: " ++ decrypted)

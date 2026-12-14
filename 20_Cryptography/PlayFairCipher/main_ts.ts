@@ -1,5 +1,6 @@
-// This script must be un in the terminal
-// due to the interactivity of input/output
+// Rosetta Code: Playfair cipher - https://rosettacode.org/wiki/Playfair_cipher
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D18): the keyword, the Q option and the plain text are fixed (the task's example) instead of read from the terminal.
 enum PlayfairOption {
         NO_Q,
         I_EQUALS_J
@@ -114,17 +115,12 @@ enum PlayfairOption {
     }
     
     function main() {
-        const keyword = prompt("Enter Playfair keyword : ") || "";
-        let ignoreQ: string;
-        do {
-            ignoreQ = (prompt("Ignore Q when building table y/n : ") || "").toLowerCase();
-        } while (ignoreQ !== "y" && ignoreQ !== "n");
-    
-        const pfo = ignoreQ === "y" ? PlayfairOption.NO_Q : PlayfairOption.I_EQUALS_J;
+        const keyword = "Playfair example";
+        const pfo = PlayfairOption.I_EQUALS_J; // J = I
         const playfair = new Playfair(keyword, pfo);
         playfair.printTable();
     
-        const plainText = prompt("\nEnter plain text : ") || "";
+        const plainText = "Hide the gold in...the TREESTUMP!!!";
         const encodedText = playfair.encode(plainText);
         console.log(`\nEncoded text is : ${encodedText}`);
         const decodedText = playfair.decode(encodedText);

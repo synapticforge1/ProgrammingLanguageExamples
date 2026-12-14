@@ -1,3 +1,5 @@
+// Original example from this collection (not a Rosetta Code task): SHA1Vault
+// Existing TypeScript version from this collection (written before the 18-language conversion).
 import { encodeHex } from "jsr:@std/encoding@1.0.10/hex";
 
 async function sha1Xor(data: Uint8Array, key: string): Promise<Uint8Array> {

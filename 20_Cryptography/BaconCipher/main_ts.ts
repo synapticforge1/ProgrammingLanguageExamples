@@ -1,3 +1,6 @@
+// Rosetta Code: Bacon cipher - https://rosettacode.org/wiki/Bacon_cipher
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the two console.log calls join the label and the text with + instead of a comma, which printed a stray space.
 const codes: { [key: string]: string } = {
         'a': "AAAAA", 'b': "AAAAB", 'c': "AAABA", 'd': "AAABB", 'e': "AABAA",
         'f': "AABAB", 'g': "AABBA", 'h': "AABBB", 'i': "ABAAA", 'j': "ABAAB",
@@ -58,9 +61,9 @@ const codes: { [key: string]: string } = {
         "case characters individually and/or adding a few punctuation characters " +
         "such as the space.";
       const cipherText = encode(plainText, message);
-      console.log("Cipher text ->\n", cipherText);
+      console.log("Cipher text ->\n" + cipherText);
       const decodedText = decode(cipherText);
-      console.log("\nHidden text ->\n", decodedText);
+      console.log("\nHidden text ->\n" + decodedText);
       
       
       

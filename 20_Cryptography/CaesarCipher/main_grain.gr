@@ -1,0 +1,32 @@
+// Rosetta Code: Caesar cipher - https://rosettacode.org/wiki/Caesar_cipher
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "char" include Char
+from "array" include Array
+
+let rotChar = (c, shift) => {
+  let code = Char.code(c)
+  if (code >= 97 && code <= 122) {
+    Char.fromCode((code - 97 + shift) % 26 + 97)
+  } else if (code >= 65 && code <= 90) {
+    Char.fromCode((code - 65 + shift) % 26 + 65)
+  } else {
+    c
+  }
+}
+
+let caesar = (plain, shift) => {
+  String.implode(Array.map(c => rotChar(c, shift), String.explode(plain)))
+}
+
+// The task's own example: key 2 encrypts "HI" to "JK", key 20 encrypts it to "BC".
+print(caesar("HI", 2))
+print(caesar("HI", 20))
+
+let plain = "The quick brown fox jumped over the lazy dogs"
+let cipher = caesar(plain, 11)
+print(plain)
+print(cipher)
+print(caesar(cipher, 26 - 11))

@@ -1,0 +1,94 @@
+// Original example from this collection (not a Rosetta Code task): SHA1Vault
+// Transliterated from main_c.c. Grain has no SHA-1 in its standard library, so it is written by hand (one block per message). Single-threaded (WASI has no threads).
+module Main
+
+from "bytes" include Bytes
+from "array" include Array
+from "number" include Number
+from "uint32" include Uint32
+from "uint8" include Uint8
+from "string" include String
+
+// Helpers on Uint32, kept in small functions so their operators do not shadow Number operators.
+let add32 = (a, b) => Uint32.(+)(a, b)
+let xor32 = (a, b) => Uint32.(^)(a, b)
+let and32 = (a, b) => Uint32.(&)(a, b)
+let or32 = (a, b) => Uint32.(|)(a, b)
+let not32 = a => Uint32.(^)(a, Uint32.fromNumber(0xffffffff))
+let shl32 = (a, n) => Uint32.(<<)(a, Uint32.fromNumber(n))
+let shr32 = (a, n) => Uint32.(>>>)(a, Uint32.fromNumber(n))
+let rol32 = (a, n) => or32(shl32(a, n), shr32(a, 32 - n))
+let u32 = n => Uint32.fromNumber(n)
+let byteAt = (b, i) => Uint32.fromNumber(Uint8.toNumber(Bytes.getUint8(i, b)))
+
+// SHA-1 of a message shorter than 56 bytes (a single 64-byte block), returned as 20 bytes.
+let sha1 = msg => {
+  let len = Bytes.length(msg)
+  let block = Bytes.make(64)
+  Bytes.move(0, 0, len, msg, block)
+  Bytes.setUint8(len, Uint8.fromNumber(0x80), block)
+  Bytes.setUint8(63, Uint8.fromNumber(len * 8), block)
+  let w = Array.make(80, u32(0))
+  for (let mut i = 0; i < 16; i += 1) {
+    let o = 4 * i
+    w[i] = or32(or32(shl32(byteAt(block, o), 24), shl32(byteAt(block, o + 1), 16)), or32(shl32(byteAt(block, o + 2), 8), byteAt(block, o + 3)))
+  }
+  for (let mut i = 16; i < 80; i += 1) {
+    w[i] = rol32(xor32(xor32(w[i - 3], w[i - 8]), xor32(w[i - 14], w[i - 16])), 1)
+  }
+  let mut a = u32(0x67452301)
+  let mut b = u32(0xEFCDAB89)
+  let mut c = u32(0x98BADCFE)
+  let mut d = u32(0x10325476)
+  let mut e = u32(0xC3D2E1F0)
+  for (let mut i = 0; i < 80; i += 1) {
+    let (f, k) = if (i < 20) {
+      (or32(and32(b, c), and32(not32(b), d)), u32(0x5A827999))
+    } else if (i < 40) {
+      (xor32(xor32(b, c), d), u32(0x6ED9EBA1))
+    } else if (i < 60) {
+      (or32(or32(and32(b, c), and32(b, d)), and32(c, d)), u32(0x8F1BBCDC))
+    } else {
+      (xor32(xor32(b, c), d), u32(0xCA62C1D6))
+    }
+    let t = add32(add32(add32(rol32(a, 5), f), add32(e, k)), w[i])
+    e = d
+    d = c
+    c = rol32(b, 30)
+    b = a
+    a = t
+  }
+  let h = [> add32(u32(0x67452301), a), add32(u32(0xEFCDAB89), b), add32(u32(0x98BADCFE), c), add32(u32(0x10325476), d), add32(u32(0xC3D2E1F0), e)]
+  let out = Bytes.make(20)
+  for (let mut i = 0; i < 20; i += 1) {
+    let word = h[Number.trunc(i / 4)]
+    Bytes.setUint8(i, Uint8.fromNumber(Uint32.toNumber(and32(shr32(word, 24 - 8 * (i % 4)), u32(255)))), out)
+  }
+  out
+}
+
+// XOR each byte of data with the SHA-1 of the key, repeating the 20-byte mask.
+let sha1Xor = (data, key) => {
+  let mask = sha1(Bytes.fromString(key))
+  let out = Bytes.make(Bytes.length(data))
+  for (let mut i = 0; i < Bytes.length(data); i += 1) {
+    let x = Uint8.toNumber(Bytes.getUint8(i, data))
+    let m = Uint8.toNumber(Bytes.getUint8(i % 20, mask))
+    Bytes.setUint8(i, Uint8.fromNumber(Uint32.toNumber(xor32(u32(x), u32(m)))), out)
+  }
+  out
+}
+
+let text = "Default Secret Message"
+let key = "standard-key"
+let enc = sha1Xor(Bytes.fromString(text), key)
+let dec = sha1Xor(enc, key)
+let digits = "0123456789abcdef"
+let mut hex = ""
+for (let mut i = 0; i < Bytes.length(enc); i += 1) {
+  let v = Uint8.toNumber(Bytes.getUint8(i, enc))
+  hex = hex ++ String.slice(Number.trunc(v / 16), end=Number.trunc(v / 16) + 1, digits) ++ String.slice(v % 16, end=v % 16 + 1, digits)
+}
+print("Message:   " ++ text)
+print("Encrypted: " ++ hex)
+print("Decrypted: " ++ Bytes.toString(dec))

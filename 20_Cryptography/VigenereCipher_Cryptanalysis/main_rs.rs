@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Vigenère cipher/Cryptanalysis - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn vigenere_decrypt(target_freqs: &[f64], input: &str) -> (String, String) {
     let nchars = 26;
     let ord_a = b'A';

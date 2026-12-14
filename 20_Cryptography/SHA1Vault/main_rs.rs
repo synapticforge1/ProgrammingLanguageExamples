@@ -3,6 +3,8 @@
 sha1 = "0.10"
 hex = "0.4"
 ---
+// Original example from this collection (not a Rosetta Code task): SHA1Vault
+// Existing Rust version from this collection (written before the 18-language conversion).
 use sha1::{Sha1, Digest};
 use std::env;
 

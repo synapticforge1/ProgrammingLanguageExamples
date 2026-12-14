@@ -1,3 +1,5 @@
+# Original example from this collection (not a Rosetta Code task): HellmanKeyExchange
+# Existing Python version from this collection (written before the 18-language conversion).
 def diffie_hellman():
     # Publicly shared prime (p) and generator (g)
     p = 23

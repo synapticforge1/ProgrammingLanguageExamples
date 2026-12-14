@@ -1,0 +1,2 @@
+Alice's Secret: 2
+Bob's Secret: 2

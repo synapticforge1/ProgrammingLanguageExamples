@@ -1,3 +1,5 @@
+// Rosetta Code: Vigenère cipher/Cryptanalysis - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // vigenere.ts
 const nchars = 26;
 const ordA = "A".charCodeAt(0);

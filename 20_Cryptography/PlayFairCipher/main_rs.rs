@@ -1,10 +1,9 @@
-// This script must be un in the terminal
-// due to the interactivity of input/output
 ---
 [dependencies]
 ---
-use std::io::{self, Write};
-
+// Rosetta Code: Playfair cipher - https://rosettacode.org/wiki/Playfair_cipher
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D18): the keyword, the Q option and the plain text are fixed (the task's example) instead of read from the terminal.
 #[derive(PartialEq)]
 enum PlayfairOption {
     NoQ,
@@ -164,34 +163,15 @@ impl Playfair {
     }
 }
 
-fn input(prompt: &str) -> String {
-    print!("{}", prompt);
-    io::stdout().flush().unwrap();
-    let mut input = String::new();
-    io::stdin()
-        .read_line(&mut input)
-        .expect("Failed to read line");
-    input.trim().to_string()
-}
-
 fn main() {
-    let keyword = input("Enter Playfair keyword : ");
+    let keyword = "Playfair example";
+    let pfo = PlayfairOption::IEqualsJ; // J = I
 
-    let mut ignore_q = String::new();
-    while ignore_q != "y" && ignore_q != "n" {
-        ignore_q = input("Ignore Q when building table y/n : ").to_lowercase();
-    }
-
-    let pfo = if ignore_q == "y" {
-        PlayfairOption::NoQ
-    } else {
-        PlayfairOption::IEqualsJ
-    };
-    let playfair = Playfair::new(&keyword, pfo);
+    let playfair = Playfair::new(keyword, pfo);
     playfair.print_table();
 
-    let plain_text = input("\nEnter plain text : ");
-    let encoded = playfair.encode(&plain_text);
+    let plain_text = "Hide the gold in...the TREESTUMP!!!";
+    let encoded = playfair.encode(plain_text);
     println!("\nEncoded text is : {}", encoded);
 
     let decoded = playfair.decode(&encoded);

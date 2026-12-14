@@ -1,9 +1,6 @@
----
-[dependencies]
-rand = "0.8"
----
-use rand::seq::SliceRandom;
-use rand::thread_rng;
+// Rosetta Code: Substitution cipher - https://rosettacode.org/wiki/Substitution_cipher
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D18): the random key (rand crate) is now a fixed shuffle made with the minstd generator (start 1, state = state * 48271 mod 2147483647).
 
 const PRINTABLE: &str = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\x0b\x0c";
 
@@ -29,10 +26,18 @@ fn decode(ciphertext: &str, key: &str) -> String {
         .collect()
 }
 
+fn minstd_shuffle(chars: &mut Vec<char>) {
+    let mut state: u64 = 1;
+    for i in (1..chars.len()).rev() {
+        state = state * 48271 % 2147483647;
+        let j = (state % (i as u64 + 1)) as usize;
+        chars.swap(i, j);
+    }
+}
+
 fn main() {
     let mut chars: Vec<char> = PRINTABLE.chars().collect();
-    let mut rng = thread_rng();
-    chars.shuffle(&mut rng);
+    minstd_shuffle(&mut chars);
     let example_key: String = chars.into_iter().collect();
 
     let original = "A simple example.";

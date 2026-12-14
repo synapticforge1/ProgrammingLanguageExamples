@@ -1,3 +1,7 @@
+// Rosetta Code: Chaocipher - https://rosettacode.org/wiki/Chaocipher
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): permu no longer reverses the prefix (RC moves the prefix to the end unchanged); added the decryption round trip (D line).
+
 function doChao(msg: string, lalpha: string, ralpha: string, en: number = 1, show: number = 0): string {
     msg = correctCase(msg);
     let out = "";
@@ -41,7 +45,7 @@ function rotateWheels(lalph: string, ralph: string, key: string): [string, strin
 }
 
 function permu(alp: string, num: number): string {
-    return alp.slice(num) + alp.slice(0, num).split('').reverse().join('');
+    return alp.slice(num) + alp.slice(0, num);
 }
 
 function scrambleWheels(lalph: string, ralph: string): [string, string] {
@@ -57,6 +61,9 @@ function scrambleWheels(lalph: string, ralph: string): [string, string] {
     console.log(`L: ${lalpha}`);
     console.log(`R: ${ralpha}`);
     console.log(`I: ${msg}`);
-    console.log(`O: ${doChao(msg, lalpha, ralpha, 1, 0)}\n`);
+    const cipher = doChao(msg, lalpha, ralpha, 1, 0);
+    console.log(`O: ${cipher}\n`);
     doChao(msg, lalpha, ralpha, 1, 1);
+    console.log();
+    console.log(`D: ${doChao(cipher, lalpha, ralpha, 0, 0)}`);
 })()

@@ -1,3 +1,7 @@
+# Rosetta Code: Chaocipher - https://rosettacode.org/wiki/Chaocipher
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D5): permu no longer reverses the prefix (RC rotates by moving the prefix to the end unchanged); added the decryption round trip (D line).
+
 def do_chao(msg, lalpha, ralpha, en=1, show=0):
     msg = correct_case(msg)
     out = ""
@@ -31,7 +35,7 @@ def rotate_wheels(lalph, ralph, key):
     return permu(lalph, newin), permu(ralph, newin)
 
 def permu(alp, num):
-    return alp[num:] + alp[:num][::-1]
+    return alp[num:] + alp[:num]
 
 def scramble_wheels(lalph, ralph):
     lalph_var = lalph[0] + lalph[2:14] + lalph[1] + lalph[14:]
@@ -45,6 +49,9 @@ if __name__ == "__main__":
     print(f"L: {lalpha}")
     print(f"R: {ralpha}")
     print(f"I: {msg}")
-    print(f"O: {do_chao(msg, lalpha, ralpha, 1, 0)}\n")
+    cipher = do_chao(msg, lalpha, ralpha, 1, 0)
+    print(f"O: {cipher}\n")
     do_chao(msg, lalpha, ralpha, 1, 1)
+    print()
+    print(f"D: {do_chao(cipher, lalpha, ralpha, 0, 0)}")
 

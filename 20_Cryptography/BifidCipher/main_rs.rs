@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Bifid cipher - https://rosettacode.org/wiki/Bifid_cipher
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the square's pprint rows no longer print a stray trailing comma, matching main_py.py and the RC output.
 
 use std::collections::HashMap;
 
@@ -76,11 +79,11 @@ fn python_pprint(square: &Square) {
         
         // Match Python's trailing comma for single-element tuples and indentation
         if i == 0 {
-            println!("({},),", row_str);
+            println!("({}),", row_str);
         } else if i == square.len() - 1 {
-            print!(" ({},))", row_str);
+            print!(" ({}))", row_str);
         } else {
-            println!(" ({},),", row_str);
+            println!(" ({}),", row_str);
         }
     }
     println!();

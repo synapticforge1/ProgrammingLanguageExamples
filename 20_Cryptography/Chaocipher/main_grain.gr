@@ -1,0 +1,80 @@
+// Rosetta Code: Chaocipher - https://rosettacode.org/wiki/Chaocipher
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "list" include List
+
+let len = String.length
+
+// permu: the suffix from num moves to the front, the prefix follows unchanged.
+let permu = (alp, num) => {
+  String.slice(num, end=len(alp), alp) ++ String.slice(0, end=num, alp)
+}
+
+let scrambleL = l => {
+  String.slice(0, end=1, l) ++ String.slice(2, end=14, l) ++ String.slice(1, end=2, l) ++ String.slice(14, end=len(l), l)
+}
+
+let scrambleR = r => {
+  String.slice(1, end=3, r) ++ String.slice(4, end=15, r) ++ String.slice(3, end=4, r) ++ String.slice(15, end=len(r), r) ++ String.slice(0, end=1, r)
+}
+
+let indexOfChar = (s, ch) => {
+  let mut found = 0
+  let mut i = 0
+  while (i < len(s)) {
+    if (String.slice(i, end=i + 1, s) == ch) {
+      found = i
+      break
+    }
+    i += 1
+  }
+  found
+}
+
+let doChao = (msg, lalpha, ralpha, en, show) => {
+  let mut out = ""
+  let mut l = lalpha
+  let mut r = ralpha
+  if (show == 1) {
+    print("======================================================")
+    print("          left:                     right: ")
+    print("======================================================")
+    print(l ++ " " ++ r ++ "\n")
+  }
+  let mut i = 0
+  while (i < len(msg)) {
+    let ch = String.slice(i, end=i + 1, msg)
+    if (en == 1) {
+      let n = indexOfChar(r, ch)
+      l = permu(l, n)
+      r = permu(r, n)
+      out = out ++ String.slice(0, end=1, l)
+    } else {
+      let n = indexOfChar(l, ch)
+      r = permu(r, n)
+      l = permu(l, n)
+      out = out ++ String.slice(0, end=1, r)
+    }
+    l = scrambleL(l)
+    r = scrambleR(r)
+    if (show == 1) {
+      print(l ++ " " ++ r)
+    }
+    i += 1
+  }
+  out
+}
+
+let lalpha = "HXUCZVAMDSLKPEFJRIGTWOBNYQ"
+let ralpha = "PTLNBQDEOYSFAVZKGJRIHWXUMC"
+let msg = "WELLDONEISBETTERTHANWELLSAID"
+print("L: " ++ lalpha)
+print("R: " ++ ralpha)
+print("I: " ++ msg)
+let cipher = doChao(msg, lalpha, ralpha, 1, 0)
+print("O: " ++ cipher ++ "\n")
+ignore(doChao(msg, lalpha, ralpha, 1, 1))
+print("")
+print("D: " ++ doChao(cipher, lalpha, ralpha, 0, 0))

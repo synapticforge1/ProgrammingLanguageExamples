@@ -1,0 +1,62 @@
+// Rosetta Code: Substitution cipher - https://rosettacode.org/wiki/Substitution_cipher
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "bytes" include Bytes
+from "string" include String
+from "uint8" include Uint8
+
+let printable = Bytes.fromString("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\x0b\x0c")
+
+let at = (b, i) => Uint8.toNumber(Bytes.getUint8(i, b))
+let put = (b, i, v) => Bytes.setUint8(i, Uint8.fromNumber(v), b)
+
+let indexOf = (b, c) => {
+  let mut i = 0
+  while (at(b, i) != c) {
+    i += 1
+  }
+  i
+}
+
+// shuffle with the minstd generator (start 1, state = state * 48271 mod 2147483647)
+let minstdShuffle = s => {
+  let chars = Bytes.copy(s)
+  let mut state = 1
+  for (let mut i = Bytes.length(chars) - 1; i > 0; i -= 1) {
+    state = (state * 48271) % 2147483647
+    let j = state % (i + 1)
+    let t = at(chars, i)
+    put(chars, i, at(chars, j))
+    put(chars, j, t)
+  }
+  chars
+}
+
+let encode = (plaintext, key) => {
+  let out = Bytes.make(Bytes.length(plaintext))
+  for (let mut i = 0; i < Bytes.length(plaintext); i += 1) {
+    put(out, i, at(key, indexOf(printable, at(plaintext, i))))
+  }
+  out
+}
+
+let decode = (ciphertext, key) => {
+  let out = Bytes.make(Bytes.length(ciphertext))
+  for (let mut i = 0; i < Bytes.length(ciphertext); i += 1) {
+    put(out, i, at(printable, indexOf(key, at(ciphertext, i))))
+  }
+  out
+}
+
+let text = b => String.decode(b, String.UTF8)
+
+let exampleKey = minstdShuffle(printable)
+let original = Bytes.fromString("A simple example.")
+let encoded = encode(original, exampleKey)
+let decoded = decode(encoded, exampleKey)
+
+print("The original is: " ++ text(original))
+print("Encoding it with the key: " ++ text(exampleKey))
+print("Gives: " ++ text(encoded))
+print("Decoding it by the same key gives: " ++ text(decoded))

@@ -1,73 +1,28 @@
-# /// script
-# requires-python = ">=3.14"
-# dependencies = [
-#     "cryptography>=46.0.4",
-# ]
-# ///
-import sys
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.hazmat.primitives import hashes
+# Rosetta Code: RSA code - https://rosettacode.org/wiki/RSA_code
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D35): rewritten to the Rosetta Code task (fixed key, no crypto library); the library version is in git history.
+import binascii
 
-def generate_keys():
-    """Generates a private/public key pair."""
-    private_key = rsa.generate_private_key(
-        public_exponent=65537,
-        key_size=2048,
-    )
-    public_key = private_key.public_key()
-    return private_key, public_key
+n = 9516311845790656153499716760847001433441357    # p*q = modulus
+e = 65537
+d = 5617843187844953170308463622230283376298685
 
-def encrypt(message, public_key):
-    """Encrypts a string message using the public key."""
-    ciphertext = public_key.encrypt(
-        message.encode(),
-        padding.OAEP(
-            mgf=padding.MGF1(algorithm=hashes.SHA256()),
-            algorithm=hashes.SHA256(),
-            label=None
-        )
-    )
-    return ciphertext
+message='Rosetta Code!'
+print('message                 ', message)
 
-def decrypt(ciphertext, private_key):
-    """Decrypts ciphertext using the private key."""
-    plaintext = private_key.decrypt(
-        ciphertext,
-        padding.OAEP(
-            mgf=padding.MGF1(algorithm=hashes.SHA256()),
-            algorithm=hashes.SHA256(),
-            label=None
-        )
-    )
-    return plaintext.decode()
+hex_data   = binascii.hexlify(message.encode())
+print('hex data                ', hex_data)
 
-def run_demo(user_input=None):
-    """The default example logic."""
-    print("--- RSA Encryption/Decryption Demo ---")
-    
-    # 1. Setup keys
-    print("[1] Generating 2048-bit RSA keys...")
-    priv, pub = generate_keys()
-    
-    # 2. Define message
-    secret_message = user_input if user_input else "Hello, this is a secret RSA message!"
-    print(f"[2] Original Message: {secret_message}")
-    
-    # 3. Encrypt
-    encrypted_msg = encrypt(secret_message, pub)
-    print(f"[3] Encrypted (Hex): {encrypted_msg.hex()[:60]}...")
-    
-    # 4. Decrypt
-    decrypted_msg = decrypt(encrypted_msg, priv)
-    print(f"[4] Decrypted Message: {decrypted_msg}")
-    print("---------------------------------------")
+plain_text = int(hex_data, 16)
+print('plain text integer      ', plain_text)
 
-if __name__ == "__main__":
-    # Check if a CLI argument was provided
-    if len(sys.argv) > 1:
-        # Use the first argument as the message to encrypt
-        custom_message = " ".join(sys.argv[1:])
-        run_demo(custom_message)
-    else:
-        # Run the built-in default example
-        run_demo()
+if plain_text > n:
+  raise Exception('plain text too large for key')
+
+encrypted_text = pow(plain_text,     e, n)
+print('encrypted text integer  ', encrypted_text)
+
+decrypted_text = pow(encrypted_text, d, n)
+print('decrypted text integer  ', decrypted_text)
+
+print('message                 ', binascii.unhexlify(hex(decrypted_text)[2:]).decode())     # [2:] slicing, to strip the 0x part

@@ -1,0 +1,5 @@
+The original is: A simple example.
+Encoding it with the key: 	b(&zBa@|G2%!$t6x,Tr[:3=MH{vqp`Z/+"^\ke.I8f# 'LYOJU7CEo9g_hlS4cyKD}n)PWw;]u-sQA>0FXd~jmi<5VRN1?
+*
+Gives: ^Rv,:M[$R$/G:M[$]
+Decoding it by the same key gives: A simple example.

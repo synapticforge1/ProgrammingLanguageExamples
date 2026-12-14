@@ -1,0 +1,196 @@
+// Rosetta Code: RSA code - https://rosettacode.org/wiki/RSA_code
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain 0.7.3's Number is arbitrary-precision, but its % fails beyond 64 bits and its big division gives wrong results,
+// so this file holds the minimal arithmetic the task needs: a 192-bit unsigned number (an array of 6 limbs of 32
+// bits, each limb a small Number) with add, subtract, compare, multiply and divide by a small number, and modular
+// multiplication by double-and-add (n is 143 bits, so every sum stays below 2^144).
+module Main
+
+from "number" include Number
+from "string" include String
+from "char" include Char
+from "array" include Array
+
+let limbs = 6
+let base = 4294967296
+
+let bigNew = () => Array.make(limbs, 0)
+
+let copyOf = a => Array.init(limbs, i => a[i])
+
+// x = x * m + a
+let mulSmallAdd = (x, m, a) => {
+  let mut carry = a
+  for (let mut i = 0; i < limbs; i += 1) {
+    let t = x[i] * m + carry
+    x[i] = t % base
+    carry = Number.trunc(t / base)
+  }
+}
+
+// x = x / m, returns the remainder
+let divSmall = (x, m) => {
+  let mut rem = 0
+  for (let mut i = limbs - 1; i >= 0; i -= 1) {
+    let t = rem * base + x[i]
+    x[i] = Number.trunc(t / m)
+    rem = t % m
+  }
+  rem
+}
+
+let isZero = x => {
+  let mut z = true
+  for (let mut i = 0; i < limbs; i += 1) {
+    if (x[i] != 0) {
+      z = false
+    }
+  }
+  z
+}
+
+let cmp = (a, b) => {
+  let mut r = 0
+  for (let mut i = limbs - 1; i >= 0; i -= 1) {
+    if (r == 0 && a[i] != b[i]) {
+      r = if (a[i] < b[i]) -1 else 1
+    }
+  }
+  r
+}
+
+let add = (a, b) => {
+  let r = bigNew()
+  let mut carry = 0
+  for (let mut i = 0; i < limbs; i += 1) {
+    let t = a[i] + b[i] + carry
+    if (t >= base) {
+      r[i] = t - base
+      carry = 1
+    } else {
+      r[i] = t
+      carry = 0
+    }
+  }
+  r
+}
+
+// a >= b
+let sub = (a, b) => {
+  let r = bigNew()
+  let mut borrow = 0
+  for (let mut i = 0; i < limbs; i += 1) {
+    let t = a[i] - b[i] - borrow
+    if (t < 0) {
+      r[i] = t + base
+      borrow = 1
+    } else {
+      r[i] = t
+      borrow = 0
+    }
+  }
+  r
+}
+
+// a, b < n
+let addmod = (a, b, n) => {
+  let s = add(a, b)
+  if (cmp(s, n) >= 0) sub(s, n) else s
+}
+
+let mulmod = (a, b, n) => {
+  let mut r = bigNew()
+  for (let mut li = limbs - 1; li >= 0; li -= 1) {
+    let mut bit = 2147483648
+    for (let mut k = 31; k >= 0; k -= 1) {
+      r = addmod(r, r, n)
+      if (Number.trunc(b[li] / bit) % 2 == 1) {
+        r = addmod(r, a, n)
+      }
+      bit = Number.trunc(bit / 2)
+    }
+  }
+  r
+}
+
+let powmod = (baseIn, expIn, n) => {
+  let mut b = copyOf(baseIn)
+  let ex = copyOf(expIn)
+  let mut result = bigNew()
+  result[0] = 1
+  while (!isZero(ex)) {
+    if (ex[0] % 2 == 1) {
+      result = mulmod(result, b, n)
+    }
+    b = mulmod(b, b, n)
+    let _ = divSmall(ex, 2)
+    void
+  }
+  result
+}
+
+let parseDec = s => {
+  let r = bigNew()
+  let chars = String.explode(s)
+  for (let mut i = 0; i < Array.length(chars); i += 1) {
+    mulSmallAdd(r, 10, Char.code(chars[i]) - 48)
+  }
+  r
+}
+
+let toDec = v => {
+  let x = copyOf(v)
+  let mut out = ""
+  let mut first = true
+  while (first || !isZero(x)) {
+    first = false
+    out = toString(divSmall(x, 10)) ++ out
+  }
+  out
+}
+
+let show = (label, value) => {
+  let mut pad = ""
+  for (let mut i = String.length(label); i < 24; i += 1) {
+    pad = pad ++ " "
+  }
+  print(label ++ pad ++ " " ++ value)
+}
+
+let n = parseDec("9516311845790656153499716760847001433441357") // p*q = modulus
+let e = parseDec("65537")
+let d = parseDec("5617843187844953170308463622230283376298685")
+
+let message = "Rosetta Code!"
+show("message", message)
+
+let digits = "0123456789abcdef"
+let hexDigit = v => String.slice(v, end=v + 1, digits)
+let chars = String.explode(message)
+let mut hex = "b'"
+let pt = bigNew()
+for (let mut i = 0; i < Array.length(chars); i += 1) {
+  let c = Char.code(chars[i])
+  hex = hex ++ hexDigit(Number.trunc(c / 16)) ++ hexDigit(c % 16)
+  mulSmallAdd(pt, 256, c)
+}
+hex = hex ++ "'"
+show("hex data", hex)
+
+show("plain text integer", toDec(pt))
+if (cmp(pt, n) > 0) {
+  fail "plain text too large for key"
+}
+
+let ct = powmod(pt, e, n)
+show("encrypted text integer", toDec(ct))
+
+let dt = powmod(ct, d, n)
+show("decrypted text integer", toDec(dt))
+
+let x = copyOf(dt)
+let mut text = ""
+while (!isZero(x)) {
+  text = String.implode([> Char.fromCode(divSmall(x, 256))]) ++ text
+}
+show("message", text)

@@ -1,3 +1,5 @@
+// Original example from this collection (not a Rosetta Code task): TranspositionCipher
+// Existing TypeScript version from this collection (written before the 18-language conversion).
 /**
  * Columnar Transposition Cipher - Deno (TypeScript)
  */

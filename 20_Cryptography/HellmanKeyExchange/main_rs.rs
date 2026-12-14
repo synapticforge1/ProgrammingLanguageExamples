@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Original example from this collection (not a Rosetta Code task): HellmanKeyExchange
+// Existing Rust version from this collection (written before the 18-language conversion).
 
 fn main() {
     let p: u64 = 23;

@@ -2,6 +2,10 @@
 [dependencies]
 ---
 
+// Rosetta Code: Chaocipher - https://rosettacode.org/wiki/Chaocipher
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): permu no longer reverses the prefix (RC moves the prefix to the end unchanged); added the decryption round trip (D line).
+
 fn main() {
     let lalpha = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
     let ralpha = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
@@ -16,6 +20,9 @@ fn main() {
 
     // Step-by-step state logging
     do_chao(msg, lalpha, ralpha, 1, 1);
+
+    println!();
+    println!("D: {}", do_chao(&output, lalpha, ralpha, 0, 0));
 }
 
 fn do_chao(msg: &str, lalpha: &str, ralpha: &str, en: i32, show: i32) -> String {
@@ -70,8 +77,7 @@ fn rotate_wheels(lalph: &str, ralph: &str, key: char) -> (String, String) {
 fn permu(alp: &str, num: usize) -> String {
     let prefix: String = alp.chars().take(num).collect();
     let suffix: String = alp.chars().skip(num).collect();
-    // Move suffix to front, and reverse the prefix (equivalent to alp.slice(0, num).reverse())
-    format!("{}{}", suffix, prefix.chars().rev().collect::<String>())
+    format!("{}{}", suffix, prefix)
 }
 
 fn scramble_wheels(lalph: &str, ralph: &str) -> (String, String) {

@@ -1,3 +1,5 @@
+# Rosetta Code: Bacon cipher - https://rosettacode.org/wiki/Bacon_cipher
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Importing the required library
 from collections import defaultdict
 

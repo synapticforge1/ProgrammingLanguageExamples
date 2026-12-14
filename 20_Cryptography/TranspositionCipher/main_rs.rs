@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Original example from this collection (not a Rosetta Code task): TranspositionCipher
+// Existing Rust version from this collection (written before the 18-language conversion).
 fn encrypt_transposition(key: usize, message: &str) -> String {
     // Remove spaces
     let clean_message: String = message.chars().filter(|c| !c.is_whitespace()).collect();

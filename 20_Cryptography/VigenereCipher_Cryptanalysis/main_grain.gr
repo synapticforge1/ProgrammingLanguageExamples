@@ -1,0 +1,119 @@
+// Rosetta Code: Vigenère cipher/Cryptanalysis - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+from "char" include Char
+
+let encoded =
+  "MOMUD EKAPV TQEFM OEVHP AJMII CDCTI FGYAG JSPXY ALUYM NSMYH" ++
+  "VUXJE LEPXJ FXGCM JHKDZ RYICU HYPUS PGIGM OIYHF WHTCQ KMLRD" ++
+  "ITLXZ LJFVQ GHOLW CUHLO MDSOE KTALU VYLNZ RFGBX PHVGA LWQIS" ++
+  "FGRPH JOOFW GUBYI LAPLA LCAFA AMKLG CETDW VOELJ IKGJB XPHVG" ++
+  "ALWQC SNWBU BYHCU HKOCE XJEYK BQKVY KIIEH GRLGH XEOLW AWFOJ" ++
+  "ILOVV RHPKD WIHKN ATUHN VRYAQ DIVHX FHRZV QWMWV LGSHN NLVZS" ++
+  "JLAKI FHXUF XJLXM TBLQV RXXHR FZXGV LRAJI EXPRV OSMNP KEPDT" ++
+  "LPRWM JAZPK LQUZA ALGZX GVLKL GJTUI ITDSU REZXJ ERXZS HMPST" ++
+  "MTEOE PAPJH SMFNB YVQUZ AALGA YDNMP AQOWT UHDBV TSMUE UIMVH" ++
+  "QGVRW AEFSP EMPVE PKXZY WLKJA GWALT VYYOB YIXOK IHPDS EVLEV" ++
+  "RVSGB JOGYW FHKBL GLXYA MVKIS KIEHY IMAPX UOISK PVAGN MZHPW" ++
+  "TTZPV XFCCD TUHJH WLAPF YULTB UXJLN SIJVV YOVDJ SOLXG TGRVO" ++
+  "SFRII CTMKO JFCQF KTINQ BWVHG TENLH HOGCS PSFPV GJOKM SIFPR" ++
+  "ZPAAS ATPTZ FTPPD PORRF TAXZP KALQA WMIUD BWNCT LEFKO ZQDLX" ++
+  "BUXJL ASIMR PNMBF ZCYLV WAPVF QRHZV ZGZEF KBYIO OFXYE VOWGB" ++
+  "BXVCB XBAWG LQKCM ICRRX MACUO IKHQU AJEGL OIJHH XPVZW JEWBA" ++
+  "FWAML ZZRXJ EKAHV FASMU LVVUT TGK"
+
+let freq = [> 0.08167, 0.01492, 0.02782, 0.04253, 0.12702, 0.02228, 0.02015,
+  0.06094, 0.06966, 0.00153, 0.00772, 0.04025, 0.02406, 0.06749,
+  0.07507, 0.01929, 0.00095, 0.05987, 0.06327, 0.09056, 0.02758,
+  0.00978, 0.02360, 0.00150, 0.01974, 0.00074]
+
+let sum = (a) => {
+  let mut s = 0.0
+  for (let mut i = 0; i < Array.length(a); i += 1) {
+    s += a[i]
+  }
+  s
+}
+
+let bestMatch = (a) => {
+  let s = sum(a)
+  let mut bestFit = 1.0e100
+  let mut bestRotate = 0
+  for (let mut rotate = 0; rotate < 26; rotate += 1) {
+    let mut fit = 0.0
+    for (let mut i = 0; i < 26; i += 1) {
+      let d = a[(i + rotate) % 26] / s - freq[i]
+      fit += d * d / freq[i]
+    }
+    if (fit < bestFit) {
+      bestFit = fit
+      bestRotate = rotate
+    }
+  }
+  bestRotate
+}
+
+// fills key (an array of letter codes) and returns the fit
+let freqEveryNth = (msg, key) => {
+  let l = Array.length(msg)
+  let interval = Array.length(key)
+  let out = Array.make(26, 0.0)
+  let accu = Array.make(26, 0.0)
+  for (let mut j = 0; j < interval; j += 1) {
+    for (let mut k = 0; k < 26; k += 1) {
+      out[k] = 0.0
+    }
+    let mut i = j
+    while (i < l) {
+      out[msg[i]] = out[msg[i]] + 1.0
+      i += interval
+    }
+    let rot = bestMatch(out)
+    key[j] = rot + 65
+    for (let mut i = 0; i < 26; i += 1) {
+      accu[i] = accu[i] + out[(i + rot) % 26]
+    }
+  }
+  let s = sum(accu)
+  let mut ret = 0.0
+  for (let mut i = 0; i < 26; i += 1) {
+    let d = accu[i] / s - freq[i]
+    ret += d * d / freq[i]
+  }
+  ret
+}
+
+let toText = (codes) => {
+  String.implode(Array.map(Char.fromCode, codes))
+}
+
+let decrypt = (txt, key) => {
+  let n = Array.length(key)
+  toText(Array.mapi((c, i) => (c - (key[i % n] - 65) + 26) % 26 + 65, txt))
+}
+
+let chars = String.explode(encoded)
+let mut txtList = []
+for (let mut i = Array.length(chars) - 1; i >= 0; i -= 1) {
+  let c = Char.code(chars[i])
+  if (c >= 65 && c <= 90) {
+    txtList = [c - 65, ...txtList]
+  }
+}
+let txt = Array.fromList(txtList)
+
+let mut bestFit = 1.0e100
+let mut bestKey = Array.make(1, 0)
+for (let mut j = 1; j <= 26; j += 1) {
+  let key = Array.make(j, 0)
+  let fit = freqEveryNth(txt, key)
+  if (fit < bestFit) {
+    bestFit = fit
+    bestKey = key
+  }
+}
+print("Key: " ++ toText(bestKey))
+print("\nText: " ++ decrypt(txt, bestKey))

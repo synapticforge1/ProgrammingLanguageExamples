@@ -1,0 +1,135 @@
+// Rosetta Code: One-time pad - https://rosettacode.org/wiki/One-time_pad
+// Transliterated from main_js.js (Rosetta Code has no Grain solution); files are read, written and deleted with WASI calls (run with --dir .). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+from "number" include Number
+
+let pad = "pad.1tp" // the task's Wikipedia example pad (never changed)
+let copy = "otp_demo.1tp" // temporary working copy, deleted at the end
+let message = "SEND MORE MONEY TO THE OLD MILL AT NOON"
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Write text to a file in the preopened directory (fd 3), creating or truncating it.
+let writeTextFile = (path, text) => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, String.encode(text, String.UTF8)))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => void,
+  }
+}
+
+// Keep only the letters A-Z (whitespace and the '-' used mark are ignored).
+let letters = s => {
+  let mut out = ""
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    let mut c = Char.code(String.charAt(i, s))
+    if (c >= 97 && c <= 122) {
+      c -= 32
+    }
+    if (c >= 65 && c <= 90) {
+      out = out ++ Char.toString(Char.fromCode(c))
+    }
+  }
+  out
+}
+
+// Vigenere-style letter addition: sign +1 encrypts, -1 decrypts.
+let shift = (text, key, sign) => {
+  let mut out = ""
+  for (let mut i = 0; i < String.length(text); i += 1) {
+    let v = (Char.code(String.charAt(i, text)) - 65 + sign * (Char.code(String.charAt(i, key)) - 65) + 26) % 26
+    out = out ++ Char.toString(Char.fromCode(v + 65))
+  }
+  out
+}
+
+let readLines = path => {
+  let parts = String.split("\n", readTextFile(path))
+  // drop the text after the final newline
+  Array.slice(0, end=Array.length(parts) - 1, parts)
+}
+
+let writeLines = (path, lines) => {
+  let mut text = ""
+  for (let mut i = 0; i < Array.length(lines); i += 1) {
+    text = text ++ Array.get(i, lines) ++ "\n"
+  }
+  writeTextFile(path, text)
+}
+
+let trimEnd = s => {
+  let mut n = String.length(s)
+  while (n > 0 && String.charAt(n - 1, s) == ' ') {
+    n -= 1
+  }
+  String.slice(0, end=n, s)
+}
+
+writeTextFile(copy, readTextFile(pad))
+let lines = readLines(copy)
+let mut used = 0
+Array.forEach(l => if (String.startsWith("-", l)) used += 1, lines)
+print("Pad copy " ++ copy ++ ": " ++ toString(Array.length(lines)) ++ " lines, " ++ toString(used) ++ " used")
+
+let plain = letters(message)
+print("Message    : " ++ message)
+print("Plaintext  : " ++ plain)
+
+// Use the next unused pad line: find its index and mark it used with '-'.
+let mut idx = -1
+for (let mut i = 0; i < Array.length(lines); i += 1) {
+  if (idx < 0 && String.startsWith(" ", Array.get(i, lines))) {
+    idx = i
+  }
+}
+let line = Array.get(idx, lines)
+let key = String.slice(0, end=String.length(plain), letters(line))
+Array.set(idx, "-" ++ String.slice(1, end=String.length(line), line), lines)
+print("Pad line   : " ++ toString(idx + 1))
+print("Key letters: " ++ key)
+let cipher = shift(plain, key, 1)
+print("Ciphertext : " ++ cipher)
+writeLines(copy, lines)
+
+print("Pad copy after encryption:")
+Array.forEach(l => print(trimEnd(l)), readLines(copy))
+
+// The receiver's side: the same pad line, now marked used, decrypts the message.
+let lines2 = readLines(copy)
+let key2 = String.slice(0, end=String.length(cipher), letters(Array.get(idx, lines2)))
+print("Decrypted  : " ++ shift(cipher, key2, -1))
+
+ignore(File.pathUnlink(File.FileDescriptor(3), copy))
+print("Pad copy deleted.")

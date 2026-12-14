@@ -1,0 +1,4 @@
+Key:       4
+Original:  MEETMEATTHEPARK
+Encrypted: MMTAEEHREAEKTTPX
+Decrypted: MEETMEATTHEPARKX

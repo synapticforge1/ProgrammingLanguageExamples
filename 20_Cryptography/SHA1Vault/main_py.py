@@ -1,3 +1,5 @@
+# Original example from this collection (not a Rosetta Code task): SHA1Vault
+# Existing Python version from this collection (written before the 18-language conversion).
 import hashlib
 import sys
 

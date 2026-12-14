@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W10 | 20_Cryptography | 13 | Longest code on average |
 | W11 | 32_OSSystemAndInterop | 9 | FFI, machine code, Windows event log: needs owner decisions on scope |
 | W12 | 02_StringsAndText | 24 | Unicode handling differs per language |
 | W13 | 31_InterpretersParsersAndVMs | 11 | Large programs (compiler, Turing machine, REPL) |
@@ -15,7 +14,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | W15 | 30_ProgrammingLanguageComponents | 35 | Feature-specific; many languages lack RC solutions |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
-| E1 | 8 folders (08, 22) | 8 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
+| E1 | 11 folders (08, 20, 22) | 11 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | P1 | every example folder | 367 | Not before W8-W17 are all done: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 
 
@@ -43,6 +42,9 @@ and all 25 programs in the folder, so run the full verify on each.
 - `08_.../MultidimensionalArray`: add the task's 4-D array (2x3x4x5) with set, get, set, get.
 - `08_.../DijkstrasAlgorithm`: add the a-to-f path (`['a', 'c', 'f']`) and the costs (26, 11).
 - `22_.../VariableLengthQuantity`: add the optional "Sent byte" lines.
+- `20_.../HellmanKeyExchange` (original example): print the public keys (8 and 19) and a "secrets match" line.
+- `20_.../PlayFairCipher`: add the no-Q case (the task lets the user choose) and a "Plain text" line.
+- `20_.../SubstitutionCipher`: the task encrypts and decrypts a file; the programs use an in-memory string.
 
 ## Open questions and checks
 

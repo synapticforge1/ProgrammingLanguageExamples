@@ -1,3 +1,5 @@
+// Original example from this collection (not a Rosetta Code task): HellmanKeyExchange
+// Existing TypeScript version from this collection (written before the 18-language conversion).
 const diffieHellman = () => {
   const p = BigInt(23);
   const g = BigInt(5);

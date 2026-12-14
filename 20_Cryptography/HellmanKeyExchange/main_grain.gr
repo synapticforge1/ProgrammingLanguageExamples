@@ -1,0 +1,36 @@
+// Original example from this collection (not a Rosetta Code task): HellmanKeyExchange
+// Transliterated from main_py.py. Single-threaded; the numbers are tiny, so plain Number arithmetic is used.
+module Main
+
+from "number" include Number
+
+let modPow = (base, exp, modulus) => {
+  let mut res = 1
+  let mut b = base % modulus
+  let mut e = exp
+  while (e > 0) {
+    if (e % 2 == 1) res = (res * b) % modulus
+    b = (b * b) % modulus
+    e = Number.trunc(e / 2)
+  }
+  res
+}
+
+// Publicly shared prime (p) and generator (g)
+let p = 23
+let g = 5
+
+// Alice's private key (a) and public key (A = g^a mod p)
+let aPrivate = 6
+let aPublic = modPow(g, aPrivate, p)
+
+// Bob's private key (b) and public key (B = g^b mod p)
+let bPrivate = 15
+let bPublic = modPow(g, bPrivate, p)
+
+// Alice calculates s = B^a mod p, Bob calculates s = A^b mod p
+let aliceSecret = modPow(bPublic, aPrivate, p)
+let bobSecret = modPow(aPublic, bPrivate, p)
+
+print("Alice's Secret: " ++ toString(aliceSecret))
+print("Bob's Secret: " ++ toString(bobSecret))

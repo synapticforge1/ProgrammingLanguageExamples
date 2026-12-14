@@ -1,5 +1,6 @@
-# This script must be un in the terminal
-# due to the interactivity of input/output
+# Rosetta Code: Playfair cipher - https://rosettacode.org/wiki/Playfair_cipher
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D18): the keyword, the Q option and the plain text are fixed (the task's example) instead of read from the terminal.
 # /// script
 # dependencies = [
 #     "numpy>=2.4.1",
@@ -104,15 +105,12 @@ class Playfair:
             print(" ".join(self.table[i]))
 
 def main():
-    keyword = input("Enter Playfair keyword : ")
-    while True:
-        ignore_q = input("Ignore Q when building table y/n : ").lower()
-        if ignore_q in ['y', 'n']:
-            break
+    keyword = "Playfair example"
+    ignore_q = "n"  # J = I
     pfo = PlayfairOption.NO_Q if ignore_q == 'y' else PlayfairOption.I_EQUALS_J
     playfair = Playfair(keyword, pfo)
     playfair.print_table()
-    plain_text = input("\nEnter plain text : ")
+    plain_text = "Hide the gold in...the TREESTUMP!!!"
     encoded_text = playfair.encode(plain_text)
     print(f"\nEncoded text is : {encoded_text}")
     decoded_text = playfair.decode(encoded_text)

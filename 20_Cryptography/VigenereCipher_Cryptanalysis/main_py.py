@@ -1,3 +1,5 @@
+# Rosetta Code: Vigenère cipher/Cryptanalysis - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher/Cryptanalysis
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from operator import itemgetter
 
 def vigenere_decrypt(target_freqs, input):

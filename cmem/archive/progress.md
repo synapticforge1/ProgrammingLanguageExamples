@@ -138,3 +138,14 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     TreeFromNestingLevels, K-d-Tree and Ukkonen; ts in Stack, TreeTraversal, TreeDataStructures, TreeFromNestingLevels.
   - Ukkonen adds piDigits.txt (100,000 decimals; results match RC Go and Java). Nu keeps its tree in in-memory SQLite
     (stor), because list updates copy the whole list.
+- 2026-12-14, W10 20_Cryptography (13 folders, 25/25 each; the category gate passed 13/13): one sub-agent per folder;
+  cipher outputs show a round trip, and random keys became fixed values (task examples or minstd).
+  - Owner decisions: RSA code rewritten to the task on its key, no library (D35); One-time pad is a fixed demo on the
+    task's pad, saved as pad.1tp (D36); Caesar keeps case and spaces; BaconCipher's bacon_cipher.mod (gfortran
+    output) removed; three thin outputs added to E1.
+  - User files changed: Chaocipher py/rs/ts permu reversed the prefix (fixed) and gained a decryption line; Bifid rs
+    stray commas; Bacon ts stray space; PlayFair py/rs/ts fixed inputs instead of terminal prompts; Substitution
+    py/rs/ts fixed minstd key (rs lost its rand crate). HellmanKeyExchange, SHA1Vault, TranspositionCipher are
+    original examples (headers only).
+  - Big integers: C, C++, Swift, Vala, Nu, AssemblyScript, WASM and Grain use hand-written limbs for RSA; C3's
+    bigint mod_pow crashes and Grain's % fails past 64 bits (toolchains.md).
