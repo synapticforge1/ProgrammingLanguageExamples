@@ -1,0 +1,3 @@
+abracadabra begins with abra: True
+abracadabra ends with abra: True
+abracadabra contains abra at these indices: 0, 7

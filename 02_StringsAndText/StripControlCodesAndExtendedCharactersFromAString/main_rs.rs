@@ -1,30 +1,18 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Strip control codes and extended characters from a string - https://rosettacode.org/wiki/Strip_control_codes_and_extended_characters_from_a_string
+// Based on the Rosetta Code Rust solution (GFDL 1.3), with the shared test data. Replaces the earlier placeholder (D17). See ATTRIBUTION.md.
+// Changed (D50): prints both task results, controls stripped and then controls and extended characters stripped (was: only the combined result).
+fn stripped_ctl(tostrip: &str) -> String {
+    return tostrip.chars().filter(|c| !c.is_ascii_control()).collect();
+}
+
+fn stripped(tostrip: &str) -> String {
+    return tostrip
+        .chars()
+        .filter(|c| !c.is_ascii_control() && c.is_ascii())
+        .collect();
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    println!("{}", stripped_ctl("\x08a\x00b\n\rc\x0cd\u{00c3}"));
+    println!("{}", stripped("\x08a\x00b\n\rc\x0cd\u{00c3}"));
 }

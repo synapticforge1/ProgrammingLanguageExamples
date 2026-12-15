@@ -164,3 +164,18 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     CallFunction has a main_tinygo.go (TinyGo has no syscall.LoadDLL). Nu reads stdin with findstr in
     UseAnotherLanguage (its `input` hangs on a pipe). WriteToWindowsEventLog writes real Application-log entries
     (source WriteToWindowsEventLog, ID 1000) on every verify run.
+- 2026-12-15, W12 02_StringsAndText (24 folders, 25/25 each; the category gate passed 24/24, then D50's extension
+  passed its folder's full verify): two waves of 12 sub-agents, one per folder.
+  - Owner decisions: D47 (StringComparison drops Python type/identity lines), D48 (StringLength: bytes and code
+    points of three strings), D49 (StringAppend's main_notypes_ts.ts deleted), D50 (StripControlCodes prints both
+    results), D51 (StripBlockComments keeps the nested sample; nine languages ported from main_py), D52
+    (SearchAParagraphsText's top-level Traceback.txt deleted).
+  - User files changed: SearchAParagraphs py/rs/ts forward-slash path; Sorensen py PEP 723 multiset, UTF-8 read and
+    stdout; StripWhitespace py prints repr(); StringComparison py/rs/ts (D47, and 5.0 became 5); StringLength py/rs/ts
+    (D48); formatting-only fixes so rs/ts match py: StringCase title quirk, MultiSplit quotes, StringMatching
+    True/False, WordWrap rs first-fit and ts word-wrap options; StripControlCodes py/rs/ts print both results (D50;
+    D's RC loop iterated bytes, now dchar). Every other user file got header lines only.
+  - Hand-written matchers where no regex library is available (C, Zig, C3, WASM, AssemblyScript, Grain in
+    RegularExpressions). Header fixes made in review: StringInterpolation cpp back to the RC code, StringLength dart
+    and c, UnicodeStrings (nine "Based on" lines became "Adapted from"), TokenizeAStringWithEscaping c.
+  - Seen once each, passed on rerun: Vala left a main_vala.vala.c in the folder; C3 failed with no change.

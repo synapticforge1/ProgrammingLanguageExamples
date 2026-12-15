@@ -1,0 +1,12 @@
+// Rosetta Code: Unicode strings - https://rosettacode.org/wiki/Unicode_strings
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "char" include Char
+from "list" include List
+from "array" include Array
+
+let u = "abcdé"
+// String.explode gives one Char per code point
+print(Char.code(List.reduce((_, c) => c, ' ', Array.toList(String.explode(u)))))

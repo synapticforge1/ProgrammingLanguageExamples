@@ -1,11 +1,21 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Tokenize a string with escaping - https://rosettacode.org/wiki/Tokenize_a_string_with_escaping
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+function tokenize(s: string, esc: string, sep: string): string[] {
+  const a: string[] = [];
+  let t = "";
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s.charAt(i);
+    if (c === esc) t += s.charAt(++i);
+    else if (c !== sep) t += c;
+    else {
+      a.push(t);
+      t = "";
+    }
+  }
+  a.push(t);
+  return a;
+}
+
+const s = "one^|uno||three^^^^|four^^^|^cuatro|";
+const a = tokenize(s, "^", "|");
+console.log("[" + a.map((t) => "'" + t + "'").join(", ") + "]");

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: String case - https://rosettacode.org/wiki/String_case
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the "foo's bar" title line follows Python's title() ("Foo'S Bar"), the reference output.
 fn main() {
     let s = "alphaBETA";
 
@@ -43,12 +46,21 @@ fn main() {
     // capwords equivalent
     println!("{}", title); // => "Foo Bar"
 
-    // title on "foo's bar"
-    let title2 = title_case("foo's bar");
-    println!("{}", title2); // => "Foo's Bar"
+    // title on "foo's bar": like Python's str.title(), a letter after a non-letter starts a word
+    let mut title2 = String::new();
+    let mut prev_alpha = false;
+    for c in "foo's bar".chars() {
+        if c.is_alphabetic() {
+            if prev_alpha { title2.extend(c.to_lowercase()); } else { title2.extend(c.to_uppercase()); }
+        } else {
+            title2.push(c);
+        }
+        prev_alpha = c.is_alphabetic();
+    }
+    println!("{}", title2); // => "Foo'S Bar"
 
-    // capwords same
-    println!("{}", title2); // => "Foo's Bar"
+    // capwords: split on spaces only, so the apostrophe stays inside the word
+    println!("{}", title_case("foo's bar")); // => "Foo's Bar"
 }
 
 /// Helper function to mimic the TS .split(' ').map(...) logic

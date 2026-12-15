@@ -1,3 +1,5 @@
+# Rosetta Code: Multisplit - https://rosettacode.org/wiki/Multisplit
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def multisplit(text, sep):
     lastmatch = i = 0
     matches = []

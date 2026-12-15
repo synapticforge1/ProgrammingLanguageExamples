@@ -1,0 +1,43 @@
+// Rosetta Code: Tokenize a string with escaping - https://rosettacode.org/wiki/Tokenize_a_string_with_escaping
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "list" include List
+
+let separator = '|'
+let escape = '^'
+let string = "one^|uno||three^^^^|four^^^|^cuatro|"
+
+let tokenize = (s) => {
+  let n = String.length(s)
+  let mut tokens = []
+  let mut token = ""
+  let mut i = 0
+  while (i < n) {
+    let ch = String.charAt(i, s)
+    i += 1
+    if (ch == separator) {
+      tokens = [token, ...tokens]
+      token = ""
+    } else if (ch == escape) {
+      if (i < n) {
+        token = token ++ toString(String.charAt(i, s))
+        i += 1
+      }
+    } else {
+      token = token ++ toString(ch)
+    }
+  }
+  List.reverse([token, ...tokens])
+}
+
+let tokens = tokenize(string)
+let mut out = "["
+let mut first = true
+List.forEach((t) => {
+  if (!first) out = out ++ ", "
+  first = false
+  out = out ++ "'" ++ t ++ "'"
+}, tokens)
+print(out ++ "]")

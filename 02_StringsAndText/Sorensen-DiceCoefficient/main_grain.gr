@@ -1,0 +1,143 @@
+// Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no float formatting: values stay as the ratio 2*|A n B| / (|A| + |B|) (compared by cross-multiplication,
+// so ties are exact) and the six decimals come from integer arithmetic. Lowercasing is ASCII only.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "char" include Char
+from "number" include Number
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let lowerChar = c => {
+  let code = Char.code(c)
+  if (code >= 65 && code <= 90) Char.fromCode(code + 32) else c
+}
+
+// convert a phrase into bigram tokens of its words
+let tokenizetext = txt => {
+  let mut tokens = []
+  let words = String.split(" ", txt)
+  for (let mut w = 0; w < Array.length(words); w += 1) {
+    let chars = Array.map(lowerChar, String.explode(Array.get(w, words)))
+    let n = Array.length(chars)
+    if (n == 1) {
+      tokens = [String.implode(chars), ...tokens]
+    } else {
+      for (let mut i = 0; i < n - 1; i += 1) {
+        tokens = [String.implode([> Array.get(i, chars), Array.get(i + 1, chars)]), ...tokens]
+      }
+    }
+  }
+  Array.fromList(tokens)
+}
+
+// 2 * |A n B|: each matched token of the second phrase is marked as used
+let interTwice = (bc1, bc2) => {
+  let used = Array.make(Array.length(bc2), false)
+  let mut inter = 0
+  for (let mut i = 0; i < Array.length(bc1); i += 1) {
+    let a = Array.get(i, bc1)
+    let mut j = 0
+    let mut found = false
+    while (!found && j < Array.length(bc2)) {
+      if (!Array.get(j, used) && a == Array.get(j, bc2)) {
+        Array.set(j, true, used)
+        inter += 1
+        found = true
+      }
+      j += 1
+    }
+  }
+  2 * inter
+}
+
+// num/den with six decimals, rounded half up
+let fixed6 = (num, den) => {
+  let q = Number.trunc((num * 2000000 + den) / (2 * den))
+  let whole = Number.trunc(q / 1000000)
+  let frac = toString(q - whole * 1000000)
+  let mut pad = ""
+  for (let mut k = String.length(frac); k < 6; k += 1) {
+    pad = pad ++ "0"
+  }
+  toString(whole) ++ "." ++ pad ++ frac
+}
+
+// is a after b in code point order (the same as UTF-8 byte order)
+let textAfter = (a, b) => {
+  let ca = String.explode(a)
+  let cb = String.explode(b)
+  let n = if (Array.length(ca) < Array.length(cb)) Array.length(ca) else Array.length(cb)
+  let mut i = 0
+  while (i < n && Char.code(Array.get(i, ca)) == Char.code(Array.get(i, cb))) {
+    i += 1
+  }
+  if (i < n) Char.code(Array.get(i, ca)) > Char.code(Array.get(i, cb)) else Array.length(ca) > Array.length(cb)
+}
+
+// is (num1/den1, task1) ranked before (num2/den2, task2): value descending, ties by task text descending
+let before = (n1, d1, t1, n2, d2, t2) => {
+  let l = n1 * d2
+  let r = n2 * d1
+  if (l != r) l > r else textAfter(t1, t2)
+}
+
+let alltasks = String.split("\n", readTextFile("tasklist_sorenson.txt"))
+let count = Array.length(alltasks)
+let taskbigrams = Array.map(tokenizetext, alltasks)
+let nums = Array.make(count, 0)
+let dens = Array.make(count, 1)
+let picked = Array.make(count, false)
+
+List.forEach(testtext => {
+  let bt = tokenizetext(testtext)
+  for (let mut i = 0; i < count; i += 1) {
+    let tb = Array.get(i, taskbigrams)
+    Array.set(i, interTwice(bt, tb), nums)
+    Array.set(i, Array.length(bt) + Array.length(tb), dens)
+    Array.set(i, false, picked)
+  }
+  print("")
+  print(testtext ++ ":")
+  for (let mut r = 0; r < 5; r += 1) {
+    let mut best = -1
+    for (let mut i = 0; i < count; i += 1) {
+      if (!Array.get(i, picked)) {
+        if (best < 0 || before(Array.get(i, nums), Array.get(i, dens), Array.get(i, alltasks), Array.get(best, nums), Array.get(best, dens), Array.get(best, alltasks))) {
+          best = i
+        }
+      }
+    }
+    Array.set(best, true, picked)
+    print("  " ++ fixed6(Array.get(best, nums), Array.get(best, dens)) ++ "  " ++ Array.get(best, alltasks))
+  }
+}, ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"])

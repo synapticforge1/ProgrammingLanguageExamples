@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: String comparison - https://rosettacode.org/wiki/String_comparison
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D47): dropped the type line and the structural-equality duplicate lines; a blank line now starts each group.
 use std::any::type_name;
 use std::fmt::Display;
 
@@ -24,13 +27,7 @@ where
     // to mimic your TypeScript format function's logic.
     let a_is_str = print_type_of(&a).contains("str");
 
-    println!(
-        "\n{} is of type {} and {} is of type {}",
-        format_val(&a, a_is_str),
-        print_type_of(&a),
-        format_val(&b, a_is_str),
-        print_type_of(&b)
-    );
+    println!();
 
     if a < b {
         println!(
@@ -75,23 +72,6 @@ where
         );
     }
 
-    // Rust doesn't have a '===' operator.
-    // '==' for most types checks structural equality (value).
-    // For pointers, you'd use std::ptr::eq, but for primitives, == is the standard.
-    if a == b {
-        println!(
-            "{} has structural equality with {}",
-            format_val(&a, a_is_str),
-            format_val(&b, a_is_str)
-        );
-    }
-    if a != b {
-        println!(
-            "{} has negated structural equality with {}",
-            format_val(&a, a_is_str),
-            format_val(&b, a_is_str)
-        );
-    }
 }
 
 fn main() {

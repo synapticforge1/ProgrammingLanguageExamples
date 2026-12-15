@@ -1,11 +1,10 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Regular expressions - https://rosettacode.org/wiki/Regular_expressions
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+let str: string = "This is a string";
+
+if (/string$/.test(str)) {
+  console.log("Ends with string.");
+}
+
+str = str.replace(/ a /, " another ");
+console.log(str);

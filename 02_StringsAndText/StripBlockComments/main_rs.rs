@@ -1,30 +1,77 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+---
+[dependencies]
+---
+// Rosetta Code: Strip block comments - https://rosettacode.org/wiki/Strip_block_comments
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+
+// Strips first nest of block comments
+fn _commentstripper(mut txt: String, deliml: &str, delimr: &str) -> String {
+    let mut out = String::new();
+    if txt.contains(deliml) {
+        let mut indx = txt.find(deliml).unwrap();
+        out += &txt[..indx];
+        txt = txt[indx + deliml.len()..].to_string();
+        txt = _commentstripper(txt, deliml, delimr);
+        assert!(txt.contains(delimr), "Missing closing comment delimiter");
+        indx = txt.find(delimr).unwrap();
+        out += &txt[indx + delimr.len()..];
+    } else {
+        out = txt;
+    }
+    return out;
+}
+
+// Strips nests of block comments
+fn commentstripper(mut txt: String, deliml: &str, delimr: &str) -> String {
+    while txt.contains(deliml) {
+        txt = _commentstripper(txt, deliml, delimr);
+    }
+    return txt.to_string();
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let deliml = "/*";
+    let delimr = "*/";
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    println!("\nNON-NESTED BLOCK COMMENT EXAMPLE:");
+    let mut sample = r#"  /**
+   * Some comments
+   * longer comments here that we can parse.
+   *
+   * Rahoo 
+   */
+   function subroutine() {
+    a = /* inline comment */ b + c ;
+   }
+   /*/ <-- tricky comments */
+
+   /**
+    * Another comment.
+    */
+    function something() {
+    }"#
+    .to_string();
+
+    println!("{}", commentstripper(sample, deliml, delimr));
+
+    println!("\nNESTED BLOCK COMMENT EXAMPLE:");
+    sample = r#"  /**
+   * Some comments
+   * longer comments here that we can parse.
+   *
+   * Rahoo 
+   *//*
+   function subroutine() {
+    a = /* inline comment */ b + c ;
+   }
+   /*/ <-- tricky comments */
+   */
+   /**
+    * Another comment.
+    */
+    function something() {
+    }"#
+    .to_string();
+
+    println!("{}", commentstripper(sample, deliml, delimr));
 }

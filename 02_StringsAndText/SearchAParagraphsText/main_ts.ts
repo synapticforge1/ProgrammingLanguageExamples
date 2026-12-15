@@ -1,3 +1,6 @@
+// Rosetta Code: Search in paragraph's text - https://rosettacode.org/wiki/Search_in_paragraph's_text
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the data path uses forward slashes (rsc/Traceback.txt) so it also works in WSL and on Linux.
 // @ts-ignore
 import { join } from "jsr:@std/path";
 
@@ -7,7 +10,7 @@ const __dirname = (import.meta as any).dirname;
 
 if (__dirname) {
   try {
-    const filePath = join(__dirname, "rsc\\Traceback.txt");
+    const filePath = join(__dirname, "rsc/Traceback.txt");
     // @ts-ignore
     const rawText = await Deno.readTextFile(filePath);
     const paragraphs = rawText.split("\n\n");

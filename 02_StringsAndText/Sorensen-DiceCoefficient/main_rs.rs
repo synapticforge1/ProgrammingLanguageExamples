@@ -1,30 +1,47 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+use std::collections::HashMap;
+use std::fs;
+
+// convert a phrase into a count of bigram tokens of its words
+fn tokenizetext(txt: &str) -> HashMap<String, usize> {
+    let mut tokens: HashMap<String, usize> = HashMap::new();
+    for wrd in txt.to_lowercase().split(' ') {
+        let chars: Vec<char> = wrd.chars().collect();
+        if chars.len() == 1 {
+            *tokens.entry(wrd.to_string()).or_insert(0) += 1;
+        } else {
+            for i in 0..chars.len().saturating_sub(1) {
+                let k: String = chars[i..i + 2].iter().collect();
+                *tokens.entry(k).or_insert(0) += 1;
+            }
+        }
+    }
+    tokens
+}
+
+// Sorenson-Dice similarity of multisets
+fn sorenson_dice(text1: &str, text2: &str) -> f64 {
+    let bc1 = tokenizetext(text1);
+    let bc2 = tokenizetext(text2);
+    let inter: usize = bc1
+        .iter()
+        .map(|(k, n)| (*n).min(*bc2.get(k).unwrap_or(&0)))
+        .sum();
+    let total: usize = bc1.values().sum::<usize>() + bc2.values().sum::<usize>();
+    2.0 * inter as f64 / total as f64
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    let data = fs::read_to_string("tasklist_sorenson.txt").expect("tasklist_sorenson.txt");
+    let alltasks: Vec<&str> = data.split('\n').collect();
+    for testtext in ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"] {
+        let mut taskvalues: Vec<(f64, &str)> = alltasks.iter().map(|t| (sorenson_dice(testtext, t), *t)).collect();
+        // value descending, ties by task text descending
+        taskvalues.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap().then_with(|| b.1.cmp(a.1)));
+        println!("\n{}:", testtext);
+        for (val, task) in taskvalues.iter().take(5) {
+            println!("  {:.6}  {}", val, task);
+        }
     }
 }

@@ -1,3 +1,7 @@
+# Rosetta Code: Substring - https://rosettacode.org/wiki/Substring
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Rosetta Code: Substring - https://rosettacode.org/wiki/Substring
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 s = 'abcdefgh'
 n, m, char, chars = 2, 3, 'd', 'cd'
 # starting from n=2 characters in and m=3 in length;
@@ -12,3 +16,4 @@ print(s[indx:indx+m])   # 'def'
 # starting from a known substring chars="cd" within the string and of m length. 
 indx = s.index(chars)
 print(s[indx:indx+m])   # 'cde'
+

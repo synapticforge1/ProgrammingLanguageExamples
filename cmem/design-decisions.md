@@ -162,3 +162,19 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D46 (2026-12-15): WSL interop is on.** Swift and Vala run inside WSL, which could not start Windows programs, so
   they could not write the event log (D39). The owner chose to enable interop in Ubuntu's `/etc/wsl.conf` over
   exempting them; Swift and Vala start powershell.exe through it (machine details in local/environment.md).
+- **D47 (2026-12-15): String comparison drops Python's type and identity lines.** The user's py printed each value's
+  `<class ...>` and `is`/`is not` results, which other languages cannot print honestly. The owner chose to keep only
+  the comparison lines for the same value pairs; main_py, rs and ts change to match.
+- **D48 (2026-12-15): String length follows the task.** The user's py printed only the byte length of "Hello, World!".
+  Every language prints the byte and character (code point) lengths of "Hello, World!", "møøse" and
+  "𝔘𝔫𝔦𝔠𝔬𝔡𝔢"; main_py, rs and ts change to match.
+- **D49 (2026-12-15): StringAppend's extra main_notypes_ts.ts is deleted** (no language key used it); it stays in
+  git history.
+- **D50 (2026-12-15): Strip control codes prints both results.** The user's py printed only the combined result
+  (controls and extended characters stripped). The owner chose the task's two results: controls stripped, then
+  controls and extended characters stripped; main_py, rs and ts change to match.
+- **D51 (2026-12-15): Strip block comments keeps the nested sample.** The user's py also strips a nested-comment
+  sample, which the RC solutions in C, C++, C#, D, Go, Java, Kotlin, Swift and V cannot do. The owner chose to keep
+  the sample: those nine are ported from main_py's recursive method (an exception to R1), and their headers say why.
+- **D52 (2026-12-15): SearchAParagraphsText keeps only rsc/Traceback.txt.** The top-level Traceback.txt was an
+  identical copy; it was deleted (git history keeps it).

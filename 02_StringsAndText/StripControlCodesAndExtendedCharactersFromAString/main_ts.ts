@@ -1,11 +1,10 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Strip control codes and extended characters from a string - https://rosettacode.org/wiki/Strip_control_codes_and_extended_characters_from_a_string
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D50): prints both task results, controls stripped and then controls and extended characters stripped (was: only the combined result).
+const strippedCtl = (s: string): string =>
+    [...s].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) != 127).join("");
+const stripped = (s: string): string =>
+    [...s].filter((c) => 31 < c.charCodeAt(0) && c.charCodeAt(0) < 127).join("");
+
+console.log(strippedCtl("\ba\x00b\n\rc\fd\xc3"));
+console.log(stripped("\ba\x00b\n\rc\fd\xc3"));

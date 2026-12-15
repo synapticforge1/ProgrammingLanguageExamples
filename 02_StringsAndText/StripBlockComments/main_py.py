@@ -1,3 +1,5 @@
+# Rosetta Code: Strip block comments - https://rosettacode.org/wiki/Strip_block_comments
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def _commentstripper(txt, delim):
     'Strips first nest of block comments'
     

@@ -1,0 +1,16 @@
+// Rosetta Code: Strip a set of characters from a string - https://rosettacode.org/wiki/Strip_a_set_of_characters_from_a_string
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+
+let stripChars = (s, r) => {
+  let mut out = ""
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    let c = String.slice(i, end=i + 1, s)
+    if (!String.contains(c, r)) out = out ++ c
+  }
+  out
+}
+
+print(stripChars("She was a soul stripper. She took my heart!", "aei"))

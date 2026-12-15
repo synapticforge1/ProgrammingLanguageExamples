@@ -1,0 +1,71 @@
+// Rosetta Code: Strip block comments - https://rosettacode.org/wiki/Strip_block_comments
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+
+// Strips first nest of block comments
+let rec commentstripper1 = (txt, deliml, delimr) => {
+  match (String.indexOf(deliml, txt)) {
+    None => txt,
+    Some(indx) => {
+      let head = String.slice(0, end=indx, txt)
+      let after = String.slice(indx + String.length(deliml), txt)
+      let rest = commentstripper1(after, deliml, delimr)
+      match (String.indexOf(delimr, rest)) {
+        None => fail "Cannot find closing comment delimiter",
+        Some(indx2) =>
+          head ++ String.slice(indx2 + String.length(delimr), rest),
+      }
+    },
+  }
+}
+
+// Strips nests of block comments
+let commentstripper = (txt0, deliml, delimr) => {
+  let mut txt = txt0
+  while (String.contains(deliml, txt)) {
+    txt = commentstripper1(txt, deliml, delimr)
+  }
+  txt
+}
+
+let sample1 = "  /**\n" ++
+  "   * Some comments\n" ++
+  "   * longer comments here that we can parse.\n" ++
+  "   *\n" ++
+  "   * Rahoo \n" ++
+  "   */\n" ++
+  "   function subroutine() {\n" ++
+  "    a = /* inline comment */ b + c ;\n" ++
+  "   }\n" ++
+  "   /*/ <-- tricky comments */\n" ++
+  "\n" ++
+  "   /**\n" ++
+  "    * Another comment.\n" ++
+  "    */\n" ++
+  "    function something() {\n" ++
+  "    }"
+
+let sample2 = "  /**\n" ++
+  "   * Some comments\n" ++
+  "   * longer comments here that we can parse.\n" ++
+  "   *\n" ++
+  "   * Rahoo \n" ++
+  "   *//*\n" ++
+  "   function subroutine() {\n" ++
+  "    a = /* inline comment */ b + c ;\n" ++
+  "   }\n" ++
+  "   /*/ <-- tricky comments */\n" ++
+  "   */\n" ++
+  "   /**\n" ++
+  "    * Another comment.\n" ++
+  "    */\n" ++
+  "    function something() {\n" ++
+  "    }"
+
+print("\nNON-NESTED BLOCK COMMENT EXAMPLE:")
+print(commentstripper(sample1, "/*", "*/"))
+
+print("\nNESTED BLOCK COMMENT EXAMPLE:")
+print(commentstripper(sample2, "/*", "*/"))

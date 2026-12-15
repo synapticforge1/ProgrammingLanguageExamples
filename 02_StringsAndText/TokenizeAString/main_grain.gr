@@ -1,0 +1,17 @@
+// Rosetta Code: Tokenize a string - https://rosettacode.org/wiki/Tokenize_a_string
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "list" include List
+from "array" include Array
+
+let join = (sep, parts) => {
+  match (parts) {
+    [] => "",
+    [first, ...rest] => List.reduce((acc, p) => acc ++ sep ++ p, first, rest),
+  }
+}
+
+let tokens = String.split(",", "Hello,How,Are,You,Today")
+print(join(".", List.init(Array.length(tokens), i => tokens[i])))

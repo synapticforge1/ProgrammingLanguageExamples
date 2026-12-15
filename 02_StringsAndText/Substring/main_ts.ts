@@ -1,11 +1,16 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Substring - https://rosettacode.org/wiki/Substring
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+const s = 'abcdefgh';
+const [n, m, char, chars] = [2, 3, 'd', 'cd'];
+// starting from n=2 characters in and m=3 in length;
+console.log(s.slice(n - 1, n + m - 1));   // 'bcd'
+// starting from n characters in, up to the end of the string;
+console.log(s.slice(n - 1));              // 'bcdefgh'
+// whole string minus last character;
+console.log(s.slice(0, -1));              // 'abcdefg'
+// starting from a known character char="d" within the string and of m length;
+let indx = s.indexOf(char);
+console.log(s.slice(indx, indx + m));     // 'def'
+// starting from a known substring chars="cd" within the string and of m length.
+indx = s.indexOf(chars);
+console.log(s.slice(indx, indx + m));     // 'cde'

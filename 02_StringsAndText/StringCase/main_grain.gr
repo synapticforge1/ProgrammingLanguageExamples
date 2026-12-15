@@ -1,0 +1,74 @@
+// Rosetta Code: String case - https://rosettacode.org/wiki/String_case
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "array" include Array
+from "char" include Char
+
+let isAlpha = (c: Char) => {
+  let n = Char.code(c)
+  (n >= 65 && n <= 90) || (n >= 97 && n <= 122)
+}
+
+let isUpper = (c: Char) => {
+  let n = Char.code(c)
+  n >= 65 && n <= 90
+}
+
+let up = (c: Char) => {
+  let n = Char.code(c)
+  if (n >= 97 && n <= 122) Char.fromCode(n - 32) else c
+}
+
+let low = (c: Char) => {
+  let n = Char.code(c)
+  if (n >= 65 && n <= 90) Char.fromCode(n + 32) else c
+}
+
+let mapChars = (f, s) => String.implode(Array.map(f, String.explode(s)))
+
+let swapcase = s => mapChars(c => if (isUpper(c)) low(c) else up(c), s)
+
+let capitalize = s => {
+  let cs = String.explode(s)
+  String.implode(Array.mapi((c, i) => if (i == 0) up(c) else low(c), cs))
+}
+
+// like Python's str.title(): a letter after a non-letter starts a word
+let title = s => {
+  let cs = String.explode(s)
+  let mut prevAlpha = false
+  String.implode(Array.map(c => {
+    let a = isAlpha(c)
+    let r = if (a) (if (prevAlpha) low(c) else up(c)) else c
+    prevAlpha = a
+    r
+  }, cs))
+}
+
+// like Python's string.capwords(): capitalize each space-separated word
+let capwords = s => {
+  let cs = String.explode(s)
+  let mut start = true
+  String.implode(Array.map(c => {
+    if (c == ' ') {
+      start = true
+      c
+    } else {
+      let r = if (start) up(c) else low(c)
+      start = false
+      r
+    }
+  }, cs))
+}
+
+let s = "alphaBETA"
+print(mapChars(up, s))
+print(mapChars(low, s))
+print(swapcase(s))
+print(capitalize("fOo bAR"))
+print(title("fOo bAR"))
+print(capwords("fOo bAR"))
+print(title("foo's bar"))
+print(capwords("foo's bar"))

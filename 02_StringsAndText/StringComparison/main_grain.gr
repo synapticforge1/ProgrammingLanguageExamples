@@ -1,0 +1,50 @@
+// Rosetta Code: String comparison - https://rosettacode.org/wiki/String_comparison
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "char" include Char
+
+let report = (a, b, ord) => {
+  print("")
+  if (ord < 0) print(a ++ " is strictly less than " ++ b)
+  if (ord <= 0) print(a ++ " is less than or equal to " ++ b)
+  if (ord > 0) print(a ++ " is strictly greater than " ++ b)
+  if (ord >= 0) print(a ++ " is greater than or equal to " ++ b)
+  if (ord == 0) print(a ++ " is equal to " ++ b)
+  if (ord != 0) print(a ++ " is not equal to " ++ b)
+}
+
+// Lexical order of two strings, by the characters' code points: -1, 0 or 1.
+let cmpStr = (a, b) => {
+  let na = String.length(a)
+  let nb = String.length(b)
+  let n = if (na < nb) na else nb
+  let mut result = 0
+  let mut i = 0
+  while (result == 0 && i < n) {
+    let x = Char.code(String.charAt(i, a))
+    let y = Char.code(String.charAt(i, b))
+    if (x < y) result = -1
+    if (x > y) result = 1
+    i += 1
+  }
+  if (result == 0) {
+    if (na < nb) -1 else if (na > nb) 1 else 0
+  } else {
+    result
+  }
+}
+
+let compareStr = (a, b) => report("'" ++ a ++ "'", "'" ++ b ++ "'", cmpStr(a, b))
+
+let compareInt = (a, b) => {
+  let ord = if (a < b) -1 else if (a > b) 1 else 0
+  report(toString(a), toString(b), ord)
+}
+
+compareStr("YUP", "YUP")
+compareStr("BALL", "BELL")
+compareStr("24", "123")
+compareInt(24, 123)
+compareInt(5, 5)

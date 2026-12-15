@@ -1,0 +1,19 @@
+// Rosetta Code: Regular expressions - https://rosettacode.org/wiki/Regular_expressions
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no regex library: this is a small hand-written matcher for exactly the two patterns used,
+// "string$" (literal suffix) and " a " (literal text), not a regular expression engine.
+module Main
+
+from "string" include String
+
+let str = "This is a string"
+
+if (String.endsWith("string", str)) {
+  print("Ends with string.")
+}
+
+let result = match (String.indexOf(" a ", str)) {
+  Some(so) => String.slice(0, end=so, str) ++ " another " ++ String.slice(so + 3, str),
+  None => str,
+}
+print(result)

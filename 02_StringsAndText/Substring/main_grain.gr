@@ -1,0 +1,25 @@
+// Rosetta Code: Substring - https://rosettacode.org/wiki/Substring
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+
+let s = "abcdefgh"
+let n = 2
+let m = 3
+// starting from n=2 characters in and m=3 in length;
+print(String.slice(n - 1, end=n + m - 1, s))
+// starting from n characters in, up to the end of the string;
+print(String.slice(n - 1, s))
+// whole string minus last character;
+print(String.slice(0, end=String.length(s) - 1, s))
+// starting from a known character 'd' within the string and of m length;
+let find = (o) => match (o) {
+  Some(v) => v,
+  None => -1,
+}
+let indx = find(String.indexOf("d", s))
+print(String.slice(indx, end=indx + m, s))
+// starting from a known substring "cd" within the string and of m length.
+let indx2 = find(String.indexOf("cd", s))
+print(String.slice(indx2, end=indx2 + m, s))

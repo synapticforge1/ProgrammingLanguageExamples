@@ -1,3 +1,5 @@
+# Rosetta Code: String matching - https://rosettacode.org/wiki/String_matching
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 if __name__ == "__main__":
     s1 = "abracadabra"
     s2 = "abra"

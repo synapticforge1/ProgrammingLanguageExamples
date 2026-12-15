@@ -54,4 +54,10 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - User-owned py/rs/ts get the standard two header lines (after Rust frontmatter), plus `Changed (Dnn): ...` when an
   owner decision changed them. Check every one before the commit; agents often skip unchanged files.
 - Sources per language as in R1. Byte-exact UTF-8 stdout (Java/Kotlin PrintStream, C#/F# OutputEncoding, py reconfigure).
-- Full verify before `cleanup.ts --run`; cleanup deletes old copies only after their main_ file passes.
+- Full verify before `cleanup.ts --run`; cleanup deletes old copies only after their main_ file passes. cleanup reads
+  only the last verify result, so a single-language verify before it keeps old copies: run the full verify, then
+  cleanup, then the full verify again.
+- Lessons from W11-W12 (put them in each brief): export PLE_WORK_DIR in every command and write throwaway files only
+  under `$PLE_WORK_DIR/tmp` (Git Bash's `/` is the Git install folder, and deleting there is blocked); header line 2
+  ends with "See ATTRIBUTION.md." (cleanup keeps any old file a main_ file names outside such a line); "Based on"
+  only when rc_code has that language; keep RC code instead of swapping in a nicer API (R1).

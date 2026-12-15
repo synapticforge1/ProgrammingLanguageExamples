@@ -1,0 +1,23 @@
+// Rosetta Code: Strip comments from a string - https://rosettacode.org/wiki/Strip_comments_from_a_string
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "array" include Array
+
+let removeComments = (line, sep) => {
+  let mut result = line
+  let seps = String.explode(sep)
+  for (let mut k = 0; k < Array.length(seps); k += 1) {
+    let cs = String.explode(result)
+    let mut cut = -1
+    for (let mut i = 0; i < Array.length(cs); i += 1) {
+      if (cut < 0 && cs[i] == seps[k]) cut = i
+    }
+    if (cut >= 0) result = String.slice(0, end=cut, result)
+  }
+  String.trim(result)
+}
+
+print(removeComments("apples ; pears # and bananas", ";#"))
+print(removeComments("apples ; pears # and bananas", "!"))

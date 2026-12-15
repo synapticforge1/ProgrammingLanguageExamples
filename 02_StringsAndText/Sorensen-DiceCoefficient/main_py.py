@@ -1,6 +1,15 @@
+# Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# /// script
+# dependencies = ["multiset"]
+# ///
 ''' Rosetta Code task rosettacode.org/wiki/Sorensenâ€“Dice_coefficient '''
 
+import sys
+
 from multiset import Multiset
+
+sys.stdout.reconfigure(encoding='utf-8', newline='\n')
 
 
 def tokenizetext(txt):
@@ -18,7 +27,7 @@ def sorenson_dice(text1, text2):
     return 2 * len(bc1 & bc2) / (len(bc1) + len(bc2))
 
 
-with open('tasklist_sorenson.txt', 'r') as fd:
+with open('tasklist_sorenson.txt', 'r', encoding='utf-8') as fd:
     alltasks = fd.read().split('\n')
 
 for testtext in ['Primordial primes', 'Sunkist-Giuliani formula',

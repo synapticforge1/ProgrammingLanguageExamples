@@ -1,3 +1,5 @@
+// Rosetta Code: Selectively replace multiple instances of a character within a string - https://rosettacode.org/wiki/Selectively_replace_multiple_instances_of_a_character_within_a_string
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function trString(oldString: string, repDict: Map<string, Map<number, string>>): string {
     const seen = new Map<string, number>();
     const newChars: string[] = [];

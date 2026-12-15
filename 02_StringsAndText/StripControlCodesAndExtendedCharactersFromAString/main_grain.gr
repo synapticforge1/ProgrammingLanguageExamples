@@ -1,0 +1,21 @@
+// Rosetta Code: Strip control codes and extended characters from a string - https://rosettacode.org/wiki/Strip_control_codes_and_extended_characters_from_a_string
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "char" include Char
+from "array" include Array
+
+let strip = (s, ext) => {
+  let chars = String.explode(s)
+  let kept = Array.filter(c => {
+    let n = Char.code(c)
+    31 < n && (if (ext) n < 127 else n != 127)
+  }, chars)
+  String.implode(kept)
+}
+
+// code points: 8 'a' 0 'b' 10 13 'c' 12 'd' 0xc3
+let data = String.implode([> Char.fromCode(8), 'a', Char.fromCode(0), 'b', Char.fromCode(10), Char.fromCode(13), 'c', Char.fromCode(12), 'd', Char.fromCode(195)])
+print(strip(data, false))
+print(strip(data, true))

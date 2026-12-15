@@ -1,11 +1,68 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Strip block comments - https://rosettacode.org/wiki/Strip_block_comments
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+function _commentstripper(txt: string, delim: [string, string]): string {
+  // Strips first nest of block comments
+  const [deliml, delimr] = delim;
+  let out = "";
+  if (txt.includes(deliml)) {
+    let indx = txt.indexOf(deliml);
+    out += txt.slice(0, indx);
+    txt = txt.slice(indx + deliml.length);
+    txt = _commentstripper(txt, delim);
+    if (!txt.includes(delimr)) {
+      throw new Error("Cannot find closing comment delimiter in " + txt);
+    }
+    indx = txt.indexOf(delimr);
+    out += txt.slice(indx + delimr.length);
+  } else {
+    out = txt;
+  }
+  return out;
+}
+
+function commentstripper(txt: string, delim: [string, string] = ["/*", "*/"]): string {
+  // Strips nests of block comments
+  const [deliml] = delim;
+  while (txt.includes(deliml)) {
+    txt = _commentstripper(txt, delim);
+  }
+  return txt;
+}
+
+console.log("\nNON-NESTED BLOCK COMMENT EXAMPLE:");
+let sample = `  /**
+   * Some comments
+   * longer comments here that we can parse.
+   *
+   * Rahoo 
+   */
+   function subroutine() {
+    a = /* inline comment */ b + c ;
+   }
+   /*/ <-- tricky comments */
+
+   /**
+    * Another comment.
+    */
+    function something() {
+    }`;
+console.log(commentstripper(sample));
+
+console.log("\nNESTED BLOCK COMMENT EXAMPLE:");
+sample = `  /**
+   * Some comments
+   * longer comments here that we can parse.
+   *
+   * Rahoo 
+   *//*
+   function subroutine() {
+    a = /* inline comment */ b + c ;
+   }
+   /*/ <-- tricky comments */
+   */
+   /**
+    * Another comment.
+    */
+    function something() {
+    }`;
+console.log(commentstripper(sample));

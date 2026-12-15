@@ -1,0 +1,16 @@
+// Rosetta Code: String length - https://rosettacode.org/wiki/String_length
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "bytes" include Bytes
+
+let show = (s) => {
+  let bytes = Bytes.length(String.encode(s, String.UTF8))
+  let chars = String.length(s)
+  print(s ++ ": " ++ toString(bytes) ++ " bytes, " ++ toString(chars) ++ " characters")
+}
+
+show("Hello, World!")
+show("møøse")
+show("𝔘𝔫𝔦𝔠𝔬𝔡𝔢")

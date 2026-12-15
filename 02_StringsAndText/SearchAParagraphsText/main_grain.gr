@@ -1,0 +1,51 @@
+// Rosetta Code: Search in paragraph's text - https://rosettacode.org/wiki/Search_in_paragraph's_text
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let rawText = String.replaceAll("\r\n", "\n", readTextFile("rsc/Traceback.txt"))
+
+let header = "Traceback (most recent call last):"
+let paragraphs = String.split("\n\n", rawText)
+
+for (let mut i = 0; i < Array.length(paragraphs); i += 1) {
+  let p = Array.get(i, paragraphs)
+  if (String.contains("SystemError", p)) {
+    match (String.indexOf(header, p)) {
+      Some(index) => {
+        print(String.slice(index, p))
+        print("----------------")
+      },
+      None => void,
+    }
+  }
+}

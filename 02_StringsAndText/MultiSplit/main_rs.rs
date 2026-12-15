@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Multisplit - https://rosettacode.org/wiki/Multisplit
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): Debug for a string prints it in single quotes, like Python, so the output matches main_py.py.
 use std::fmt;
 
 // We still use an Enum for internal logic, but we customize how it prints
@@ -13,7 +16,7 @@ enum Match {
 impl fmt::Debug for Match {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Match::Str(s) => write!(f, "\"{}\"", s),
+            Match::Str(s) => write!(f, "'{}'", s),
             Match::Tuple(idx, pos) => write!(f, "({}, {})", idx, pos),
         }
     }
@@ -52,7 +55,8 @@ fn multisplit(text: &str, sep: &[&str]) -> Vec<Match> {
 fn main() {
     let input = "a!===b=!=c";
 
-    // Output matches Python format: ["a", (0, 1), "=", "b", (2, 6), (1, 7), "c"]
+    // Output matches Python format: ['a', (0, 1), "=", "b", (2, 6), (1, 7), "c"]
     println!("{:?}", multisplit(input, &["==", "!=", "="]));
     println!("{:?}", multisplit(input, &["!=", "==", "="]));
 }
+

@@ -1,0 +1,34 @@
+// Rosetta Code: String matching - https://rosettacode.org/wiki/String_matching
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "number" include Number
+
+let tf = (b) => if (b) "True" else "False"
+
+let s1 = "abracadabra"
+let s2 = "abra"
+
+let matchesAt = (pos) => {
+  pos + String.length(s2) <= String.length(s1) &&
+  String.slice(pos, end=pos + String.length(s2), s1) == s2
+}
+
+print(s1 ++ " begins with " ++ s2 ++ ": " ++ tf(String.startsWith(s2, s1)))
+print(s1 ++ " ends with " ++ s2 ++ ": " ++ tf(String.endsWith(s2, s1)))
+
+if (String.contains(s2, s1)) {
+  let mut out = ""
+  for (let mut i = 0; i < String.length(s1); i += 1) {
+    if (matchesAt(i)) {
+      if (String.length(out) > 0) {
+        out = out ++ ", "
+      }
+      out = out ++ toString(i)
+    }
+  }
+  print(s1 ++ " contains " ++ s2 ++ " at these indices: " ++ out)
+} else {
+  print(s1 ++ " does not contain " ++ s2 ++ ".")
+}

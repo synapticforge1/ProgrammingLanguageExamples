@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W12 | 02_StringsAndText | 24 | Unicode handling differs per language |
 | W13 | 31_InterpretersParsersAndVMs | 11 | Large programs (compiler, Turing machine, REPL) |
 | W14 | 06_UserInterface | 24 | Terminal control, GUI, OpenGL, audio: needs owner decisions on what "done" means |
 | W15 | 30_ProgrammingLanguageComponents | 35 | Feature-specific; many languages lack RC solutions |

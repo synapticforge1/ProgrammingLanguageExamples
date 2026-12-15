@@ -1,0 +1,53 @@
+// Rosetta Code: Multisplit - https://rosettacode.org/wiki/Multisplit
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+let join = (items) => {
+  let mut s = ""
+  let mut first = true
+  List.forEach((x) => {
+    if (!first) s = s ++ ", "
+    first = false
+    s = s ++ x
+  }, items)
+  s
+}
+
+let multisplit = (text, sep) => {
+  let n = String.length(text)
+  let mut matches = []
+  let mut lastmatch = 0
+  let mut i = 0
+  while (i < n) {
+    let mut matched = false
+    let mut j = 0
+    while (!matched && j < List.length(sep)) {
+      let s = match (List.nth(j, sep)) {
+        Some(x) => x,
+        None => "",
+      }
+      let sl = String.length(s)
+      if (i + sl <= n && String.slice(i, end=i + sl, text) == s) {
+        if (i > lastmatch) {
+          matches = ["'" ++ String.slice(lastmatch, end=i, text) ++ "'", ...matches]
+        }
+        matches = ["(" ++ toString(j) ++ ", " ++ toString(i) ++ ")", ...matches]
+        i += sl
+        lastmatch = i
+        matched = true
+      }
+      j += 1
+    }
+    if (!matched) i += 1
+  }
+  if (i > lastmatch) {
+    matches = ["'" ++ String.slice(lastmatch, end=i, text) ++ "'", ...matches]
+  }
+  "[" ++ join(List.reverse(matches)) ++ "]"
+}
+
+print(multisplit("a!===b=!=c", ["==", "!=", "="]))
+print(multisplit("a!===b=!=c", ["!=", "==", "="]))

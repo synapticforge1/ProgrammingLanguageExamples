@@ -1,11 +1,11 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Strip whitespace from a string/Top and tail - https://rosettacode.org/wiki/Strip_whitespace_from_a_string/Top_and_tail
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+function show(s: string): void {
+    console.log("'" + s.replace(/\t/g, "\\t").replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "'");
+}
+
+const s: string = " \t \r \n String with spaces  \t  \r  \n  ";
+show(s);
+show(s.trimStart());
+show(s.trimEnd());
+show(s.trim());

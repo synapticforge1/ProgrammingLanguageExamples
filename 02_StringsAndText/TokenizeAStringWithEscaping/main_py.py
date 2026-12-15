@@ -1,3 +1,5 @@
+# Rosetta Code: Tokenize a string with escaping - https://rosettacode.org/wiki/Tokenize_a_string_with_escaping
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 '''Tokenize a string with escaping'''
 
 from functools import reduce
