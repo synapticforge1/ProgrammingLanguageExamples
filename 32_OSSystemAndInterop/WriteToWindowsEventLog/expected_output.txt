@@ -1,0 +1,1 @@
+Wrote event 1000 (Information) from source WriteToWindowsEventLog to the Windows Application log

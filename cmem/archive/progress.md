@@ -149,3 +149,18 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     original examples (headers only).
   - Big integers: C, C++, Swift, Vala, Nu, AssemblyScript, WASM and Grain use hand-written limbs for RSA; C3's
     bigint mod_pow crashes and Grain's % fails past 64 bits (toolchains.md).
+- 2026-12-15, W11 32_OSSystemAndInterop (9 folders, 25/25 each with the approved exemptions; the category gate passed
+  9/9): one sub-agent per folder.
+  - Owner decisions: D37 (C host for Use another language), D38-D40 (exemptions for FFI, event log, machine code),
+    D41 (early exit 0), D42 (ExecutableLibrary in one file), D43 (system time on stderr), D44 (Unix_ls lists the
+    folder), D45 (verify prebuild and host options; cleanup keeps prebuild sources), D46 (WSL interop on).
+  - User files changed: CallFunction py/ts load the library from EXAMPLE_BUILD_DIR (py gained the missing sys import;
+    ts moved from deno.land/x/plug, which printed to stdout, to Deno.dlopen); ExecutableLibrary py prints the library
+    demo; MachineCode py uses x64 bytes, a 64-bit VirtualAlloc result and VirtualFree; ProgramTermination py defines
+    `problem` and exits 0 after an atexit cleanup; SystemTime py prints the time on stderr; Unix_ls py headers only;
+    UseAnotherLanguage py/ts were empty (written new). D17 placeholders replaced: rs in all eight user folders, ts in
+    ExecutableLibrary, MachineCode, ProgramTermination, SystemTime, Unix_ls.
+  - Extra files kept: fakeimglib.c and host.c (prebuild sources), hailstone_lib.py (imported by main_py).
+    CallFunction has a main_tinygo.go (TinyGo has no syscall.LoadDLL). Nu reads stdin with findstr in
+    UseAnotherLanguage (its `input` hangs on a pipe). WriteToWindowsEventLog writes real Application-log entries
+    (source WriteToWindowsEventLog, ID 1000) on every verify run.

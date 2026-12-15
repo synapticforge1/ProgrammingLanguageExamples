@@ -1,0 +1,4 @@
+hailstone(27) has 112 elements, starts with [27, 82, 41, 124] and ends with [8, 4, 2, 1].
+Maximum length 351 was found for hailstone(77031) for numbers <100,000
+The length of hailstone sequence that is most common for
+hailstone(n) where 1<=n<100000, is 72. It occurs 1467 times.

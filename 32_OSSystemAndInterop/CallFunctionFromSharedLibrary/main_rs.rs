@@ -1,30 +1,43 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+---
+[dependencies]
+libloading = "0.8"
+---
+// Rosetta Code: Call a function in a shared library - https://rosettacode.org/wiki/Call_a_function_in_a_shared_library
+// Adapted from the Rosetta Code Rust solution (GFDL 1.3), updated to use the libloading crate (dlopen/LoadLibrary) and the library built by verify (D45). See ATTRIBUTION.md.
+use std::env;
+use std::ffi::{c_char, c_int, CString};
+use std::path::PathBuf;
+
+use libloading::{Library, Symbol};
+
+static mut HANDLE: c_int = -1;
+
+fn builtin_openimage(path: &str) -> c_int {
+    eprintln!("internal openimage opens {}", path);
+    unsafe {
+        HANDLE += 1;
+        HANDLE
+    }
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let dir = env::var("EXAMPLE_BUILD_DIR").unwrap_or_else(|_| ".".to_string());
+    let name = if cfg!(windows) { "fakeimglib.dll" } else { "libfakeimglib.so" };
+    let path = PathBuf::from(dir).join(name);
+    let image = "path/to/image";
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let handle = unsafe {
+        match Library::new(&path) {
+            Ok(lib) => match lib.get::<unsafe extern "C" fn(*const c_char) -> c_int>(b"openimage\0") {
+                Ok(openimage) => {
+                    let openimage: Symbol<unsafe extern "C" fn(*const c_char) -> c_int> = openimage;
+                    let c_path = CString::new(image).unwrap();
+                    openimage(c_path.as_ptr())
+                }
+                Err(_) => builtin_openimage(image),
+            },
+            Err(_) => builtin_openimage(image),
+        }
+    };
+    println!("opened with handle {}", handle);
 }

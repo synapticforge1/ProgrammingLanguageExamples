@@ -6,6 +6,7 @@
 import { readdirSync, statSync, readFileSync, unlinkSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, resolve, extname, relative } from "node:path";
 import { BUILD_ROOT, LOCAL, REPO, folderKey } from "./lib/paths.ts";
+import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/cleanup.ts <exampleFolder> [--run]"); process.exit(2); }
 const folder = resolve(process.argv[2]); const RUN = process.argv[3] === "--run";
@@ -19,6 +20,8 @@ const EXT: Record<string, string> = { ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".
   ".c3": "c3", ".odin": "odin", ".d": "d", ".fsx": "fsx", ".gr": "grain" };
 const JUNK = new Set([".exe", ".pdb", ".jar", ".ilk", ".obj", ".o"]);
 const KEEP = new Set(["ATTRIBUTION.md", "expected_output.txt"]);
+// D45: a source file that a prebuild step in scripts/lib/exceptions.ts names (a C library, a host) is kept.
+for (const step of EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")]?.prebuild ?? []) for (const a of step) KEEP.add(a);
 
 const del: string[] = [], kept: string[] = [];
 // A source file that a main_ file names (e.g. main_ts.ts starting worker.ts) is part of that program: keep it.

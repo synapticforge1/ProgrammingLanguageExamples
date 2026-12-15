@@ -1,30 +1,46 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Executable library - https://rosettacode.org/wiki/Executable_library
+// Written for this collection from the task description (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Single file (D42): this one file holds both parts of the task, the hailstone library functions with their own demo, and the client that uses them.
+use std::collections::HashMap;
+
+// ---- the library ----
+fn hailstone(mut n: u64) -> Vec<u64> {
+    let mut seq = vec![n];
+    while n > 1 {
+        n = if n & 1 == 1 { 3 * n + 1 } else { n / 2 };
+        seq.push(n);
+    }
+    seq
 }
 
-fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+// The library's own demo.
+fn library_main() {
+    let h = hailstone(27);
+    println!(
+        "hailstone(27) has {} elements, starts with {:?} and ends with {:?}.",
+        h.len(),
+        &h[..4],
+        &h[h.len() - 4..]
+    );
+    let (len, n) = (1..100_000u64)
+        .map(|i| (hailstone(i).len(), i))
+        .max()
+        .unwrap();
+    println!("Maximum length {} was found for hailstone({}) for numbers <100,000", len, n);
+}
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+// ---- the client ----
+fn main() {
+    library_main();
+
+    let upto = 100_000u64;
+    let mut freq: HashMap<usize, u32> = HashMap::new();
+    for n in 1..upto {
+        *freq.entry(hailstone(n).len()).or_insert(0) += 1;
     }
+    let (hlen, count) = freq.iter().max_by_key(|&(_, &c)| c).unwrap();
+    println!(
+        "The length of hailstone sequence that is most common for\nhailstone(n) where 1<=n<{}, is {}. It occurs {} times.",
+        upto, hlen, count
+    );
 }

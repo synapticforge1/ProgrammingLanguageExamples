@@ -1,0 +1,5 @@
+heap: 10 ints filled with i*i, sum = 285
+heap: grown to 11 ints, last = 100, sum = 385
+heap: zeroed 10 ints, sum = 0
+stack: 10 ints filled with i*3, sum = 135
+released

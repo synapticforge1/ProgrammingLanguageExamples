@@ -1,8 +1,16 @@
+# Rosetta Code: Machine code - https://rosettacode.org/wiki/Machine_code
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D40): x64 bytes for the calling convention in use (Windows x64: ecx, edx; System V: edi, esi), 64-bit VirtualAlloc result, VirtualFree at the end.
 import ctypes
 import os
 from ctypes import c_ubyte, c_int
 
-code = bytes([0x8b, 0x44, 0x24, 0x04, 0x03, 0x44, 0x24, 0x08, 0xc3])
+# x64: add the two int arguments and return. Windows x64 passes them in ecx, edx; System V in edi, esi.
+# mov eax, ecx ; add eax, edx ; ret   (Windows)   |   mov eax, edi ; add eax, esi ; ret   (System V)
+if os.name == 'nt':
+    code = bytes([0x89, 0xc8, 0x01, 0xd0, 0xc3])
+else:
+    code = bytes([0x89, 0xf8, 0x01, 0xf0, 0xc3])
 
 code_size = len(code)
 # copy code into an executable buffer
@@ -19,6 +27,7 @@ elif (os.name == 'nt'):
     code_buffer = ctypes.create_string_buffer(code)
     PAGE_EXECUTE_READWRITE = 0x40  # Windows constants that would usually come from header files
     MEM_COMMIT = 0x1000
+    ctypes.windll.kernel32.VirtualAlloc.restype = ctypes.c_void_p  # D40: a 64-bit address, not the default c_int
     executable_buffer_address = ctypes.windll.kernel32.VirtualAlloc(0, code_size, MEM_COMMIT, PAGE_EXECUTE_READWRITE)
     if (executable_buffer_address == 0):
         print('Warning: Failed to enable code execution, call will likely cause a protection fault.')
@@ -31,7 +40,9 @@ else:
     code_buffer = ctypes.create_string_buffer(code)
     func_address = ctypes.addressof(code_buffer)
 
-prototype = ctypes.CFUNCTYPE(c_int, c_ubyte, c_ubyte) # build a function prototype from return type and argument types
+prototype = ctypes.CFUNCTYPE(c_int, c_int, c_int) # build a function prototype from return type and argument types
 func = prototype(func_address)                        # build an actual function from the prototype by specifying the address
 res = func(7,12)
 print(res)
+if (os.name == 'nt' and executable_buffer_address != 0):
+    ctypes.windll.kernel32.VirtualFree(ctypes.c_void_p(executable_buffer_address), 0, 0x8000)  # MEM_RELEASE

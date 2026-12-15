@@ -1,0 +1,44 @@
+// Rosetta Code: Use another language to call a function - https://rosettacode.org/wiki/Use_another_language_to_call_a_function
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// D37: host.c (the task's C main) calls Query by starting this program: it reads the buffer capacity as a decimal line on stdin and prints the string and a newline if it fits, nothing if not. Stdin is read through WASI fd_read (file descriptor 0).
+module Main
+
+from "bytes" include Bytes
+from "number" include Number
+from "string" include String
+from "wasi/file" include File
+
+// Query returns the message when it fits in capacity bytes, else None.
+let query = capacity => {
+  let message = "Here am I"
+  if (capacity < String.length(message)) None else Some(message)
+}
+
+// Read stdin up to the first newline.
+let readLine = () => {
+  let mut all = Bytes.make(0)
+  let mut going = true
+  while (going) {
+    match (File.fdRead(File.stdin, 64)) {
+      Ok((chunk, n)) => {
+        if (n == 0) {
+          going = false
+        } else {
+          all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+          if (String.contains("\n", String.decode(all, String.UTF8))) going = false
+        }
+      },
+      Err(_) => going = false,
+    }
+  }
+  String.decode(all, String.UTF8)
+}
+
+let line = String.replaceAll("\n", "", String.replaceAll("\r", "", readLine()))
+match (Number.parseInt(line, 10)) {
+  Ok(size) => match (query(size)) {
+    Some(reply) => print(reply),
+    None => void,
+  },
+  Err(_) => void,
+}

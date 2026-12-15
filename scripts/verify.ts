@@ -2,7 +2,8 @@
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
 //   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx as grain
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
-// Owner-approved per-folder exceptions (a longer timeout, exempt languages) are in scripts/lib/exceptions.ts.
+// Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host) are in
+// scripts/lib/exceptions.ts.
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
@@ -19,6 +20,7 @@ const KEY = folderKey(folder);
 const BUILD = join(BUILD_ROOT, KEY);
 mkdirSync(BUILD, { recursive: true });
 const EXC = EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")] ?? {};
+const fill = (a: string[]) => a.map(s => s.replaceAll("{build}", BUILD));
 const TIMEOUT = Number(process.env.VERIFY_TIMEOUT ?? EXC.timeout ?? 90) * 1000;
 const isWin = process.platform === "win32";
 const exe = (n: string) => join(BUILD, n + (isWin ? ".exe" : ""));
@@ -72,7 +74,8 @@ function grainSteps(f: string): Step[] {
 
 /** A command run by bash inside WSL Ubuntu, in the example folder, with RC_OFFLINE=1. */
 function wsl(cmd: string): Step {
-  return ["wsl.exe", "-d", "Ubuntu", "-e", "bash", "-lc", `export RC_OFFLINE=1; cd '${wslPath(folder)}' && ${cmd}`];
+  return ["wsl.exe", "-d", "Ubuntu", "-e", "bash", "-lc",
+    `export RC_OFFLINE=1 EXAMPLE_BUILD_DIR='${wslPath(BUILD)}'; cd '${wslPath(folder)}' && ${cmd}`];
 }
 
 // Python: PEP 723 inline "dependencies" become pixi --spec entries (conda-forge names usually match PyPI names).
@@ -103,8 +106,8 @@ async function run(step: Step) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
-    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache") } as Record<string, string | undefined>;
-  if (cmd[0] === DOTNET) { // use this SDK, not one another install points the user variables at (D28, D30)
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD } as Record<string, string | undefined>;
+  if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
@@ -120,6 +123,11 @@ const norm = (t: string) => t.replace(/\r\n/g, "\n").split("\n").map(l => l.trim
 const expFile = join(folder, "expected_output.txt");
 const expected = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
 const folderFiles = new Set(readdirSync(folder));
+// D45: build what the folder's programs need (a C library, a host) before any language runs.
+for (const step of EXC.prebuild ?? []) {
+  const r = await run(fill(step));
+  if (r.code !== 0) { console.error(`prebuild failed: ${step.join(" ")}\n${r.out}${r.err}`); process.exit(1); }
+}
 for (const lang of Object.keys(LANG_FILES)) {
   if (only.length && !only.includes(lang)) continue;
   const file = langFile(folderFiles, lang);
@@ -127,7 +135,13 @@ for (const lang of Object.keys(LANG_FILES)) {
   const f = join(folder, file);
   if (EXC.exempt?.[lang] && !only.includes(lang)) { results[lang] = { status: "exempt", output: EXC.exempt[lang] }; continue; }
   let last: Awaited<ReturnType<typeof run>> | undefined, failed = false;
-  for (const step of STEPS[lang](f)) {
+  const steps = STEPS[lang](f);
+  // D37/D45: a host runs the program; it wraps the last (run) step. A "@cwd=" marker stays first.
+  if (EXC.host) {
+    const s = steps[steps.length - 1], cwd = s[0].startsWith("@cwd=") ? [s[0]] : [];
+    steps[steps.length - 1] = [...cwd, ...fill(EXC.host), ...s.slice(cwd.length)];
+  }
+  for (const step of steps) {
     last = await run(step);
     if (last.code !== 0) { failed = true; break; }
   }

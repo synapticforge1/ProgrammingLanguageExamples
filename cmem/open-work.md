@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W11 | 32_OSSystemAndInterop | 9 | FFI, machine code, Windows event log: needs owner decisions on scope |
 | W12 | 02_StringsAndText | 24 | Unicode handling differs per language |
 | W13 | 31_InterpretersParsersAndVMs | 11 | Large programs (compiler, Turing machine, REPL) |
 | W14 | 06_UserInterface | 24 | Terminal control, GUI, OpenGL, audio: needs owner decisions on what "done" means |
@@ -50,4 +49,7 @@ and all 25 programs in the folder, so run the full verify on each.
 
 - Later cleanup: `07_.../TextProcessing_MaxLicensesInUse` has `mlijobs.txt` and an identical `rsc/mlijobs.txt` (the
   owner's py/rs/ts read the latter). The owner chose to keep both for now (2026-12-09).
-- Q3. W11 and W14: which languages and examples count as complete when a task cannot be done (GUI in WASM, FFI).
+- C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
+  WAT, AssemblyScript and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
+- Q3. W14: which languages and examples count as complete when a task cannot be done (GUI in WASM). W11 was settled
+  by D37-D46.

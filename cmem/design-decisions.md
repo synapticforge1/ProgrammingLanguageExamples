@@ -133,3 +133,32 @@ The rules these produce are stated in working-rules.md; this file says why.
   fixed demo: the task's Wikipedia example pad (7 lines, first 2 used) is saved in the folder, and every language
   encrypts and decrypts a fixed message with the next unused line and marks it used, working on a temporary copy so
   the saved pad never changes. Each rewritten file has a "Changed (D36)" line; the menu versions stay in git history.
+- **D37 (2026-12-14): Use another language to call a function goes through a separate C host.** One C program
+  (`host.c`, built with zig cc) calls each language's `Query`, which runs as its own process and returns the result
+  over stdin/stdout. The owner chose one method for all 25 languages over in-process linking; headers say so.
+- **D38 (2026-12-14): Call a function in a shared library: WASM, AssemblyScript, Grain and Nu are exempt** (WASI
+  cannot load native libraries; Nu has no FFI). The other 21 load a small C library built from the folder.
+- **D39 (2026-12-14): Write to Windows event log writes real entries.** 22 languages write one Application-log
+  entry per run under a standard source (no administrator rights) and print a fixed confirmation; WASM,
+  AssemblyScript and Grain are exempt (no Win32 or processes under WASI).
+- **D40 (2026-12-14): Machine code runs x64 bytes.** 21 languages put x64 bytes that add two ints into executable
+  memory and call them (7 + 12 = 19); WASM, AssemblyScript, Grain and Nu are exempt. If the antivirus blocks
+  executable memory, stop and report; never work around it.
+- **D41 (2026-12-14): Program termination exits early with status 0.** Each program prints, runs its cleanup
+  (exit handler or deferred code) and exits early with 0, so code after the exit never prints; verify is unchanged.
+- **D42 (2026-12-15): Executable library is one file per language holding both parts.** Each language allows one
+  main_ file, so main_<lang> holds the hailstone "library" functions and the client: it prints the library's own demo
+  (27's sequence, the longest under 100,000) and then the most common length under 100,000. main_py keeps importing
+  hailstone_lib.py and gains the demo lines; headers explain the single-file form.
+- **D43 (2026-12-15): System time prints the time on stderr.** Like D18: each program reads the system time, prints it
+  on stderr (verify ignores stderr), and prints a computed check line on stdout.
+- **D44 (2026-12-15): Unix ls lists the example folder itself.** main_py lists `.`, sorted by byte order; every
+  language does the same. expected_output.txt is written after cleanup and must be updated when the folder's files change.
+- **D45 (2026-12-15): verify gets per-folder prebuild and host options.** `scripts/lib/exceptions.ts` can give a
+  folder `prebuild` commands (run once before any language; `{build}` is its build dir, which programs get as
+  EXAMPLE_BUILD_DIR) and a `host` prefix for each language's run step. CallFunctionFromSharedLibrary builds
+  fakeimglib.c as a DLL and a Linux .so (Swift, Vala); UseAnotherLanguageToCallAFunction builds host.c and runs every
+  language under it (D37). cleanup.ts keeps the sources a prebuild names.
+- **D46 (2026-12-15): WSL interop is on.** Swift and Vala run inside WSL, which could not start Windows programs, so
+  they could not write the event log (D39). The owner chose to enable interop in Ubuntu's `/etc/wsl.conf` over
+  exempting them; Swift and Vala start powershell.exe through it (machine details in local/environment.md).

@@ -1,11 +1,11 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Program termination - https://rosettacode.org/wiki/Program_termination
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Cleanup is an "unload" listener; Deno.exit(0) runs it, so the line after exit never prints.
+const problem = true;
+globalThis.addEventListener("unload", () => console.log("Cleanup: exit handler ran"));
+console.log("The program is running");
+if (problem) {
+    console.log("A problem occurred: exiting early with status 0");
+    Deno.exit(0);
+}
+console.log("This line won't be printed");

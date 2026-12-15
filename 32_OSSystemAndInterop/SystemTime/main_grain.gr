@@ -1,0 +1,38 @@
+// Rosetta Code: System time - https://rosettacode.org/wiki/System_time
+// Transliterated from main_wasm.wat (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// D43: the time goes to stderr; stdout gets one check line computed from the year read (verify ignores stderr).
+// The realtime clock is read through WASI clock_time_get (runtime/wasi, which needs @unsafe); the year is computed from the days since 1970.
+module Main
+
+from "number" include Number
+from "bytes" include Bytes
+from "int64" include Int64
+from "runtime/wasi" include Wasi
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/dataStructures" include DataStructures
+from "wasi/file" include File
+
+// Realtime clock through WASI clock_time_get, in seconds since 1970
+@unsafe
+let nowSeconds = () => {
+  let ptr = Memory.malloc(8n)
+  Wasi.clock_time_get(0n, 1000N, ptr)
+  let t = WasmI64.load(ptr, 0n)
+  Memory.free(ptr)
+  let ns: Int64 = WasmI32.toGrain(DataStructures.newInt64(t))
+  Int64.toNumber(ns) / 1000000000
+}
+
+let isLeap = y => (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+
+let rec yearOf = (y, days) => {
+  let len = if (isLeap(y)) 366 else 365
+  if (days < len) y else yearOf(y + 1, days - len)
+}
+
+let secs = Number.trunc(nowSeconds())
+let year = yearOf(1970, Number.trunc(secs / 86400))
+ignore(File.fdWrite(File.stderr, Bytes.fromString("UTC year read from the system clock: " ++ toString(year) ++ "\n")))
+print("System time read: year >= 2025: " ++ (if (year >= 2025) "true" else "false"))
