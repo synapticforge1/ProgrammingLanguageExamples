@@ -31,8 +31,6 @@ Updated: 2026-12-15, after W12 (`02_StringsAndText`, 24 folders, 25 languages; c
 
 ## Waiting on owner
 - Q3 in open-work.md, when its categories come up.
-- Two stray files that sub-agents wrote outside the repo (blocked from deleting them): `t.py` and `tmp_py` in the
-  Git for Windows install folder (Git Bash's `/`). The owner deletes them by hand.
 
 ## Read next
 - working-rules.md: before any change
