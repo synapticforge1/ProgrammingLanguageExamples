@@ -1,30 +1,82 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Runtime evaluation/In an environment - https://rosettacode.org/wiki/Runtime_evaluation/In_an_environment
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Rust has no built-in eval, so a small evaluator parses and evaluates the expression string at run time
+// (integer literals, the variable x looked up in an environment, parentheses and the power operator **).
+use std::collections::HashMap;
+
+struct Parser<'a> {
+    s: &'a [u8],
+    pos: usize,
+    env: &'a HashMap<String, i64>,
+}
+
+impl<'a> Parser<'a> {
+    fn skip(&mut self) {
+        while self.pos < self.s.len() && self.s[self.pos] == b' ' {
+            self.pos += 1;
+        }
+    }
+
+    fn parse_atom(&mut self) -> i64 {
+        self.skip();
+        if self.pos < self.s.len() && self.s[self.pos].is_ascii_digit() {
+            let mut v = 0i64;
+            while self.pos < self.s.len() && self.s[self.pos].is_ascii_digit() {
+                v = v * 10 + (self.s[self.pos] - b'0') as i64;
+                self.pos += 1;
+            }
+            return v;
+        }
+        if self.pos < self.s.len() && (self.s[self.pos].is_ascii_alphabetic() || self.s[self.pos] == b'_') {
+            let start = self.pos;
+            while self.pos < self.s.len() && (self.s[self.pos].is_ascii_alphanumeric() || self.s[self.pos] == b'_') {
+                self.pos += 1;
+            }
+            let name = std::str::from_utf8(&self.s[start..self.pos]).unwrap();
+            return *self.env.get(name).expect("unbound name");
+        }
+        if self.pos < self.s.len() && self.s[self.pos] == b'(' {
+            self.pos += 1;
+            let v = self.parse_power();
+            self.skip();
+            assert!(self.pos < self.s.len() && self.s[self.pos] == b')', "expected )");
+            self.pos += 1;
+            return v;
+        }
+        panic!("syntax error");
+    }
+
+    // power := atom [ "**" power ]   (right associative)
+    fn parse_power(&mut self) -> i64 {
+        let base = self.parse_atom();
+        self.skip();
+        if self.s[self.pos..].starts_with(b"**") {
+            self.pos += 2;
+            let e = self.parse_power();
+            let mut r = 1i64;
+            for _ in 0..e {
+                r *= base;
+            }
+            return r;
+        }
+        base
+    }
+}
+
+fn eval_in(code: &str, env: &HashMap<String, i64>) -> i64 {
+    let mut p = Parser { s: code.as_bytes(), pos: 0, env };
+    let v = p.parse_power();
+    p.skip();
+    assert!(p.pos == p.s.len(), "trailing input");
+    v
+}
+
+fn eval_with_x(code: &str, a: i64, b: i64) -> i64 {
+    let env_a = HashMap::from([("x".to_string(), a)]);
+    let env_b = HashMap::from([("x".to_string(), b)]);
+    eval_in(code, &env_b) - eval_in(code, &env_a)
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    println!("{}", eval_with_x("2 ** x", 3, 5));
 }

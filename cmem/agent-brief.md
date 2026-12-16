@@ -60,4 +60,5 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - Lessons from W11-W12 (put them in each brief): export PLE_WORK_DIR in every command and write throwaway files only
   under `$PLE_WORK_DIR/tmp` (Git Bash's `/` is the Git install folder, and deleting there is blocked); header line 2
   ends with "See ATTRIBUTION.md." (cleanup keeps any old file a main_ file names outside such a line); "Based on"
-  only when rc_code has that language; keep RC code instead of swapping in a nicer API (R1).
+  only when rc_code has that language; keep RC code instead of swapping in a nicer API (R1). Never redirect output to
+  `/` or a path like `/tmp_x`: three W13 agents left files in the Git install folder that way.

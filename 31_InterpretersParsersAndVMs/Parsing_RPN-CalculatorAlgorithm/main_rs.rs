@@ -1,30 +1,55 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Parsing/RPN calculator algorithm - https://rosettacode.org/wiki/Parsing/RPN_calculator_algorithm
+// Based on the Rosetta Code Rust solution (GFDL 1.3) saved earlier in this collection (Parsing_RPN-CalculatorAlgortihm_rs.rs), adapted to the shared test data. See ATTRIBUTION.md.
+// The stack prints as main_py does ({:?} gives Python's float repr).
+fn rpn(text: &str) -> f64 {
+    let tokens = text.split_whitespace();
+    let mut stack: Vec<f64> = vec![];
+
+    for token in tokens {
+        print!("{} ", token);
+        match token.parse() {
+            Ok(num) => {
+                stack.push(num);
+            }
+            Err(_) => {
+                match token {
+                    "+" => {
+                        let b = stack.pop().expect("missing first operand");
+                        let a = stack.pop().expect("missing second operand");
+                        stack.push(a + b);
+                    }
+                    "-" => {
+                        let b = stack.pop().expect("missing first operand");
+                        let a = stack.pop().expect("missing second operand");
+                        stack.push(a - b);
+                    }
+                    "*" => {
+                        let b = stack.pop().expect("missing first operand");
+                        let a = stack.pop().expect("missing second operand");
+                        stack.push(a * b);
+                    }
+                    "/" => {
+                        let b = stack.pop().expect("missing first operand");
+                        let a = stack.pop().expect("missing second operand");
+                        stack.push(a / b);
+                    }
+                    "^" => {
+                        let b = stack.pop().expect("missing first operand");
+                        let a = stack.pop().expect("missing second operand");
+                        stack.push(a.powf(b));
+                    }
+                    _ => panic!("unknown operator {}", token),
+                }
+            }
+        }
+        println!("{:?}", stack);
+    }
+
+    stack.pop().unwrap_or(0.0)
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let text = "3 4 2 * 1 5 - 2 3 ^ ^ / +";
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    rpn(text);
 }

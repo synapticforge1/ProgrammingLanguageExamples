@@ -1,0 +1,225 @@
+// Rosetta Code: Universal Turing machine - https://rosettacode.org/wiki/Universal_Turing_machine
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Each machine gets a stateMap of state names, and every step is printed in the shared format; the five-state machine is left out.
+import std.stdio, std.algorithm, std.string, std.conv, std.array,
+       std.exception, std.traits, std.math, std.range;
+
+struct UTM(State, Symbol, bool doShow=true)
+if (is(State == enum) && is(Symbol == enum)) {
+    static assert(is(typeof({ size_t x = State.init; })),
+                  "State must to be usable as array index.");
+    static assert([EnumMembers!State].equal(EnumMembers!State.length.iota),
+                  "State must be a plain enum.");
+    static assert(is(typeof({ size_t x = Symbol.init; })),
+                  "Symbol must to be usable as array index.");
+    static assert([EnumMembers!Symbol].equal(EnumMembers!Symbol.length.iota),
+                  "Symbol must be a plain enum.");
+
+    enum Direction { right, left, stay }
+
+    private const TuringMachine tm;
+    private TapeHead head;
+    alias SymbolMap = string[EnumMembers!Symbol.length];
+
+    // The first index of this 'rules' matrix is a subtype of State
+    // because it can't contain H, but currently D can't enforce this,
+    // statically unlike Ada language.
+    Rule[EnumMembers!Symbol.length][EnumMembers!State.length - 1] mRules;
+
+    static struct Rule {
+        Symbol toWrite;
+        Direction direction;
+        State nextState;
+
+        this(in Symbol toWrite_, in Direction direction_, in State nextState_)
+        pure nothrow @safe @nogc {
+            this.toWrite = toWrite_;
+            this.direction = direction_;
+            this.nextState = nextState_;
+        }
+    }
+
+    // This is kept separated from the rest so it can be inialized
+    // one field at a time in the main function, yet it will become
+    // const.
+    static struct TuringMachine {
+        Symbol blank;
+        State initialState;
+        Rule[Symbol][State] rules;
+        Symbol[] input;
+        SymbolMap symbolMap;
+        string[EnumMembers!State.length] stateMap;
+    }
+
+    static struct TapeHead {
+        immutable Symbol blank;
+        Symbol[] tapeLeft, tapeRight;
+        int position;
+        const SymbolMap sMap;
+        size_t nSteps;
+
+        this(in ref TuringMachine t) pure nothrow @safe {
+            this.blank = EnumMembers!Symbol[0];
+            //tapeRight = t.input.empty ? [this.blank] : t.input.dup;
+            if (t.input.empty)
+                this.tapeRight = [this.blank];
+            else
+                this.tapeRight = t.input.dup;
+            this.position = 0;
+            this.sMap = t.symbolMap;
+        }
+
+        pure nothrow @safe @nogc invariant {
+            assert(this.tapeRight.length > 0);
+            if (this.position >= 0)
+                assert(this.position < this.tapeRight.length);
+            else
+                assert(this.position.abs <= this.tapeLeft.length);
+        }
+
+        Symbol readSymb() const pure nothrow @safe @nogc {
+            if (this.position >= 0)
+                return this.tapeRight[this.position];
+            else
+                return this.tapeLeft[this.position.abs - 1];
+        }
+
+        void showSymb(string stateName) const @safe {
+            write(stateName, " \t ");
+            foreach (immutable i, immutable s; tapeLeft.retro.chain(tapeRight).enumerate)
+                write(i == tapeLeft.length.signed + position ? "[" ~ sMap[s] ~ "] " : sMap[s] ~ " ");
+            writeln;
+        }
+
+        void writeSymb(in Symbol symbol) @safe {
+            if (this.position >= 0)
+                this.tapeRight[this.position] = symbol;
+            else
+                this.tapeLeft[this.position.abs - 1] = symbol;
+        }
+
+        void goRight() pure nothrow @safe {
+            this.position++;
+            if (position > 0 && position == tapeRight.length)
+                tapeRight ~= blank;
+        }
+
+        void goLeft() pure nothrow @safe {
+            this.position--;
+            if (position < 0 && (position.abs - 1) == tapeLeft.length)
+                tapeLeft ~= blank;
+        }
+
+        void move(in Direction dir) pure nothrow @safe {
+            nSteps++;
+            final switch (dir) with (Direction) {
+                case left:  goLeft;        break;
+                case right: goRight;       break;
+                case stay:  /*Do nothing*/ break;
+            }
+        }
+
+        string toString() const @safe {
+            immutable pos = tapeLeft.length.signed + this.position + 4;
+            return format("...%-(%)...", tapeLeft.retro.chain(tapeRight)
+                                         .map!(s => sMap[s])) ~
+                   '\n' ~
+                   format("%" ~ pos.text ~ "s", "^") ~
+                   '\n';
+        }
+    }
+
+
+    this(in ref TuringMachine tm_) @safe {
+        static assert(__traits(compiles, State.H), "State needs a 'H' (Halt).");
+        immutable errMsg = "Invalid input.";
+        auto runningStates = remove!(s => s == State.H)([EnumMembers!State]);
+        enforce(!runningStates.empty, errMsg);
+        enforce(tm_.rules.length == EnumMembers!State.length - 1, errMsg);
+        enforce(State.H !in tm_.rules, errMsg);
+        enforce(runningStates.canFind(tm_.initialState), errMsg);
+
+        // Create a matrix to reduce running time.
+        foreach (immutable State st, const rset; tm_.rules)
+            foreach (immutable Symbol sy, immutable rule; rset)
+                mRules[st][sy] = rule;
+
+        this.tm = tm_;
+        head = TapeHead(this.tm);
+
+        State state = tm.initialState;
+        while (state != State.H) {
+            static if (doShow)
+                head.showSymb(tm.stateMap[state]);
+            immutable next = mRules[state][head.readSymb];
+            head.writeSymb(next.toWrite);
+            head.move(next.direction);
+            state = next.nextState;
+        }
+        static if (doShow)
+            head.showSymb(tm.stateMap[state]);
+    }
+}
+
+void main() @safe {
+    "incr machine\n".writeln;
+    enum States1 : ubyte { A, H }
+    enum Symbols1 : ubyte { s0, s1 }
+    alias M1 = UTM!(States1, Symbols1);
+    M1.TuringMachine tm1;
+    with (tm1) with (States1) with (Symbols1) with (M1.Direction) {
+        alias R = M1.Rule;
+        initialState = A;
+        rules = [A: [s0: R(s1, stay,  H), s1: R(s1, right, A)]];
+        input = [s1, s1, s1];
+        symbolMap = ["B", "1"];
+        stateMap = ["q0", "qf"];
+    }
+    M1(tm1);
+
+    // http://en.wikipedia.org/wiki/Busy_beaver
+    "\nbusy beaver\n".writeln;
+    enum States2 : ubyte { A, B, C, H }
+    alias Symbols2 = Symbols1;
+    alias M2 = UTM!(States2, Symbols2);
+    M2.TuringMachine tm2;
+    with (tm2) with (States2) with (Symbols2) with (M2.Direction) {
+        alias R = M2.Rule;
+        initialState = A;
+        rules = [A: [s0: R(s1, right, B), s1: R(s1, left,  C)],
+                 B: [s0: R(s1, left,  A), s1: R(s1, right, B)],
+                 C: [s0: R(s1, left,  B), s1: R(s1, stay,  H)]];
+        symbolMap = ["0", "1"];
+        stateMap = ["a", "b", "c", "halt"];
+    }
+    M2(tm2);
+
+    "\nsorting test\n".writeln;
+    enum States3 : ubyte { A, B, C, D, E, H }
+    enum Symbols3 : ubyte { s0, s1, s2, s3 }
+    alias M3 = UTM!(States3, Symbols3);
+    M3.TuringMachine tm3;
+    with (tm3) with (States3) with (Symbols3) with (M3.Direction) {
+        alias R = M3.Rule;
+        initialState = A;
+        rules = [A: [s1: R(s1, right, A),
+                     s2: R(s3, right, B),
+                     s0: R(s0, left,  E)],
+                 B: [s1: R(s1, right, B),
+                     s2: R(s2, right, B),
+                     s0: R(s0, left,  C)],
+                 C: [s1: R(s2, left,  D),
+                     s2: R(s2, left,  C),
+                     s3: R(s2, left,  E)],
+                 D: [s1: R(s1, left,  D),
+                     s2: R(s2, left,  D),
+                     s3: R(s1, right, A)],
+                 E: [s1: R(s1, left,  E),
+                     s0: R(s0, right, H)]];
+        input = [s2, s2, s2, s1, s2, s2, s1,
+                 s2, s1, s2, s1, s2, s1, s2];
+        symbolMap = ["0", "1", "2", "3"];
+        stateMap = ["A", "B", "C", "D", "E", "STOP"];
+    }
+    M3(tm3);
+}

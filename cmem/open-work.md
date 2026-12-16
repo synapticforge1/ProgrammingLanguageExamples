@@ -7,12 +7,12 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W13 | 31_InterpretersParsersAndVMs | 11 | Large programs (compiler, Turing machine, REPL) |
+| W13b | 31_.../Compiler | 8 | Eight stage subfolders become example folders (D53); in pipeline order, shared .t tests |
 | W14 | 06_UserInterface | 24 | Terminal control, GUI, OpenGL, audio: needs owner decisions on what "done" means |
 | W15 | 30_ProgrammingLanguageComponents | 35 | Feature-specific; many languages lack RC solutions |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
-| E1 | 11 folders (08, 20, 22) | 11 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
+| E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | P1 | every example folder | 367 | Not before W8-W17 are all done: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 
 
@@ -43,6 +43,8 @@ and all 25 programs in the folder, so run the full verify on each.
 - `20_.../HellmanKeyExchange` (original example): print the public keys (8 and 19) and a "secrets match" line.
 - `20_.../PlayFairCipher`: add the no-Q case (the task lets the user choose) and a "Plain text" line.
 - `20_.../SubstitutionCipher`: the task encrypts and decrypts a file; the programs use an in-memory string.
+- `31_.../ArithmeticEvaluation` (D57): add task expressions with division and nesting; rewrite JS and Kotlin (RC regex
+  rewriters) as AST evaluators.
 
 ## Open questions and checks
 

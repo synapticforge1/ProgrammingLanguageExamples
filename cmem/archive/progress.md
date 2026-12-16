@@ -179,3 +179,12 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     RegularExpressions). Header fixes made in review: StringInterpolation cpp back to the RC code, StringLength dart
     and c, UnicodeStrings (nine "Based on" lines became "Adapted from"), TokenizeAStringWithEscaping c.
   - Seen once each, passed on rerun: Vala left a main_vala.vala.c in the folder; C3 failed with no change.
+- 2026-12-15, W13 31_InterpretersParsersAndVMs (10 folders, 25/25 each; the gate passed 10/10, then D56's trace
+  passed its folder's full verify; Compiler moved to W13b, D53): one sub-agent per folder.
+  - Owner decisions: D53 (Compiler is W13b), D54 (REPL folder defines and calls f), D55 (small evaluators where no
+    eval), D56 (RPN to infix prints the stack trace), D57 (ArithmeticEvaluation to E1), D58 (.vb placeholder deleted).
+  - User files changed: RuntimeEvaluation ts uses eval (D55), py comment 35; Subleq py/rs/ts read subleqCode.txt;
+    RPN-ToInfix py VERBOSE=True (D56). Every other user file got header lines only.
+  - Python float repr matched everywhere in RPN-Calculator (exact binary fractions; D, Vala, C3, WASM print 13
+    decimals and trim). Fixed RC bugs, noted in headers: C precedence in RPN-ToInfix; JS Subleq never halted.
+    REPL headers for Swift, V, TS, Julia, Nu, F# are illustrative.

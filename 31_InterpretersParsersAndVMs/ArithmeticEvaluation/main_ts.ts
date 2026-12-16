@@ -1,3 +1,5 @@
+// Rosetta Code: Arithmetic evaluation - https://rosettacode.org/wiki/Arithmetic_evaluation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class AstNode {
     opr: (a: number, b: number) => number;
     l: AstNode | LeafNode;

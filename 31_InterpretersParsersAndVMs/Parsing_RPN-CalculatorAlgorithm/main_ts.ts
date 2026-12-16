@@ -1,11 +1,30 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Parsing/RPN calculator algorithm - https://rosettacode.org/wiki/Parsing/RPN_calculator_algorithm
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The stack is printed as main_py does: a list of floats in Python's repr (".0" added to whole numbers).
+const e: string = '3 4 2 * 1 5 - 2 3 ^ ^ / +';
+const s: number[] = [], tokens: string[] = e.split(' ');
+const repr = (n: number): string => Number.isInteger(n) ? n.toFixed(1) : String(n);
+for (const t of tokens) {
+  const n = Number(t);
+  if (!isNaN(n)) {
+    s.push(n);
+  } else {
+    if (s.length < 2) {
+      throw new Error(`${t}: ${s}: insufficient operands.`);
+    }
+    const o2 = s.pop()!, o1 = s.pop()!;
+    switch (t) {
+      case '+': s.push(o1 + o2); break;
+      case '-': s.push(o1 - o2); break;
+      case '*': s.push(o1 * o2); break;
+      case '/': s.push(o1 / o2); break;
+      case '^': s.push(Math.pow(o1, o2)); break;
+      default: throw new Error(`Unrecognized operator: [${t}]`);
+    }
+  }
+  console.log(`${t} [${s.map(repr).join(', ')}]`);
+}
+
+if (s.length > 1) {
+  throw new Error(`${s}: insufficient operators.`);
+}

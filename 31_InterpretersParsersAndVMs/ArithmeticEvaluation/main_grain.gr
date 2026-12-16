@@ -1,0 +1,176 @@
+// Rosetta Code: Arithmetic evaluation - https://rosettacode.org/wiki/Arithmetic_evaluation
+// Transliterated from main_py.py (Rosetta Code has no Grain solution; the ^ operator is left out). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain's Number keeps exact rationals, so a division result would print as a fraction; the shared expression has none.
+module Main
+
+from "list" include List
+from "string" include String
+from "char" include Char
+from "number" include Number
+
+enum rec Node {
+  Leaf(Number),
+  Bin(String, Node, Node),
+}
+
+let rec eval = (n) => {
+  match (n) {
+    Leaf(v) => v,
+    Bin(op, l, r) => {
+      let a = eval(l)
+      let b = eval(r)
+      if (op == "+") {
+        a + b
+      } else if (op == "-") {
+        a - b
+      } else if (op == "*") {
+        a * b
+      } else {
+        a / b
+      }
+    },
+  }
+}
+
+// precedence used when comparing with the operator on the stack (index 1 of main_py's tuple)
+let stackPrec = (op) => if (op == "(") 0 else if (op == "+" || op == "-") 2 else 3
+
+// precedence an arriving operator reduces against (index 2 of main_py's tuple)
+let arrivePrec = (op) => if (op == "(") 8 else if (op == "+" || op == "-") 2 else 3
+
+// the stacks are lists with the top at the head
+record Yaccer {
+  mut operstak: List<String>,
+  mut nodestak: List<Node>,
+  mut expectValue: Bool, // state1 (a value or open paren) versus state2 (an operator or close paren)
+}
+
+let syntaxErr = (char) => {
+  print("parse error - near operator \"" ++ char ++ "\"")
+}
+
+let rec redeuce = (y, precidence) => {
+  match (y.operstak) {
+    [] => void,
+    [tailOper, ...rest] => {
+      if (stackPrec(tailOper) >= precidence) {
+        match (y.nodestak) {
+          [vrgt, vlft, ...restNodes] => {
+            y.operstak = rest
+            y.nodestak = [Bin(tailOper, vlft, vrgt), ...restNodes]
+            redeuce(y, precidence)
+          },
+          _ => void,
+        }
+      }
+    },
+  }
+}
+
+let parseNum = (s) => {
+  let mut f = 0
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    f = f * 10 + (Char.code(String.charAt(i, s)) - 48)
+  }
+  f
+}
+
+let v = (y, valStrg) => {
+  if (!y.expectValue) {
+    syntaxErr(valStrg)
+  } else {
+    y.nodestak = [Leaf(parseNum(valStrg)), ...y.nodestak]
+    y.expectValue = false
+  }
+}
+
+let o = (y, operchar) => {
+  if (y.expectValue) {
+    syntaxErr(operchar)
+  } else {
+    redeuce(y, arrivePrec(operchar))
+    y.operstak = [operchar, ...y.operstak]
+    y.expectValue = true
+  }
+}
+
+let po = (y, operchar) => {
+  if (!y.expectValue) {
+    syntaxErr(operchar)
+  } else {
+    redeuce(y, arrivePrec(operchar))
+    y.operstak = [operchar, ...y.operstak]
+    y.expectValue = true
+  }
+}
+
+let pc = (y, operchar) => {
+  if (y.expectValue) {
+    syntaxErr(operchar)
+  } else {
+    redeuce(y, 1)
+    match (y.operstak) {
+      [_, ...rest] => {
+        y.operstak = rest // pop off open parenthesis
+      },
+      [] => print("Error - no open parenthesis matches close parens."),
+    }
+    y.expectValue = false
+  }
+}
+
+let end = (y) => {
+  redeuce(y, 0)
+  match (y.nodestak) {
+    [top, ..._] => top,
+    [] => Leaf(0),
+  }
+}
+
+let lex = (exprssn, p) => {
+  let mut bgn = -1
+  let mut cp = -1
+  let n = String.length(exprssn)
+  for (let mut i = 0; i < n; i += 1) {
+    let c = String.slice(i, end=i + 1, exprssn)
+    let code = Char.code(String.charAt(i, exprssn))
+    cp += 1
+    if (c == "+" || c == "-" || c == "/" || c == "*" || c == "(" || c == ")") {
+      if (bgn >= 0) {
+        v(p, String.slice(bgn, end=cp, exprssn))
+        bgn = -1
+      }
+      if (c == "(") {
+        po(p, c)
+      } else if (c == ")") {
+        pc(p, c)
+      } else {
+        o(p, c)
+      }
+    } else if (c == " " || c == "\t") {
+      if (bgn >= 0) {
+        v(p, String.slice(bgn, end=cp, exprssn))
+        bgn = -1
+      }
+    } else if (code >= 48 && code <= 57) {
+      if (bgn < 0) {
+        bgn = cp
+      }
+    } else {
+      print("Invalid character in expression")
+      if (bgn >= 0) {
+        v(p, String.slice(bgn, end=cp, exprssn))
+        bgn = -1
+      }
+    }
+  }
+  if (bgn >= 0) {
+    v(p, String.slice(bgn, end=cp + 1, exprssn))
+    bgn = -1
+  }
+  end(p)
+}
+
+let expr = "(1+3)*7"
+let astTree = lex(expr, { operstak: [], nodestak: [], expectValue: true })
+print(expr ++ " = " ++ toString(eval(astTree)))

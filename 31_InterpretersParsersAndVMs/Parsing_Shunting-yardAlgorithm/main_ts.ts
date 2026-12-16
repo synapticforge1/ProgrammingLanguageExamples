@@ -1,11 +1,77 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Parsing/Shunting-yard algorithm - https://rosettacode.org/wiki/Parsing/Shunting-yard_algorithm
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+type OpInfo = { prec: number; assoc: "L" | "R" };
+
+const ops: Record<string, OpInfo> = {
+  "^": { prec: 4, assoc: "R" },
+  "*": { prec: 3, assoc: "L" },
+  "/": { prec: 3, assoc: "L" },
+  "+": { prec: 2, assoc: "L" },
+  "-": { prec: 2, assoc: "L" },
+  "(": { prec: 9, assoc: "L" },
+  ")": { prec: 0, assoc: "L" },
+};
+
+// the steps: token, action, RPN output, operator stack, notes
+type Row = [string, string, string, string, string];
+
+function shunting(tokens: string[]): Row[] {
+  const outq: string[] = [];
+  const stack: string[] = [];
+  const table: Row[] = [["TOKEN", "ACTION", "RPN OUTPUT", "OP STACK", "NOTES"]];
+  const row = (v: string, action: string, note: string) =>
+    table.push([v, action, outq.join(" "), stack.join(" "), note]);
+  for (const token of tokens) {
+    if (!(token in ops)) {
+      outq.push(token);
+      row(token, "Add number to output", "");
+      continue;
+    }
+    const { prec: p1, assoc: a1 } = ops[token];
+    let v = token;
+    let note = "Pop ops from stack to output";
+    while (stack.length > 0) {
+      const t2 = stack[stack.length - 1];
+      const p2 = ops[t2].prec;
+      if (!((a1 === "L" && p1 <= p2) || (a1 === "R" && p1 < p2))) break;
+      if (token !== ")" && t2 === "(") break;
+      stack.pop();
+      if (t2 !== "(") {
+        outq.push(t2);
+        row(v, "(Pop op)", note);
+        v = note = "";
+      } else {
+        row(v, '(Pop & discard "(")', note);
+        break;
+      }
+    }
+    if (token !== ")") {
+      stack.push(token);
+      row(v, "Push op token to stack", "");
+    } else {
+      row(v, 'Discard ")"', "");
+    }
+  }
+  let note = "Drain stack to output";
+  while (stack.length > 0) {
+    const t2 = stack.pop()!;
+    outq.push(t2);
+    row("", "(Pop op)", note);
+    note = "";
+  }
+  return table;
+}
+
+const infix = "3 + 4 * 2 / ( 1 - 5 ) ^ 2 ^ 3";
+console.log(`For infix expression: '${infix}'\n`);
+const rp = shunting(infix.trim().split(/\s+/));
+const widths = [0, 1, 2, 3, 4].map((i) => Math.max(...rp.map((r) => r[i].length)));
+console.log(rp[0].map((c, i) => {
+  const pad = widths[i] - c.length;
+  const left = Math.floor(pad / 2);
+  return " ".repeat(left) + c + " ".repeat(pad - left);
+}).join(" "));
+for (const r of rp.slice(1)) {
+  console.log(r.map((c, i) => c.padEnd(widths[i])).join(" "));
+}
+console.log(`\n The final output RPN is: '${rp[rp.length - 1][2]}'`);

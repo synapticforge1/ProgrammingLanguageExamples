@@ -1,8 +1,8 @@
-const memory: number[] = [
-  15, 17, -1, 17, -1, -1, 16, 1, -1, 16, 3, -1, 15, 15,
-  0, 0, -1, 72, 101, 108, 108, 111, 44, 32, 119, 111,
-  114, 108, 100, 33, 10, 0
-];
+// Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the program is read from subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
+// subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
+const memory: number[] = Deno.readTextFileSync("subleqCode.txt").trim().split(/\s+/).slice(1).map(Number);
 
 function subleq(a: number[]) {
   let i = 0;

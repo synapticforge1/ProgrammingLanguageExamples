@@ -178,3 +178,22 @@ The rules these produce are stated in working-rules.md; this file says why.
   the sample: those nine are ported from main_py's recursive method (an exception to R1), and their headers say why.
 - **D52 (2026-12-15): SearchAParagraphsText keeps only rsc/Traceback.txt.** The top-level Traceback.txt was an
   identical copy; it was deleted (git history keeps it).
+- **D53 (2026-12-15): Compiler is a step of its own (W13b).** `31_.../Compiler` holds eight RC tasks as stage
+  subfolders (preprocessor to VM) with shared .t test programs, about 200 large programs in 25 languages. The owner
+  chose to do W13's other ten folders first; in W13b each stage subfolder becomes an example folder of its own
+  (status and verify see eight), done in pipeline order.
+- **D54 (2026-12-15): Interactive programming defines and calls f.** Compiled languages have no REPL, so every
+  language defines f(a, b, sep) and prints f("Rosetta", "Code", ":") (Rosetta::Code); a header comment shows how to
+  start that language's REPL, or says it has none.
+- **D55 (2026-12-15): Runtime evaluation uses a small evaluator where there is no eval.** Languages with a built-in
+  eval use it; the others parse and evaluate the expression string at run time with a small evaluator for the
+  operators used, and the header says the language has no eval.
+- **D56 (2026-12-15): RPN to infix prints the stack trace.** The task asks to show how the stack changes per token;
+  the user's py had the trace only in its doctest (VERBOSE=False). The owner chose to print main_py's TOKEN/STACK
+  trace in every language; main_py runs with VERBOSE=True (Changed line).
+- **D57 (2026-12-15): Arithmetic evaluation joins E1.** The user's py tests one expression, (1+3)*7, with no
+  division, and the RC JS and Kotlin solutions kept under R1 rewrite strings with regexes instead of building an AST.
+  The owner chose to commit it as it is; E1 adds expressions with division and replaces JS and Kotlin with AST
+  evaluators (transliterated; headers say why).
+- **D58 (2026-12-15): UniversalTuringMachinevb.vb is deleted.** It was a copy of the Ackermann C template that no
+  language key used; git history keeps it.

@@ -1,0 +1,88 @@
+// Rosetta Code: Runtime evaluation/In an environment - https://rosettacode.org/wiki/Runtime_evaluation/In_an_environment
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no built-in eval, so a small evaluator parses and evaluates the expression string at run time
+// (integer literals, the variable x looked up in an environment, parentheses and the power operator **).
+module Main
+
+from "list" include List
+from "string" include String
+from "char" include Char
+
+record Parser {
+  s: String,
+  mut pos: Number,
+  env: List<(String, Number)>,
+}
+
+let codeAt = (p, i) => Char.code(String.charAt(i, p.s))
+let isDigit = c => c >= 48 && c <= 57
+let isAlpha = c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+
+let skip = p => {
+  while (p.pos < String.length(p.s) && codeAt(p, p.pos) == 32) {
+    p.pos += 1
+  }
+}
+
+let rec lookup = (name, env) => {
+  match (env) {
+    [] => fail "unbound name",
+    [(n, v), ...rest] => if (n == name) v else lookup(name, rest),
+  }
+}
+
+let rec parseAtom = p => {
+  skip(p)
+  if (p.pos < String.length(p.s) && isDigit(codeAt(p, p.pos))) {
+    let mut v = 0
+    while (p.pos < String.length(p.s) && isDigit(codeAt(p, p.pos))) {
+      v = v * 10 + (codeAt(p, p.pos) - 48)
+      p.pos += 1
+    }
+    v
+  } else if (p.pos < String.length(p.s) && isAlpha(codeAt(p, p.pos))) {
+    let start = p.pos
+    while (p.pos < String.length(p.s) && (isAlpha(codeAt(p, p.pos)) || isDigit(codeAt(p, p.pos)))) {
+      p.pos += 1
+    }
+    lookup(String.slice(start, end=p.pos, p.s), p.env)
+  } else if (p.pos < String.length(p.s) && codeAt(p, p.pos) == 40) {
+    p.pos += 1
+    let v = parsePower(p)
+    skip(p)
+    if (p.pos >= String.length(p.s) || codeAt(p, p.pos) != 41) fail "expected )"
+    p.pos += 1
+    v
+  } else {
+    fail "syntax error"
+  }
+}
+
+// power := atom [ "**" power ]   (right associative)
+and parsePower = p => {
+  let base = parseAtom(p)
+  skip(p)
+  if (p.pos + 1 < String.length(p.s) && codeAt(p, p.pos) == 42 && codeAt(p, p.pos + 1) == 42) {
+    p.pos += 2
+    let e = parsePower(p)
+    let mut r = 1
+    for (let mut i = 0; i < e; i += 1) {
+      r = r * base
+    }
+    r
+  } else {
+    base
+  }
+}
+
+let evalIn = (code, env) => {
+  let p = { s: code, pos: 0, env: env }
+  let v = parsePower(p)
+  skip(p)
+  if (p.pos != String.length(code)) fail "trailing input"
+  v
+}
+
+let evalWithX = (code, a, b) => evalIn(code, [("x", b)]) - evalIn(code, [("x", a)])
+
+print(evalWithX("2 ** x", 3, 5))

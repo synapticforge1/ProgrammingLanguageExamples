@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-15, after W12 (`02_StringsAndText`, 24 folders, 25 languages; committed f5b91c8)
+Updated: 2026-12-15, after W13 (`31_InterpretersParsersAndVMs`, 10 folders, 25 languages; committed)
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -9,7 +9,8 @@ Updated: 2026-12-15, after W12 (`02_StringsAndText`, 24 folders, 25 languages; c
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 25 languages (18 until D26; TinyGo, D27, reuses main_go.go).
 - 367 example folders in 19 categories; 147 pass in all 25 languages and are committed (04, 05, 07, 08, 10, 12, 15,
-  20, 21, 22, 32, 33, 40; W11 is c4b97aa). 02 (W12, f5b91c8) too: 171 in all.
+  20, 21, 22, 32, 33, 40; W11 is c4b97aa). 02 (W12, f5b91c8) too: 171 in all. 31's ten folders other than Compiler
+  pass too (W13, gate 2026-12-15): 181 in all.
 - 2026-12-09: moved here from the old examples folder (D11), which is now deleted; scripts in `scripts/`,
   memory in `cmem/`. The working tree is LF. The gate passed on all 47 complete folders.
 - `scripts/verify.ts` builds C# before running it, and runs C, C++ and Zig with `zig run` (D15). Owner-approved
@@ -23,7 +24,8 @@ Updated: 2026-12-15, after W12 (`02_StringsAndText`, 24 folders, 25 languages; c
 - Platforms passed: not applicable
 
 ## Next
-1. W13: 31_InterpretersParsersAndVMs (11 folders; large programs), all 25 languages (agent-brief.md, "W steps").
+1. W13b: 31_.../Compiler, its eight stage subfolders as example
+   folders (D53), in pipeline order; then W14 (needs Q3).
    C68 may later lift D38.
    E1 (extend eleven thin demonstrations, open-work.md) is a later pass the owner chose.
 2. D17 placeholders: 86 main_rs and 63 main_ts are templates; handle them folder by folder as categories come up.

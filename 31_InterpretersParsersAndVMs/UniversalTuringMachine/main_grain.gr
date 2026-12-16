@@ -1,0 +1,96 @@
+// Rosetta Code: Universal Turing machine - https://rosettacode.org/wiki/Universal_Turing_machine
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+
+record Rule {
+  state: String,
+  read: String,
+  write: String,
+  dir: String,
+  next: String,
+}
+
+let r = (state, read, write, dir, next) => { state, read, write, dir, next }
+
+// The tape is a window of cells with the head starting in the middle; lo..hi is the part visited so far.
+let runUtm = (halt, start, blank, input, rules) => {
+  let tape = Array.make(512, blank)
+  let mut lo = 256
+  let mut hi = 256
+  let mut pos = 256
+  for (let mut i = 0; i < Array.length(input); i += 1) {
+    tape[256 + i] = input[i]
+    hi = 256 + i
+  }
+  let mut st = start
+  let mut running = true
+  while (running) {
+    let mut line = st ++ " \t "
+    for (let mut i = lo; i <= hi; i += 1) {
+      if (i == pos) {
+        line = line ++ "[" ++ tape[i] ++ "] "
+      } else {
+        line = line ++ tape[i] ++ " "
+      }
+    }
+    print(line)
+
+    if (st == halt) {
+      running = false
+    } else {
+      let mut found = -1
+      for (let mut k = 0; k < Array.length(rules); k += 1) {
+        if (found < 0 && rules[k].state == st && rules[k].read == tape[pos]) {
+          found = k
+        }
+      }
+      if (found < 0) {
+        running = false
+      } else {
+        let rule = rules[found]
+        tape[pos] = rule.write
+        if (rule.dir == "left") pos -= 1
+        if (rule.dir == "right") pos += 1
+        if (pos < lo) lo = pos
+        if (pos > hi) hi = pos
+        st = rule.next
+      }
+    }
+  }
+}
+
+print("incr machine\n")
+runUtm("qf", "q0", "B", [> "1", "1", "1"], [>
+  r("q0", "1", "1", "right", "q0"),
+  r("q0", "B", "1", "stay", "qf"),
+])
+
+print("\nbusy beaver\n")
+runUtm("halt", "a", "0", [> ], [>
+  r("a", "0", "1", "right", "b"),
+  r("a", "1", "1", "left", "c"),
+  r("b", "0", "1", "left", "a"),
+  r("b", "1", "1", "right", "b"),
+  r("c", "0", "1", "left", "b"),
+  r("c", "1", "1", "stay", "halt"),
+])
+
+print("\nsorting test\n")
+runUtm("STOP", "A", "0", [> "2", "2", "2", "1", "2", "2", "1", "2", "1", "2", "1", "2", "1", "2"], [>
+  r("A", "1", "1", "right", "A"),
+  r("A", "2", "3", "right", "B"),
+  r("A", "0", "0", "left", "E"),
+  r("B", "1", "1", "right", "B"),
+  r("B", "2", "2", "right", "B"),
+  r("B", "0", "0", "left", "C"),
+  r("C", "1", "2", "left", "D"),
+  r("C", "2", "2", "left", "C"),
+  r("C", "3", "2", "left", "E"),
+  r("D", "1", "1", "left", "D"),
+  r("D", "2", "2", "left", "D"),
+  r("D", "3", "1", "right", "A"),
+  r("E", "1", "1", "left", "E"),
+  r("E", "0", "0", "right", "STOP"),
+])

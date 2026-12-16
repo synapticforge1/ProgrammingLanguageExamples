@@ -1,0 +1,79 @@
+// Rosetta Code: Runtime evaluation - https://rosettacode.org/wiki/Runtime_evaluation
+// Transliterated from main_py.py (Rosetta Code has no Grain solution for this task). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no built-in eval, so the string "abs(a * b)" is parsed and evaluated at run time by a small evaluator (D55).
+module Main
+
+from "string" include String
+
+record Evaluator {
+  s: String,
+  a: Number,
+  b: Number,
+  mut pos: Number,
+}
+
+let peek = (e) => {
+  while (e.pos < String.length(e.s) && String.charCodeAt(e.pos, e.s) == 32) {
+    e.pos += 1
+  }
+  if (e.pos < String.length(e.s)) String.charCodeAt(e.pos, e.s) else 0
+}
+
+let isDigit = (c) => c >= 48 && c <= 57
+let isAlpha = (c) => c >= 97 && c <= 122
+
+let rec unary = (e) => {
+  let c = peek(e)
+  if (c == 45) {
+    e.pos += 1
+    0 - unary(e)
+  } else if (isDigit(c)) {
+    let mut n = 0
+    while (e.pos < String.length(e.s) && isDigit(String.charCodeAt(e.pos, e.s))) {
+      n = n * 10 + (String.charCodeAt(e.pos, e.s) - 48)
+      e.pos += 1
+    }
+    n
+  } else if (isAlpha(c)) {
+    let start = e.pos
+    while (e.pos < String.length(e.s) && isAlpha(String.charCodeAt(e.pos, e.s))) {
+      e.pos += 1
+    }
+    let name = String.slice(start, end=e.pos, e.s)
+    if (name == "abs") {
+      if (peek(e) != 40) fail "expected ("
+      e.pos += 1
+      let v = expr(e)
+      if (peek(e) != 41) fail "expected )"
+      e.pos += 1
+      if (v < 0) 0 - v else v
+    } else if (name == "a") {
+      e.a
+    } else if (name == "b") {
+      e.b
+    } else {
+      fail "unknown name"
+    }
+  } else {
+    fail "unexpected character"
+  }
+}
+and expr = (e) => {
+  let mut v = unary(e)
+  while (peek(e) == 42) {
+    e.pos += 1
+    v = v * unary(e)
+  }
+  v
+}
+
+let evaluate = (src, a, b) => {
+  let e = { s: src, a, b, pos: 0 }
+  let v = expr(e)
+  if (peek(e) != 0) fail "trailing input"
+  v
+}
+
+let a = -5
+let b = 7
+print(evaluate("abs(a * b)", a, b))

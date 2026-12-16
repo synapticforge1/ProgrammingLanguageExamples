@@ -1,3 +1,6 @@
+# Rosetta Code: Parsing/RPN to infix conversion - https://rosettacode.org/wiki/Parsing/RPN_to_infix_conversion
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D56): prints the TOKEN/STACK trace the task asks for (was VERBOSE=False).
 """
 >>> # EXAMPLE USAGE
 >>> result = rpn_to_infix('3 4 2 * 1 5 - 2 3 ^ ^ / +', VERBOSE=True)
@@ -105,13 +108,13 @@ def rpn_to_infix(s, VERBOSE=False):
     return str(stack[0])
   
 strTest = "3 4 2 * 1 5 - 2 3 ^ ^ / +"
-strResult = rpn_to_infix(strTest, VERBOSE=False)
+strResult = rpn_to_infix(strTest, VERBOSE=True)
 print ("Input: ",strTest)
 print ("Output:",strResult)
 
 print()
 
 strTest = "1 2 + 3 4 + ^ 5 6 + ^"
-strResult = rpn_to_infix(strTest, VERBOSE=False)
+strResult = rpn_to_infix(strTest, VERBOSE=True)
 print ("Input: ",strTest)
 print ("Output:",strResult)
