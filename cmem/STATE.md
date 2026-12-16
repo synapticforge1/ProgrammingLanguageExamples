@@ -24,14 +24,14 @@ Updated: 2026-12-15, after W13b (`31_.../Compiler`, eight stage folders, 25 lang
 - Platforms passed: not applicable
 
 ## Next
-1. W14: 06_UserInterface (needs Q3).
+1. W14: 06_UserInterface; languages that cannot do a task are exempt until a way exists (D63).
    C68 may later lift D38.
    E1 (extend twelve thin demonstrations, open-work.md) is a later pass the owner chose.
 2. D17 placeholders: 42 main_rs and 34 main_ts are templates (2026-12-15, after W13b); handle them folder by folder as categories come up.
 3. After W17: P1, the faithfulPort/ and speedOptimized/ subfolders (D31). Not before every faithful port is done.
 
 ## Waiting on owner
-- Q3 in open-work.md, when its categories come up.
+- Nothing.
 
 ## Read next
 - working-rules.md: before any change

@@ -51,5 +51,3 @@ and all 25 programs in the folder, so run the full verify on each.
   owner's py/rs/ts read the latter). The owner chose to keep both for now (2026-12-09).
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT, AssemblyScript and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
-- Q3. W14: which languages and examples count as complete when a task cannot be done (GUI in WASM). W11 was settled
-  by D37-D46.

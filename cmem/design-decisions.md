@@ -211,3 +211,7 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D62 (2026-12-15): Compiler_02_FileInclusionPreprocessor uses a made-up example** (the task page has none):
   input.txt includes defs.txt and more.txt with `include("file")`, the syntax of the owner's files and the RC
   Julia solution.
+- **D63 (2026-12-15): Q3 answered: a language that cannot do a task is skipped until a way exists** (a GUI in
+  WASM, for example). The skip is an `exempt` entry in `scripts/lib/exceptions.ts` with the reason, as in D38;
+  the folder counts as complete when every other language passes. Exemptions are revisited when a toolchain gains
+  a way to do the task. W14 asks the owner before exempting, folder group by folder group.
