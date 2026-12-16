@@ -1,7 +1,12 @@
+# Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D59): reads input.txt when no file is given (the tests moved from the program to input.txt).
+# Changed: error() computed pos - startpos on strings (TypeError); the caret column is now len(startpos) - len(pos).
 import re
+import sys
 
 def error(message):
-    print(f"false  {startpos}\n{' ' * (pos - startpos + 7)}^ {message}")
+    print(f"false  {startpos}\n{' ' * (len(startpos) - len(pos) + 7)}^ {message}")
     raise ValueError(message)
 
 def expr(level):
@@ -60,37 +65,13 @@ def parse(source):
     except ValueError:
         pass
 
-tests = [
-    "3 + not 5",
-    "3 + (not 5)",
-    "(42 + 3",
-    "(42 + 3 some_other_syntax_error",
-    "not 3 < 4 or (true or 3/4+8*5-5*2 < 56) and 4*3 < 12 or not true",
-    "and 3 < 2",
-    "not 7 < 2",
-    "2 < 3 < 4",
-    "2 < foobar - 3 < 4",
-    "2 < foobar and 3 < 4",
-    "4 * (32 - 16) + 9 = 73",
-    "235 76 + 1",
-    "a + b = not c and false",
-    "a + b = (not c) and false",
-    "a + b = (not c and false)",
-    "ab_c / bd2 or < e_f7",
-    "g not = h",
-    "i++",
-    "j & k",
-    "l or _m",
-    "wombat",
-    "WOMBAT or monotreme",
-    "a + b - c * d / e < f and not ( g = h )",
-    "$",
-]
-
 def main():
-    for test in tests:
-        parse(test)
+    path = sys.argv[1] if len(sys.argv) > 1 else "input.txt"
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\r\n")
+            if line:
+                parse(line)
 
 if __name__ == "__main__":
     main()
-

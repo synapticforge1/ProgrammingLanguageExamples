@@ -1,0 +1,309 @@
+// Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "wasi/process" include Process
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+from "number" include Number
+from "char" include Char
+
+enum rec Tree {
+  Nil,
+  Leaf(Number, Number),
+  Node(Number, Tree, Tree),
+}
+
+// Node types, numbered like the order of the names below
+let ndIdent = 0
+let ndString = 1
+let ndInteger = 2
+let ndSequence = 3
+let ndIf = 4
+let ndPrtc = 5
+let ndPrts = 6
+let ndPrti = 7
+let ndWhile = 8
+let ndAssign = 9
+let ndNegate = 10
+let ndNot = 11
+let ndMul = 12
+let ndDiv = 13
+let ndMod = 14
+let ndAdd = 15
+let ndSub = 16
+let ndLss = 17
+let ndLeq = 18
+let ndGtr = 19
+let ndGeq = 20
+let ndEql = 21
+let ndNeq = 22
+let ndAnd = 23
+let ndOr = 24
+
+let names = [>
+  "Identifier", "String", "Integer", "Sequence", "If", "Prtc", "Prts", "Prti", "While",
+  "Assign", "Negate", "Not", "Multiply", "Divide", "Mod", "Add", "Subtract", "Less", "LessEqual",
+  "Greater", "GreaterEqual", "Equal", "NotEqual", "And", "Or",
+]
+
+let stringPool = Array.make(256, "")
+let mut stringCount = 0
+let globalNames = Array.make(256, "")
+let globalValues = Array.make(256, 0)
+let mut globalCount = 0
+let mut lines = [>]
+let mut lineNo = 0
+let mut out = ""
+
+let flushOut = () => {
+  ignore(File.fdWrite(File.stdout, String.encode(out, String.UTF8)))
+  out = ""
+}
+
+let fail = msg => {
+  out = out ++ "error: " ++ msg ++ "\n"
+  flushOut()
+  ignore(Process.exit(1))
+}
+
+let b2i = b => if (b) 1 else 0
+
+// Integer division and remainder, truncating toward zero like C
+let idiv = (a, b) => Number.trunc(a / b)
+let imod = (a, b) => a - b * idiv(a, b)
+
+let rec interp = x => {
+  match (x) {
+    Nil => 0,
+    Leaf(t, v) => {
+      // Integer, Identifier and String leaves
+      if (t == ndIdent) globalValues[v] else v
+    },
+    Node(t, l, r) => {
+      if (t == ndAssign) {
+        let v = interp(r)
+        match (l) {
+          Leaf(_, i) => globalValues[i] = v,
+          _ => void,
+        }
+        v
+      } else if (t == ndAdd) {
+        interp(l) + interp(r)
+      } else if (t == ndSub) {
+        interp(l) - interp(r)
+      } else if (t == ndMul) {
+        interp(l) * interp(r)
+      } else if (t == ndDiv) {
+        let a = interp(l)
+        idiv(a, interp(r))
+      } else if (t == ndMod) {
+        let a = interp(l)
+        imod(a, interp(r))
+      } else if (t == ndLss) {
+        let a = interp(l)
+        b2i(a < interp(r))
+      } else if (t == ndGtr) {
+        let a = interp(l)
+        b2i(a > interp(r))
+      } else if (t == ndLeq) {
+        let a = interp(l)
+        b2i(a <= interp(r))
+      } else if (t == ndGeq) {
+        let a = interp(l)
+        b2i(a >= interp(r))
+      } else if (t == ndEql) {
+        let a = interp(l)
+        b2i(a == interp(r))
+      } else if (t == ndNeq) {
+        let a = interp(l)
+        b2i(a != interp(r))
+      } else if (t == ndAnd) {
+        b2i(interp(l) != 0 && interp(r) != 0)
+      } else if (t == ndOr) {
+        b2i(interp(l) != 0 || interp(r) != 0)
+      } else if (t == ndNegate) {
+        0 - interp(l)
+      } else if (t == ndNot) {
+        b2i(interp(l) == 0)
+      } else if (t == ndIf) {
+        if (interp(l) != 0) {
+          match (r) {
+            Node(_, a, _) => ignore(interp(a)),
+            _ => void,
+          }
+        } else {
+          match (r) {
+            Node(_, _, b) => ignore(interp(b)),
+            _ => void,
+          }
+        }
+        0
+      } else if (t == ndWhile) {
+        while (interp(l) != 0) {
+          ignore(interp(r))
+        }
+        0
+      } else if (t == ndPrtc) {
+        out = out ++ Char.toString(Char.fromCode(interp(l)))
+        0
+      } else if (t == ndPrti) {
+        out = out ++ toString(interp(l))
+        0
+      } else if (t == ndPrts) {
+        out = out ++ stringPool[interp(l)]
+        0
+      } else if (t == ndSequence) {
+        ignore(interp(l))
+        ignore(interp(r))
+        0
+      } else {
+        fail("interp: unknown tree type " ++ toString(t))
+        0
+      }
+    },
+  }
+}
+
+let getEnumValue = name => {
+  let mut found = -1
+  for (let mut i = 0; i < 25; i += 1) {
+    if (names[i] == name) found = i
+  }
+  if (found < 0) fail("Unknown token " ++ name)
+  found
+}
+
+let fetchStringOffset = st => {
+  let n = String.length(st)
+  let mut s = ""
+  let mut i = 1
+  while (i < n - 1) {
+    let c = Char.code(String.charAt(i, st))
+    let d = if (i + 1 < n) Char.code(String.charAt(i + 1, st)) else 0
+    if (c == 92 && i + 2 < n && d == 110) {
+      s = s ++ "\n"
+      i += 1
+    } else if (c == 92 && i + 2 < n && d == 92) {
+      s = s ++ "\\"
+      i += 1
+    } else {
+      s = s ++ String.slice(i, end=i + 1, st)
+    }
+    i += 1
+  }
+  let mut found = -1
+  for (let mut k = 0; k < stringCount; k += 1) {
+    if (found < 0 && stringPool[k] == s) found = k
+  }
+  if (found >= 0) {
+    found
+  } else {
+    stringPool[stringCount] = s
+    stringCount += 1
+    stringCount - 1
+  }
+}
+
+let fetchVarOffset = name => {
+  let mut found = -1
+  for (let mut k = 0; k < globalCount; k += 1) {
+    if (found < 0 && globalNames[k] == name) found = k
+  }
+  if (found >= 0) {
+    found
+  } else {
+    globalNames[globalCount] = name
+    globalValues[globalCount] = 0
+    globalCount += 1
+    globalCount - 1
+  }
+}
+
+// Parse a decimal integer
+let parseInt = s => {
+  let mut v = 0
+  let mut neg = false
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    let c = Char.code(String.charAt(i, s))
+    if (c == 45) neg = true else v = v * 10 + (c - 48)
+  }
+  if (neg) 0 - v else v
+}
+
+let rec loadAst = () => {
+  if (lineNo >= Array.length(lines)) {
+    Nil
+  } else {
+    let raw = lines[lineNo]
+    lineNo += 1
+    // trim trailing blanks
+    let mut e = String.length(raw)
+    while (e > 0 && Char.code(String.charAt(e - 1, raw)) <= 32) e -= 1
+    let yytext = String.slice(0, end=e, raw)
+
+    // get first token
+    let mut sp = 0
+    while (sp < e && Char.code(String.charAt(sp, yytext)) != 32) sp += 1
+    let tok = String.slice(0, end=sp, yytext)
+    if (Char.code(String.charAt(0, tok)) == 59) {
+      Nil
+    } else {
+      let nodeType = getEnumValue(tok)
+      // if there is extra data, get it
+      let mut q = sp
+      while (q < e && Char.code(String.charAt(q, yytext)) == 32) q += 1
+      if (q < e) {
+        let p = String.slice(q, end=e, yytext)
+        if (nodeType == ndIdent) {
+          Leaf(nodeType, fetchVarOffset(p))
+        } else if (nodeType == ndInteger) {
+          Leaf(nodeType, parseInt(p))
+        } else {
+          Leaf(nodeType, fetchStringOffset(p))
+        }
+      } else {
+        let left = loadAst()
+        let right = loadAst()
+        Node(nodeType, left, right)
+      }
+    }
+  }
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let fn = match (Process.argv()) {
+  Ok(args) => if (Array.length(args) > 1) args[1] else "input.txt",
+  Err(_) => "input.txt",
+}
+let text = readTextFile(fn)
+if (String.length(text) == 0) fail("Can't open " ++ fn)
+lines = String.split("\n", text)
+ignore(interp(loadAst()))
+flushOut()

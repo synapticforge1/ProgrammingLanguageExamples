@@ -1,3 +1,6 @@
+// Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
+// Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given. Also: the stack gets data_size + 1000 slots (it overflowed the heap with 2) and MOD computes the remainder (it divided).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -88,7 +91,7 @@ int bytes_to_int(unsigned char *bstr) {
 }
 
 void run_vm(int data_size) {
-    int *stack = calloc(data_size + 1, sizeof(int));
+    int *stack = calloc(data_size + 1000, sizeof(int));
     int pc = 0;
     int sp = 0;
 
@@ -112,7 +115,7 @@ void run_vm(int data_size) {
             case SUB: stack[sp-1] -= stack[sp]; sp--; break;
             case MUL: stack[sp-1] *= stack[sp]; sp--; break;
             case DIV: stack[sp-1] = (int)((float)stack[sp-1] / stack[sp]); sp--; break;
-            case MOD: stack[sp-1] = (int)((float)stack[sp-1] / stack[sp]); sp--; break;
+            case MOD: stack[sp-1] %= stack[sp]; sp--; break;
             case LT: stack[sp-1] = stack[sp-1] < stack[sp]; sp--; break;
             case GT: stack[sp-1] = stack[sp-1] > stack[sp]; sp--; break;
             case LE: stack[sp-1] = stack[sp-1] <= stack[sp]; sp--; break;
@@ -219,12 +222,12 @@ int load_code() {
 }
 
 int main(int argc, char *argv[]) {
-    input_file = stdin;
-    if (argc > 1) {
-        input_file = fopen(argv[1], "r");
+    const char *name = argc > 1 ? argv[1] : "input.txt";
+    {
+        input_file = fopen(name, "r");
         if (!input_file) {
             char error_msg[100];
-            snprintf(error_msg, sizeof(error_msg), "Can't open %s", argv[1]);
+            snprintf(error_msg, sizeof(error_msg), "Can't open %s", name);
             error(error_msg);
         }
     }

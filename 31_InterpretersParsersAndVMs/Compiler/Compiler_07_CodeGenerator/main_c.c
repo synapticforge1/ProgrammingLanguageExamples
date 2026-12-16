@@ -1,3 +1,7 @@
+// Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
+// Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given.
+// Changed: the address column is "%4d " (was "%5d "), as in the task page and the Python solution, so every language prints the same.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -253,7 +257,7 @@ void list_code() {
 
     code *pc = object;
 
-    again: fprintf(dest_fp, "%5d ", (int)(pc - object));
+    again: fprintf(dest_fp, "%4d ", (int)(pc - object));
     switch (*pc++) {
         case FETCH: fprintf(dest_fp, "fetch [%d]\n", *(int32_t *)pc);
                     pc += sizeof(int32_t);  goto again;
@@ -363,7 +367,7 @@ Tree *load_ast() {
 }
 
 int main(int argc, char *argv[]) {
-    init_io(&source_fp, stdin,  "r",  argc > 1 ? argv[1] : "");
+    init_io(&source_fp, stdin,  "r",  argc > 1 ? argv[1] : "input.txt");
     init_io(&dest_fp,   stdout, "wb", argc > 2 ? argv[2] : "");
 
     code_gen(load_ast());

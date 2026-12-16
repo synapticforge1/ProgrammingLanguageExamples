@@ -1,5 +1,8 @@
+// Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given (the file is read whole, since the readline version produced no output from a file).
+// Changed: a leaf value keeps its spaces ("count is: " was cut at the first space), so the string pool matches the other languages.
 import * as fs from 'fs';
-import * as readline from 'readline';
 
 enum NodeType {
     Ident, String, Integer, Sequence, If, Prtc, Prts, Prti, While,
@@ -40,7 +43,8 @@ const unaryOperators: { [key in NodeType]?: OpCode } = {
     [NodeType.Negate]: OpCode.NEG, [NodeType.Not]: OpCode.NOT
 };
 
-let inputFile: readline.Interface | null = null;
+let inputLines: string[] = [];
+let inputPos = 0;
 let code: number[] = [];
 let stringPool: { [key: string]: number } = {};
 let globals: { [key: string]: number } = {};
@@ -268,15 +272,11 @@ function listCode(): void {
 }
 
 async function loadAst(): Promise<Node | null> {
-    const line = await new Promise<string>((resolve) => {
-        if (inputFile) {
-            inputFile.question('', resolve);
-        } else {
-            resolve('');
-        }
-    });
+    const line = inputPos < inputLines.length ? inputLines[inputPos++] : '';
 
-    const lineList = line.split(/\s+/).filter(Boolean);
+    const trimmed = line.trim();
+    const sp = trimmed.search(/\s/);
+    const lineList = trimmed === "" ? [] : (sp < 0 ? [trimmed] : [trimmed.slice(0, sp), trimmed.slice(sp).trim()]);
 
     if (lineList.length === 0) return null;
 
@@ -300,31 +300,17 @@ async function loadAst(): Promise<Node | null> {
 }
 
 async function main() {
-    if (process.argv.length > 2) {
-        try {
-            const fileStream = fs.createReadStream(process.argv[2]);
-            inputFile = readline.createInterface({
-                input: fileStream,
-                crlfDelay: Infinity
-            });
-        } catch (e) {
-            error(`Can't open ${process.argv[2]}`);
-        }
-    } else {
-        inputFile = readline.createInterface({
-            input: process.stdin,
-            output: process.stdout
-        });
+    const fileName = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    try {
+        inputLines = fs.readFileSync(fileName, 'utf8').split(/\r?\n/);
+    } catch (e) {
+        error(`Can't open ${fileName}`);
     }
 
     const n = await loadAst();
     codeGen(n);
     codeFinish();
     listCode();
-
-    if (inputFile) {
-        inputFile.close();
-    }
 }
 
 main();

@@ -1,5 +1,7 @@
-import * as fs from 'fs';
-import * as readline from 'readline';
+// Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given; the whole file is read at once (the readline loop lost the line and column count across lines and comments); the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
+import * as fs from 'node:fs';
 
 // following two must remain in the same order
 enum TokenType {
@@ -31,7 +33,8 @@ const keyWords: { [key: string]: TokenType } = {
 let theCh = " ";    // dummy first char - but it must be a space
 let theCol = 0;
 let theLine = 1;
-let inputFile: readline.Interface;
+let src = "";
+let pos = 0;
 
 // show error and exit
 function error(line: number, col: number, msg: string): never {
@@ -41,15 +44,11 @@ function error(line: number, col: number, msg: string): never {
 
 // get the next character from the input
 function nextCh(): string {
-    if (inputFile.line) {
-        theCh = inputFile.line[theCol];
-        theCol++;
-        if (theCh === '\n') {
-            theLine++;
-            theCol = 0;
-        }
-    } else {
-        theCh = '';
+    theCh = pos < src.length ? src[pos++] : '';
+    theCol++;
+    if (theCh === '\n') {
+        theLine++;
+        theCol = 0;
     }
     return theCh;
 }
@@ -197,47 +196,31 @@ function gettok(): [TokenType, number, number] | [TokenType, number, number, num
 }
 
 // main driver
-async function main() {
-    if (process.argv.length > 2) {
-        try {
-            const fileStream = fs.createReadStream(process.argv[2]);
-            inputFile = readline.createInterface({
-                input: fileStream,
-                crlfDelay: Infinity
-            });
-        } catch (e) {
-            error(0, 0, `Can't open ${process.argv[2]}`);
-        }
-    } else {
-        inputFile = readline.createInterface({
-            input: process.stdin,
-            output: process.stdout
-        });
+function main() {
+    const name = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    try {
+        src = fs.readFileSync(name, "utf8");
+    } catch (e) {
+        error(0, 0, `Can't open ${name}`);
     }
 
-    for await (const line of inputFile) {
-        inputFile.line = line + '\n';
-        theCol = 0;
+    while (true) {
+        const t = gettok();
+        const tok = t[0];
+        const line = t[1];
+        const col = t[2];
 
-        while (theCol < inputFile.line.length) {
-            const t = gettok();
-            const tok = t[0];
-            const line = t[1];
-            const col = t[2];
+        let out = `${line.toString().padStart(5)}  ${col.toString().padStart(5)} ${allSyms[tok].padEnd(14)}`;
 
-            process.stdout.write(`${line.toString().padStart(5)}  ${col.toString().padStart(5)}   ${allSyms[tok].padEnd(14)}`);
+        if (tok === TokenType.Integer) out += ` ${t[3]}`;
+        else if (tok === TokenType.Ident) out += ` ${t[3]}`;
+        else if (tok === TokenType.String) out += ` "${(t[3] as string).replace(/\n/g, "\\n")}"`;
+        console.log(out);
 
-            if (tok === TokenType.Integer) console.log(`   ${t[3].toString().padStart(5)}`);
-            else if (tok === TokenType.Ident) console.log(`  ${t[3]}`);
-            else if (tok === TokenType.String) console.log(`  "${t[3]}"`);
-            else console.log();
-
-            if (tok === TokenType.EOI) {
-                process.exit(0);
-            }
+        if (tok === TokenType.EOI) {
+            break;
         }
     }
 }
 
 main();
-

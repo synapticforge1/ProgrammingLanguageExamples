@@ -1,3 +1,6 @@
+// Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
+// Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given.
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -252,7 +255,7 @@ Tree *load_ast() {
 }
 
 int main(int argc, char *argv[]) {
-    init_in(argc > 1 ? argv[1] : "");
+    init_in(argc > 1 ? argv[1] : "input.txt");
 
     Tree *x = load_ast();
     interp(x);

@@ -1,3 +1,6 @@
+// Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
+// Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given. Also fixed: both text buffers start as empty strings (strcat on realloc(NULL) memory crashed), includefile returns only the replacement for the include (it returned the rest of the text too, so the text grew without end), and pos is no longer recomputed from freed memory.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -5,8 +8,9 @@
 #define MAX_BUFFER 1024
 
 char* includefile(const char* s) {
-    char* result = strdup(s);
     char* start = strstr(s, "include(\"");
+    char* result = strdup(s);
+    if (start) { char* e = strstr(start + 9, "\")"); if (e) { size_t n = e + 2 - start; free(result); result = malloc(n + 1); memcpy(result, start, n); result[n] = 0; } }
     if (start) {
         char* end = strstr(start + 9, "\")");
         if (end) {
@@ -17,7 +21,7 @@ char* includefile(const char* s) {
 
             FILE* file = fopen(filename, "r");
             if (file) {
-                char* content = NULL;
+                char* content = calloc(1, 1);
                 size_t content_size = 0;
                 char buffer[MAX_BUFFER];
 
@@ -34,8 +38,8 @@ char* includefile(const char* s) {
 
                 fclose(file);
 
-                int prefix_len = start - s;
-                int suffix_len = strlen(end + 2);
+                int prefix_len = 0;
+                int suffix_len = 0;
                 char* new_result = malloc(prefix_len + strlen(content) + suffix_len + 1);
                 if (new_result == NULL) {
                     fprintf(stderr, "Memory allocation failed\n");
@@ -46,7 +50,6 @@ char* includefile(const char* s) {
                 strncpy(new_result, s, prefix_len);
                 new_result[prefix_len] = '\0';
                 strcat(new_result, content);
-                strcat(new_result, end + 2);
 
                 free(content);
                 free(result);
@@ -60,7 +63,7 @@ char* includefile(const char* s) {
 }
 
 int main(int argc, char* argv[]) {
-    FILE* infile = (argc > 1) ? fopen(argv[1], "r") : stdin;
+    FILE* infile = fopen((argc > 1) ? argv[1] : "input.txt", "r");
     FILE* outfile = (argc > 2) ? fopen(argv[2], "w") : stdout;
 
     if (infile == NULL) {
@@ -74,7 +77,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    char* input_text = NULL;
+    char* input_text = calloc(1, 1);
     size_t input_size = 0;
     char buffer[MAX_BUFFER];
 
@@ -115,10 +118,12 @@ int main(int argc, char* argv[]) {
             strcat(new_output, included);
             strcat(new_output, end + 2);
 
+            size_t off = pos - output;
+            if (strlen(included) == (size_t)len && strncmp(included, pos, len) == 0) off += len; // file missing: skip this include
             free(included);
             free(output);
             output = new_output;
-            pos = output + (pos - output);
+            pos = output + off;
         } else {
             break;
         }

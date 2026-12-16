@@ -8,7 +8,7 @@ Task descriptions, and any code adapted or translated from Rosetta Code task pag
 Rosetta Code contributors. Each page's history tab lists them.
 
 Every example folder that is based on a Rosetta Code task has an `ATTRIBUTION.md` file linking to the
-task page it implements. 357 folders are attributed this way.
+task page it implements. 364 folders are attributed this way.
 
 ## Modifications
 
@@ -368,7 +368,14 @@ The SpeedTest/Microbenchmarks-master folder is third-party code. Its own LICENSE
 | `30_ProgrammingLanguageComponents/VariadicFunction` | [Variadic function](https://rosettacode.org/wiki/Variadic_function) |
 | `30_ProgrammingLanguageComponents/YCombinator` | [Y combinator](https://rosettacode.org/wiki/Y_combinator) |
 | `31_InterpretersParsersAndVMs/ArithmeticEvaluation` | [Arithmetic evaluation](https://rosettacode.org/wiki/Arithmetic_evaluation) |
-| `31_InterpretersParsersAndVMs/Compiler` | [Compiler/Preprocessor](https://rosettacode.org/wiki/Compiler/Preprocessor)<br>[Compiler/Simple file inclusion pre processor](https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor)<br>[Compiler/lexical analyzer](https://rosettacode.org/wiki/Compiler/lexical_analyzer)<br>[Compiler/syntax analyzer](https://rosettacode.org/wiki/Compiler/syntax_analyzer)<br>[Compiler/Verifying syntax](https://rosettacode.org/wiki/Compiler/Verifying_syntax)<br>[Compiler/AST interpreter](https://rosettacode.org/wiki/Compiler/AST_interpreter)<br>[Compiler/code generator](https://rosettacode.org/wiki/Compiler/code_generator)<br>[Compiler/virtual machine interpreter](https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_01_Preprocessor` | [Compiler/Preprocessor](https://rosettacode.org/wiki/Compiler/Preprocessor) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_02_FileInclusionPreprocessor` | [Compiler/Simple file inclusion pre processor](https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_03_LexicalAnalyzer` | [Compiler/lexical analyzer](https://rosettacode.org/wiki/Compiler/lexical_analyzer) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_04_SyntaxAnalyzer` | [Compiler/syntax analyzer](https://rosettacode.org/wiki/Compiler/syntax_analyzer) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_05_SyntaxVerifier` | [Compiler/Verifying syntax](https://rosettacode.org/wiki/Compiler/Verifying_syntax) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_06_AST-Interpreter` | [Compiler/AST interpreter](https://rosettacode.org/wiki/Compiler/AST_interpreter) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_07_CodeGenerator` | [Compiler/code generator](https://rosettacode.org/wiki/Compiler/code_generator) |
+| `31_InterpretersParsersAndVMs/Compiler/Compiler_08_VirtualMachineInterpreter` | [Compiler/virtual machine interpreter](https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter) |
 | `31_InterpretersParsersAndVMs/InteractiveProgramming-REPL` | [Interactive programming (repl)](https://rosettacode.org/wiki/Interactive_programming_(repl)) |
 | `31_InterpretersParsersAndVMs/Parsing_RPN-CalculatorAlgorithm` | [Parsing/RPN calculator algorithm](https://rosettacode.org/wiki/Parsing/RPN_calculator_algorithm) |
 | `31_InterpretersParsersAndVMs/Parsing_RPN-ToInfixConversion` | [Parsing/RPN to infix conversion](https://rosettacode.org/wiki/Parsing/RPN_to_infix_conversion) |

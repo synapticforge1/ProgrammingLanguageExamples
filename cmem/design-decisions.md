@@ -197,3 +197,17 @@ The rules these produce are stated in working-rules.md; this file says why.
   evaluators (transliterated; headers say why).
 - **D58 (2026-12-15): UniversalTuringMachinevb.vb is deleted.** It was a copy of the Ackermann C template that no
   language key used; git history keeps it.
+- **D59 (2026-12-15): how the Compiler stages became example folders (D53).** Each `Compiler/Compiler_0N_*`
+  folder has its own ATTRIBUTION.md naming its one task. The root ATTRIBUTION.md has eight rows, and
+  Compiler/ATTRIBUTION.md is gone. main_C.C was renamed main_c.c. The shared `.t` programs stay in Compiler/ as a
+  test corpus. Each stage folder holds `input.txt`, the example input from its RC task page, and any file the
+  example includes. Every program reads argv[1] when given, otherwise `input.txt`. expected_output.txt is the
+  task page's example output. For user files the change is that default (header `Changed (D59): ...`).
+- **D60 (2026-12-15): Compiler_05_SyntaxVerifier does not keep the RC Go, Java, Julia, JS and Rust code.** Each
+  prints its own format, and several give wrong answers on the task grammar. All 25 languages run main_c's
+  recursive descent; the five headers say why. An exception to R1, like D51.
+- **D61 (2026-12-15): Compiler_01_Preprocessor's main_c.c, a skeleton with empty functions, is completed** from
+  main_py's rules. It keeps the owner's Token struct, names and function names; the header says so.
+- **D62 (2026-12-15): Compiler_02_FileInclusionPreprocessor uses a made-up example** (the task page has none):
+  input.txt includes defs.txt and more.txt with `include("file")`, the syntax of the owner's files and the RC
+  Julia solution.

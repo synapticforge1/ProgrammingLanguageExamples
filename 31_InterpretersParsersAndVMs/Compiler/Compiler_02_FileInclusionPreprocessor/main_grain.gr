@@ -1,0 +1,83 @@
+// Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan).
+// Reads input.txt through WASI (no argument handling, run with --dir .). Whitespace here means space, tab, LF and CR.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+
+// Read a whole file from the preopened directory (fd 3); None when it cannot be opened.
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      Some(String.decode(all, String.UTF8))
+    },
+    Err(_) => None,
+  }
+}
+
+let isSpace = c => c == " " || c == "\t" || c == "\n" || c == "\r"
+
+let text = match (readTextFile("input.txt")) {
+  Some(t) => t,
+  None => "",
+}
+let tlen = String.length(text)
+let key = "include(\""
+let slice = (a, b) => String.slice(a, end=b, text)
+
+// Index of `needle` in the text at or after `start`, or -1.
+let find = (needle, start) => {
+  match (String.indexOf(needle, slice(start, tlen))) {
+    Some(i) => start + i,
+    None => -1,
+  }
+}
+
+let mut output = ""
+let mut pos = 0
+let mut s = 1
+let mut going = true
+while (going && s <= tlen) {
+  let idx = find(key, s)
+  if (idx < 0) {
+    going = false
+  } else {
+    s = idx + 1
+    if (isSpace(slice(idx - 1, idx))) {
+      let j = idx + String.length(key)
+      let k = find("\"", j)
+      if (k < 0) {
+        going = false
+      } else if (k != j && k + 2 < tlen && slice(k + 1, k + 2) == ")" && isSpace(slice(k + 2, k + 3))) {
+        output = output ++ slice(pos, idx)
+        let name = slice(j, k)
+        match (readTextFile(name)) {
+          Some(content) => output = output ++ content ++ slice(k + 2, k + 3),
+          None => output = output ++ slice(idx, k + 3),
+        }
+        pos = k + 3
+        s = pos + 1
+      }
+    }
+  }
+}
+output = output ++ slice(pos, tlen)
+print(output)

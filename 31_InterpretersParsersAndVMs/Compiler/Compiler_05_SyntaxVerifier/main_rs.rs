@@ -1,30 +1,127 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
+// Transliterated from main_c.c (the Rosetta Code Rust solution checks with regular expressions and prints a different result format, so it cannot give the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Reads the statements from the first argument when given, otherwise input.txt; Result replaces C's longjmp.
+use std::env;
+use std::fs;
+
+struct Parser<'a> {
+    src: &'a [u8], // the statement being checked
+    pos: usize,    // current position in it
+}
+
+type Res = Result<(), ()>;
+
+impl<'a> Parser<'a> {
+    fn ch(&self, i: usize) -> u8 {
+        if i < self.src.len() { self.src[i] } else { 0 }
+    }
+
+    fn at(&mut self, c: u8) -> bool {
+        if self.ch(self.pos) == c {
+            self.pos += 1;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn test(&self, s: &str) -> bool {
+        let n = s.len();
+        self.src[self.pos..].starts_with(s.as_bytes())
+            && !self.ch(self.pos + n).is_ascii_alphanumeric()
+            && self.ch(self.pos + n) != b'_'
+    }
+
+    fn is(&mut self, s: &str) -> bool {
+        if self.test(s) {
+            self.pos += s.len();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn error(&self, message: &str) -> Res {
+        println!(
+            "false  {}\n{}^ {}",
+            String::from_utf8_lossy(self.src),
+            " ".repeat(self.pos + 7),
+            message
+        );
+        Err(())
+    }
+
+    fn skip_space(&mut self) {
+        while matches!(self.ch(self.pos), b' ' | 9..=13) {
+            self.pos += 1;
+        }
+    }
+
+    fn expr(&mut self, level: u32) -> Res {
+        self.skip_space();
+        if self.at(b'(') {
+            self.expr(0)?;
+            if !self.at(b')') {
+                return self.error("missing close paren");
+            }
+        } else if level <= 4 && self.is("not") {
+            self.expr(6)?;
+        } else if self.test("or") || self.test("and") || self.test("not") {
+            return self.error("expected a primary, found an operator");
+        } else if self.ch(self.pos).is_ascii_digit() {
+            while self.ch(self.pos).is_ascii_digit() {
+                self.pos += 1;
+            }
+        } else if self.ch(self.pos).is_ascii_alphabetic() {
+            while self.ch(self.pos).is_ascii_alphanumeric() || self.ch(self.pos) == b'_' {
+                self.pos += 1;
+            }
+        } else {
+            return self.error("expected a primary");
+        }
+
+        loop {
+            // then look for zero or more valid following operators
+            self.skip_space();
+            if level <= 2 && self.is("or") {
+                self.expr(3)?;
+            } else if level <= 3 && self.is("and") {
+                self.expr(4)?;
+            } else if level <= 4 && (self.at(b'=') || self.at(b'<')) {
+                self.expr(5)?;
+            } else if level == 5 && (self.ch(self.pos) == b'=' || self.ch(self.pos) == b'<') {
+                return self.error("non-associative");
+            } else if level <= 6 && (self.at(b'+') || self.at(b'-')) {
+                self.expr(7)?;
+            } else if level <= 7 && (self.at(b'*') || self.at(b'/')) {
+                self.expr(8)?;
+            } else {
+                break;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn parse(source: &str) {
+    let mut p = Parser { src: source.as_bytes(), pos: 0 };
+    if p.expr(0).is_err() {
+        return;
+    }
+    if p.pos < p.src.len() {
+        let _ = p.error("unexpected character following valid parse");
+        return;
+    }
+    println!(" true  {}", source);
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    let path = env::args().nth(1).unwrap_or_else(|| "input.txt".to_string());
+    let text = fs::read_to_string(path).expect("cannot read the input file");
+    for line in text.split('\n') {
+        let line = line.trim_end_matches('\r');
+        if !line.is_empty() {
+            parse(line);
+        }
     }
 }

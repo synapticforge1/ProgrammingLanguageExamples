@@ -1,30 +1,53 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan, no regex crate). Reads argv[1] or input.txt.
+use std::env;
+use std::fs;
+use std::io::{self, Write};
+
+fn is_space(c: u8) -> bool {
+    matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
+}
+
+// The next match of \sinclude\("[^"]+"\)\s that starts at or after `pos`: (index of "include", index of closing quote).
+fn find_include(text: &str, pos: usize) -> Option<(usize, usize)> {
+    let b = text.as_bytes();
+    let key = "include(\"";
+    let mut s = pos + 1;
+    while let Some(rest) = text.get(s..) {
+        let idx = s + rest.find(key)?;
+        s = idx + 1;
+        if !is_space(b[idx - 1]) {
+            continue;
+        }
+        let j = idx + key.len();
+        let k = j + text[j..].find('"')?;
+        if k > j && k + 2 < b.len() && b[k + 1] == b')' && is_space(b[k + 2]) {
+            return Some((idx, k));
+        }
+    }
+    None
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    let infile = env::args().nth(1).unwrap_or_else(|| "input.txt".to_string());
+    let input = fs::read_to_string(&infile).expect("Error opening input file");
+    let mut output = String::new();
+    let mut pos = 0;
+    while let Some((idx, k)) = find_include(&input, pos) {
+        output.push_str(&input[pos..idx]);
+        match fs::read_to_string(&input[idx + 9..k]) {
+            Ok(content) => {
+                output.push_str(&content);
+                output.push_str(&input[k + 2..k + 3]);
+            }
+            Err(y) => {
+                eprintln!("Warning: {}", y);
+                output.push_str(&input[idx..k + 3]);
+            }
+        }
+        pos = k + 3;
     }
+    output.push_str(&input[pos..]);
+    io::stdout().write_all(output.as_bytes()).unwrap();
 }

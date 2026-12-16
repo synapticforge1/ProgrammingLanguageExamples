@@ -1,0 +1,297 @@
+// Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
+// Transliterated from main_py.py (Rosetta Code has no Grain solution); reads argv[1] or input.txt through WASI (run with --dir .). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "wasi/process" include Process
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+from "buffer" include Buffer
+from "number" include Number
+from "char" include Char
+
+let fetch = 0
+let store = 1
+let push = 2
+let add = 3
+let sub = 4
+let mul = 5
+let div = 6
+let mod = 7
+let lt = 8
+let gt = 9
+let le = 10
+let ge = 11
+let eq = 12
+let ne = 13
+let _and = 14
+let _or = 15
+let neg = 16
+let _not = 17
+let jmp = 18
+let jz = 19
+let prtc = 20
+let prts = 21
+let prti = 22
+let halt = 23
+
+let names = [> "fetch", "store", "push", "add", "sub", "mul", "div", "mod", "lt", "gt", "le", "ge",
+  "eq", "ne", "and", "or", "neg", "not", "jmp", "jz", "prtc", "prts", "prti", "halt"]
+
+let out = Buffer.make(256)
+
+let fail = msg => {
+  print(msg)
+  ignore(Process.exit(1))
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      Some(String.decode(all, String.UTF8))
+    },
+    Err(_) => None,
+  }
+}
+
+let isSpace = c => c == 32 || c == 9 || c == 13
+
+// the whitespace-separated fields of a line
+let fields = line => {
+  let n = String.length(line)
+  let mut result = []
+  let mut cur = Buffer.make(16)
+  for (let mut i = 0; i < n; i += 1) {
+    let c = String.charCodeAt(i, line)
+    if (isSpace(c)) {
+      if (Buffer.length(cur) > 0) {
+        result = [Buffer.toString(cur), ...result]
+        cur = Buffer.make(16)
+      }
+    } else {
+      Buffer.addString(String.slice(i, end = i + 1, line), cur)
+    }
+  }
+  if (Buffer.length(cur) > 0) {
+    result = [Buffer.toString(cur), ...result]
+  }
+  Array.fromList(List.reverse(result))
+}
+
+// the integer in text such as "12", "-51", "[0]" or "(43)"
+let parseNum = s => {
+  let n = String.length(s)
+  let mut negative = false
+  let mut v = 0
+  for (let mut i = 0; i < n; i += 1) {
+    let c = String.charCodeAt(i, s)
+    if (c == 45) {
+      negative = true
+    } else if (c >= 48 && c <= 57) {
+      v = v * 10 + (c - 48)
+    }
+  }
+  if (negative) 0 - v else v
+}
+
+let unquote = s => {
+  let mut a = 0
+  let mut b = String.length(s)
+  while (a < b && (String.charCodeAt(a, s) == 34 || isSpace(String.charCodeAt(a, s)))) a += 1
+  while (b > a && (String.charCodeAt(b - 1, s) == 34 || String.charCodeAt(b - 1, s) == 13)) b -= 1
+  String.slice(a, end = b, s)
+}
+
+let strTrans = srce => {
+  let n = String.length(srce)
+  let dest = Buffer.make(16)
+  let mut i = 0
+  while (i < n) {
+    if (String.charCodeAt(i, srce) == 92 && i + 1 < n) {
+      if (String.charCodeAt(i + 1, srce) == 110) {
+        Buffer.addString("\n", dest)
+        i += 2
+      } else if (String.charCodeAt(i + 1, srce) == 92) {
+        Buffer.addString("\\", dest)
+        i += 2
+      }
+    } else {
+      Buffer.addString(String.slice(i, end = i + 1, srce), dest)
+      i += 1
+    }
+  }
+  Buffer.toString(dest)
+}
+
+// signed 32-bit word from four little-endian bytes
+let bytesToInt = (code, pc) => {
+  let v = Array.get(pc, code) + Array.get(pc + 1, code) * 256 + Array.get(pc + 2, code) * 65536 + Array.get(pc + 3, code) * 16777216
+  if (v >= 2147483648) v - 4294967296 else v
+}
+
+let b2i = b => if (b) 1 else 0
+
+let runVM = (code, stringPool, dataSize) => {
+  let stack = Array.make(dataSize + 1000, 0)
+  let mut sp = dataSize + 1 // the data sit at the bottom of the stack, as in main_py
+  let mut pc = 0
+  let mut going = true
+  while (going) {
+    let op = Array.get(pc, code)
+    pc += 1
+    if (op == fetch) {
+      stack[sp] = stack[bytesToInt(code, pc)]
+      sp += 1
+      pc += 4
+    } else if (op == store) {
+      sp -= 1
+      stack[bytesToInt(code, pc)] = stack[sp]
+      pc += 4
+    } else if (op == push) {
+      stack[sp] = bytesToInt(code, pc)
+      sp += 1
+      pc += 4
+    } else if (op == neg) {
+      stack[sp - 1] = 0 - stack[sp - 1]
+    } else if (op == _not) {
+      stack[sp - 1] = b2i(stack[sp - 1] == 0)
+    } else if (op == jmp) {
+      pc += bytesToInt(code, pc)
+    } else if (op == jz) {
+      sp -= 1
+      if (stack[sp] != 0) {
+        pc += 4
+      } else {
+        pc += bytesToInt(code, pc)
+      }
+    } else if (op == prtc) {
+      sp -= 1
+      Buffer.addChar(Char.fromCode(stack[sp]), out)
+    } else if (op == prts) {
+      sp -= 1
+      Buffer.addString(Array.get(stack[sp], stringPool), out)
+    } else if (op == prti) {
+      sp -= 1
+      Buffer.addString(toString(stack[sp]), out)
+    } else if (op == halt) {
+      going = false
+    } else {
+      // binary operators: the top two entries
+      let a = stack[sp - 2]
+      let b = stack[sp - 1]
+      stack[sp - 2] = if (op == add) {
+        a + b
+      } else if (op == sub) {
+        a - b
+      } else if (op == mul) {
+        a * b
+      } else if (op == div) {
+        // use C like division semantics
+        Number.trunc(a / b)
+      } else if (op == mod) {
+        a - b * Number.trunc(a / b)
+      } else if (op == lt) {
+        b2i(a < b)
+      } else if (op == gt) {
+        b2i(a > b)
+      } else if (op == le) {
+        b2i(a <= b)
+      } else if (op == ge) {
+        b2i(a >= b)
+      } else if (op == eq) {
+        b2i(a == b)
+      } else if (op == ne) {
+        b2i(a != b)
+      } else if (op == _and) {
+        b2i(a != 0 && b != 0)
+      } else {
+        b2i(a != 0 || b != 0)
+      }
+      sp -= 1
+    }
+  }
+}
+
+let loadCode = text => {
+  let lines = String.split("\n", text)
+  let mut ln = 0
+  let first = Array.get(ln, lines)
+  ln += 1
+  if (String.length(first) == 0) fail("empty line")
+  let lineList = fields(first)
+  let dataSize = parseNum(Array.get(1, lineList))
+  let nStrings = parseNum(Array.get(3, lineList))
+
+  let mut pool = []
+  for (let mut i = 0; i < nStrings; i += 1) {
+    pool = [strTrans(unquote(Array.get(ln, lines))), ...pool]
+    ln += 1
+  }
+  let stringPool = Array.fromList(List.reverse(pool))
+
+  let mut bytes = []
+  let emitWord = x => {
+    // two's complement bytes, little endian
+    let u = if (x < 0) x + 4294967296 else x
+    let b0 = u % 256
+    let b1 = Number.trunc(u / 256) % 256
+    let b2 = Number.trunc(u / 65536) % 256
+    let b3 = Number.trunc(u / 16777216) % 256
+    bytes = [b3, b2, b1, b0, ...bytes]
+  }
+  while (ln < Array.length(lines)) {
+    let parts = fields(Array.get(ln, lines))
+    ln += 1
+    if (Array.length(parts) > 0) {
+      let offset = parseNum(Array.get(0, parts))
+      let instr = Array.get(1, parts)
+      let mut opcode = -1
+      for (let mut k = 0; k < 24; k += 1) {
+        if (Array.get(k, names) == instr) {
+          opcode = k
+        }
+      }
+      if (opcode < 0) fail("Unknown instruction " ++ instr ++ " at " ++ toString(offset))
+      bytes = [opcode, ...bytes]
+      if (opcode == jmp || opcode == jz) {
+        emitWord(parseNum(Array.get(3, parts)) - (offset + 1))
+      } else if (opcode == push) {
+        emitWord(parseNum(Array.get(2, parts)))
+      } else if (opcode == fetch || opcode == store) {
+        emitWord(parseNum(Array.get(2, parts)))
+      }
+    }
+  }
+  (dataSize, Array.fromList(List.reverse(bytes)), stringPool)
+}
+
+let name = match (Process.argv()) {
+  Ok(args) => if (Array.length(args) > 1) Array.get(1, args) else "input.txt",
+  Err(_) => "input.txt",
+}
+match (readTextFile(name)) {
+  None => fail("Can't open " ++ name),
+  Some(text) => {
+    let (dataSize, code, stringPool) = loadCode(text)
+    runVM(code, stringPool, dataSize)
+    print(Buffer.toString(out), suffix = "")
+  },
+}

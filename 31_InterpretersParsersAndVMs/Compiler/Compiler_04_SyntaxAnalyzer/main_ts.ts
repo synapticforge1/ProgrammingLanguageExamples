@@ -1,5 +1,7 @@
+// Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given (a file read replaces the readline stream, which has no read(); tokens keep quoted strings whole; node names are padded to 14 columns like the other versions).
 import * as fs from 'fs';
-import * as readline from 'readline';
 
 const tk_EOI = 0, tk_Mul = 1, tk_Div = 2, tk_Mod = 3, tk_Add = 4, tk_Sub = 5, tk_Negate = 6, tk_Not = 7, tk_Lss = 8, tk_Leq = 9, tk_Gtr = 10,
     tk_Geq = 11, tk_Eql = 12, tk_Neq = 13, tk_Assign = 14, tk_And = 15, tk_Or = 16, tk_If = 17, tk_Else = 18, tk_While = 19, tk_Print = 20,
@@ -75,7 +77,7 @@ const TK_IS_UNARY = 3;
 const TK_PRECEDENCE = 4;
 const TK_NODE = 5;
 
-let input_file: readline.Interface;
+let input_lines: string[] = [];
 let err_line: number | null = null;
 let err_col: number | null = null;
 let tok: number | null = null;
@@ -88,12 +90,13 @@ function error(msg: string): void {
 }
 
 function gettok(): void {
-    const line = input_file.read();
-    if (line === null) {
+    const line = input_lines.shift();
+    if (line === undefined) {
         error("empty line");
     }
 
-    const line_list = line.split(/\s+/);
+    // split on whitespace, keeping a double-quoted string together
+    const line_list = line!.match(/"[^"]*"|\S+/g) as string[];
     err_line = parseInt(line_list[0]);
     err_col = parseInt(line_list[1]);
     tok_text = line_list[2];
@@ -267,7 +270,7 @@ function prt_ast(t: Node | null): void {
     if (t === null) {
         console.log(";");
     } else {
-        process.stdout.write(`${Display_nodes[t.node_type]} `);
+        process.stdout.write(Display_nodes[t.node_type].padEnd(14));
         if ([nd_Ident, nd_Integer].includes(t.node_type)) {
             console.log(`${t.value}`);
         } else if (t.node_type === nd_String) {
@@ -281,22 +284,14 @@ function prt_ast(t: Node | null): void {
 }
 
 //*** main driver
-input_file = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-});
-
 const args = process.argv.slice(2);
-if (args.length > 0) {
-    try {
-        input_file = readline.createInterface({
-            input: fs.createReadStream(args[0]),
-            output: process.stdout,
-            terminal: false
-        });
-    } catch (e) {
-        error(`Can't open ${args[0]}`);
-    }
+const in_name = args.length > 0 ? args[0] : "input.txt";
+try {
+    input_lines = fs.readFileSync(in_name, "utf8").split(/\r?\n/);
+} catch (e) {
+    err_line = 0;
+    err_col = 0;
+    error(`Can't open ${in_name}`);
 }
 
 const t = parse();

@@ -1,3 +1,6 @@
+# Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D59): reads input.txt when no file is given.
 from __future__ import print_function
 import sys, struct, shlex, operator
 
@@ -241,12 +244,12 @@ def load_ast():
     return make_node(node_type, left, right)
 
 #*** main driver
-input_file = sys.stdin
-if len(sys.argv) > 1:
-    try:
-        input_file = open(sys.argv[1], "r", 4096)
-    except IOError as e:
-        error("Can't open %s" % sys.argv[1])
+input_file = None
+file_name = sys.argv[1] if len(sys.argv) > 1 else "input.txt"
+try:
+    input_file = open(file_name, "r", 4096)
+except IOError as e:
+    error("Can't open %s" % file_name)
 
 n = load_ast()
 code_gen(n)

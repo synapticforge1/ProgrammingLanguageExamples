@@ -188,3 +188,15 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - Python float repr matched everywhere in RPN-Calculator (exact binary fractions; D, Vala, C3, WASM print 13
     decimals and trim). Fixed RC bugs, noted in headers: C precedence in RPN-ToInfix; JS Subleq never halted.
     REPL headers for Swift, V, TS, Julia, Nu, F# are illustrative.
+- 2026-12-15, W13b 31_.../Compiler (eight stage folders, 25/25 each; the gate passed 8/8): one sub-agent per stage.
+  - Restructure (D53, D59): per-stage ATTRIBUTION.md, eight root ATTRIBUTION.md rows, main_C.C renamed main_c.c,
+    each stage reads argv[1] or input.txt (the task page's example; stage 05 uses the RC C tests, stage 06 the RC
+    Julia AST). The shared .t files stay in Compiler/. Owner decisions: D60 (stage 05 drops five RC solutions), D61
+    (stage 01 main_c skeleton completed), D62 (stage 02 made-up example).
+  - User files with real fixes, all named in Changed lines: 02 c (buffer and growth bugs); 04 c (stray space), ts
+    (missing method, string split); 05 py/ts (caret column); 06 py (stdin read, C division), ts (never ran); 03 ts
+    (multi-line comments), py (escaped strings); 07 c (address width), ts (reader, value split); 08 c (stack size,
+    MOD), ts (reader). Every rs was a D17 placeholder and is replaced.
+  - RC bugs fixed and noted in headers: Rust/JS jump offsets (07), Julia If and ops table (07), Rust AST reading
+    (06), C++ uninitialized op_code (08), JS Op_lessequal key (03). Java/Kotlin column-15 splits now split at
+    whitespace. Lexer RC limits left under R1: backslash escapes in py/ts/cs/jl, '@' in jl, D on the Mandelbrot test.

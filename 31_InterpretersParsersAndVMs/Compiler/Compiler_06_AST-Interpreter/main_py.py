@@ -1,3 +1,6 @@
+# Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D59): reads input.txt when no file is given; it also reads the opened file (it read stdin), and divides and takes remainders like C (truncating toward zero; it used / and %, which give floats and floor results).
 import sys
 import os
 import re
@@ -50,6 +53,13 @@ def make_node(node_type, left, right):
 def make_leaf(node_type, value):
     return Tree(node_type, value=value)
 
+def c_div(a, b):
+    q = abs(a) // abs(b)
+    return q if (a < 0) == (b < 0) else -q
+
+def c_mod(a, b):
+    return a - b * c_div(a, b)
+
 def interp(x):
     if x is None:
         return 0
@@ -69,9 +79,9 @@ def interp(x):
     elif x.node_type == NodeType.nd_Mul:
         return interp(x.left) * interp(x.right)
     elif x.node_type == NodeType.nd_Div:
-        return interp(x.left) / interp(x.right)
+        return c_div(interp(x.left), interp(x.right))
     elif x.node_type == NodeType.nd_Mod:
-        return interp(x.left) % interp(x.right)
+        return c_mod(interp(x.left), interp(x.right))
     elif x.node_type == NodeType.nd_Lss:
         return interp(x.left) < interp(x.right)
     elif x.node_type == NodeType.nd_Gtr:
@@ -160,7 +170,7 @@ def get_enum_value(name):
     return -1
 
 def read_line():
-    return sys.stdin.readline()
+    return source_fp.readline()
 
 def rtrim(text):
     return text.rstrip()
@@ -207,7 +217,7 @@ def load_ast():
     return make_node(node_type, left, right)
 
 if __name__ == "__main__":
-    init_in(sys.argv[1] if len(sys.argv) > 1 else "")
+    init_in(sys.argv[1] if len(sys.argv) > 1 else "input.txt")
     x = load_ast()
     interp(x)
 

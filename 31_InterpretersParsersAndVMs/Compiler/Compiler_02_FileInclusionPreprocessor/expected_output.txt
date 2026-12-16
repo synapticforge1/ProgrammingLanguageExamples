@@ -1,0 +1,9 @@
+# main program
+x = 1
+const A = 10
+const B = 20
+
+y = x + 1
+const C = 30
+
+z = y + 1

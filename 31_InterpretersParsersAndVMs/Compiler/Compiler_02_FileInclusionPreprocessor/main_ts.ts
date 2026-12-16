@@ -1,7 +1,10 @@
+// Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given.
 import * as fs from 'fs';
 import * as readline from 'readline';
 
-const infile = process.argv.length > 2 ? process.argv[2] : process.stdin.fd;
+const infile = process.argv.length > 2 ? process.argv[2] : "input.txt";
 const outfile = process.argv.length > 3 ? process.argv[3] : process.stdout.fd;
 
 function includefile(s: string): string {

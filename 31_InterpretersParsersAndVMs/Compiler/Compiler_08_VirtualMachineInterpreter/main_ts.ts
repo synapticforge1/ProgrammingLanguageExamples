@@ -1,5 +1,7 @@
+// Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given. Also: loadCode reads the whole file (readline question() returned nothing on a file, so it printed "empty line") and splits on any whitespace.
 import * as fs from 'fs';
-import * as readline from 'readline';
 
 enum Opcode {
     FETCH, STORE, PUSH, ADD, SUB, MUL, DIV, MOD, LT, GT, LE, GE, EQ, NE, AND, OR, NEG, NOT,
@@ -33,7 +35,7 @@ const codeMap: { [key: string]: Opcode } = {
     "halt":  Opcode.HALT
 };
 
-let inputFile: fs.ReadStream | null = null;
+let inputText = "";
 let code: number[] = [];
 let stringPool: string[] = [];
 const wordSize = 4;
@@ -134,27 +136,26 @@ function strTrans(srce: string): string {
     return dest;
 }
 
-async function loadCode(): Promise<number> {
-    const rl = readline.createInterface({
-        input: inputFile || process.stdin,
-        crlfDelay: Infinity
-    });
+function loadCode(): number {
+    const lines = inputText.split('\n');
+    let ln = 0;
 
-    const firstLine = await rl.question('');
+    const firstLine = lines[ln++];
     if (!firstLine) {
         error("empty line");
     }
 
-    const [, dataSize, , nStrings] = firstLine.split(' ').map(Number);
+    const [, dataSize, , nStrings] = firstLine.trim().split(/\s+/).map(Number);
 
     for (let i = 0; i < nStrings; i++) {
-        const line = await rl.question('');
+        const line = lines[ln++];
         stringPool.push(strTrans(line.trim().slice(1, -1)));
     }
 
-    for await (const line of rl) {
+    for (; ln < lines.length; ln++) {
+        const line = lines[ln];
         if (line.trim() === '') continue;
-        const [offset, instr, ...rest] = line.split(' ');
+        const [offset, instr, ...rest] = line.trim().split(/\s+/);
         const opcode = codeMap[instr];
         if (opcode === undefined) {
             error(`Unknown instruction ${instr} at ${offset}`);
@@ -173,18 +174,16 @@ async function loadCode(): Promise<number> {
     return dataSize;
 }
 
-async function main() {
-    if (process.argv.length > 2) {
-        try {
-            inputFile = fs.createReadStream(process.argv[2]);
-        } catch (e) {
-            error(`Can't open ${process.argv[2]}`);
-        }
+function main() {
+    const name = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    try {
+        inputText = fs.readFileSync(name, 'utf8');
+    } catch (e) {
+        error(`Can't open ${name}`);
     }
 
-    const dataSize = await loadCode();
+    const dataSize = loadCode();
     runVM(dataSize);
 }
 
-main().catch(console.error);
-
+main();

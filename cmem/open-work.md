@@ -7,7 +7,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| W13b | 31_.../Compiler | 8 | Eight stage subfolders become example folders (D53); in pipeline order, shared .t tests |
 | W14 | 06_UserInterface | 24 | Terminal control, GUI, OpenGL, audio: needs owner decisions on what "done" means |
 | W15 | 30_ProgrammingLanguageComponents | 35 | Feature-specific; many languages lack RC solutions |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |

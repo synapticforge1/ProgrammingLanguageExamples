@@ -1,3 +1,6 @@
+# Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D59): reads input.txt when no file is given; the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
 from __future__ import print_function
 import sys
 
@@ -158,7 +161,7 @@ def gettok():
     else: return ident_or_int(err_line, err_col)
 
 #*** main driver
-input_file = sys.stdin
+input_file = open("input.txt", "r", 4096)
 if len(sys.argv) > 1:
     try:
         input_file = open(sys.argv[1], "r", 4096)
@@ -171,11 +174,11 @@ while True:
     line = t[1]
     col  = t[2]
 
-    print("%5d  %5d   %-14s" % (line, col, all_syms[tok]), end='')
+    print("%5d  %5d %-14s" % (line, col, all_syms[tok]), end='')
 
-    if tok == tk_Integer:  print("   %5d" % (t[3]))
-    elif tok == tk_Ident:  print("  %s" %   (t[3]))
-    elif tok == tk_String: print('  "%s"' % (t[3]))
+    if tok == tk_Integer:  print(" %d" % (t[3]))
+    elif tok == tk_Ident:  print(" %s" %   (t[3]))
+    elif tok == tk_String: print(' "%s"' % (t[3].replace("\n", "\\n")))
     else:                  print("")
 
     if tok == tk_EOI:

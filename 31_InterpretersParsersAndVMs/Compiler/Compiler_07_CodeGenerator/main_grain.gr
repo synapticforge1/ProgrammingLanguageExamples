@@ -1,0 +1,340 @@
+// Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. Reads argv[1] or input.txt through WASI (run with --dir .); nodes live in parallel arrays and words are built with arithmetic. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "wasi/process" include Process
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+from "number" include Number
+from "char" include Char
+
+let ndIdent = 0
+let ndString = 1
+let ndInteger = 2
+let ndSequence = 3
+let ndIf = 4
+let ndPrtc = 5
+let ndPrts = 6
+let ndPrti = 7
+let ndWhile = 8
+let ndAssign = 9
+let ndNegate = 10
+let ndNot = 11
+
+let opFetch = 0
+let opStore = 1
+let opPush = 2
+let opAdd = 3
+let opJmp = 18
+let opJz = 19
+let opPrtc = 20
+let opPrts = 21
+let opPrti = 22
+let opHalt = 23
+
+let nodeNames = [>
+  "Identifier", "String", "Integer", "Sequence", "If", "Prtc", "Prts", "Prti", "While",
+  "Assign", "Negate", "Not", "Multiply", "Divide", "Mod", "Add", "Subtract", "Less", "LessEqual",
+  "Greater", "GreaterEqual", "Equal", "NotEqual", "And", "Or",
+]
+
+// opcode for each node type (-1: none); binary operators are nodes 12..24, unary 10..11
+let nodeOp = [> -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 16, 17, 5, 6, 7, 3, 4, 8, 10, 9, 11, 12, 13, 14, 15]
+
+let opNames = [>
+  "fetch", "store", "push", "add", "sub", "mul", "div", "mod", "lt", "gt", "le", "ge",
+  "eq", "ne", "and", "or", "neg", "not", "jmp", "jz", "prtc", "prts", "prti", "halt",
+]
+
+// nodes live in parallel arrays; a child is an index, -1 means null
+let ndType = Array.make(4096, 0)
+let ndLeft = Array.make(4096, -1)
+let ndRight = Array.make(4096, -1)
+let ndValue = Array.make(4096, "")
+let mut ndCount = 0
+
+let code = Array.make(4096, 0)
+let mut codeLen = 0
+let stringPool = Array.make(256, "")
+let mut stringCount = 0
+let globalNames = Array.make(256, "")
+let mut globalCount = 0
+let mut lines = [>]
+let mut lineNo = 0
+let mut out = ""
+
+let flushOut = () => {
+  ignore(File.fdWrite(File.stdout, String.encode(out, String.UTF8)))
+  out = ""
+}
+
+let fail = msg => {
+  out = out ++ msg ++ "\n"
+  flushOut()
+  ignore(Process.exit(1))
+}
+
+let idiv = (a, b) => Number.trunc(a / b)
+let imod = (a, b) => a - b * idiv(a, b)
+
+let makeNode = (nodeType, left, right, value) => {
+  ndType[ndCount] = nodeType
+  ndLeft[ndCount] = left
+  ndRight[ndCount] = right
+  ndValue[ndCount] = value
+  ndCount += 1
+  ndCount - 1
+}
+
+let emitByte = x => {
+  code[codeLen] = x
+  codeLen += 1
+}
+
+// four little-endian bytes of a 32-bit value
+let emitWord = x => {
+  let mut u = if (x < 0) x + 4294967296 else x
+  for (let mut i = 0; i < 4; i += 1) {
+    emitByte(imod(u, 256))
+    u = idiv(u, 256)
+  }
+}
+
+let emitWordAt = (at, n) => {
+  let mut u = if (n < 0) n + 4294967296 else n
+  for (let mut i = 0; i < 4; i += 1) {
+    code[at + i] = imod(u, 256)
+    u = idiv(u, 256)
+  }
+}
+
+let bytesToInt = at => {
+  let v = code[at] + code[at + 1] * 256 + code[at + 2] * 65536 + code[at + 3] * 16777216
+  if (v >= 2147483648) v - 4294967296 else v
+}
+
+let hole = () => {
+  let t = codeLen
+  emitWord(0)
+  t
+}
+
+let fetchVarOffset = name => {
+  let mut found = -1
+  for (let mut k = 0; k < globalCount; k += 1) {
+    if (found < 0 && globalNames[k] == name) found = k
+  }
+  if (found >= 0) {
+    found
+  } else {
+    globalNames[globalCount] = name
+    globalCount += 1
+    globalCount - 1
+  }
+}
+
+let fetchStringOffset = st => {
+  let mut found = -1
+  for (let mut k = 0; k < stringCount; k += 1) {
+    if (found < 0 && stringPool[k] == st) found = k
+  }
+  if (found >= 0) {
+    found
+  } else {
+    stringPool[stringCount] = st
+    stringCount += 1
+    stringCount - 1
+  }
+}
+
+// Parse a decimal integer
+let parseInt = s => {
+  let mut v = 0
+  let mut neg = false
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    let c = Char.code(String.charAt(i, s))
+    if (c == 45) neg = true else v = v * 10 + (c - 48)
+  }
+  if (neg) 0 - v else v
+}
+
+let rec codeGen = x => {
+  if (x >= 0) {
+    let t = ndType[x]
+    if (t == ndIdent) {
+      emitByte(opFetch)
+      emitWord(fetchVarOffset(ndValue[x]))
+    } else if (t == ndInteger) {
+      emitByte(opPush)
+      emitWord(parseInt(ndValue[x]))
+    } else if (t == ndString) {
+      emitByte(opPush)
+      emitWord(fetchStringOffset(ndValue[x]))
+    } else if (t == ndAssign) {
+      let n = fetchVarOffset(ndValue[ndLeft[x]])
+      codeGen(ndRight[x])
+      emitByte(opStore)
+      emitWord(n)
+    } else if (t == ndIf) {
+      codeGen(ndLeft[x]) // expr
+      emitByte(opJz) // if false, jump
+      let p1 = hole() // make room for jump dest
+      let body = ndRight[x]
+      codeGen(ndLeft[body]) // if true statements
+      let mut p2 = 0
+      if (ndRight[body] >= 0) {
+        emitByte(opJmp) // jump over else statements
+        p2 = hole()
+      }
+      emitWordAt(p1, codeLen - p1)
+      if (ndRight[body] >= 0) {
+        codeGen(ndRight[body]) // else statements
+        emitWordAt(p2, codeLen - p2)
+      }
+    } else if (t == ndWhile) {
+      let p1 = codeLen
+      codeGen(ndLeft[x])
+      emitByte(opJz)
+      let p2 = hole()
+      codeGen(ndRight[x])
+      emitByte(opJmp) // jump back to the top
+      emitWord(p1 - codeLen)
+      emitWordAt(p2, codeLen - p2)
+    } else if (t == ndSequence) {
+      codeGen(ndLeft[x])
+      codeGen(ndRight[x])
+    } else if (t == ndPrtc) {
+      codeGen(ndLeft[x])
+      emitByte(opPrtc)
+    } else if (t == ndPrti) {
+      codeGen(ndLeft[x])
+      emitByte(opPrti)
+    } else if (t == ndPrts) {
+      codeGen(ndLeft[x])
+      emitByte(opPrts)
+    } else if (t == ndNegate || t == ndNot) {
+      codeGen(ndLeft[x])
+      emitByte(nodeOp[t])
+    } else if (t > ndNot) {
+      codeGen(ndLeft[x])
+      codeGen(ndRight[x])
+      emitByte(nodeOp[t])
+    } else {
+      fail("error in code generator - found " ++ toString(t) ++ ", expecting operator")
+    }
+  }
+}
+
+let padLeft4 = n => {
+  let mut s = toString(n)
+  while (String.length(s) < 4) s = " " ++ s
+  s
+}
+
+let listCode = () => {
+  out = out ++ "Datasize: " ++ toString(globalCount) ++ " Strings: " ++ toString(stringCount) ++ "\n"
+  for (let mut i = 0; i < stringCount; i += 1) {
+    out = out ++ stringPool[i] ++ "\n"
+  }
+  let mut pc = 0
+  while (pc < codeLen) {
+    out = out ++ padLeft4(pc) ++ " "
+    let op = code[pc]
+    pc += 1
+    if (op == opFetch || op == opStore) {
+      out = out ++ opNames[op] ++ " [" ++ toString(bytesToInt(pc)) ++ "]\n"
+      pc += 4
+    } else if (op == opPush) {
+      out = out ++ "push  " ++ toString(bytesToInt(pc)) ++ "\n"
+      pc += 4
+    } else if (op == opJmp) {
+      out = out ++ "jmp    (" ++ toString(bytesToInt(pc)) ++ ") " ++ toString(pc + bytesToInt(pc)) ++ "\n"
+      pc += 4
+    } else if (op == opJz) {
+      out = out ++ "jz     (" ++ toString(bytesToInt(pc)) ++ ") " ++ toString(pc + bytesToInt(pc)) ++ "\n"
+      pc += 4
+    } else if (op >= opAdd && op <= opHalt) {
+      out = out ++ opNames[op] ++ "\n"
+    } else {
+      fail("list_code: Unknown opcode " ++ toString(op))
+    }
+  }
+}
+
+let rec loadAst = () => {
+  if (lineNo >= Array.length(lines)) {
+    -1
+  } else {
+    let raw = lines[lineNo]
+    lineNo += 1
+    // trim blanks at both ends
+    let mut e = String.length(raw)
+    while (e > 0 && Char.code(String.charAt(e - 1, raw)) <= 32) e -= 1
+    let mut b = 0
+    while (b < e && Char.code(String.charAt(b, raw)) <= 32) b += 1
+    let line = String.slice(b, end=e, raw)
+    let n = String.length(line)
+
+    let mut sp = 0
+    while (sp < n && Char.code(String.charAt(sp, line)) != 32) sp += 1
+    let name = String.slice(0, end=sp, line)
+    if (name == ";") {
+      -1
+    } else {
+      let mut nodeType = -1
+      for (let mut i = 0; i < 25; i += 1) {
+        if (nodeNames[i] == name) nodeType = i
+      }
+      if (nodeType < 0) fail("Unknown token " ++ name)
+      if (sp < n) {
+        let mut q = sp
+        while (q < n && Char.code(String.charAt(q, line)) == 32) q += 1
+        makeNode(nodeType, -1, -1, String.slice(q, end=n, line))
+      } else {
+        let left = loadAst()
+        let right = loadAst()
+        makeNode(nodeType, left, right, "")
+      }
+    }
+  }
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let fn = match (Process.argv()) {
+  Ok(args) => if (Array.length(args) > 1) args[1] else "input.txt",
+  Err(_) => "input.txt",
+}
+let text = readTextFile(fn)
+if (String.length(text) == 0) fail("Can't open " ++ fn)
+lines = String.split("\n", text)
+let root = loadAst()
+codeGen(root)
+emitByte(opHalt)
+listCode()
+flushOut()

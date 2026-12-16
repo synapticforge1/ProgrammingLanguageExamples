@@ -1,3 +1,6 @@
+# Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D59): reads input.txt when no file is given.
 """Rosetta Code compiler/preprocessor. Requires Python >= 3.7."""
 import re
 import sys
@@ -321,8 +324,8 @@ if __name__ == "__main__":
         "infile",
         nargs="?",
         type=argparse.FileType("r"),
-        default=sys.stdin,
-        help="source file to preprocess, '-' means stdin (default: stdin)",
+        default="input.txt",
+        help="source file to preprocess, '-' means stdin (default: input.txt)",
     )
     parser.add_argument(
         "outfile",

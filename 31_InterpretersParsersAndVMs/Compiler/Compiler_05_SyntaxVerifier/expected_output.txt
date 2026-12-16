@@ -1,0 +1,38 @@
+false  3 + not 5
+           ^ expected a primary, found an operator
+ true  3 + (not 5)
+false  (42 + 3
+              ^ missing close paren
+false  (42 + 3 some_other_syntax_error
+               ^ missing close paren
+ true  not 3 < 4 or (true or 3/4+8*5-5*2 < 56) and 4*3 < 12 or not true
+false  and 3 < 2
+       ^ expected a primary, found an operator
+ true  not 7 < 2
+false  2 < 3 < 4
+             ^ non-associative
+false  2 < foobar - 3 < 4
+                      ^ non-associative
+ true  2 < foobar and 3 < 4
+ true  4 * (32 - 16) + 9 = 73
+false  235 76 + 1
+           ^ unexpected character following valid parse
+false  a + b = not c and false
+               ^ expected a primary, found an operator
+ true  a + b = (not c) and false
+ true  a + b = (not c and false)
+false  ab_c / bd2 or < e_f7
+                     ^ expected a primary
+false  g not = h
+         ^ unexpected character following valid parse
+false  i++
+         ^ expected a primary
+false  j & k
+         ^ unexpected character following valid parse
+false  l or _m
+            ^ expected a primary
+ true  wombat
+ true  WOMBAT or monotreme
+ true  a + b - c * d / e < f and not ( g = h )
+false  $
+       ^ expected a primary

@@ -1,0 +1,319 @@
+// Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Reads input.txt through WASI (no command-line argument is read).
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "char" include Char
+from "array" include Array
+from "wasi/process" include Process
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let allSyms = [>
+  "End_of_input", "Op_multiply", "Op_divide", "Op_mod", "Op_add", "Op_subtract",
+  "Op_negate", "Op_not", "Op_less", "Op_lessequal", "Op_greater", "Op_greaterequal",
+  "Op_equal", "Op_notequal", "Op_assign", "Op_and", "Op_or", "Keyword_if",
+  "Keyword_else", "Keyword_while", "Keyword_print", "Keyword_putc", "LeftParen",
+  "RightParen", "LeftBrace", "RightBrace", "Semicolon", "Comma", "Identifier",
+  "Integer", "String",
+]
+let tkEOI = 0
+let tkMul = 1
+let tkDiv = 2
+let tkMod = 3
+let tkAdd = 4
+let tkSub = 5
+let tkNot = 7
+let tkLss = 8
+let tkLeq = 9
+let tkGtr = 10
+let tkGeq = 11
+let tkEq = 12
+let tkNeq = 13
+let tkAssign = 14
+let tkAnd = 15
+let tkOr = 16
+let tkIf = 17
+let tkElse = 18
+let tkWhile = 19
+let tkPrint = 20
+let tkPutc = 21
+let tkLparen = 22
+let tkRparen = 23
+let tkLbrace = 24
+let tkRbrace = 25
+let tkSemi = 26
+let tkComma = 27
+let tkIdent = 28
+let tkInteger = 29
+let tkString = 30
+
+record Tok {
+  tok: Number,
+  line: Number,
+  col: Number,
+  n: Number,
+  text: String,
+}
+
+let mut src = ""
+let mut srcLen = 0
+let mut pos = 0
+let mut theCh = 32 // dummy first char - but it must be a space; -1 means end of input
+let mut theCol = 0
+let mut theLine = 1
+
+let mk = (tok, line, col) => { tok, line, col, n: 0, text: "" }
+
+// show error and exit
+let lexError = (line: Number, col: Number, msg: String) => {
+  print(toString(line) ++ " " ++ toString(col) ++ " " ++ msg)
+  ignore(Process.exit(1))
+}
+
+// get the next character from the input
+let nextCh = () => {
+  if (pos < srcLen) {
+    theCh = Char.code(String.charAt(pos, src))
+    pos += 1
+  } else {
+    theCh = -1
+  }
+  theCol += 1
+  if (theCh == 10) {
+    theLine += 1
+    theCol = 0
+  }
+  theCh
+}
+
+let adv = () => {
+  ignore(nextCh())
+}
+
+let isDigit = c => c >= 48 && c <= 57
+let isAlnum = c => isDigit(c) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+let isSpace = c => c == 32 || (c >= 9 && c <= 13)
+
+let keyword = text => {
+  if (text == "if") {
+    tkIf
+  } else if (text == "else") {
+    tkElse
+  } else if (text == "print") {
+    tkPrint
+  } else if (text == "putc") {
+    tkPutc
+  } else if (text == "while") {
+    tkWhile
+  } else {
+    -1
+  }
+}
+
+let symbol = c => {
+  if (c == 123) {
+    tkLbrace
+  } else if (c == 125) {
+    tkRbrace
+  } else if (c == 40) {
+    tkLparen
+  } else if (c == 41) {
+    tkRparen
+  } else if (c == 43) {
+    tkAdd
+  } else if (c == 45) {
+    tkSub
+  } else if (c == 42) {
+    tkMul
+  } else if (c == 37) {
+    tkMod
+  } else if (c == 59) {
+    tkSemi
+  } else if (c == 44) {
+    tkComma
+  } else {
+    -1
+  }
+}
+
+// 'x' - character constants
+let charLit = (errLine, errCol) => {
+  adv() // skip opening quote
+  let mut n = theCh
+  if (theCh == 39) {
+    lexError(errLine, errCol, "empty character constant")
+  } else if (theCh == 92) {
+    adv()
+    if (theCh == 110) {
+      n = 10
+    } else if (theCh == 92) {
+      n = 92
+    } else {
+      lexError(errLine, errCol, "unknown escape sequence")
+    }
+  }
+  if (nextCh() != 39) {
+    lexError(errLine, errCol, "multi-character constant")
+  }
+  adv()
+  { tok: tkInteger, line: errLine, col: errCol, n, text: "" }
+}
+
+// "string" (the text keeps its escapes, as the task output shows them)
+let stringLit = (start, errLine, errCol) => {
+  let first = pos // index after the opening quote
+  while (nextCh() != start) {
+    if (theCh == -1) lexError(errLine, errCol, "EOF while scanning string literal")
+    if (theCh == 10) lexError(errLine, errCol, "EOL while scanning string literal")
+    if (theCh == 92) {
+      adv()
+      if (theCh != 110 && theCh != 92) lexError(errLine, errCol, "escape sequence unknown")
+    }
+  }
+  let text = String.slice(first, end=pos - 1, src)
+  adv()
+  { tok: tkString, line: errLine, col: errCol, n: 0, text }
+}
+
+// handle identifiers and integers
+let identOrInt = (errLine, errCol) => {
+  let mut isNumber = true
+  let first = pos - 1
+  while (isAlnum(theCh) || theCh == 95) {
+    if (!isDigit(theCh)) isNumber = false
+    adv()
+  }
+  let last = if (theCh == -1) pos else pos - 1 // index after the last character read
+  if (last == first) lexError(errLine, errCol, "ident_or_int: unrecognized character")
+  let text = String.slice(first, end=last, src)
+  if (isDigit(Char.code(String.charAt(0, text)))) {
+    if (!isNumber) lexError(errLine, errCol, "invalid number: " ++ text)
+    let mut n = 0
+    for (let mut k = 0; k < String.length(text); k += 1) {
+      n = n * 10 + (Char.code(String.charAt(k, text)) - 48)
+    }
+    { tok: tkInteger, line: errLine, col: errCol, n, text: "" }
+  } else {
+    let k = keyword(text)
+    if (k >= 0) {
+      mk(k, errLine, errCol)
+    } else {
+      { tok: tkIdent, line: errLine, col: errCol, n: 0, text }
+    }
+  }
+}
+
+// look ahead for '>=', etc.
+let follow = (expect, ifyes, ifno, errLine, errCol) => {
+  if (nextCh() == expect) {
+    adv()
+    mk(ifyes, errLine, errCol)
+  } else {
+    if (ifno == tkEOI) lexError(errLine, errCol, "follow: unrecognized character")
+    mk(ifno, errLine, errCol)
+  }
+}
+
+// return the next token
+let rec gettok = () => {
+  while (isSpace(theCh)) adv()
+  let errLine = theLine
+  let errCol = theCol
+  if (theCh == -1) {
+    mk(tkEOI, errLine, errCol)
+  } else if (theCh == 47) { // /
+    if (nextCh() != 42) {
+      mk(tkDiv, errLine, errCol)
+    } else {
+      // comment found
+      adv()
+      let mut closed = false
+      while (!closed) {
+        if (theCh == 42) {
+          if (nextCh() == 47) {
+            adv()
+            closed = true
+          }
+        } else if (theCh == -1) {
+          lexError(errLine, errCol, "EOF in comment")
+          closed = true
+        } else {
+          adv()
+        }
+      }
+      gettok()
+    }
+  } else if (theCh == 39) {
+    charLit(errLine, errCol) // '
+  } else if (theCh == 60) {
+    follow(61, tkLeq, tkLss, errLine, errCol) // <
+  } else if (theCh == 62) {
+    follow(61, tkGeq, tkGtr, errLine, errCol) // >
+  } else if (theCh == 61) {
+    follow(61, tkEq, tkAssign, errLine, errCol) // =
+  } else if (theCh == 33) {
+    follow(61, tkNeq, tkNot, errLine, errCol) // !
+  } else if (theCh == 38) {
+    follow(38, tkAnd, tkEOI, errLine, errCol) // &
+  } else if (theCh == 124) {
+    follow(124, tkOr, tkEOI, errLine, errCol) // |
+  } else if (theCh == 34) {
+    stringLit(theCh, errLine, errCol) // "
+  } else {
+    let sym = symbol(theCh)
+    if (sym >= 0) {
+      adv()
+      mk(sym, errLine, errCol)
+    } else {
+      identOrInt(errLine, errCol)
+    }
+  }
+}
+
+let pad = (w, s) => if (String.length(s) >= w) "" else String.repeat(w - String.length(s), " ")
+let padLeft = (s, w) => pad(w, s) ++ s
+let padRight = (s, w) => s ++ pad(w, s)
+
+src = readTextFile("input.txt")
+srcLen = String.length(src)
+let mut fin = false
+while (!fin) {
+  let t = gettok()
+  let mut out = padLeft(toString(t.line), 5) ++ "  " ++ padLeft(toString(t.col), 5) ++ " " ++ padRight(Array.get(t.tok, allSyms), 14)
+  if (t.tok == tkInteger) {
+    out = out ++ " " ++ toString(t.n)
+  } else if (t.tok == tkIdent) {
+    out = out ++ " " ++ t.text
+  } else if (t.tok == tkString) {
+    out = out ++ " \"" ++ t.text ++ "\""
+  }
+  print(out)
+  if (t.tok == tkEOI) fin = true
+}

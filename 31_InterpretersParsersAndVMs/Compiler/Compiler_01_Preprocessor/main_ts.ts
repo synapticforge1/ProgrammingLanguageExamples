@@ -1,3 +1,7 @@
+// Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given.
+// Changed: tokenize took the matched text of the first defined group as the token kind, so no token was recognized; it now takes that group's name.
 import * as fs from 'fs';
 import * as readline from 'readline';
 
@@ -62,7 +66,7 @@ class PreprocessorError extends Error {
 function* tokenize(source: string, filename: string): Generator<Token> {
     const matches = source.matchAll(RE_TOKENS);
     for (const match of matches) {
-        const kind = match.groups?.[Object.keys(match.groups).find(key => match.groups![key] !== undefined)!];
+        const kind = Object.keys(match.groups!).find(key => match.groups![key] !== undefined);
 
         if (kind === TOKEN_LITERAL || kind === TOKEN_COMMENT || kind === TOKEN_STRING) {
             yield {
@@ -275,7 +279,7 @@ function _lstrip_one(s: string): string {
 
 async function main() {
     const args = process.argv.slice(2);
-    const infile = args[0] || '-';
+    const infile = args[0] || 'input.txt';
     const outfile = args[1] || '-';
     const debug = args.includes('--debug') || args.includes('-d');
 

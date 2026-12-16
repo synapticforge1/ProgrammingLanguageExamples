@@ -1,3 +1,6 @@
+// Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given. It never ran (it used require and called fetch_var_offset and fetch_string_offset, which did not exist, divided as floats and returned booleans); it now reads the file in one go, defines them, truncates division toward zero and returns 0 or 1 for comparisons and logic.
 import * as fs from 'fs';
 
 type NodeType = 
@@ -40,7 +43,6 @@ const atr: { enum_text: string; node_type: NodeType; }[] = [
     { enum_text: "Or", node_type: 'nd_Or' },
 ];
 
-let source_fp: fs.ReadStream | null = null;
 let string_pool: string[] = [];
 let global_names: string[] = [];
 let global_values: number[] = [];
@@ -69,17 +71,17 @@ function interp(x: Tree): number {
         case 'nd_Add': return interp(x.left!) + interp(x.right!);
         case 'nd_Sub': return interp(x.left!) - interp(x.right!);
         case 'nd_Mul': return interp(x.left!) * interp(x.right!);
-        case 'nd_Div': return interp(x.left!) / interp(x.right!);
+        case 'nd_Div': return Math.trunc(interp(x.left!) / interp(x.right!));
         case 'nd_Mod': return interp(x.left!) % interp(x.right!);
-        case 'nd_Lss': return interp(x.left!) < interp(x.right!);
-        case 'nd_Gtr': return interp(x.left!) > interp(x.right!);
-        case 'nd_Leq': return interp(x.left!) <= interp(x.right!);
-        case 'nd_Eql': return interp(x.left!) === interp(x.right!);
-        case 'nd_Neq': return interp(x.left!) !== interp(x.right!);
-        case 'nd_And': return interp(x.left!) && interp(x.right!);
-        case 'nd_Or': return interp(x.left!) || interp(x.right!);
+        case 'nd_Lss': return Number(interp(x.left!) < interp(x.right!));
+        case 'nd_Gtr': return Number(interp(x.left!) > interp(x.right!));
+        case 'nd_Leq': return Number(interp(x.left!) <= interp(x.right!));
+        case 'nd_Eql': return Number(interp(x.left!) === interp(x.right!));
+        case 'nd_Neq': return Number(interp(x.left!) !== interp(x.right!));
+        case 'nd_And': return Number(interp(x.left!) && interp(x.right!));
+        case 'nd_Or': return Number(interp(x.left!) || interp(x.right!));
         case 'nd_Negate': return -interp(x.left!);
-        case 'nd_Not': return !interp(x.left!);
+        case 'nd_Not': return Number(!interp(x.left!));
 
         case 'nd_If':
             if (interp(x.left!)) {
@@ -116,12 +118,14 @@ function interp(x: Tree): number {
     return 0;
 }
 
+let lines: string[] = [];
+let line_no = 0;
+
 function init_in(fn: string) {
-    if (fn.length === 0) {
-        source_fp = process.stdin;
-    } else {
-        source_fp = fs.createReadStream(fn);
-        source_fp.on('error', () => error("Can't open %s\n", fn));
+    try {
+        lines = fs.readFileSync(fn.length === 0 ? 0 : fn, 'utf8').split('\n');
+    } catch (e) {
+        error("Can't open %s\n", fn);
     }
 }
 
@@ -135,40 +139,45 @@ function get_enum_value(name: string): NodeType {
     return 'nd_Ident'; // Default return type
 }
 
-function read_line(): Promise<string | null> {
-    return new Promise((resolve) => {
-        let data = '';
-        const reader = require('readline').createInterface({
-            input: source_fp!,
-            output: process.stdout,
-            terminal: false
-        });
-
-        reader.on('line', (line: string) => {
-            data += line + '\n';
-        });
-
-        reader.on('close', () => {
-            resolve(data.trim() ? data : null);
-        });
-    });
+function read_line(): string | null {
+    if (line_no >= lines.length) return null;
+    return lines[line_no++];
 }
 
-async function load_ast(): Promise<Tree | null> {
-    const yytext = await read_line();
-    if (!yytext) return null;
+function fetch_string_offset(st: string): number {
+    const s = st.slice(1, -1).replace(/\\(n|\\)/g, (_m, c) => c === 'n' ? '\n' : '\\');
+    let i = string_pool.indexOf(s);
+    if (i < 0) {
+        string_pool.push(s);
+        i = string_pool.length - 1;
+    }
+    return i;
+}
 
-    const tok = yytext.split(' ')[0];
+function fetch_var_offset(name: string): number {
+    let i = global_names.indexOf(name);
+    if (i < 0) {
+        global_names.push(name);
+        global_values.push(0);
+        i = global_names.length - 1;
+    }
+    return i;
+}
+
+function load_ast(): Tree | null {
+    const yytext = read_line();
+    if (yytext === null) return null;
+
+    const tok = yytext.trim().split(/\s+/)[0];
 
     if (tok[0] === ';') {
         return null;
     }
     const node_type = get_enum_value(tok);
 
-    const p = yytext.indexOf(tok) + tok.length;
-    if (p < yytext.length) {
-        let n: number;
-        const extraData = yytext.slice(p).trim();
+    const extraData = yytext.trim().slice(tok.length).trim();
+    if (extraData.length > 0) {
+        let n: number = 0;
         switch (node_type) {
             case 'nd_Ident':
                 n = fetch_var_offset(extraData);
@@ -185,18 +194,17 @@ async function load_ast(): Promise<Tree | null> {
         return make_leaf(node_type, n);
     }
 
-    const left = await load_ast();
-    const right = await load_ast();
-    return make_node(node_type, left, right);
+    const left = load_ast();
+    const right = load_ast();
+    return make_node(node_type, left ?? undefined, right ?? undefined);
 }
 
-async function main() {
+function main() {
     const args = process.argv.slice(2);
-    init_in(args.length > 0 ? args[0] : "");
+    init_in(args.length > 0 ? args[0] : "input.txt");
 
-    const x = await load_ast();
+    const x = load_ast();
     interp(x!);
 }
 
-main().catch(err => console.error(err));
-
+main();

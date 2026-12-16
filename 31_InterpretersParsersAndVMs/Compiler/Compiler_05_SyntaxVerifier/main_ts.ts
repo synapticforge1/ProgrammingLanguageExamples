@@ -1,3 +1,7 @@
+// Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D59): reads input.txt when no file is given (the tests moved from the program to input.txt).
+// Changed: the caret column used pos.length (the rest of the line); it is now startpos.length - pos.length, as in main_c.c.
 import * as readline from 'readline';
 
 const AT = (char: string): boolean => {
@@ -27,7 +31,7 @@ let startpos: string;
 
 const error = (message: string): never => {
     console.log(`false  ${startpos}`);
-    console.log(`${' '.repeat(pos.length + 7)}^ ${message}`);
+    console.log(`${' '.repeat(startpos.length - pos.length + 7)}^ ${message}`);
     throw new Error(message);
 };
 
@@ -77,38 +81,14 @@ const parse = (source: string): void => {
     }
 };
 
-const tests: string[] = [
-    "3 + not 5",
-    "3 + (not 5)",
-    "(42 + 3",
-    "(42 + 3 some_other_syntax_error",
-    "not 3 < 4 or (true or 3/4+8*5-5*2 < 56) and 4*3 < 12 or not true",
-    "and 3 < 2",
-    "not 7 < 2",
-    "2 < 3 < 4",
-    "2 < foobar - 3 < 4",
-    "2 < foobar and 3 < 4",
-    "4 * (32 - 16) + 9 = 73",
-    "235 76 + 1",
-    "a + b = not c and false",
-    "a + b = (not c) and false",
-    "a + b = (not c and false)",
-    "ab_c / bd2 or < e_f7",
-    "g not = h",
-    "i++",
-    "j & k",
-    "l or _m",
-    "wombat",
-    "WOMBAT or monotreme",
-    "a + b - c * d / e < f and not ( g = h )",
-    "$",
-];
-
 const main = (): void => {
-    for (const test of tests) {
-        parse(test);
+    // @ts-ignore Deno
+    const path: string = Deno.args.length > 0 ? Deno.args[0] : "input.txt";
+    // @ts-ignore Deno
+    const text: string = Deno.readTextFileSync(path);
+    for (const line of text.split(/\r?\n/)) {
+        if (line.length > 0) parse(line);
     }
 };
 
 main();
-

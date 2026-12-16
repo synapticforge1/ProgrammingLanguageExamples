@@ -1,0 +1,293 @@
+// Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// the debug flag and the output-file argument are left out (output goes to stdout).
+module Main
+
+from "wasi/file" include File
+from "wasi/process" include Process
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+from "map" include Map
+
+let maxIncludeDepth = 5
+
+record Macro {
+  mparams: Array<String>,
+  mexpr: String,
+}
+
+record Define {
+  ok: Bool,
+  hasParams: Bool,
+  name: String,
+  params: String,
+  expr: String,
+}
+
+let constants = Map.make()
+let macros = Map.make()
+let mut output = ""
+
+let code = (s, i) => String.charCodeAt(i, s)
+let isWord = c => (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c == 95
+let isIdentStart = c => (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c == 95
+let isParamChar = c => isWord(c) || c == 46 || c == 44 || c == 32 || c == 9
+let isBlank = c => c == 32 || c == 9
+
+let fail = message => {
+  ignore(File.fdWrite(File.stderr, Bytes.fromString(message ++ "\n")))
+  ignore(Process.exit(1))
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => {
+      fail("cannot read " ++ path)
+      ""
+    },
+  }
+}
+
+// #include "file" -> file name, or "" when the line is not an include
+let matchInclude = line => {
+  let n = String.length(line)
+  let mut i = 8
+  let mut b = 0
+  let mut name = ""
+  let mut ok = String.startsWith("#include", line) && n > 8 && isBlank(code(line, 8))
+  if (ok) {
+    while (i < n && isBlank(code(line, i))) {
+      i += 1
+    }
+    ok = i < n && code(line, i) == 34
+  }
+  if (ok) {
+    i += 1
+    b = i
+    ok = i < n && isIdentStart(code(line, i))
+  }
+  if (ok) {
+    while (i < n && (isWord(code(line, i)) || code(line, i) == 46)) {
+      i += 1
+    }
+    ok = i < n && code(line, i) == 34
+  }
+  if (ok) {
+    name = String.slice(b, end=i, line)
+    i += 1
+    while (i < n && isBlank(code(line, i))) {
+      i += 1
+    }
+    ok = i == n
+  }
+  if (ok) name else ""
+}
+
+// #define NAME EXPR or #define NAME(PARAMS) EXPR
+let matchDefine = line => {
+  let n = String.length(line)
+  let mut i = 7
+  let mut b = 0
+  let mut name = ""
+  let mut params = ""
+  let mut hasParams = false
+  let mut expr = ""
+  let mut ok = String.startsWith("#define", line) && n > 7 && isBlank(code(line, 7))
+  if (ok) {
+    while (i < n && isBlank(code(line, i))) {
+      i += 1
+    }
+    ok = i < n && isIdentStart(code(line, i))
+  }
+  if (ok) {
+    b = i
+    while (i < n && isWord(code(line, i))) {
+      i += 1
+    }
+    name = String.slice(b, end=i, line)
+    if (i < n && code(line, i) == 40) {
+      i += 1
+      let pb = i
+      while (i < n && isParamChar(code(line, i))) {
+        i += 1
+      }
+      ok = i < n && code(line, i) == 41
+      if (ok) {
+        params = String.slice(pb, end=i, line)
+        hasParams = true
+        i += 1
+      }
+    }
+  }
+  if (ok) {
+    ok = i < n && code(line, i) == 32
+  }
+  if (ok) {
+    while (i < n && code(line, i) == 32) {
+      i += 1
+    }
+    expr = String.slice(i, line)
+  }
+  { ok, hasParams, name, params, expr }
+}
+
+let parseParameters = params => Array.map(String.trim, String.split(",", params))
+
+// Replaces whole words by the macro's argument (useParams) or the constant of that name.
+let mapWords = (text, params, args, useParams) => {
+  let n = String.length(text)
+  let mut res = ""
+  let mut i = 0
+  while (i < n) {
+    if (isWord(code(text, i))) {
+      let mut j = i
+      while (j < n && isWord(code(text, j))) {
+        j += 1
+      }
+      let w = String.slice(i, end=j, text)
+      let mut rep = w
+      if (useParams) {
+        let mut k = Array.length(params) - 1
+        while (k >= 0) {
+          if (Array.get(k, params) == w) {
+            rep = Array.get(k, args)
+            k = -1
+          } else {
+            k -= 1
+          }
+        }
+      } else {
+        match (Map.get(w, constants)) {
+          Some(t) => rep = t,
+          None => void,
+        }
+      }
+      res = res ++ rep
+      i = j
+    } else {
+      res = res ++ String.slice(i, end=i + 1, text)
+      i += 1
+    }
+  }
+  res
+}
+
+let expandCall = (name, paramText, original) => {
+  let args = parseParameters(paramText)
+  match (Map.get(name, macros)) {
+    None => original,
+    Some(m) => {
+      if (Array.length(args) != Array.length(m.mparams)) {
+        original
+      } else {
+        let body = mapWords(m.mexpr, m.mparams, args, true)
+        mapWords(body, Array.make(0, ""), Array.make(0, ""), false)
+      }
+    },
+  }
+}
+
+let expandLiteral = text => {
+  let n = String.length(text)
+  let mut res = ""
+  let mut i = 0
+  while (i < n) {
+    let mut handled = false
+    if (code(text, i) == 35) {
+      let mut j = i + 1
+      if (j < n && isIdentStart(code(text, j))) {
+        while (j < n && isWord(code(text, j))) {
+          j += 1
+        }
+        let name = String.slice(i + 1, end=j, text)
+        if (j < n && code(text, j) == 40) {
+          j += 1
+          let b = j
+          while (j < n && isParamChar(code(text, j))) {
+            j += 1
+          }
+          if (j + 1 < n && code(text, j) == 41 && code(text, j + 1) == 35) {
+            res = res ++ expandCall(name, String.slice(b, end=j, text), String.slice(i, end=j + 2, text))
+            i = j + 2
+            handled = true
+          }
+        }
+      }
+    }
+    if (!handled) {
+      res = res ++ String.slice(i, end=i + 1, text)
+      i += 1
+    }
+  }
+  res
+}
+
+let rec preprocess = (source, depth) => {
+  let lines = String.split("\n", source)
+  let endsWithNewline = String.endsWith("\n", source)
+  let mut count = Array.length(lines)
+  if (String.length(Array.get(count - 1, lines)) == 0) {
+    count -= 1
+  }
+  let mut n = 0
+  while (n < count) {
+    let line = Array.get(n, lines)
+    let inc = matchInclude(line)
+    if (String.length(inc) > 0) {
+      if (depth + 1 > maxIncludeDepth) {
+        fail("maximum include depth reached")
+      }
+      preprocess(readTextFile(inc), depth + 1)
+    } else {
+      let d = matchDefine(line)
+      if (d.ok) {
+        if (!d.hasParams) {
+          if (Map.contains(d.name, constants)) {
+            fail("illegal constant redefinition '" ++ d.name ++ "'")
+          }
+          Map.set(d.name, d.expr, constants)
+        } else {
+          if (Map.contains(d.name, macros)) {
+            fail("illegal macro redefinition '" ++ d.name ++ "'")
+          }
+          Map.set(d.name, { mparams: parseParameters(d.params), mexpr: d.expr }, macros)
+        }
+      } else {
+        output = output ++ expandLiteral(line)
+        if (n < count - 1 || endsWithNewline) {
+          output = output ++ "\n"
+        }
+      }
+    }
+    n += 1
+  }
+}
+
+// WASI arguments: argv[1], when given, names the input file.
+let infile = match (Process.argv()) {
+  Ok(argv) => if (Array.length(argv) > 1) Array.get(1, argv) else "input.txt",
+  Err(_) => "input.txt",
+}
+preprocess(readTextFile(infile), 0)
+ignore(File.fdWrite(File.stdout, Bytes.fromString(output)))
