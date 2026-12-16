@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-15, after W13b (`31_.../Compiler`, eight stage folders, 25 languages; gate passed, not yet committed)
+Updated: 2026-12-15, after W13b (`31_.../Compiler`, eight stage folders, 25 languages; committed 105aaf2)
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
