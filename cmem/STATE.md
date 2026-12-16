@@ -27,8 +27,8 @@ Updated: 2026-12-15, after W13 (`31_InterpretersParsersAndVMs`, 10 folders, 25 l
 1. W13b: 31_.../Compiler, its eight stage subfolders as example
    folders (D53), in pipeline order; then W14 (needs Q3).
    C68 may later lift D38.
-   E1 (extend eleven thin demonstrations, open-work.md) is a later pass the owner chose.
-2. D17 placeholders: 86 main_rs and 63 main_ts are templates; handle them folder by folder as categories come up.
+   E1 (extend twelve thin demonstrations, open-work.md) is a later pass the owner chose.
+2. D17 placeholders: 50 main_rs and 34 main_ts are templates (2026-12-15); handle them folder by folder as categories come up.
 3. After W17: P1, the faithfulPort/ and speedOptimized/ subfolders (D31). Not before every faithful port is done.
 
 ## Waiting on owner
