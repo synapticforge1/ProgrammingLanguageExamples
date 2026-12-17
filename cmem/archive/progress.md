@@ -249,3 +249,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   (no doubled-int trick); SearchAListOfRecords drops a duplicate field; BogoSort uses std.random shuffle;
   JRMHybridSort keeps its stable/quicksort branch; 20 hand-written join helpers replaced by `" ".join(list)`.
   SleepSort has no Mojo: Mojo 1.2 has no public threads or tasks; waits on the owner's choice.
+- 2026-12-17, M1 10 SleepSort (24/24): Mojo 1.2 has no public threads or tasks; owner chose one timer loop that
+  sleeps until each wake-up time, as the Grain version does. The pattern is in agent-brief.md for 33.

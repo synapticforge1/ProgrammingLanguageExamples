@@ -28,9 +28,8 @@ Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; 
 1. M1 (owner, 2026-12-16): Mojo joins the list (D77; 24 languages since D78); verify runs it in WSL. Backfill main_mojo.mojo into
    the 248 folders that were complete, category by category in waves, before W16 and W17. Until then status.ts
    counts them as missing Mojo. Trial (04, 05, 07, 40; 11 folders) passes 24/24, gate 2026-12-16.
-   08 (20), 02 (24), 12 (13), 15 (10) and 10 (43 of 44) pass 24/24, gates 2026-12-17: 121/374 complete.
-   10 SleepSort has no Mojo yet (Mojo 1.2 has no public threads): owner to choose a single timer loop like
-   Grain's, or an exemption. Next: 20, 21, 22, 30, 31.
+   08 (20), 02 (24), 12 (13), 15 (10) and 10 (44) pass 24/24, gates 2026-12-17: 122/374 complete.
+   Next: 20, 21, 22, 30, 31.
 2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in
    01 may be a real Angle difference program) and 4 main_ts hold C code (`#include`; 03: 3, 01: 1). Replace them
    like missing languages as W16-W17 reach them. C68 may later lift D38; E1 is a later pass the owner chose.

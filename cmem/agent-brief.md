@@ -96,3 +96,6 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `String(Float64)` prints the shortest form like Python (`4.58`, `12.0`); `std.random` has seed/shuffle;
   no format spec (`{:.6f}` fails), `round(x, 6)` drops trailing zeros. Test the stdlib before hand-writing a
   workaround.
+- Mojo 1.2 (M1 10, owner 2026-12-17): no public threads, tasks or async. Where the Python uses threads or timers,
+  write one loop that sleeps until each wake-up time (`perf_counter_ns`, `sleep` from `std.time`) and note it in
+  the header, as `10_.../SortingAlgorithms_SleepSort/main_mojo.mojo` does.
