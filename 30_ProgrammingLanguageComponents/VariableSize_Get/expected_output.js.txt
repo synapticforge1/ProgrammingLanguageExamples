@@ -1,5 +1,0 @@
-Int32Array length = 0 	Size = 0 (element 4 bytes)
-Uint8Array (hello world) length = 11 	Size = 11 (element 1 bytes)
-Uint16Array (hello ♁) length = 7 	Size = 14 (element 2 bytes)
-Int32Array length = 5 	Size = 20 (element 4 bytes)
-Float64Array length = 3 	Size = 24 (element 8 bytes)

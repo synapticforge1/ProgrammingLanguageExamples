@@ -1,5 +1,5 @@
 // Rosetta Code: Machine code - https://rosettacode.org/wiki/Machine_code
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Replaces the Ackermann C code that stood in main_ts.ts (D17).
 const k32 = Deno.dlopen("kernel32.dll", {
   VirtualAlloc: { parameters: ["pointer", "usize", "u32", "u32"], result: "pointer" },

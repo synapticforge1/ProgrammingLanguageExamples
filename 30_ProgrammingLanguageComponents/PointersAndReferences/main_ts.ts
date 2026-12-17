@@ -1,5 +1,5 @@
 // Rosetta Code: Pointers and references - https://rosettacode.org/wiki/Pointers_and_references
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_java.java (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Cell {
   value: number;
   constructor(value: number) { this.value = value; }

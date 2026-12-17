@@ -1,5 +1,5 @@
 // Rosetta Code: Scope modifiers - https://rosettacode.org/wiki/Scope_modifiers
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D17): the file held the Ackermann C code, a placeholder; replaced by this program.
 (globalThis as Record<string, unknown>).x = "From global scope"; // a property of the global object
 

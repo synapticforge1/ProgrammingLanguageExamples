@@ -1,5 +1,5 @@
 // Rosetta Code: Universal Turing machine - https://rosettacode.org/wiki/Universal_Turing_machine
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // The JavaScript `with` statement is replaced by a plain lookup because modules are strict.
 type Action = { w: string; n: string; m: number };
 

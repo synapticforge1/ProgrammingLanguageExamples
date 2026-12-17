@@ -18,12 +18,12 @@ export const RESULTS = join(LOCAL, "results");
 /** Stable key for an example folder: names its build dir, its WSL binaries and its saved result. */
 export const folderKey = (folder: string): string => Bun.hash(resolve(folder)).toString(36);
 
-/** The 25 target languages: key -> canonical file name (C3, Odin, D, F# script and Grain added 2026-12-09, D26;
+/** The 24 target languages: key -> canonical file name (C3, Odin, D, F# script and Grain added 2026-12-09, D26;
  *  TinyGo added 2026-12-09, D27; Mojo added 2026-12-16, D77). */
 export const LANG_FILES: Record<string, string> = {
   c: "main_c.c", cpp: "main_cpp.cpp", dart: "main_dart.dart", go: "main_go.go", kt: "main_kt.kt", java: "main_java.java",
   py: "main_py.py", rs: "main_rs.rs", zig: "main_zig.zig", swift: "main_swift.swift", cs: "main_cs.cs", v: "main_v.v",
-  ts: "main_ts.ts", js: "main_js.js", wasm: "main_wasm.wat", jl: "main_jl.jl", nu: "main_nu.nu", vala: "main_vala.vala",
+  ts: "main_ts.ts", wasm: "main_wasm.wat", jl: "main_jl.jl", nu: "main_nu.nu", vala: "main_vala.vala",
   c3: "main_c3.c3", odin: "main_odin.odin", d: "main_d.d", fsx: "main_fsx.fsx", mojo: "main_mojo.mojo", grain: "main_grain.gr",
   tinygo: "main_tinygo.go",
 };

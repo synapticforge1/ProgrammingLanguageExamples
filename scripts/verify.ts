@@ -1,6 +1,6 @@
 // Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
-//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx mojo grain tinygo
+//   langs: c cpp dart go kt java py rs zig swift cs v ts wasm jl nu vala c3 odin d fsx mojo grain tinygo
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
 // Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host, arguments and
 // stdin) are in
@@ -50,7 +50,6 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   cs:    f => [[DOTNET, "build", "-nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
   v:     f => [["v", "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
-  js:    f => [["bun", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],

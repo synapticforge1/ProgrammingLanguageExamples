@@ -14,8 +14,9 @@ const res = join(BUILD_ROOT, folderKey(folder), "result.json");
 if (!existsSync(res)) { console.error("run scripts/verify.ts on this folder first"); process.exit(1); }
 const results: Record<string, { status: string }> = JSON.parse(readFileSync(res, "utf8")).results;
 const passed = (l: string) => results[l]?.status === "pass";
+// D78: an old .js copy counts as superseded once main_ts passes (TypeScript covers it).
 const EXT: Record<string, string> = { ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".dart": "dart", ".go": "go", ".kt": "kt", ".java": "java",
-  ".py": "py", ".rs": "rs", ".zig": "zig", ".swift": "swift", ".cs": "cs", ".v": "v", ".vsh": "v", ".ts": "ts", ".js": "js",
+  ".py": "py", ".rs": "rs", ".zig": "zig", ".swift": "swift", ".cs": "cs", ".v": "v", ".vsh": "v", ".ts": "ts", ".js": "ts", ".mojo": "mojo",
   ".jl": "jl", ".nu": "nu", ".vala": "vala",
   ".c3": "c3", ".odin": "odin", ".d": "d", ".fsx": "fsx", ".gr": "grain" };
 const JUNK = new Set([".exe", ".pdb", ".jar", ".ilk", ".obj", ".o"]);

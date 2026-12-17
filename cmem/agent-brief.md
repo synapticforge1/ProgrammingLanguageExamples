@@ -44,9 +44,9 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `Transliterated from main_<x> (Rosetta Code has no <Language> solution)`. Say "F#", not "F# script".
 - Grain: data files through WASI calls with `--dir .` (working example:
   `07_.../TextProcessing_MaxLicensesInUse/main_grain.gr`). No threads under WASI: say so and report.
-- Finish with the full verify (all 25 keys) and `git status --short <folder>` showing only the six new files.
+- Finish with the full verify (all 24 keys) and `git status --short <folder>` showing only the six new files.
 
-## W steps (a whole category in all 25 languages, one sub-agent per folder; W8 onward)
+## W steps (a whole category in all 24 languages, one sub-agent per folder; W8 onward)
 
 - Run `bun scripts/rcfetch.ts <category>` first; read D13-D34. main_py.py's output decides expected_output.txt if it
   matches the RC task (D5); fix user files with the smallest change and report it exactly; stop and report when a
@@ -69,6 +69,6 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - Lessons from W15: each agent uses its own `$PLE_WORK_DIR/tmp/<Folder>/` (agents sharing tmp emptied each other's
   files); never run bare `python`, `python3` or `py` (a Windows stub opens the Microsoft Store on the owner's
   screen; use `pixi exec --spec python=3.14 python` or `bun -e`); never search the whole disk (`find /` ran on in
-  the background); a library-dependent float prints by D74 (14 significant digits, ties to even: JS toPrecision/
+  the background); a library-dependent float prints by D74 (14 significant digits, ties to even: TypeScript toPrecision/
   toFixed, Dart, Java/Kotlin String.format, C++ std::format, V strsci and Zig {e} round a tie up); an owner input
   loop stays and verify feeds stdin.txt (D64, D75); any owner-file change no D-number covers still gets a Changed line.

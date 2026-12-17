@@ -1,5 +1,5 @@
 // Rosetta Code: Memory allocation - https://rosettacode.org/wiki/Memory_allocation
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Garbage collected: allocation is new/array creation, and releasing is dropping the last reference (the collector reclaims it later).
 const sum = (a: Int32Array): number => a.reduce((s, x) => s + x, 0);
 

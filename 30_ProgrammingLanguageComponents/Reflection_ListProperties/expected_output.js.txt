@@ -1,4 +1,0 @@
-["name","obj","doStuff","proto","doNothing"]
-["name","obj","non-enum","doStuff"]
-["name","obj","doStuff"]
-[["name","obj"],["obj",true],["doStuff","function()"]]

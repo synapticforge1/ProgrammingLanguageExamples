@@ -7,7 +7,7 @@ Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; 
 - Working branch: `move-in` (created 2026-12-09; the moved collection is committed there, not pushed)
 
 ## Now
-- Rosetta Code examples, one folder per task, each to hold a verified program in 25 languages (18 until D26; TinyGo, D27, reuses main_go.go).
+- Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
 - 374 example folders in 19 categories (367 until the Compiler split, D53/D59); 147 pass in all 25 languages and are committed (04, 05, 07, 08, 10, 12, 15,
   20, 21, 22, 32, 33, 40; W11 is c4b97aa). 02 (W12, f5b91c8) too: 171 in all. 31's ten folders other than Compiler
   pass too (W13, gate 2026-12-15): 181. The eight Compiler stages pass (W13b, gate 2026-12-15): 189. 06 passes
@@ -25,7 +25,7 @@ Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; 
 - Platforms passed: not applicable
 
 ## Next
-1. M1 (owner, 2026-12-16): Mojo is the 25th language (D77); verify runs it in WSL. Backfill main_mojo.mojo into
+1. M1 (owner, 2026-12-16): Mojo joins the list (D77; 24 languages since D78); verify runs it in WSL. Backfill main_mojo.mojo into
    the 248 folders that were complete, category by category in waves, before W16 and W17. Until then status.ts
    counts them as missing Mojo.
 2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in

@@ -21,7 +21,6 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.2 | `v -o` |
 | ts | Deno 2.9 | `deno run -A` |
-| js | Bun | `bun` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
 | nu | Nu 0.117 | `nu --no-config-file` |

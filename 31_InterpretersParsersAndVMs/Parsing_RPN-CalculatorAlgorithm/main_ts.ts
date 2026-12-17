@@ -1,5 +1,5 @@
 // Rosetta Code: Parsing/RPN calculator algorithm - https://rosettacode.org/wiki/Parsing/RPN_calculator_algorithm
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // The stack is printed as main_py does: a list of floats in Python's repr (".0" added to whole numbers).
 const e: string = '3 4 2 * 1 5 - 2 3 ^ ^ / +';
 const s: number[] = [], tokens: string[] = e.split(' ');

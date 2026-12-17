@@ -7,7 +7,7 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 ## What a finished example folder holds
 
 - One file per language, named `main_<key>.<ext>`, for the keys in `scripts/lib/paths.ts` (`LANG_FILES`):
-  c, cpp, dart, go, kt, java, py, rs, zig, swift, cs, v, ts, js, wasm (`main_wasm.wat`), jl, nu, vala, and (D26) c3,
+  c, cpp, dart, go, kt, java, py, rs, zig, swift, cs, v, ts, wasm (`main_wasm.wat`), jl, nu, vala, and (D26) c3,
   odin, d, fsx (F# script), grain (`main_grain.gr`).
   Key tinygo (D27) has no file of its own: verify builds `main_go.go` with TinyGo. Write a `main_tinygo.go` only when
   TinyGo cannot build or run `main_go.go`; it then follows the same rules as any language file.

@@ -12,6 +12,7 @@ const prefix = process.argv[2];
 if (!prefix) { console.error("usage: bun scripts/rcfetch.ts <pathPrefix>"); process.exit(2); }
 const HEAD: Record<string, string[]> = { c: ["C"], cpp: ["C++"], dart: ["Dart"], go: ["Go"], kt: ["Kotlin"], java: ["Java"],
   py: ["Python"], rs: ["Rust"], zig: ["Zig"], swift: ["Swift"], cs: ["C sharp", "C#", "C_sharp"], v: ["V (Vlang)", "V"],
+  // D78: js is fetched only as a source for TypeScript (JavaScript is not one of the 24 languages).
   ts: ["TypeScript"], js: ["JavaScript"], wasm: ["WebAssembly"], jl: ["Julia"], nu: ["Nu"], vala: ["Vala"],
   c3: ["C3"], odin: ["Odin"], d: ["D"], fsx: ["F Sharp", "F#"], mojo: ["Mojo"], grain: ["Grain"] };
 const rows = [...readFileSync(join(REPO, "ATTRIBUTION.md"), "utf8").matchAll(/^\| `([^`]+)` \| (.+) \|$/gm)]

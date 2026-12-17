@@ -1,4 +1,0 @@
-Dave
-42
-no such property: missing
-hello WORLD, METAPROGRAMMING!

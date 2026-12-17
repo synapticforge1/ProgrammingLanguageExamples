@@ -11,7 +11,6 @@ main_go.go
 main_grain.gr
 main_java.java
 main_jl.jl
-main_js.js
 main_kt.kt
 main_nu.nu
 main_odin.odin

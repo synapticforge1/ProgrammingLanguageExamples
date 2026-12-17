@@ -1,5 +1,5 @@
 // Rosetta Code: Send an unknown method call - https://rosettacode.org/wiki/Send_an_unknown_method_call
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Example {
   foo(x: number): number {
     return 42 + x;

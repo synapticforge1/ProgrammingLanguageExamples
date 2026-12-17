@@ -1,5 +1,5 @@
 # Rosetta Code: CSV to HTML translation - https://rosettacode.org/wiki/CSV_to_HTML_translation
-# Transliterated from main_js.js (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Transliterated from main_ts.ts (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 let csv = "Character,Speech
 The multitude,The messiah! Show us the messiah!
 Brians mother,<angry>Now you listen here! He's not the messiah; he's a very naughty boy! Now go away!</angry>

@@ -1,5 +1,5 @@
 // Rosetta Code: Variables - https://rosettacode.org/wiki/Variables
-// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const show = (e1: number | string, e2: number, e3: boolean, e4: string): void =>
   console.log(e1 + " " + e2.toFixed(1) + " " + (e3 ? "True" : "False") + " " + e4);
 

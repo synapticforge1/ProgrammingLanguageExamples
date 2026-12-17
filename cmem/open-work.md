@@ -17,7 +17,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
 
-Starts only when every folder holds its faithful ports in all 25 languages. Then, in each example folder:
+Starts only when every folder holds its faithful ports in all 24 languages. Then, in each example folder:
 1. Move the faithful ports (the programs built from the Rosetta Code base) into a `faithfulPort/` subfolder.
 2. Write a `speedOptimized/` subfolder: one program per language with the same output, not based on the Rosetta Code
    code, using everything the language offers to give the fastest time and the lowest RAM use.
@@ -29,7 +29,7 @@ benchmarks (D19, D23) are handled.
 ## E1: thin demonstrations (owner, 2026-12-14)
 
 The owner chose to commit W9 as it passed and extend these later in one pass. Each change rewrites expected_output.txt
-and all 25 programs in the folder, so run the full verify on each.
+and all 24 programs in the folder, so run the full verify on each.
 
 - `08_.../Arrays`: prints only "2"; add a fixed-length array and element reads and writes.
 - `08_.../AssociativeArray_Creation`: add a lookup, an update and a missing-key check.
@@ -42,8 +42,8 @@ and all 25 programs in the folder, so run the full verify on each.
 - `20_.../HellmanKeyExchange` (original example): print the public keys (8 and 19) and a "secrets match" line.
 - `20_.../PlayFairCipher`: add the no-Q case (the task lets the user choose) and a "Plain text" line.
 - `20_.../SubstitutionCipher`: the task encrypts and decrypts a file; the programs use an in-memory string.
-- `31_.../ArithmeticEvaluation` (D57): add task expressions with division and nesting; rewrite JS and Kotlin (RC regex
-  rewriters) as AST evaluators.
+- `31_.../ArithmeticEvaluation` (D57): add task expressions with division and nesting; rewrite Kotlin (RC regex
+  rewriter) as an AST evaluator.
 
 ## Open questions and checks
 

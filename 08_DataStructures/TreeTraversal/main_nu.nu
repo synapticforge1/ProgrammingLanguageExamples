@@ -1,5 +1,5 @@
 # Rosetta Code: Tree traversal - https://rosettacode.org/wiki/Tree_traversal
-# Transliterated from main_js.js (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Transliterated from main_ts.ts (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def node [value: int, left: any, right: any] {
     {value: $value, left: $left, right: $right}
 }

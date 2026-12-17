@@ -165,9 +165,9 @@ The rules these produce are stated in working-rules.md; this file says why.
   the user's py had the trace only in its doctest (VERBOSE=False). The owner chose to print main_py's TOKEN/STACK
   trace in every language; main_py runs with VERBOSE=True (Changed line).
 - **D57 (2026-12-15): Arithmetic evaluation joins E1.** The user's py tests one expression, (1+3)*7, with no
-  division, and the RC JS and Kotlin solutions kept under R1 rewrite strings with regexes instead of building an AST.
-  The owner chose to commit it as it is; E1 adds expressions with division and replaces JS and Kotlin with AST
-  evaluators (transliterated; headers say why).
+  division, and the RC Kotlin solution kept under R1 rewrites strings with regexes instead of building an AST.
+  The owner chose to commit it as it is; E1 adds expressions with division and replaces Kotlin with an AST
+  evaluator (transliterated; headers say why).
 - **D58 (2026-12-15): UniversalTuringMachinevb.vb is deleted.** It was a copy of the Ackermann C template that no
   language key used; git history keeps it.
 - **D59 (2026-12-15): how the Compiler stages became example folders (D53).** Each `Compiler/Compiler_0N_*`
@@ -176,9 +176,9 @@ The rules these produce are stated in working-rules.md; this file says why.
   test corpus. Each stage folder holds `input.txt`, the example input from its RC task page, and any file the
   example includes. Every program reads argv[1] when given, otherwise `input.txt`. expected_output.txt is the
   task page's example output. For user files the change is that default (header `Changed (D59): ...`).
-- **D60 (2026-12-15): Compiler_05_SyntaxVerifier does not keep the RC Go, Java, Julia, JS and Rust code.** Each
+- **D60 (2026-12-15): Compiler_05_SyntaxVerifier does not keep the RC Go, Java, Julia and Rust code.** Each
   prints its own format, and several give wrong answers on the task grammar. All 25 languages run main_c's
-  recursive descent; the five headers say why. An exception to R1, like D51.
+  recursive descent; the four headers say why. An exception to R1, like D51.
 - **D61 (2026-12-15): Compiler_01_Preprocessor's main_c.c, a skeleton with empty functions, is completed** from
   main_py's rules. It keeps the owner's Token struct, names and function names; the header says so.
 - **D62 (2026-12-15): Compiler_02_FileInclusionPreprocessor uses a made-up example** (the task page has none):
@@ -210,7 +210,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   has no windows; Nu has no FFI). Swift and Vala are exempt in WindowManagement only: WSLg's window manager ignores
   minimize and move requests, so those read-backs cannot match. Revisit as D63 says.
 - **D70 (2026-12-15): W14 keeps the replaced RC solutions** (an exception to R1, like D60), each header saying why:
-  3D ASCII Go, Java, Kotlin, C#, D, F# (font renderers that cannot draw the shared art); OpenGL Rust, JS, Julia, D;
+  3D ASCII Go, Java, Kotlin, C#, D, F# (font renderers that cannot draw the shared art); OpenGL Rust, Julia, D;
   WindowCreation C, C++, Go, Julia, Odin, D; WindowManagement Go, Julia (libraries this collection lacks: SDL, GTK,
   Qt, GLUT, glutin, Makie, dglut, a browser); Menu_Graphical, all (RC's Menu task is a text menu).
 - **D71 (2026-12-15): MusicalScale's rsc/ (play_sounds.py, sound_data.bin) is deleted**; main_rs writes a WAV (D66).
@@ -225,7 +225,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   (a method table, a dispatch map, an ASCII name), with header line 2 or 3 saying the language has no such feature.
 - **D74 (2026-12-16): floats whose last digits depend on the math library print rounded to 14 significant digits**
   (`%.14g` form), so every language and platform agrees; an exact halfway value rounds to the even digit
-  (scientific rounding, like Python and C printf; JS `toPrecision` rounds half up, so JS-family code corrects
+  (scientific rounding, like Python and C printf; TypeScript `toPrecision` rounds half up, so TypeScript code corrects
   it). First used in FunctionComposition, whose main_py printed full precision: Go's own
   acos/cos differ from libm by one ulp. The owner's file gets a `Changed (D74)` line.
 - **D75 (2026-12-16): TruthTable keeps the owner's input loop**; verify feeds the expressions from `stdin.txt` (as D64),
@@ -238,3 +238,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   `https://conda.modular.com/max` and `conda-forge`, `entrypoint = "mojo ${SCRIPT}"`, `mojo = "==1.2.0"`) right after
   the two header lines, and verify runs `pixi run --quiet --experimental --script` (pixi 0.87 calls the block
   experimental). A folder is complete again once its Mojo file passes (M1 backfill).
+- **D78 (2026-12-16): 24 languages; TypeScript covers the dropped language.** Its programs and expected files are
+  deleted. A TypeScript header that named the dropped file now names that file's own source; Grain, Nu and Dart
+  headers name main_ts.ts. rcfetch still saves the Rosetta Code `js` section as a source for TypeScript only, and
+  cleanup treats an old `.js` copy as superseded once main_ts passes.

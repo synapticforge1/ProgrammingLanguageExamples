@@ -10,12 +10,12 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - Written from the task description (D9), except main_c (_WebScraping) and main_py (Yahoo) from old RC copies.
 - `07_SoftwareLicensing`: 1 folder, verified 2026-12-09 (W1). All 18 languages pass.
   - TextProcessing_MaxLicensesInUse: the RC log `mlijobs.txt` (99 licences at two times). RC code for c, cpp, go,
-    kt, java, jl and js (js rewritten from Windows Script Host to Bun file reading); the other eight transliterate
+    kt, java and jl; the other eight transliterate
     main_py. main_rs fix: `cwd.join("/rsc/...")` opened the drive root; now `rsc/...`. The data is in the folder
     twice (`mlijobs.txt` for RC code, `rsc/mlijobs.txt` for the user files); the copies are identical.
 - `05_CodeQualityAndVerification`: 2 folders, verified 2026-12-09 (W2), under D13 and D14.
   - TestAFunction: all 18 pass. Shared data: main_py's 9 cases plus the 2^15 long strings; prints
-    "All tests passed!". RC code (test frameworks removed) for c, cpp, go, kt, java, swift, cs, js, jl; the other
+    "All tests passed!". RC code (test frameworks removed) for c, cpp, go, kt, java, swift, cs, jl; the other
     six transliterate main_py. Dart, Kotlin and Java use always-on checks (their assert is off by default).
   - Assertions: all 18 pass (C after the move to zig cc, 2026-12-09); prints "Assertion passed: the value is 42". User files: the failing `x == 5` assert
     became a comment and a print line was added (D13). main_c was first blocked from running by the endpoint
@@ -60,7 +60,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     rs), Python-style list printing (several rs/ts), WordFrequency n fixed at 10 (no prompt) and ts Unicode words,
     Textonyms and Wordiff rs/ts printing (and Wordiff game rules) rewritten to match main_py and the RC task,
     WordSearch py/rs/ts use the LCG (rs lost `rand`, ts its network import), WordleComparison py writes UTF-8.
-  - RC fixes: WordLadder JS searched a list it was shrinking; WordleComparison C/Java could turn green into yellow.
+  - RC fixes: WordLadder searched a list it was shrinking; WordleComparison C/Java could turn green into yellow.
   - WordSearch Nu takes about 75 s (limit 90 s). TextProcessing_1 Zig uses the standard File.Writer (a Windows-only
     WriteFile workaround from a sub-agent was removed; large pipe output works).
   - Deleted on the owner's word: unused data copies (Anagrams, IsogramsAndHeterograms and WordSearch `unixdict.txt`,
@@ -185,7 +185,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - User files changed: RuntimeEvaluation ts uses eval (D55), py comment 35; Subleq py/rs/ts read subleqCode.txt;
     RPN-ToInfix py VERBOSE=True (D56). Every other user file got header lines only.
   - Python float repr matched everywhere in RPN-Calculator (exact binary fractions; D, Vala, C3, WASM print 13
-    decimals and trim). Fixed RC bugs, noted in headers: C precedence in RPN-ToInfix; JS Subleq never halted.
+    decimals and trim). Fixed RC bugs, noted in headers: C precedence in RPN-ToInfix.
     REPL headers for Swift, V, TS, Julia, Nu, F# are illustrative.
 - 2026-12-15, W13b 31_.../Compiler (eight stage folders, 25/25 each; the gate passed 8/8): one sub-agent per stage.
   - Restructure (D53, D59): per-stage ATTRIBUTION.md, eight root ATTRIBUTION.md rows, main_C.C renamed main_c.c,
@@ -196,8 +196,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     (missing method, string split); 05 py/ts (caret column); 06 py (stdin read, C division), ts (never ran); 03 ts
     (multi-line comments), py (escaped strings); 07 c (address width), ts (reader, value split); 08 c (stack size,
     MOD), ts (reader). Every rs was a D17 placeholder and is replaced.
-  - RC bugs fixed and noted in headers: Rust/JS jump offsets (07), Julia If and ops table (07), Rust AST reading
-    (06), C++ uninitialized op_code (08), JS Op_lessequal key (03). Java/Kotlin column-15 splits now split at
+  - RC bugs fixed and noted in headers: Rust jump offsets (07), Julia If and ops table (07), Rust AST reading
+    (06), C++ uninitialized op_code (08). Java/Kotlin column-15 splits now split at
     whitespace. Lexer RC limits left under R1: backslash escapes in py/ts/cs/jl, '@' in jl, D on the Mandelbrot test.
 - 2026-12-15/16, W14 06_UserInterface (24 folders; the gate passed 24/24, the five GUI folders one at a time, with
   the D69 exemptions): two waves of 12 sub-agents.
