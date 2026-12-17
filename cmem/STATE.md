@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-16, after W14 (`06_UserInterface`, 24 folders; gate passed, not yet committed)
+Updated: 2026-12-16, after W14 (`06_UserInterface`, 24 folders; committed fd18e55)
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
