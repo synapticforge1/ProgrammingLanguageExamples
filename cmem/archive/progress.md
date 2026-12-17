@@ -230,3 +230,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   transliterated from main_py (RC has no Mojo solutions there). Hand-written parsing where Mojo has no library: CSV
   and HTML (CSV-ToHTML), URL splitting (URL-parser), page scraping with `find` (YahooSearch, WebScraping; both read
   the saved page). Six files had a third header line above the conda-script block; moved below it.
+- 2026-12-17, M1 08_DataStructures (20 folders, 24/24 each): two waves of sub-agents; all transliterated (rcfetch:
+  no 08 task has a Mojo section). Linked lists and trees use parallel lists linked by index inside a struct.
+  Lessons added to agent-brief.md (assignment to x[i] from a call that appends to x loses the write).

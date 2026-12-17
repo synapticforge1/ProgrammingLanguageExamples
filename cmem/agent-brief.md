@@ -78,3 +78,8 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `split()` pieces; annotate list literals (`var xs: List[String] = [...]`); `List.copy()` to copy; no regex, CSV,
   URL or HTTP library (cut text with `find`, read saved pages, say so); `std.testing.assert_equal`/`assert_true`
   for assertions; no Python interop.
+- Mojo 1.2 (M1 08_DataStructures, 2026-12-17): linked lists and trees are parallel lists inside a
+  `(Copyable, Movable)` struct, linked by index with -1 for none; no global `var`, keep state in a struct;
+  `x[i] = f(...)` where `f` appends to the list `x` silently loses the write: compute into a local `var` first;
+  `print(..., file=stderr)` with `from std.sys import stderr`; `s.as_bytes()` iterates bytes; `comptime N = 25`
+  for constants. Run rcfetch before writing "Rosetta Code has no Mojo solution".
