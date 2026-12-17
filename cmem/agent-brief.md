@@ -85,4 +85,11 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   for constants. Run rcfetch before writing "Rosetta Code has no Mojo solution".
 - Mojo 1.2 (M1 02, 2026-12-17): `"a {} b".format(x)` and t-strings `t"a {x}"` exist (they raise); `endswith`,
   not `ends_with`; `startswith(prefix, start)`; `upper()`/`lower()` exist; `repr(s)` quotes a String like Python;
-  `s = String(s[byte=0:i])` is an aliasing error (slice into a new `var` first); no format spec (`{:.6f}` fails), `round(x, 6)` drops trailing zeros. Test the stdlib before hand-writing a workaround.
+  `s = String(s[byte=0:i])` is an aliasing error (slice into a new `var` first);
+  `sort(list)` is a builtin, no import; `String(unsafe_from_utf8=bytes)` from a `List[UInt8]`;
+  `", ".join(list)` on a `List[String]`;
+  `sort(xs, cmp_fn=f)` with a plain `def f(a, b) -> Bool` (not on a
+  Dict entry: copy, sort, store back); `splitlines()` also splits at TABs (use `split("\n")`);
+  `String(xs)` of a `List[Int]` (nested too) prints like Python; `List[String]` prints unquoted;
+  no format spec (`{:.6f}` fails), `round(x, 6)` drops trailing zeros. Test the stdlib before hand-writing a
+  workaround.

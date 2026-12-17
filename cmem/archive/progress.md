@@ -238,3 +238,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   (StringCase), startswith(prefix, start) (MultiSplit), repr() (StringComparison, MultiSplit,
   TokenizeAStringWithEscaping). Real gaps kept and noted in headers: no regex (RegularExpressions uses
   endswith/replace), no textwrap (WordWrap), no fixed-decimal float format (Sorensen-Dice), no swapcase/title.
+- 2026-12-17, M1 12_TextProcessingAndWordGames (13) and 15_CombinatoricsAndPuzzles (10), 24/24 each: all
+  transliterated (no RC Mojo sections). Review replaced needless helpers with the stdlib: join (Textonyms),
+  lower() (LetterFrequency), sort(xs, cmp_fn=f) (IsogramsAndHeterograms), String(list) for Int lists
+  (WaterCollectedBetweenTowers, CartesianProduct, PowerSet). SuperpermutationMinimisation now prints its
+  timings to stderr like the Python (D18). WordSearch nu timed out once under parallel load; passes alone.
