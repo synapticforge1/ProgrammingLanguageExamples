@@ -1,11 +1,3 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Terminal control/Cursor positioning - https://rosettacode.org/wiki/Terminal_control/Cursor_positioning
+// Transliterated from main_c.c (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+console.log("\x1b[6;3HHello");

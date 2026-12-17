@@ -1,0 +1,4 @@
+Enter a Number: Enter a String: 
+--- Results ---
+Your input:
+ 75000 Hello World

@@ -1,0 +1,48 @@
+;; Rosetta Code: Terminal control/Coloured text - https://rosettacode.org/wiki/Terminal_control/Coloured_text
+;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+;; D65: raw ANSI codes (the strings sit in the data segments below). NO_COLOR (which verify sets) is ignored on purpose: the task is to write colour codes.
+;; WebAssembly text format using WASI for output. Run: wasmtime run main_wasm.wat  (or wat2wasm first)
+(module
+  (import "wasi_snapshot_preview1" "fd_write"
+    (func $fd_write (param i32 i32 i32 i32) (result i32)))
+  (memory (export "memory") 1)
+  (data (i32.const 64) "\1b\5b\30\6d\0a")
+  (data (i32.const 69) "\1b\5b\33\31\6d")
+  (data (i32.const 74) "\46\41\54\41\4c\20\45\52\52\4f\52\21\20\43\61\6e\6e\6f\74\20\77\72\69\74\65\20\74\6f\20\2f\62\6f\6f\74\2f\76\6d\6c\69\6e\75\7a\2d\33\2e\32\2e\30\2d\33\33\2d\67\65\6e\65\72\69\63")
+  (data (i32.const 133) "\1b\5b\34\34\6d\1b\5b\33\33\6d")
+  (data (i32.const 143) "\57\68\61\74\20\61\20\63\75\74\65\20\63\6f\6e\73\6f\6c\65\21")
+  (data (i32.const 163) "")
+  (data (i32.const 163) "\54\68\69\73\20\69\73\20\61\6e\20\1b\5b\31\6d\69\6d\70\6f\72\74\61\6e\74\1b\5b\32\32\6d\20\77\6f\72\64")
+  (data (i32.const 197) "\1b\5b\33\33\6d")
+  (data (i32.const 202) "\52\6f\73\65\74\74\61\20\43\6f\64\65\21")
+  (data (i32.const 215) "\1b\5b\33\36\6d")
+  (data (i32.const 220) "\52\6f\73\65\74\74\61\20\43\6f\64\65\21")
+  (data (i32.const 233) "\1b\5b\33\32\6d")
+  (data (i32.const 238) "\52\6f\73\65\74\74\61\20\43\6f\64\65\21")
+  (data (i32.const 251) "\1b\5b\33\35\6d")
+  (data (i32.const 256) "\52\6f\73\65\74\74\61\20\43\6f\64\65\21")
+  (data (i32.const 269) "\1b\5b\34\33\6d\1b\5b\33\34\6d\1b\5b\31\6d")
+  (data (i32.const 283) "\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\20\3d\3d\20\47\6f\6f\64\20\42\79\65\21")
+
+  ;; one line = codes, text, then ESC[0m and a newline (separate fd_write calls: a write may be partial)
+  (func $put (param $p i32) (param $n i32)
+    (i32.store (i32.const 0) (local.get $p))
+    (i32.store (i32.const 4) (local.get $n))
+    (drop (call $fd_write (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 32))))
+
+  (func $line (param $co i32) (param $cl i32) (param $to i32) (param $tl i32)
+    (call $put (local.get $co) (local.get $cl))
+    (call $put (local.get $to) (local.get $tl))
+    (call $put (i32.const 64) (i32.const 5)))
+
+  (func (export "_start")
+    (call $line (i32.const 69) (i32.const 5) (i32.const 74) (i32.const 59))
+    (call $line (i32.const 133) (i32.const 10) (i32.const 143) (i32.const 20))
+    (call $line (i32.const 163) (i32.const 0) (i32.const 163) (i32.const 34))
+    (call $line (i32.const 197) (i32.const 5) (i32.const 202) (i32.const 13))
+    (call $line (i32.const 215) (i32.const 5) (i32.const 220) (i32.const 13))
+    (call $line (i32.const 233) (i32.const 5) (i32.const 238) (i32.const 13))
+    (call $line (i32.const 251) (i32.const 5) (i32.const 256) (i32.const 13))
+    (call $line (i32.const 269) (i32.const 14) (i32.const 283) (i32.const 53))
+  )
+)

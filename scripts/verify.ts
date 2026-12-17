@@ -2,7 +2,8 @@
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
 //   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx as grain
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
-// Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host) are in
+// Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host, arguments and
+// stdin) are in
 // scripts/lib/exceptions.ts.
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
@@ -10,7 +11,7 @@
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
+import { WORK, BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -38,7 +39,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   tinygo: f => [["tinygo", "build", "-o", exe("tinygo"), f], [exe("tinygo")]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
-  py:    f => [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
+  // D68: a folder with pyUv runs the file with uv, which reads its PEP 723 block (PyPI packages, requires-python).
+  py:    f => EXC.pyUv ? [["pixi", "exec", "--spec", "uv", "uv", "run", "--quiet", "--script", f]]
+                       : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
   swift: f => [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
@@ -98,20 +101,27 @@ function rustSteps(f: string): Step[] {
   writeFileSync(join(proj, "Cargo.toml"), manifest + "\n\n[workspace]\n");
   writeFileSync(join(proj, "src", "main.rs"), fm ? src.slice(fm[0].length) : src);
   const tgt = join(BUILD, "rs-target");
+  // D67: a windows-gnu webview build (wry) loads WebView2Loader.dll at run time; its build script leaves the DLL in
+  // build/ under out/x64, so copy it next to the exe (Windows looks in the exe's folder first).
+  const copyDll = `const fs=require("fs"),p=require("path"),b=${JSON.stringify(join(tgt, "release", "build"))};` +
+    `const f=fs.existsSync(b)?fs.readdirSync(b,{recursive:true}).map(String).find(x=>/[\\\\/]out[\\\\/]x64[\\\\/]WebView2Loader\\.dll$/.test(x)):null;` +
+    `if(f)fs.copyFileSync(p.join(b,f),p.join(b,"..","WebView2Loader.dll"));`;
   return [["cargo", "build", "-q", "--release", "--manifest-path", join(proj, "Cargo.toml"), "--target-dir", tgt],
+          ...(isWin ? [[process.execPath, "-e", copyDll]] : []),
           [join(tgt, "release", "example" + (isWin ? ".exe" : ""))]];
 }
 
-async function run(step: Step) {
+async function run(step: Step, input?: string) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
-    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD } as Record<string, string | undefined>;
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD,
+    UV_CACHE_DIR: join(WORK, "uv-cache"), UV_PYTHON_INSTALL_DIR: join(WORK, "uv-python") } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
-  const p = Bun.spawn(cmd, { cwd, stdin: "ignore", stdout: "pipe", stderr: "pipe", env });
+  const p = Bun.spawn(cmd, { cwd, stdin: input ? Bun.file(input) : "ignore", stdout: "pipe", stderr: "pipe", env });
   const timer = setTimeout(() => p.kill(), TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
   const code = await p.exited; clearTimeout(timer);
@@ -141,8 +151,14 @@ for (const lang of Object.keys(LANG_FILES)) {
     const s = steps[steps.length - 1], cwd = s[0].startsWith("@cwd=") ? [s[0]] : [];
     steps[steps.length - 1] = [...cwd, ...fill(EXC.host), ...s.slice(cwd.length)];
   }
-  for (const step of steps) {
-    last = await run(step);
+  // D64: arguments go on the run (last) step; these toolchains need "--" before them. In WSL they join the bash line.
+  if (EXC.args) {
+    const s = steps[steps.length - 1];
+    if (lang === "swift" || lang === "vala") s[s.length - 1] += " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
+    else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu"].includes(lang) ? ["--"] : []), ...EXC.args);
+  }
+  for (const [i, step] of steps.entries()) {
+    last = await run(step, EXC.stdin && i === steps.length - 1 ? join(folder, EXC.stdin) : undefined);
     if (last.code !== 0) { failed = true; break; }
   }
   const out = last!.out;

@@ -10,8 +10,26 @@
 // Keys are folder paths relative to the repository, with forward slashes.
 export type Exception = {
   timeout?: number; exempt?: Record<string, string>; noExpected?: string; prebuild?: string[][]; host?: string[];
+  args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
+  pyUv?: boolean; // D68: run main_py with uv (PyPI dependencies, the file's requires-python) instead of pixi
+};
+const NO_WINDOW = {
+  wasm: "WASI preview 1 has no window or GUI API (D63, D69)", as: "AssemblyScript runs on WASI: no window or GUI API (D63, D69)",
+  grain: "Grain runs on WASI: no window or GUI API (D63, D69)", nu: "Nu has no FFI and no GUI toolkit (D63, D69)",
 };
 export const EXCEPTIONS: Record<string, Exception> = {
+  // D67/D68: GUI tasks. WASI has no windows and Nu has no FFI (D63); toga is on PyPI only, so py runs with uv.
+  "06_UserInterface/GUIandGraphics/OpenGL": { exempt: { ...NO_WINDOW } },
+  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, pyUv: true },
+  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, pyUv: true },
+  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, pyUv: true },
+  "06_UserInterface/GUIandGraphics/WindowManagement": { pyUv: true, exempt: { ...NO_WINDOW,
+    swift: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
+    vala: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)" } },
+  // D64: input tasks get their arguments or keyboard input from verify.
+  "06_UserInterface/Console/Command-LineArguments": { args: ["-c", "alpha beta", "-h", "gamma"] },
+  "06_UserInterface/Console/Menu_text": { stdin: "stdin.txt" },
+  "06_UserInterface/Console/UserInput_text": { stdin: "stdin.txt" },
   // D20: n = 100..600 is about 1e11 innermost steps. WASM (no threads in WASI preview 1) takes about 143 s;
   // Nu's interpreter would take hours (n = 160 alone takes about 26 s).
   "33_ConcurrencyAndPerformance/_SpeedTest/_Calc_N": {

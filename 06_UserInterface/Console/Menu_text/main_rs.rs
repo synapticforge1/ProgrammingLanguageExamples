@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::io::{self, Write};
 
 fn menu(lst: &[&str]) -> String {

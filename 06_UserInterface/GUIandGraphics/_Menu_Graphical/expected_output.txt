@@ -1,0 +1,10 @@
+Window created: M E N U
+Menu items: 5
+1: fee fie
+2: huff and puff
+3: mirror mirror
+4: tick tock
+5: Exit
+Menu item invoked: 3
+You chose : mirror mirror
+Window closed

@@ -1,3 +1,6 @@
+# Rosetta Code: Sparkline in unicode - https://rosettacode.org/wiki/Sparkline_in_unicode
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: stdout is switched to UTF-8 (Windows pipes default to cp1252, which cannot encode the block characters).
 # -*- coding: utf-8 -*-
 
 # Unicode: 9601, 9602, 9603, 9604, 9605, 9606, 9607, 9608
@@ -13,6 +16,8 @@ def sparkline(numbers):
     return mn, mx, sparkline
 
 if __name__ == '__main__':
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
     import re
     
     for line in ("0 0 1 1; 0 1 19 20; 0 999 4000 4999 7000 7999;"

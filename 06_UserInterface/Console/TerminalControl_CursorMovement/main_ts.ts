@@ -1,11 +1,31 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Terminal control/Cursor movement - https://rosettacode.org/wiki/Terminal_control/Cursor_movement
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D17): the file held the Ackermann C code (a placeholder); it now does this task.
+const ESC = "\x1b";
+const MAXX = 80; // fallback screen size (D65)
+const MAXY = 24;
+
+let out = "";
+const put = (code: string): void => { out += ESC + code; };
+
+const moveLeft = () => put("[1D");
+const moveRight = () => put("[1C");
+const moveUp = () => put("[1A");
+const moveDown = () => put("[1B");
+const moveLineHome = () => put("[1G");
+const moveLineEnd = () => put(`[${MAXX}G`);
+const movePageHome = () => put("[H");
+const movePageEnd = () => put(`[${MAXY};${MAXX}H`);
+
+put("[2J"); // clear the screen first
+put("[10;10H"); // an initial position
+moveLeft();
+moveRight();
+moveUp();
+moveDown();
+moveLineHome();
+moveLineEnd();
+movePageHome();
+movePageEnd();
+out += "\n";
+await Deno.stdout.write(new TextEncoder().encode(out));

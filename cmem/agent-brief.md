@@ -61,4 +61,8 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   under `$PLE_WORK_DIR/tmp` (Git Bash's `/` is the Git install folder, and deleting there is blocked); header line 2
   ends with "See ATTRIBUTION.md." (cleanup keeps any old file a main_ file names outside such a line); "Based on"
   only when rc_code has that language; keep RC code instead of swapping in a nicer API (R1). Never redirect output to
-  `/` or a path like `/tmp_x`: three W13 agents left files in the Git install folder that way.
+  `/` or a path like `/tmp_x`: three W13 agents left files in the Git install folder that way (W13b and W14
+  agents did it again when PLE_WORK_DIR was unset: export it first in every command). GUI work (W14): a Go program
+  that opens a Win32 window calls runtime.LockOSThread() first or hangs now and then; WebView2 runs collide, so
+  serialize GUI runs with `until mkdir "$PLE_WORK_DIR/tmp/gui.lock"; do sleep 5; done` ... `rmdir`; start a
+  self-close timer when the event loop starts, not before (building a webview can take longer than the timer).

@@ -1,30 +1,27 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Sparkline in unicode - https://rosettacode.org/wiki/Sparkline_in_unicode
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared test data and binning. See ATTRIBUTION.md.
+const BARS: &'static str = "▁▂▃▄▅▆▇█";
+
+fn print_sparkline(s: &str){
+    let v = BARS.chars().collect::<Vec<char>>();
+    let nums: Vec<f64> = s.replace(",", " ").split(" ")
+                            .filter(|x| !x.is_empty())
+                            .map(|x| x.parse::<f64>().unwrap())
+                            .collect();
+    let min = nums.iter().cloned().fold(f64::INFINITY, f64::min);
+    let max = nums.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+    let line: String = nums.iter()
+                            .map(|x| v[(((x - min) / (max - min) * 8.0) as usize).min(7)])
+                            .collect();
+    println!("\nNumbers: {}", s);
+    println!("  min: {:.6}; max: {:.6}", min, max);
+    println!("  {}", line);
 }
 
-fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+fn main(){
+    print_sparkline("0 0 1 1");
+    print_sparkline(" 0 1 19 20");
+    print_sparkline(" 0 999 4000 4999 7000 7999");
+    print_sparkline("1 2 3 4 5 6 7 8 7 6 5 4 3 2 1");
+    print_sparkline("1.5, 0.5 3.5, 2.5 5.5, 4.5 7.5, 6.5 ");
 }

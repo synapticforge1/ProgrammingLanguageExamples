@@ -1,7 +1,23 @@
-/**
- * Deno version of the menu script.
- * No imports required for basic console I/O!
- */
+// Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: Deno's prompt() returns null at once when stdin is not a terminal, so the menu looped forever on
+// piped input (D64); the answer is now read from stdin with Deno.stdin, and the prompt printed to stdout.
+
+const dec = new TextDecoder();
+const enc = new TextEncoder();
+const one = new Uint8Array(1);
+
+function readLine(): string | null {
+  const bytes: number[] = [];
+  while (true) {
+    const n = Deno.stdin.readSync(one);
+    if (n === null || n === 0) {
+      return bytes.length ? dec.decode(new Uint8Array(bytes)) : null;
+    }
+    if (one[0] === 10) return dec.decode(new Uint8Array(bytes)).replace(/\r$/, "");
+    bytes.push(one[0]);
+  }
+}
 
 function menu(lst: string[]): string {
   const n = lst.length;
@@ -12,14 +28,13 @@ function menu(lst: string[]): string {
       console.log(`${i + 1}: ${item}`);
     });
 
-    // Deno's prompt() is synchronous and built-in
-    const answer = prompt(`\nEnter your choice 1 - ${n} :`);
-    
-    if (answer) {
-      const index = parseInt(answer);
-      if (!isNaN(index) && index >= 1 && index <= n) {
-        return lst[index - 1];
-      }
+    Deno.stdout.writeSync(enc.encode(`\nEnter your choice 1 - ${n} : `));
+    const answer = readLine();
+    if (answer === null) return "Exit";
+
+    const index = parseInt(answer);
+    if (!isNaN(index) && index >= 1 && index <= n) {
+      return lst[index - 1];
     }
   }
 }

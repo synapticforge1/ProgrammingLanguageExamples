@@ -1,0 +1,80 @@
+// Rosetta Code: Musical scale - https://rosettacode.org/wiki/Musical_scale
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// WASI: wasmtime preopens only the example folder, so EXAMPLE_BUILD_DIR is out of reach. The program builds the same
+// WAV bytes in memory, prints the same summary and writes no scale.wav file (D66).
+// Number has no pow: 2^(n/12) is a product of the twelfth root of 2. Samples are packed into a Bytes value.
+module Main
+
+from "bytes" include Bytes
+from "number" include Number
+from "uint8" include Uint8
+
+let fs = 44100
+let noteSamples = 22050
+let fadeLen = 2205
+let pi = 3.141592653589793
+
+let semitoneRatio = (n) => {
+  let root = 1.0594630943592953
+  let mut r = 1.0
+  for (let mut i = 0; i < (if (n < 0) 0 - n else n); i += 1) {
+    r *= root
+  }
+  if (n < 0) 1.0 / r else r
+}
+
+let twoDecimals = (x) => {
+  let c = Number.trunc(x * 100.0 + 0.5)
+  let ip = Number.trunc(c / 100)
+  let frac = c - ip * 100
+  toString(ip) ++ "." ++ (if (frac < 10) "0" else "") ++ toString(frac)
+}
+
+let put16 = (b, at, v) => {
+  Bytes.setUint8(at, Uint8.fromNumber(v & 255), b)
+  Bytes.setUint8(at + 1, Uint8.fromNumber((v >> 8) & 255), b)
+}
+
+let put32 = (b, at, v) => {
+  put16(b, at, v & 65535)
+  put16(b, at + 2, (v >> 16) & 65535)
+}
+
+let putTag = (b, at, t) => {
+  let tb = Bytes.fromString(t)
+  Bytes.move(0, at, Bytes.length(tb), tb, b)
+}
+
+let names = [> "C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"]
+let semitones = [> 0, 2, 4, 5, 7, 9, 11, 12]
+let total = 8 * noteSamples
+let dataLen = total * 2
+let wav = Bytes.make(44 + dataLen)
+
+putTag(wav, 0, "RIFF")
+put32(wav, 4, 36 + dataLen)
+putTag(wav, 8, "WAVEfmt ")
+put32(wav, 16, 16)
+put16(wav, 20, 1)
+put16(wav, 22, 1)
+put32(wav, 24, fs)
+put32(wav, 28, fs * 2)
+put16(wav, 32, 2)
+put16(wav, 34, 16)
+putTag(wav, 36, "data")
+put32(wav, 40, dataLen)
+
+for (let mut k = 0; k < 8; k += 1) {
+  let freq = 440.0 * semitoneRatio(semitones[k] - 9)
+  print(names[k] ++ " " ++ twoDecimals(freq))
+  for (let mut i = 0; i < noteSamples; i += 1) {
+    let mut s = Number.sin(freq * (((i) * 1.0) / ((fs) * 1.0)) * 2.0 * pi)
+    if (i >= noteSamples - fadeLen) {
+      s = s * (1.0 - ((i - (noteSamples - fadeLen)) * 1.0) / ((fadeLen - 1) * 1.0))
+    }
+    let v = Number.trunc(s * 32767.0)
+    put16(wav, 44 + (k * noteSamples + i) * 2, if (v < 0) v + 65536 else v)
+  }
+}
+print("Samples: " ++ toString(total))
+print("WAV bytes: " ++ toString(Bytes.length(wav)))

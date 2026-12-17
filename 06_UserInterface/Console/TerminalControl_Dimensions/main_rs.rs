@@ -1,30 +1,43 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Terminal control/Dimensions - https://rosettacode.org/wiki/Terminal_control/Dimensions
+// Transliterated from main_c.c (Rosetta Code has no Rust solution; the old main_rs.rs held an unrelated template). Task text: GFDL 1.3. See ATTRIBUTION.md.
+use std::os::windows::io::AsRawHandle;
+
+#[repr(C)]
+#[derive(Default)]
+struct Coord {
+    x: i16,
+    y: i16,
+}
+#[repr(C)]
+#[derive(Default)]
+struct SmallRect {
+    left: i16,
+    top: i16,
+    right: i16,
+    bottom: i16,
+}
+#[repr(C)]
+#[derive(Default)]
+struct ConsoleScreenBufferInfo {
+    size: Coord,
+    cursor_position: Coord,
+    attributes: u16,
+    window: SmallRect,
+    maximum_window_size: Coord,
+}
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn GetConsoleScreenBufferInfo(h: *mut std::ffi::c_void, info: *mut ConsoleScreenBufferInfo) -> i32;
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    let (mut columns, mut rows) = (80i32, 25i32); // fallback when stdout is not a console (D65)
+    let mut info = ConsoleScreenBufferInfo::default();
+    let h = std::io::stdout().as_raw_handle();
+    if unsafe { GetConsoleScreenBufferInfo(h, &mut info) } != 0 {
+        columns = info.window.right as i32 - info.window.left as i32 + 1;
+        rows = info.window.bottom as i32 - info.window.top as i32 + 1;
     }
+    println!("({}, {})", columns, rows);
 }

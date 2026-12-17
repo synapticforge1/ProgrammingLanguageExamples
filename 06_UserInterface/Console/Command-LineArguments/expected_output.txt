@@ -1,0 +1,4 @@
+argument #0 is -c
+argument #1 is alpha beta
+argument #2 is -h
+argument #3 is gamma

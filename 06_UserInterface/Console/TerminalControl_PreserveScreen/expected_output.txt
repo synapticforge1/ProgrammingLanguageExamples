@@ -1,0 +1,8 @@
+[?1049h[H
+Alternate buffer!
+Going back in: 5
+Going back in: 4
+Going back in: 3
+Going back in: 2
+Going back in: 1
+[?1049l

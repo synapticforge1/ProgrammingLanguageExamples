@@ -1,0 +1,9 @@
+Window created: Triangle
+OpenGL context created
+Viewport: 0 0 640 480
+Pixel near red vertex: red
+Pixel near green vertex: green
+Pixel near blue vertex: blue
+Pixel at centroid: grey
+Pixel outside triangle: 51 51 51
+Window closed

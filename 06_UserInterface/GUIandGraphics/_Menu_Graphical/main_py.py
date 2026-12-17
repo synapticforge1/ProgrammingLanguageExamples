@@ -2,6 +2,10 @@
 # requires-python = "==3.12.*"
 # dependencies = ["toga>=0.4.0"]
 # ///
+# Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D67): after the bridge is up the program reads the menu back, clicks item 3 itself, prints the check
+# lines instead of showing the dialog, and exits after about a second.
 
 import toga
 from toga.constants import WindowState
@@ -27,6 +31,23 @@ class UniversalWindowManager(toga.App):
 
     def on_running(self):
         asyncio.create_task(self.establish_bridge())
+        asyncio.create_task(self.drive())
+
+    async def drive(self):
+        """Do what a user would: read the menu, choose item 3, then close the window after a second."""
+        await asyncio.sleep(1.5)
+        info = await self.browser.evaluate_javascript(
+            "JSON.stringify([document.getElementById('main-menu-btn').firstChild.textContent.trim(),"
+            " ...[...document.querySelectorAll('.dropdown-item')].map(e => e.textContent)])")
+        title, *items = json.loads(info)
+        print(f"Window created: {title}")
+        print(f"Menu items: {len(items)}")
+        for item in items:
+            print(item)
+        print("Menu item invoked: 3", flush=True)
+        self.browser.evaluate_javascript("document.querySelectorAll('.dropdown-item')[2].click()")
+        await asyncio.sleep(1.0)
+        self.exit()
 
     async def establish_bridge(self):
         await asyncio.sleep(0.5)
@@ -68,10 +89,7 @@ class UniversalWindowManager(toga.App):
         value = data.get("value")
         
         if action == "alert":
-            # Properly awaiting the modern Toga dialog
-            await self.main_window.dialog(
-                toga.InfoDialog("Selection", f"You chose: {value}")
-            )
+            print(f"You chose : {value}", flush=True)
             if value == "Exit":
                 self.exit()
                 
@@ -95,3 +113,4 @@ def main():
 
 if __name__ == "__main__":
     main().main_loop()
+    print("Window closed")

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: User input/Text - https://rosettacode.org/wiki/User_input/Text
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::io::{self, Write};
 
 fn main() {

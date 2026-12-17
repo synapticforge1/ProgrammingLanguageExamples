@@ -200,3 +200,17 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - RC bugs fixed and noted in headers: Rust/JS jump offsets (07), Julia If and ops table (07), Rust AST reading
     (06), C++ uninitialized op_code (08), JS Op_lessequal key (03). Java/Kotlin column-15 splits now split at
     whitespace. Lexer RC limits left under R1: backslash escapes in py/ts/cs/jl, '@' in jl, D on the Mandelbrot test.
+- 2026-12-15/16, W14 06_UserInterface (24 folders; the gate passed 24/24, the five GUI folders one at a time, with
+  the D69 exemptions): two waves of 12 sub-agents.
+  - Owner decisions: D63 (Q3: skip what a language cannot do), D64 (verify args/stdin), D65 (ANSI codes, no curses
+    or waits), D66 (MusicalScale WAV, shared 3D art), D67 (self-closing GUI windows), D68 (toga via uv), D69 (GUI
+    exemptions: Nu, WASM, AS, Grain; Swift and Vala in WindowManagement), D70 (replaced RC code kept), D71
+    (MusicalScale rsc/ deleted).
+  - Script changes: verify args/stdin (D64), pyUv (D68), WebView2Loader.dll copied next to the Rust exe; status.ts
+    counts a D63 exemption as present.
+  - Owner files changed (Changed lines): most terminal-control main_py (D65), Menu_text and UserInput_text ts (Deno
+    prompt() returns null on a pipe), ColouredText py (colorama strips codes on a pipe), MusicalScale py/rs/ts (D66),
+    3D ASCII py/rs/ts (no network), the four toga apps py/ts/rs (D67 self-close and check lines).
+  - Fixed in review: four headers that misstated the RC source; Go LockOSThread in WindowManagement and
+    Menu_Graphical; WindowCreation rs timer started before the loop (hung when the webview was slow).
+  - Untested branches: real-console reads (Dimensions, ten PositionalRead languages) run only the fallback under verify.

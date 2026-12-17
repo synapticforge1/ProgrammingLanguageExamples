@@ -1,0 +1,2 @@
+Window created: Hello
+Window closed

@@ -1,47 +1,19 @@
-# /// script
-# dependencies = [
-#     "beautifulsoup4",
-#     "requests",
-# ]
-# ///
-import requests # type: ignore
-from bs4 import BeautifulSoup # type: ignore
-
+# Rosetta Code: Write language name in 3D ASCII - https://rosettacode.org/wiki/Write_language_name_in_3D_ASCII
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D66): the art was downloaded from network-science.de (requests, BeautifulSoup); it is now the same hard-coded larry3d art
+# of "Rosetta" that every language prints, with no network.
 def main():
-    text = "Python"
-    font = "larry3d"
-    url = f"http://www.network-science.de/ascii/ascii.php?TEXT={text}&FONT={font}&RICH=no&FORM=left&WIDT=1000"
+    art = [
+        " ____                                      __         __",
+        "/\\  _`\\                                   /\\ \\__     /\\ \\__",
+        "\\ \\ \\L\\ \\      ___      ____     __       \\ \\ ,_\\    \\ \\ ,_\\      __",
+        " \\ \\ ,  /     / __`\\   /',__\\   /'__`\\     \\ \\ \\/     \\ \\ \\/    /'__`\\",
+        "  \\ \\ \\\\ \\   /\\ \\L\\ \\ /\\__, `\\ /\\  __/      \\ \\ \\_     \\ \\ \\_  /\\ \\L\\.\\_",
+        "   \\ \\_\\ \\_\\ \\ \\____/ \\/\\____/ \\ \\____\\      \\ \\__\\     \\ \\__\\ \\ \\__/.\\_\\",
+        "    \\/_/\\/ /  \\/___/   \\/___/   \\/____/       \\/__/      \\/__/  \\/__/\\/_/",
+    ]
+    print("\n".join(art))
 
-    try:
-        # Fetch the content
-        response = requests.get(url)
-        response.raise_for_status() # Raise an error for bad status codes
-        
-        html_content = response.text
-
-        # Define markers for parsing
-        pre_ascii = "<TD><PRE>"
-        post_ascii = "\n</PRE>"
-
-        # Find and extract the substring
-        if pre_ascii in html_content:
-            # Start after the <TD><PRE> tag
-            start_index = html_content.find(pre_ascii) + len(pre_ascii)
-            # Find the end tag relative to the start
-            end_index = html_content.find(post_ascii, start_index)
-            
-            raw_ascii = html_content[start_index:end_index]
-
-            # Use BeautifulSoup to decode HTML entities (e.g., &gt; to >)
-            # 'html.parser' is built-in; 'get_text()' handles the decoding
-            decoded_ascii = BeautifulSoup(raw_ascii, "html.parser").get_text()
-
-            print(decoded_ascii)
-        else:
-            print("Could not find the ASCII container in the response.")
-
-    except requests.exceptions.RequestException as e:
-        print(f"Error fetching ASCII art: {e}")
 
 if __name__ == "__main__":
     main()

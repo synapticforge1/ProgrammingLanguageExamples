@@ -1,0 +1,70 @@
+// Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// All of stdin is read through WASI fd_read (file descriptor 0) and split into lines; output goes through fd_write.
+module Main
+
+from "bytes" include Bytes
+from "number" include Number
+from "string" include String
+from "array" include Array
+from "wasi/file" include File
+
+let out = s => ignore(File.fdWrite(File.stdout, Bytes.fromString(s)))
+
+let readAll = () => {
+  let mut all = Bytes.make(0)
+  let mut going = true
+  while (going) {
+    match (File.fdRead(File.stdin, 4096)) {
+      Ok((chunk, n)) => {
+        if (n == 0) {
+          going = false
+        } else {
+          all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+        }
+      },
+      Err(_) => going = false,
+    }
+  }
+  String.decode(all, String.UTF8)
+}
+
+let lines = String.split("\n", readAll())
+let mut nextLine = 0
+
+let items = [> "fee fie", "huff and puff", "mirror mirror", "tick tock", "Exit"]
+
+// Returns the chosen item, or "Exit" when stdin ends.
+let menu = () => {
+  let n = Array.length(items)
+  let mut choice = ""
+  while (choice == "") {
+    out("\n   M E N U\n\n")
+    for (let mut i = 0; i < n; i += 1) {
+      out(toString(i + 1) ++ ": " ++ items[i] ++ "\n")
+    }
+    out("\nEnter your choice 1 - " ++ toString(n) ++ " : ")
+    if (nextLine >= Array.length(lines) - 1) {
+      choice = "Exit"
+    } else {
+      let line = String.replaceAll("\r", "", lines[nextLine])
+      nextLine += 1
+      match (Number.parseInt(String.replaceAll(" ", "", line), 10)) {
+        Ok(k) => if (k >= 1 && k <= n) choice = items[k - 1],
+        Err(_) => void,
+      }
+    }
+  }
+  choice
+}
+
+let mut running = true
+while (running) {
+  let choice = menu()
+  if (choice == "Exit") {
+    out("\nGoodbye!\n")
+    running = false
+  } else {
+    out("\nYou chose : " ++ choice ++ "\n")
+  }
+}

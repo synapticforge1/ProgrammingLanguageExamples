@@ -1,0 +1,31 @@
+
+   M E N U
+
+1: fee fie
+2: huff and puff
+3: mirror mirror
+4: tick tock
+5: Exit
+
+Enter your choice 1 - 5 : 
+   M E N U
+
+1: fee fie
+2: huff and puff
+3: mirror mirror
+4: tick tock
+5: Exit
+
+Enter your choice 1 - 5 : 
+You chose : huff and puff
+
+   M E N U
+
+1: fee fie
+2: huff and puff
+3: mirror mirror
+4: tick tock
+5: Exit
+
+Enter your choice 1 - 5 : 
+Goodbye!

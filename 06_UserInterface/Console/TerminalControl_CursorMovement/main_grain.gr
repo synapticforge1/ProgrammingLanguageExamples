@@ -1,0 +1,36 @@
+// Rosetta Code: Terminal control/Cursor movement - https://rosettacode.org/wiki/Terminal_control/Cursor_movement
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/file" include File
+from "bytes" include Bytes
+from "number" include Number
+
+let esc = "\u{1b}"
+let maxX = 80 // fallback screen size (D65)
+let maxY = 24
+
+let put = (code) => {
+  ignore(File.fdWrite(File.stdout, Bytes.fromString(esc ++ code)))
+}
+
+let moveLeft = () => put("[1D")
+let moveRight = () => put("[1C")
+let moveUp = () => put("[1A")
+let moveDown = () => put("[1B")
+let moveLineHome = () => put("[1G")
+let moveLineEnd = () => put("[" ++ toString(maxX) ++ "G")
+let movePageHome = () => put("[H")
+let movePageEnd = () => put("[" ++ toString(maxY) ++ ";" ++ toString(maxX) ++ "H")
+
+put("[2J") // clear the screen first
+put("[10;10H") // an initial position
+moveLeft()
+moveRight()
+moveUp()
+moveDown()
+moveLineHome()
+moveLineEnd()
+movePageHome()
+movePageEnd()
+ignore(File.fdWrite(File.stdout, Bytes.fromString("\n")))

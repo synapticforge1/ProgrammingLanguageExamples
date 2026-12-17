@@ -1,0 +1,10 @@
+Window created: Universal Window Manager
+Window hidden: visible=false
+Window shown: visible=true
+Window minimized: minimized=true
+Window restored: minimized=false maximized=false
+Window maximized: maximized=true
+Window restored: minimized=false maximized=false
+Window moved: x=100 y=80
+Window resized: width=640 height=480
+Window closed: exists=false

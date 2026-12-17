@@ -1,27 +1,9 @@
+// Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D67): the page fills its two fields itself, waits one second, presses Submit; uiSubmit prints the values it received and closes the window (it opened a MessageBox, and the unused user32 code for it is gone).
 import { Webview } from "jsr:@webview/webview@0.9.0";
 import { join, fromFileUrl, dirname } from "jsr:@std/path@1.1.3";
 import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
-
-// 1. Change parameters to "pointer" for the strings
-const user32 = Deno.dlopen("user32.dll", {
-  "MessageBoxW": {
-    parameters: ["pointer", "pointer", "pointer", "u32"],
-    result: "i32",
-  }
-});
-
-/**
- * Converts a string to a null-terminated Uint16Array,
- * then returns a pointer to its underlying buffer.
- */
-function toUtf16Pointer(str: string): Deno.PointerValue {
-  const buf = new Uint16Array(str.length + 1);
-  for (let i = 0; i < str.length; i++) buf[i] = str.charCodeAt(i);
-  buf[str.length] = 0;
-  
-  // This gets the raw memory address of the buffer
-  return Deno.UnsafePointer.of(buf);
-}
 
 const __dirname = dirname(fromFileUrl(import.meta.url));
 const htmlPath = join(__dirname, "rsc", "index.html");
@@ -32,16 +14,24 @@ const wv = new Webview();
 wv.title = "Deno Input Example";
 wv.size = { width: 400, height: 300, hint: 0 };
 
-// 2. Use the pointers in the bind function
+// Fill the fields and press Submit after one second (no human at the keyboard).
+wv.init(`window.addEventListener("load", () => {
+  document.getElementById("numInput").value = "75000";
+  document.getElementById("strInput").value = "Hello, World";
+  setTimeout(() => document.getElementById("submitBtn").click(), 1000);
+});`);
+
+console.log("Window created");
+
+// 2. Use the values the page sends back
 wv.bind("uiSubmit", (num: string, str: string) => {
-    const titlePtr = toUtf16Pointer("Results");
-    const messagePtr = toUtf16Pointer(`Your input:\n ${num} ${str}`);
-    
-    // Passing pointers avoids the ArrayBufferView/SharedArrayBuffer linting mess
-    user32.symbols.MessageBoxW(null, messagePtr, titlePtr, 0);
+    console.log(`String entered: ${str}`);
+    console.log(`Integer entered: ${parseInt(num, 10)}`);
+    wv.destroy();
 });
 
 const b64 = encodeBase64(new TextEncoder().encode(htmlContent));
 wv.navigate(`data:text/html;base64,${b64}`);
 
 wv.run();
+console.log("Window closed");

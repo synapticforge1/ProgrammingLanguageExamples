@@ -2,6 +2,10 @@
 # requires-python = "==3.12.*"
 # dependencies = ["toga>=0.4.0"]
 # ///
+# Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D67): once the page is up the program fills its two fields itself, reads them back, prints the check
+# lines and exits after about a second (it had no submit handler and waited for a person).
 
 import toga
 from toga.constants import WindowState
@@ -31,6 +35,23 @@ class UniversalWindowManager(toga.App):
     def on_running(self):
         """Trigger the native bridge initialization once the app is running."""
         asyncio.create_task(self.establish_bridge())
+        asyncio.create_task(self.drive())
+
+    async def drive(self):
+        """Do what a user would: type a string and 75000 into the fields, read them back, close after a second."""
+        await asyncio.sleep(1.5)
+        self.browser.evaluate_javascript(
+            "document.getElementById('numInput').value = '75000';"
+            " document.getElementById('strInput').value = 'Hello, World'")
+        await asyncio.sleep(1.0)
+        info = await self.browser.evaluate_javascript(
+            "JSON.stringify([document.getElementById('strInput').value, document.getElementById('numInput').value])")
+        string, number = json.loads(info)
+        print("Window created")
+        print(f"String entered: {string}")
+        print(f"Integer entered: {int(number)}")
+        print("Window closed", flush=True)
+        self.exit()
 
     async def establish_bridge(self):
         # Allow the WebView2 engine a moment to initialize

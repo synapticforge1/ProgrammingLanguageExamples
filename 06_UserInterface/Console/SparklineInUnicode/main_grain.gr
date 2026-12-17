@@ -1,0 +1,54 @@
+// Rosetta Code: Sparkline in unicode - https://rosettacode.org/wiki/Sparkline_in_unicode
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "string" include String
+from "number" include Number
+from "result" include Result
+
+let bars = [> "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+
+// six decimals by hand (the values here are not negative)
+let fixed6 = (v) => {
+  let ip = Number.trunc(v)
+  let fr = Number.round((v - ip) * 1000000)
+  let mut f = toString(fr)
+  while (String.length(f) < 6) f = "0" ++ f
+  toString(ip) ++ "." ++ f
+}
+
+let parse = (tok) => match (Number.parseFloat(tok)) {
+  Ok(v) => v,
+  Err(_) => 0,
+}
+
+let print_sparkline = (s) => {
+  let toks = String.split(" ", String.replaceAll(",", " ", s))
+  let mut nums = [>]
+  for (let mut i = 0; i < Array.length(toks); i += 1) {
+    if (String.length(toks[i]) > 0) nums = Array.append(nums, [> parse(toks[i])])
+  }
+  let mut mn = nums[0]
+  let mut mx = nums[0]
+  for (let mut i = 0; i < Array.length(nums); i += 1) {
+    if (nums[i] < mn) mn = nums[i]
+    if (nums[i] > mx) mx = nums[i]
+  }
+  print("")
+  print("Numbers: " ++ s)
+  print("  min: " ++ fixed6(mn) ++ "; max: " ++ fixed6(mx))
+  let mut line = "  "
+  for (let mut i = 0; i < Array.length(nums); i += 1) {
+    let mut k = Number.trunc((nums[i] - mn) / (mx - mn) * 8)
+    if (k > 7) k = 7
+    line = line ++ bars[k]
+  }
+  print(line)
+}
+
+print_sparkline("0 0 1 1")
+print_sparkline(" 0 1 19 20")
+print_sparkline(" 0 999 4000 4999 7000 7999")
+print_sparkline("1 2 3 4 5 6 7 8 7 6 5 4 3 2 1")
+print_sparkline("1.5, 0.5 3.5, 2.5 5.5, 4.5 7.5, 6.5 ")

@@ -1,35 +1,15 @@
-import axios from 'npm:axios';
-import { JSDOM } from 'npm:jsdom';
+// Rosetta Code: Write language name in 3D ASCII - https://rosettacode.org/wiki/Write_language_name_in_3D_ASCII
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D66): the art was downloaded from network-science.de (axios, jsdom); it is now the same hard-coded larry3d art
+// of "Rosetta" that every language prints, with no network.
+const art: string[] = [
+    " ____                                      __         __",
+    "/\\  _`\\                                   /\\ \\__     /\\ \\__",
+    "\\ \\ \\L\\ \\      ___      ____     __       \\ \\ ,_\\    \\ \\ ,_\\      __",
+    " \\ \\ ,  /     / __`\\   /',__\\   /'__`\\     \\ \\ \\/     \\ \\ \\/    /'__`\\",
+    "  \\ \\ \\\\ \\   /\\ \\L\\ \\ /\\__, `\\ /\\  __/      \\ \\ \\_     \\ \\ \\_  /\\ \\L\\.\\_",
+    "   \\ \\_\\ \\_\\ \\ \\____/ \\/\\____/ \\ \\____\\      \\ \\__\\     \\ \\__\\ \\ \\__/.\\_\\",
+    "    \\/_/\\/ /  \\/___/   \\/___/   \\/____/       \\/__/      \\/__/  \\/__/\\/_/",
+];
 
-async function main() {
-    const text = "Deno";
-    const font = "larry3d";
-    const url = `http://www.network-science.de/ascii/ascii.php?TEXT=${text}&FONT=${font}&RICH=no&FORM=left&WIDT=1000`;
-
-    try {
-        const response = await axios.get(url);
-        let asciiText = response.data;
-
-        const preAscii = "<TD><PRE>";
-        const postAscii = "\n</PRE>";
-        asciiText = asciiText.substring(asciiText.indexOf(preAscii) + preAscii.length);
-        asciiText = asciiText.substring(0, asciiText.indexOf(postAscii));
-
-        // Decode HTML entities
-        const dom = new JSDOM('<!DOCTYPE html><body>' + asciiText + '</body>');
-        const decodedAsciiText = dom.window.document.body.textContent;
-
-        console.log(decodedAsciiText);
-    } catch (error) {
-        if (axios.isAxiosError(error)) {
-            console.error('Error fetching ASCII art:', (error as Error).message);
-        } else if (error instanceof Error) {
-            console.error('An unexpected error occurred:', error.message);
-        } else {
-            console.error('An unexpected error occurred:', error);
-        }
-    }
-}
-
-main();
-
+console.log(art.join("\n"));

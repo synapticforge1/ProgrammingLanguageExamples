@@ -215,3 +215,28 @@ The rules these produce are stated in working-rules.md; this file says why.
   WASM, for example). The skip is an `exempt` entry in `scripts/lib/exceptions.ts` with the reason, as in D38;
   the folder counts as complete when every other language passes. Exemptions are revisited when a toolchain gains
   a way to do the task. W14 asks the owner before exempting, folder group by folder group.
+- **D64 (2026-12-15): input tasks get fixtures from verify.** exceptions.ts has `args` (added to the run step; C,
+  C++, Zig, C#, C3, F# and Nu get a `--` first, and in WSL they join the bash line) and `stdin` (a file in the
+  folder fed to the run step). Command-LineArguments runs with the RC task's `-c "alpha beta" -h "gamma"`;
+  Menu_text and UserInput_text read stdin.txt; TakeNotesOnTheCommandLine runs with no arguments and prints a
+  committed notes.txt. Programs keep their real argument and keyboard code.
+- **D65 (2026-12-15): terminal-control tasks write ANSI escape codes, with no curses and no waits.** Every language
+  writes the same bytes, and expected_output.txt holds them. A task that asks the terminal something (dimensions,
+  positional read) prints a fixed fallback when stdout is not a console.
+- **D66 (2026-12-15): MusicalScale writes the C major scale to a WAV file** in the build dir (EXAMPLE_BUILD_DIR)
+  and prints the notes and the sample count. **WriteLanguageNameIn3DASCII prints one hard-coded piece of 3D art**,
+  the same in every language, with no network.
+- **D67 (2026-12-15): GUI tasks open a real window that closes itself** after about a second and print check lines.
+  Languages with no way to open a window are exempt (D63); the exempt list is shown to the owner before it is
+  applied.
+- **D68 (2026-12-15): the owner's toga apps run with uv.** toga is on PyPI only, not conda-forge. A folder with
+  `pyUv` in exceptions.ts runs main_py with `pixi exec --spec uv uv run --script`, which reads the PEP 723 block
+  (PyPI packages, requires-python); caches live in the work dir. Used by the four toga GUI folders.
+- **D69 (2026-12-15): GUI exemptions.** Nu, WASM, AssemblyScript and Grain are exempt in the five GUI folders (WASI
+  has no windows; Nu has no FFI). Swift and Vala are exempt in WindowManagement only: WSLg's window manager ignores
+  minimize and move requests, so those read-backs cannot match. Revisit as D63 says.
+- **D70 (2026-12-15): W14 keeps the replaced RC solutions** (an exception to R1, like D60), each header saying why:
+  3D ASCII Go, Java, Kotlin, C#, D, F# (font renderers that cannot draw the shared art); OpenGL Rust, JS, Julia, D;
+  WindowCreation C, C++, Go, Julia, Odin, D; WindowManagement Go, Julia (libraries this collection lacks: SDL, GTK,
+  Qt, GLUT, glutin, Makie, dglut, a browser); Menu_Graphical, all (RC's Menu task is a text menu).
+- **D71 (2026-12-15): MusicalScale's rsc/ (play_sounds.py, sound_data.bin) is deleted**; main_rs writes a WAV (D66).

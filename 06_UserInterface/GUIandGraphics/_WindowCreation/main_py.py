@@ -2,6 +2,10 @@
 # requires-python = "==3.12.*"
 # dependencies = ["toga>=0.4.0"]
 # ///
+# Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D67): the window title is "Hello"; once the window is up the program reads the title back, prints the check lines,
+# and closes the window itself after about a second.
 
 import toga
 from toga.constants import WindowState
@@ -13,7 +17,7 @@ import asyncio
 class UniversalWindowManager(toga.App):
     def startup(self):
         # Create the main window and a WebView
-        self.main_window = toga.MainWindow(title="Universal Window Manager", size=(800, 600))
+        self.main_window = toga.MainWindow(title="Hello", size=(800, 600))
         self.browser = toga.WebView(style=Pack(flex=1))
         
         # Load the HTML from the relative path
@@ -31,6 +35,14 @@ class UniversalWindowManager(toga.App):
     def on_running(self):
         """Initializes the bridge once the app is active."""
         asyncio.create_task(self.establish_bridge())
+        asyncio.create_task(self.drive())
+
+    async def drive(self):
+        """Read the window title back, then close the window after about a second."""
+        print(f"Window created: {self.main_window.title}", flush=True)
+        await asyncio.sleep(1.0)
+        self.exit()
+        print("Window closed", flush=True)
 
     async def establish_bridge(self):
         # Brief sleep ensures the WebView2 engine is fully initialized

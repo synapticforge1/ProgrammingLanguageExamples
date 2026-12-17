@@ -1,8 +1,31 @@
-// prompt() is built into the Deno global scope
-const numberInput = prompt("Enter a Number:");
+// Rosetta Code: User input/Text - https://rosettacode.org/wiki/User_input/Text
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: Deno's prompt() returns null at once when stdin is not a terminal (D64), so the two answers are read
+// from stdin with Deno.stdin and the prompts ("Enter a Number: ", "Enter a String: ") are written to stdout without
+// a newline, as main_py.py prints them.
+
+const dec = new TextDecoder();
+const enc = new TextEncoder();
+const one = new Uint8Array(1);
+
+function readLine(): string | null {
+  const bytes: number[] = [];
+  while (true) {
+    const n = Deno.stdin.readSync(one);
+    if (n === null || n === 0) {
+      return bytes.length ? dec.decode(new Uint8Array(bytes)) : null;
+    }
+    if (one[0] === 10) return dec.decode(new Uint8Array(bytes)).replace(/\r$/, "");
+    bytes.push(one[0]);
+  }
+}
+
+Deno.stdout.writeSync(enc.encode("Enter a Number: "));
+const numberInput = readLine();
 const number = parseInt(numberInput || "0");
 
-const string = prompt("Enter a String:");
+Deno.stdout.writeSync(enc.encode("Enter a String: "));
+const string = readLine();
 
 if (isNaN(number)) {
     console.error("Error: Please enter a valid integer.");

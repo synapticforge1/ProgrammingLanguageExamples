@@ -1,0 +1,4 @@
+Window created
+String entered: Hello, World
+Integer entered: 75000
+Window closed

@@ -1,0 +1,8 @@
+[31mFATAL ERROR! Cannot write to /boot/vmlinuz-3.2.0-33-generic[0m
+[44m[33mWhat a cute console![0m
+This is an [1mimportant[22m word[0m
+[33mRosetta Code![0m
+[36mRosetta Code![0m
+[32mRosetta Code![0m
+[35mRosetta Code![0m
+[43m[34m[1m                                         == Good Bye![0m

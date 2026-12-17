@@ -1,0 +1,15 @@
+// Rosetta Code: Command-line arguments - https://rosettacode.org/wiki/Command-line_arguments
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "wasi/process" include Process
+from "array" include Array
+
+match (Process.argv()) {
+  Ok(args) => {
+    for (let mut i = 1; i < Array.length(args); i += 1) {
+      print("argument #" ++ toString(i - 1) ++ " is " ++ args[i])
+    }
+  },
+  Err(_) => void,
+}

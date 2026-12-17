@@ -1,0 +1,43 @@
+// Rosetta Code: User input/Text - https://rosettacode.org/wiki/User_input/Text
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// All of stdin is read through WASI fd_read (file descriptor 0) and split into lines; output goes through fd_write.
+module Main
+
+from "bytes" include Bytes
+from "number" include Number
+from "string" include String
+from "array" include Array
+from "wasi/file" include File
+
+let out = s => ignore(File.fdWrite(File.stdout, Bytes.fromString(s)))
+
+let readAll = () => {
+  let mut all = Bytes.make(0)
+  let mut going = true
+  while (going) {
+    match (File.fdRead(File.stdin, 4096)) {
+      Ok((chunk, n)) => {
+        if (n == 0) {
+          going = false
+        } else {
+          all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+        }
+      },
+      Err(_) => going = false,
+    }
+  }
+  String.decode(all, String.UTF8)
+}
+
+let lines = String.split("\n", readAll())
+
+out("Enter a Number: ")
+let first = String.replaceAll(" ", "", String.replaceAll("\r", "", lines[0]))
+match (Number.parseInt(first, 10)) {
+  Ok(k) => {
+    out("Enter a String: ")
+    let str = if (Array.length(lines) > 1) String.replaceAll("\r", "", lines[1]) else ""
+    out("\n--- Results ---\nYour input:\n " ++ toString(k) ++ " " ++ str ++ "\n")
+  },
+  Err(_) => out("Error: Please enter a valid integer for the number.\n"),
+}
