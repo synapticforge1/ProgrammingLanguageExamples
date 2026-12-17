@@ -30,7 +30,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | odin | Odin nightly 2026-12 | `odin build main_odin.odin -file -o:speed -out:<build>/odin.exe`, then run it |
 | d | LDC 1.43 | `ldc2 -O -of=<build>/d.exe`, then run it (ldc2 has no PATH shim; `scripts/lib/paths.ts` finds it, `PLE_LDC2` overrides) |
 | fsx | F# 10 (.NET 10 LTS, D30) | `<sdk>/dotnet.exe fsi --quiet main_fsx.fsx` |
-| as | AssemblyScript 0.28 | `bun <AS_DIR>/.../asc.js main_as.ts --config <wasi-shim asconfig> -O`, then `wasmtime run --dir .` |
+| mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block) |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
 ## Language notes
@@ -38,9 +38,6 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - Git: the repository sits on the exFAT drive, where git's default geometric repack fails after commits
   ("renaming pack ... File exists", "could not write multi-pack-index"). Use the workspace fix (its machine-setup.md):
   `git gc --prune=now`, then `git config --local maintenance.strategy gc` in every clone (set here 2026-12-10).
-
-- AssemblyScript: asc runs only through bun (its .exe shim and deno fail). It and the WASI shim are installed with bun
-  outside the repository (`AS_DIR` in `scripts/lib/paths.ts`, `PLE_AS_DIR` overrides).
 
 - C, C++ and Zig run through `zig run` (D15, 2026-12-09): all 50 complete folders passed. C and C++ use ReleaseFast
   (like -O2); ReleaseSafe would add undefined-behaviour traps that gcc builds never had.
@@ -56,8 +53,6 @@ Machine facts (install locations, environment names) are in `local/environment.m
   Number values are heap-boxed: for millions of hashes use `runtime/unsafe` WasmI32 and Memory (21 ParallelBruteForce,
   miniMiner), and say why in the header.
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
-- AssemblyScript: no closures over locals, no tuples, no `toFixed`; `console.error` goes to stdout under the WASI
-  shim (use `process.stderr.write`).
 - Java: `public class Main` with `public static void main(String[] args)`.
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.

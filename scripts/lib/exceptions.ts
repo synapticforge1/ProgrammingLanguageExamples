@@ -15,7 +15,7 @@ export type Exception = {
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
 };
 const NO_WINDOW = {
-  wasm: "WASI preview 1 has no window or GUI API (D63, D69)", as: "AssemblyScript runs on WASI: no window or GUI API (D63, D69)",
+  wasm: "WASI preview 1 has no window or GUI API (D63, D69)",
   grain: "Grain runs on WASI: no window or GUI API (D63, D69)", nu: "Nu has no FFI and no GUI toolkit (D63, D69)",
 };
 export const EXCEPTIONS: Record<string, Exception> = {
@@ -56,7 +56,6 @@ export const EXCEPTIONS: Record<string, Exception> = {
     ],
     exempt: {
       wasm: "WASI cannot load a native shared library (D38)",
-      as: "WASI cannot load a native shared library (D38)",
       grain: "WASI cannot load a native shared library (D38)",
       nu: "Nu has no FFI to load a shared library (D38)",
     },
@@ -65,7 +64,6 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "32_OSSystemAndInterop/WriteToWindowsEventLog": {
     exempt: {
       wasm: "WASI has no Win32 API or child processes (D39)",
-      as: "WASI has no Win32 API or child processes (D39)",
       grain: "WASI has no Win32 API or child processes (D39)",
     },
   },
@@ -73,7 +71,6 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "32_OSSystemAndInterop/MachineCode": {
     exempt: {
       wasm: "WebAssembly cannot execute data as machine code (D40)",
-      as: "WebAssembly cannot execute data as machine code (D40)",
       grain: "WebAssembly cannot execute data as machine code (D40)",
       nu: "Nu has no FFI or executable memory (D40)",
     },

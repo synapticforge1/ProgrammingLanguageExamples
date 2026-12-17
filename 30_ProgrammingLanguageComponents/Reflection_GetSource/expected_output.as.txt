@@ -1,7 +1,0 @@
-Name of function : someFunc
-Name of file     : main_as.ts
-Line number      : 7
-Source           :
-function someFunc(): void {
-  console.log("someFunc called");
-}

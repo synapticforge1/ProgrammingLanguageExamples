@@ -13,7 +13,7 @@ if (!prefix) { console.error("usage: bun scripts/rcfetch.ts <pathPrefix>"); proc
 const HEAD: Record<string, string[]> = { c: ["C"], cpp: ["C++"], dart: ["Dart"], go: ["Go"], kt: ["Kotlin"], java: ["Java"],
   py: ["Python"], rs: ["Rust"], zig: ["Zig"], swift: ["Swift"], cs: ["C sharp", "C#", "C_sharp"], v: ["V (Vlang)", "V"],
   ts: ["TypeScript"], js: ["JavaScript"], wasm: ["WebAssembly"], jl: ["Julia"], nu: ["Nu"], vala: ["Vala"],
-  c3: ["C3"], odin: ["Odin"], d: ["D"], fsx: ["F Sharp", "F#"], as: ["AssemblyScript"], grain: ["Grain"] };
+  c3: ["C3"], odin: ["Odin"], d: ["D"], fsx: ["F Sharp", "F#"], mojo: ["Mojo"], grain: ["Grain"] };
 const rows = [...readFileSync(join(REPO, "ATTRIBUTION.md"), "utf8").matchAll(/^\| `([^`]+)` \| (.+) \|$/gm)]
   .filter(m => m[1].startsWith(prefix)).map(m => ({ path: m[1], tasks: [...m[2].matchAll(/\[([^\]]+)\]\(/g)].map(x => x[1]) }));
 if (!rows.length) { console.error(`no folder in ATTRIBUTION.md starts with ${prefix}`); process.exit(1); }

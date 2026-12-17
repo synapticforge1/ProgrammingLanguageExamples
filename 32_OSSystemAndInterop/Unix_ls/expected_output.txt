@@ -1,6 +1,5 @@
 ATTRIBUTION.md
 expected_output.txt
-main_as.ts
 main_c.c
 main_c3.c3
 main_cpp.cpp

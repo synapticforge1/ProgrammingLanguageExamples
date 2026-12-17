@@ -75,21 +75,21 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - User files: ParallelBruteForce py/rs/ts print in the task's hash order; MD5, ISIN, UPC, SHA-256, Verhoeff mostly
     headers or print format only.
   - RC fixes: ISIN V reported valid ISINs invalid, Dart read past short input; UPC C dropped the last digit.
-- 2026-12-09, R1 04_ReportComponents (5 folders, 25/25 each): D from RC in 4 folders, F# from RC in 2; C3, Odin,
-  AssemblyScript and Grain transliterated (RC has none). AssemblyScript and Grain write plot.svg through WASI calls
-  (`bindings/wasi_snapshot_preview1`; Grain `wasi/file`). `rcfetch.ts` now finds the six new languages' sections.
+- 2026-12-09, R1 04_ReportComponents (5 folders, 25/25 each): D from RC in 4 folders, F# from RC in 2; C3, Odin
+  and Grain transliterated (RC has none). Grain writes plot.svg through WASI calls
+  (`wasi/file`). `rcfetch.ts` now finds the five new languages' sections.
 - 2026-12-09, R1 05_CodeQualityAndVerification (2 folders, 25/25 each): C3 (Assertions), Odin (TestAFunction) and D
   (both) from RC; D's RC unittest needs -unittest, so its asserts also run from main; Odin's core:testing became plain
   asserts (verify runs odin build). The rest transliterated.
-- 2026-12-09, R1 07_SoftwareLicensing (1 folder, 25/25): D adapted from RC; the rest transliterated. AssemblyScript
-  and Grain read mlijobs.txt through WASI calls. C# failed after a dotnet-sdk-lts update until D28.
+- 2026-12-09, R1 07_SoftwareLicensing (1 folder, 25/25): D adapted from RC; the rest transliterated. Grain
+  reads mlijobs.txt through WASI calls. C# failed after a dotnet-sdk-lts update until D28.
 - 2026-12-09, R1 10_SortingAndSearching, part 1 (32 of 44 folders, 25/25 each, committed): D from RC where
   in most folders, F# from RC in about 10, C3 (BinarySearch) and Odin (SearchAList) from RC; the rest transliterated.
   JRMHybridSort had no expected_output.txt and printed only timings: converted under D29 (all 24 files; owner files
   py/rs/ts: minstd data, timings to stderr, sorted/agree checks; rs dropped the rand crate and its descending data now
   runs size..1). Nu now runs all four sizes (about 55 s).
 - 2026-12-11, R1 10_SortingAndSearching, part 2 (folders 33-44, 25/25 each; the category gate passed 44/44): D from RC where
-  RC has one, F# from RC in QuickSort and SelectionSort. SleepSort: AssemblyScript and Grain sleep in
+  RC has one, F# from RC in QuickSort and SelectionSort. SleepSort: Grain sleeps in
   one timer loop (WASI has no threads). C# and F# moved to .NET 10 mid-batch (D30); every main_cs passed unchanged.
 - 2026-12-11, R1 12_TextProcessingAndWordGames (13 folders, 25/25 each; the category gate passed 13/13): D from RC in 9
   folders (not WordLadder, WordWheel, Wordiff, WordleComparison), F# from RC in Anagrams, TextProcessing_2 and
@@ -98,24 +98,23 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   lowercasing (the dictionary is lowercase). Grain runs take up to about 41 s.
 - 2026-12-11, R1 15_CombinatoricsAndPuzzles (10 folders, 25/25 each; the category gate passed 10/10): D from RC in 9
   folders (SuperpermutationMinimisation's RC D is greedy-only, so it is transliterated), F# from RC in
-  CartesianProduct and PowerSet; the rest transliterated. CombinationsAndPermutations C3/Odin/AS use f64 like main_c
+  CartesianProduct and PowerSet; the rest transliterated. CombinationsAndPermutations C3/Odin use f64 like main_c
   (C(60,30) is exact). SuperpermutationMinimisation Grain stores permutations as base-8 codes and tracks window
   codes instead of substring search (a string port took over 120 s; now about 42 s; same algorithms and output).
 - 2026-12-11, R1 21_HashingChecksumsAndValidation (9 folders, 25/25 each; the category gate passed 9/9): D from RC in
   6 folders, no F# from RC; the rest transliterated (miniMiner keeps its own line-1 header, D23). Hashes come from the
-  standard library in C3, Odin, D and F#; AssemblyScript and Grain hash by hand. ParallelBruteForce and miniMiner:
-  AssemblyScript and Grain are single-threaded; Grain hashes with runtime/unsafe WasmI32 and Memory (boxed Uint32 was
+  standard library in C3, Odin, D and F#; Grain hashes by hand. ParallelBruteForce and miniMiner:
+  Grain is single-threaded; Grain hashes with runtime/unsafe WasmI32 and Memory (boxed Uint32 was
   about 50 times slower in one, out of memory in the other); Grain now 3 s and 9 s. C3 is 0.8.7 now.
 - 2026-12-12, R1 33_ConcurrencyAndPerformance (5 folders, 25/25 each, Calc_N Nu exempt; the category gate passed 5/5):
   D from RC in SynchronousConcurrency, TimeAFunction and _ParallelCalculations, F# from RC in TimeAFunction; the rest
   transliterated. Looping and Calc_N keep the owner-benchmark line 1, line 2 "Transliterated from main_x." only.
-  C3, Odin, D and F# use threads where the folder does; AssemblyScript and Grain run single-threaded (header says so).
-  Grain uses runtime/unsafe WasmI32/WasmI64 in Looping, _ParallelCalculations and Calc_N. Calc_N alone: Grain 110 s,
-  AssemblyScript 125 s (300 s limit).
+  C3, Odin, D and F# use threads where the folder does; Grain runs single-threaded (header says so).
+  Grain uses runtime/unsafe WasmI32/WasmI64 in Looping, _ParallelCalculations and Calc_N. Calc_N alone: Grain 110 s (300 s limit).
 - 2026-12-14, R1 40_NetworkingAndWeb (3 folders, 25/25 each; the category gate passed 3/3), which finishes R1: all 92
   folders hold 25 languages. D from RC in YahooSearchInterface and _WebScraping; the rest transliterated. Yahoo: all
   six parse the saved pages only. _WebScraping: C3, Odin, D and F# fetch live (curl or HttpClient) with the saved-page
-  fallback; AssemblyScript and Grain always read the saved page (no network in WASI) and exit 1 with a stderr note
+  fallback; Grain always reads the saved page (no network in WASI) and exit 1 with a stderr note
   when the time is missing.
 - 2026-12-14, W8 22_EncodingAndCompression (13 folders, 25/25 each; the category gate passed 13/13): one sub-agent
   per folder, all 22 non-user languages written at once. RC solutions used where they exist (many fixed: buffer
@@ -147,7 +146,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     stray commas; Bacon ts stray space; PlayFair py/rs/ts fixed inputs instead of terminal prompts; Substitution
     py/rs/ts fixed minstd key (rs lost its rand crate). HellmanKeyExchange, SHA1Vault, TranspositionCipher are
     original examples (headers only).
-  - Big integers: C, C++, Swift, Vala, Nu, AssemblyScript, WASM and Grain use hand-written limbs for RSA; C3's
+  - Big integers: C, C++, Swift, Vala, Nu, WASM and Grain use hand-written limbs for RSA; C3's
     bigint mod_pow crashes and Grain's % fails past 64 bits (toolchains.md).
 - 2026-12-15, W11 32_OSSystemAndInterop (9 folders, 25/25 each with the approved exemptions; the category gate passed
   9/9): one sub-agent per folder.
@@ -175,7 +174,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     (D48); formatting-only fixes so rs/ts match py: StringCase title quirk, MultiSplit quotes, StringMatching
     True/False, WordWrap rs first-fit and ts word-wrap options; StripControlCodes py/rs/ts print both results (D50;
     D's RC loop iterated bytes, now dchar). Every other user file got header lines only.
-  - Hand-written matchers where no regex library is available (C, Zig, C3, WASM, AssemblyScript, Grain in
+  - Hand-written matchers where no regex library is available (C, Zig, C3, WASM, Grain in
     RegularExpressions). Header fixes made in review: StringInterpolation cpp back to the RC code, StringLength dart
     and c, UnicodeStrings (nine "Based on" lines became "Adapted from"), TokenizeAStringWithEscaping c.
   - Seen once each, passed on rerun: Vala left a main_vala.vala.c in the folder; C3 failed with no change.
@@ -204,7 +203,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   the D69 exemptions): two waves of 12 sub-agents.
   - Owner decisions: D63 (Q3: skip what a language cannot do), D64 (verify args/stdin), D65 (ANSI codes, no curses
     or waits), D66 (MusicalScale WAV, shared 3D art), D67 (self-closing GUI windows), D68 (toga via uv), D69 (GUI
-    exemptions: Nu, WASM, AS, Grain; Swift and Vala in WindowManagement), D70 (replaced RC code kept), D71
+    exemptions: Nu, WASM, Grain; Swift and Vala in WindowManagement), D70 (replaced RC code kept), D71
     (MusicalScale rsc/ deleted).
   - Script changes: verify args/stdin (D64), pyUv (D68), WebView2Loader.dll copied next to the Rust exe; status.ts
     counts a D63 exemption as present.

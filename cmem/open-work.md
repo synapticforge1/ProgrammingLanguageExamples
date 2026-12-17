@@ -7,7 +7,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| M1 | every example folder | 248+ | AssemblyScript out, Mojo in (owner, 2026-12-16): one swap commit, then a Mojo backfill in waves |
+| M1 | 248 complete folders | 248 | Mojo backfill (D77, owner 2026-12-16), category by category in waves, before W16 |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
 | E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
@@ -50,4 +50,4 @@ and all 25 programs in the folder, so run the full verify on each.
 - Later cleanup: `07_.../TextProcessing_MaxLicensesInUse` has `mlijobs.txt` and an identical `rsc/mlijobs.txt` (the
   owner's py/rs/ts read the latter). The owner chose to keep both for now (2026-12-09).
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
-  WAT, AssemblyScript and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
+  WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.

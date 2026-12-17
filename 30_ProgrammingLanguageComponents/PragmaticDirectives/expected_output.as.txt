@@ -1,5 +1,0 @@
-@inline add(2, 3) = 5
-@unmanaged class Pair (two i32, no header) offsetof<Pair>() = 8
-@operator("+") Vec(2) + Vec(3) = 5
-@final Leaf.v = 5
-@lazy answer = 42

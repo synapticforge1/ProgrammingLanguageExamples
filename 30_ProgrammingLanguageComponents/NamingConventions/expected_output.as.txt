@@ -1,9 +1,0 @@
-Naming conventions: AssemblyScript
-module: kebab-case or camelCase file names (solar-system.ts); ES module imports
-type: PascalCase classes and enums (SolarSystem, Planet); numeric types are lower case (i32, f64)
-function: camelCase (showSunDiameter, planetCount)
-variable: camelCase (solarSystem)
-constant: UPPER_SNAKE_CASE (SOLAR_DIAMETER); enum members PascalCase (Earth)
-private: the private keyword, no prefix (planets)
-use: 4 planets, home is Earth = 2
-use: The diameter of the sun is approximately 1390000 km

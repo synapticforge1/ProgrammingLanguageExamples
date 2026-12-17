@@ -25,9 +25,9 @@ Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; 
 - Platforms passed: not applicable
 
 ## Next
-1. M1 (owner, 2026-12-16): remove AssemblyScript everywhere (files, scripts, every cmem mention, history included)
-   and add Mojo as the 25th language (pixi in WSL, `pixi run --script` with a conda-script block; D77 to record),
-   one commit; then backfill Mojo into the 248 complete folders in waves, before W16 and W17.
+1. M1 (owner, 2026-12-16): Mojo is the 25th language (D77); verify runs it in WSL. Backfill main_mojo.mojo into
+   the 248 folders that were complete, category by category in waves, before W16 and W17. Until then status.ts
+   counts them as missing Mojo.
 2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in
    01 may be a real Angle difference program) and 4 main_ts hold C code (`#include`; 03: 3, 01: 1). Replace them
    like missing languages as W16-W17 reach them. C68 may later lift D38; E1 is a later pass the owner chose.

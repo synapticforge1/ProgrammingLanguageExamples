@@ -1,6 +1,6 @@
 // Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
-//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx as grain
+//   langs: c cpp dart go kt java py rs zig swift cs v ts js wasm jl nu vala c3 odin d fsx mojo grain tinygo
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
 // Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host, arguments and
 // stdin) are in
@@ -8,10 +8,10 @@
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
-// read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
+// read their saved page). Swift, Vala and Mojo are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -59,10 +59,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   odin:  f => [["odin", "build", f, "-file", "-o:speed", "-out:" + exe("odin")], [exe("odin")]],
   d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
   fsx:   f => [[DOTNET, "fsi", "--quiet", f]],
-  // AssemblyScript: asc (run by bun; its Windows shim fails) with the WASI shim, then wasmtime like main_wasm.wat.
-  as:    f => [["bun", join(AS_DIR, "node_modules", "assemblyscript", "bin", "asc.js"), f, "--config",
-                 join(AS_DIR, "node_modules", "@assemblyscript", "wasi-shim", "asconfig.json"), "-O", "-o", join(BUILD, "as.wasm")],
-                ["wasmtime", "run", "--dir", ".", join(BUILD, "as.wasm")]],
+  // D77: Mojo has no Windows build. Each main_mojo.mojo carries a pixi conda-script block (channels, mojo version,
+  // entrypoint), and pixi in WSL builds its environment and runs it.
+  mojo:  f => [wsl(`~/.pixi/bin/pixi run --quiet --experimental --script '${wslPath(f)}'`)],
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
@@ -161,7 +160,7 @@ for (const lang of Object.keys(LANG_FILES)) {
   // D64: arguments go on the run (last) step; these toolchains need "--" before them. In WSL they join the bash line.
   if (EXC.args) {
     const s = steps[steps.length - 1];
-    if (lang === "swift" || lang === "vala") s[s.length - 1] += " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
+    if (lang === "swift" || lang === "vala" || lang === "mojo") s[s.length - 1] += " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
     else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu"].includes(lang) ? ["--"] : []), ...EXC.args);
   }
   for (const [i, step] of steps.entries()) {

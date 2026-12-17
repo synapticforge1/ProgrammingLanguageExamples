@@ -56,11 +56,10 @@ The rules these produce are stated in working-rules.md; this file says why.
   `-prod`, so V's sha256 is slow (about 93 s for the 8.3 million double hashes); the owner chose a longer timeout
   over `-prod` builds or a hand-written V SHA-256. `scripts/cleanup.ts` now keeps a source file a main_ file names
   (miniMiner's `worker.ts`).
-- **D26 (2026-12-09): 24 languages.** The owner added C3, Odin, D (LDC), F# script, AssemblyScript and Grain
-  (keys c3, odin, d, fsx, as, grain; `LANG_FILES` in `scripts/lib/paths.ts`). AssemblyScript and its WASI shim were
-  installed with bun into a tools folder outside the repository, on the owner's word. The owner chose to add the six
+- **D26 (2026-12-09): 24 languages.** The owner added C3, Odin, D (LDC), F# script and Grain
+  (keys c3, odin, d, fsx, grain; `LANG_FILES` in `scripts/lib/paths.ts`). The owner chose to add the five
   to the 92 finished folders first (R1), category by category, before W8; until then status counts 0 complete.
-  New-language files follow the same rules (R1-R7, headers); AssemblyScript and Grain run as WASI under wasmtime.
+  New-language files follow the same rules (R1-R7, headers); Grain runs as WASI under wasmtime.
 - **D27 (2026-12-09): TinyGo, a 25th language with no file of its own.** Key `tinygo`: verify builds `main_tinygo.go`
   if the folder has one, else `main_go.go` (`LANG_FALLBACK` and `langFile` in `scripts/lib/paths.ts`; status and
   verify-all count it the same way). A folder gets a `main_tinygo.go` only where TinyGo cannot build or run its
@@ -110,13 +109,13 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D37 (2026-12-14): Use another language to call a function goes through a separate C host.** One C program
   (`host.c`, built with zig cc) calls each language's `Query`, which runs as its own process and returns the result
   over stdin/stdout. The owner chose one method for all 25 languages over in-process linking; headers say so.
-- **D38 (2026-12-14): Call a function in a shared library: WASM, AssemblyScript, Grain and Nu are exempt** (WASI
+- **D38 (2026-12-14): Call a function in a shared library: WASM, Grain and Nu are exempt** (WASI
   cannot load native libraries; Nu has no FFI). The other 21 load a small C library built from the folder.
 - **D39 (2026-12-14): Write to Windows event log writes real entries.** 22 languages write one Application-log
-  entry per run under a standard source (no administrator rights) and print a fixed confirmation; WASM,
-  AssemblyScript and Grain are exempt (no Win32 or processes under WASI).
+  entry per run under a standard source (no administrator rights) and print a fixed confirmation; WASM
+  and Grain are exempt (no Win32 or processes under WASI).
 - **D40 (2026-12-14): Machine code runs x64 bytes.** 21 languages put x64 bytes that add two ints into executable
-  memory and call them (7 + 12 = 19); WASM, AssemblyScript, Grain and Nu are exempt. If the antivirus blocks
+  memory and call them (7 + 12 = 19); WASM, Grain and Nu are exempt. If the antivirus blocks
   executable memory, stop and report; never work around it.
 - **D41 (2026-12-14): Program termination exits early with status 0.** Each program prints, runs its cleanup
   (exit handler or deferred code) and exits early with 0, so code after the exit never prints; verify is unchanged.
@@ -207,7 +206,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   and `pixi exec` installs only conda-forge packages. A folder with `pyScript` in exceptions.ts runs main_py with
   `pixi run --script`, which reads the PEP 723 block (PyPI packages, requires-python). Used by the four toga GUI
   folders. It first used uv through pixi; the owner pointed to pixi's own script support (pixi 0.87).
-- **D69 (2026-12-15): GUI exemptions.** Nu, WASM, AssemblyScript and Grain are exempt in the five GUI folders (WASI
+- **D69 (2026-12-15): GUI exemptions.** Nu, WASM and Grain are exempt in the five GUI folders (WASI
   has no windows; Nu has no FFI). Swift and Vala are exempt in WindowManagement only: WSLg's window manager ignores
   minimize and move requests, so those read-backs cannot match. Revisit as D63 says.
 - **D70 (2026-12-15): W14 keeps the replaced RC solutions** (an exception to R1, like D60), each header saying why:
@@ -234,3 +233,8 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D76 (2026-12-16): W15 owner-file calls.** PointersAndReferences keeps main_py's added pointer, alias and copy lines
   (9-line output); VariableSize_Set main_ts measures real sizes (typed arrays) instead of assumed ones;
   UndefinedValues/UndefinedValuesvb.vb (an Ackermann template copy) is deleted, as D58.
+- **D77 (2026-12-16): Mojo is the 25th language** (key `mojo`, `main_mojo.mojo`, Mojo 1.2.0). It has no Windows build,
+  so it runs inside WSL Ubuntu: each file carries a pixi `/// conda-script` block (channels
+  `https://conda.modular.com/max` and `conda-forge`, `entrypoint = "mojo ${SCRIPT}"`, `mojo = "==1.2.0"`) right after
+  the two header lines, and verify runs `pixi run --quiet --experimental --script` (pixi 0.87 calls the block
+  experimental). A folder is complete again once its Mojo file passes (M1 backfill).
