@@ -99,3 +99,7 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - Mojo 1.2 (M1 10, owner 2026-12-17): no public threads, tasks or async. Where the Python uses threads or timers,
   write one loop that sleeps until each wake-up time (`perf_counter_ns`, `sleep` from `std.time`) and note it in
   the header, as `10_.../SortingAlgorithms_SleepSort/main_mojo.mojo` does.
+- Mojo 1.2 (M1 20, 2026-12-17): no BigInt, but `Scalar[DType.uint256]` exists (`20_.../RSA-Encryption` uses it
+  with a shift-and-add mul_mod); `pow` takes no modulus; `rstrip()`/`rstrip(chars)` exist; `xs.extend(ys^)` or
+  `ys.copy()`; a comptime `List[String]` cannot be indexed at runtime (build it in a `def`). A folder that is
+  not an RC task and has no ATTRIBUTION.md gets line 2 `# Transliterated from main_py.py.`

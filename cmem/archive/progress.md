@@ -251,3 +251,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   SleepSort has no Mojo: Mojo 1.2 has no public threads or tasks; waits on the owner's choice.
 - 2026-12-17, M1 10 SleepSort (24/24): Mojo 1.2 has no public threads or tasks; owner chose one timer loop that
   sleeps until each wake-up time, as the Grain version does. The pattern is in agent-brief.md for 33.
+- 2026-12-17, M1 20_Cryptography (13 folders, 24/24 each): one wave; all transliterated (no RC Mojo sections).
+  Hand-written where Mojo 1.2 has no library: SHA-1 (SHA1Vault), string.printable (SubstitutionCipher), modular
+  pow (HellmanKeyExchange). Review fixes: RSA-Encryption uses UInt256 with a shift-and-add mul_mod instead of a
+  hand-made limb big integer; _One-timePad uses rstrip(); line 2 of the three non-RC folders (no ATTRIBUTION.md)
+  now reads "Transliterated from main_py.py." like the other languages there.
