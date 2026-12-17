@@ -94,3 +94,13 @@ Allocator: `init.gpa` or `init.arena.allocator()`. When unsure of an API, grep Z
 - Files are read with `path_open` on the preopened directory (fd 3), `fd_read`, `fd_close`.
 - Where WASI preview 1 cannot do the task (threads, timers, GUI, network), write the closest faithful
   single-threaded version and say so in the header.
+
+## GUI and Python-from-PyPI (W14, 2026-12-16)
+- `pyUv` folders (D68) run main_py with `pixi exec --spec uv uv run --script`; uv's cache and Python installs live
+  in `$PLE_WORK_DIR/uv-cache` and `uv-python` (set by verify). toga 0.6.0 installs this way on Python 3.12.
+- WSLg works for Swift and Vala windows: no GTK or X11 headers in WSL, so programs dlopen libX11.so.6, libGL.so.1
+  or libgtk-3.so.0. WSLg's window manager ignores minimize and move requests (D69).
+- Rust webview programs (wry, windows-gnu) need WebView2Loader.dll beside the exe; verify copies it from the
+  build's out/x64. Deno's webview drops the same DLL into the folder (git-ignored by `*.dll`).
+- TinyGo cannot load DLLs (`syscall.LoadLibrary` is a todo): GUI folders have a main_tinygo.go using cgo and
+  LoadLibrary/GetProcAddress.

@@ -27,7 +27,9 @@ Updated: 2026-12-16, after W14 (`06_UserInterface`, 24 folders; committed fd18e5
 ## Next
 1. W15: 30_ProgrammingLanguageComponents (35 folders). C68 may later lift D38. E1 (extend twelve thin
    demonstrations, open-work.md) is a later pass the owner chose.
-2. D17 placeholders: 42 main_rs and 34 main_ts are templates (2026-12-15, after W13b); handle them folder by folder as categories come up.
+2. D17 placeholders (2026-12-16, after W14): 28 main_rs hold the `fn delta_bearing` template (30: 21, 03: 3,
+   01: 4; one in 01 may be a real Angle difference program) and 20 main_ts hold C code (`#include`; 30: 16, 03: 3,
+   01: 1). Replace them like missing languages as W15-W17 reach them.
 3. After W17: P1, the faithfulPort/ and speedOptimized/ subfolders (D31). Not before every faithful port is done.
 
 ## Waiting on owner
