@@ -8,6 +8,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
 | M1 | 248 complete folders | 248 | Mojo backfill (D77, owner 2026-12-16), category by category in waves, before W16 |
+| H49 | committed files | - | Letter H49, after M1 (owner, 2026-12-16): data-file provenance, scripts/ headers, audit |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
 | E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
@@ -44,6 +45,12 @@ and all 24 programs in the folder, so run the full verify on each.
 - `20_.../SubstitutionCipher`: the task encrypts and decrypts a file; the programs use an in-memory string.
 - `31_.../ArithmeticEvaluation` (D57): add task expressions with division and nesting; rewrite Kotlin (RC regex
   rewriter) as an AST evaluator.
+
+## H49: attribution for everything committed (workspace letter, 2026-12-11)
+
+After M1 (owner, 2026-12-16). Provenance notes for data files: _Base64EncodeData/favicon.ico, SHA-256-MerkleTree/title.png,
+the .png and .mod files in 01, SpeedTest/Microbenchmarks-master (a third-party project: check its license). No compiled
+binaries are committed. Give scripts/ the header, extend the header audit, record the rule, answer in the letter.
 
 ## Open questions and checks
 

@@ -72,3 +72,9 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   the background); a library-dependent float prints by D74 (14 significant digits, ties to even: TypeScript toPrecision/
   toFixed, Dart, Java/Kotlin String.format, C++ std::format, V strsci and Zig {e} round a tie up); an owner input
   loop stays and verify feeds stdin.txt (D64, D75); any owner-file change no D-number covers still gets a Changed line.
+- Mojo 1.2 (M1 trial, 2026-12-16): the conda-script block comes right after header line 2, any third header line
+  after the block; `def main() raises:` when anything can raise; `len()` of a String does not compile (use
+  `.byte_length()`, `len(s.codepoints())`); slices are `s[byte=a:b]` and need `String(...)` to be stored, as do
+  `split()` pieces; annotate list literals (`var xs: List[String] = [...]`); `List.copy()` to copy; no regex, CSV,
+  URL or HTTP library (cut text with `find`, read saved pages, say so); `std.testing.assert_equal`/`assert_true`
+  for assertions; no Python interop.

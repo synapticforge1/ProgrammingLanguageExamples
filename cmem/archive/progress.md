@@ -226,3 +226,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
     (D76); Variables py (prints); VariadicFunction py (a variadic function); AnonymousRecursion rs/ts.
     All 21 main_rs and 16 main_ts D17 placeholders in 30 replaced.
   - Watch: VariableSize_Get py uses array 'u', removed in Python 3.16 (a DeprecationWarning on stderr now).
+- 2026-12-16, M1 trial (04, 05, 07, 40: 11 folders, 24/24 each): one sub-agent per folder added main_mojo.mojo, all
+  transliterated from main_py (RC has no Mojo solutions there). Hand-written parsing where Mojo has no library: CSV
+  and HTML (CSV-ToHTML), URL splitting (URL-parser), page scraping with `find` (YahooSearch, WebScraping; both read
+  the saved page). Six files had a third header line above the conda-script block; moved below it.
