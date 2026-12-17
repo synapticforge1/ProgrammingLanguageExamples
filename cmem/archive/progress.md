@@ -243,3 +243,9 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   lower() (LetterFrequency), sort(xs, cmp_fn=f) (IsogramsAndHeterograms), String(list) for Int lists
   (WaterCollectedBetweenTowers, CartesianProduct, PowerSet). SuperpermutationMinimisation now prints its
   timings to stderr like the Python (D18). WordSearch nu timed out once under parallel load; passes alone.
+- 2026-12-17, M1 10_SortingAndSearching (43 of 44 folders, 24/24 each): three waves; all transliterated (no RC
+  Mojo sections). Sort algorithms written by hand; the builtin sort only where main_py calls sorted()/sort(),
+  with `sort[stable=True]` where Python's stability matters. Review fixes: RankingMethods prints Float64 ranks
+  (no doubled-int trick); SearchAListOfRecords drops a duplicate field; BogoSort uses std.random shuffle;
+  JRMHybridSort keeps its stable/quicksort branch; 20 hand-written join helpers replaced by `" ".join(list)`.
+  SleepSort has no Mojo: Mojo 1.2 has no public threads or tasks; waits on the owner's choice.

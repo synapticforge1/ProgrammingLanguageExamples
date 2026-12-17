@@ -87,9 +87,12 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   not `ends_with`; `startswith(prefix, start)`; `upper()`/`lower()` exist; `repr(s)` quotes a String like Python;
   `s = String(s[byte=0:i])` is an aliasing error (slice into a new `var` first);
   `sort(list)` is a builtin, no import; `String(unsafe_from_utf8=bytes)` from a `List[UInt8]`;
-  `", ".join(list)` on a `List[String]`;
+  `", ".join(list)` on a `List[String]` or a `List[Int]` (no helper);
   `sort(xs, cmp_fn=f)` with a plain `def f(a, b) -> Bool` (not on a
   Dict entry: copy, sort, store back); `splitlines()` also splits at TABs (use `split("\n")`);
   `String(xs)` of a `List[Int]` (nested too) prints like Python; `List[String]` prints unquoted;
+  no `ljust`/`rjust`/`center`; a `cmp_fn` cannot raise (try/except inside);
+  `sort` is unstable by default: `sort[stable=True](xs, cmp_fn=f)` matches Python on ties;
+  `String(Float64)` prints the shortest form like Python (`4.58`, `12.0`); `std.random` has seed/shuffle;
   no format spec (`{:.6f}` fails), `round(x, 6)` drops trailing zeros. Test the stdlib before hand-writing a
   workaround.
