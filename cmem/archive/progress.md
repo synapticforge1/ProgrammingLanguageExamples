@@ -256,3 +256,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   pow (HellmanKeyExchange). Review fixes: RSA-Encryption uses UInt256 with a shift-and-add mul_mod instead of a
   hand-made limb big integer; _One-timePad uses rstrip(); line 2 of the three non-RC folders (no ATTRIBUTION.md)
   now reads "Transliterated from main_py.py." like the other languages there.
+- 2026-12-17, M1 21_HashingChecksumsAndValidation (9 folders, 24/24 each): one wave; all transliterated (no RC
+  Mojo sections). MD5, SHA-1 and SHA-256 are hand-written (no hashlib); ParallelBruteForce runs on one thread
+  like Grain (no public threads). Review: ValidateISIN uses atol(c, 36) and print(List[Bool]) instead of a
+  hand-made base-36 expansion and output string; UPC's slice-clipping and reverse helpers kept (real gaps).

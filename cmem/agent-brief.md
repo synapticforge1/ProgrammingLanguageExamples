@@ -103,3 +103,6 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   with a shift-and-add mul_mod); `pow` takes no modulus; `rstrip()`/`rstrip(chars)` exist; `xs.extend(ys^)` or
   `ys.copy()`; a comptime `List[String]` cannot be indexed at runtime (build it in a `def`). A folder that is
   not an RC task and has no ATTRIBUTION.md gets line 2 `# Transliterated from main_py.py.`
+- Mojo 1.2 (M1 21, 2026-12-17): `atol(s, 36)` parses any base like `int(s, 36)`; `print(xs)` of a `List[Bool]`
+  prints like Python; slices past the end crash (no clipping) and strings have no `[::-1]`; no hashlib (MD5,
+  SHA-1, SHA-256 are hand-written; `UInt32` arithmetic wraps); `List[T](length=n, fill=x)`.
