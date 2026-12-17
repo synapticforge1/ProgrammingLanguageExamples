@@ -83,3 +83,6 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `x[i] = f(...)` where `f` appends to the list `x` silently loses the write: compute into a local `var` first;
   `print(..., file=stderr)` with `from std.sys import stderr`; `s.as_bytes()` iterates bytes; `comptime N = 25`
   for constants. Run rcfetch before writing "Rosetta Code has no Mojo solution".
+- Mojo 1.2 (M1 02, 2026-12-17): `"a {} b".format(x)` and t-strings `t"a {x}"` exist (they raise); `endswith`,
+  not `ends_with`; `startswith(prefix, start)`; `upper()`/`lower()` exist; `repr(s)` quotes a String like Python;
+  `s = String(s[byte=0:i])` is an aliasing error (slice into a new `var` first); no format spec (`{:.6f}` fails), `round(x, 6)` drops trailing zeros. Test the stdlib before hand-writing a workaround.
