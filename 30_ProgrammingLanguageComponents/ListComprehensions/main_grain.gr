@@ -1,0 +1,69 @@
+// Rosetta Code: List comprehensions - https://rosettacode.org/wiki/List_comprehensions
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no list comprehensions: Triples1 is nested loops pushing onto an array, Triples2 uses a bind helper
+// (flat-map over a list), Triples3 filters every ordered candidate. Triples are flat lists (x, y, z, x, y, z ...).
+module Main
+
+from "list" include List
+from "array" include Array
+
+let show = (label, flat) => {
+  let mut s = label ++ ": ["
+  let mut i = 0
+  let mut rest = flat
+  while (true) {
+    match (rest) {
+      [x, y, z, ...tl] => {
+        if (i > 0) s = s ++ ", "
+        s = s ++ "(" ++ toString(x) ++ ", " ++ toString(y) ++ ", " ++ toString(z) ++ ")"
+        i += 1
+        rest = tl
+      },
+      _ => break,
+    }
+  }
+  print(s ++ "]")
+}
+
+let range = (a, b) => List.init(b - a + 1, (i) => a + i)
+
+let n = 20
+
+// Triples1: nested loops collecting into a list in order
+let mut t1 = []
+for (let mut x = n; x >= 1; x -= 1) {
+  for (let mut y = n; y >= x; y -= 1) {
+    for (let mut z = n; z >= y; z -= 1) {
+      if (x * x + y * y == z * z) t1 = [x, y, z, ...t1]
+    }
+  }
+}
+show("Triples1", t1)
+
+// Triples2: the list monad's bind (flat-map)
+let bind = (xs, f) => List.flatMap(f, xs)
+let t2 = bind(range(1, n), (x) =>
+  bind(range(x, n), (y) =>
+    bind(range(y, n), (z) =>
+      if (x * x + y * y == z * z) [x, y, z] else []
+    )
+  )
+)
+show("Triples2", t2)
+
+// Triples3: every ordered candidate, then a filter
+let all = bind(range(1, n), (a) =>
+  bind(range(1, n), (b) => bind(range(1, n), (c) => [a, b, c]))
+)
+let mut t3 = []
+let mut rest = List.reverse(all)
+while (true) {
+  match (rest) {
+    [c, b, a, ...tl] => {
+      if (a * a + b * b == c * c && a <= b && b <= c) t3 = [a, b, c, ...t3]
+      rest = tl
+    },
+    _ => break,
+  }
+}
+show("Triples3", t3)

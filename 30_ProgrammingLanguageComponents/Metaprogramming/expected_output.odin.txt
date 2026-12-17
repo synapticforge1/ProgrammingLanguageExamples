@@ -1,0 +1,6 @@
+1 2.5
+f64: floating point int: not floating point
+unrolled at compile time: 0
+unrolled at compile time: 1
+unrolled at compile time: 2
+int f64

@@ -1,0 +1,6 @@
+in void main_d.inner()
+in void main_d.middle()
+in void main_d.outer()
+in void main_d.main()
+(file main_d.d)
+After the stack trace.

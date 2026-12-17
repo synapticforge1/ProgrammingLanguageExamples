@@ -1,0 +1,4 @@
+int: 8 bytes
+float: 8 bytes
+string 'hello world': 11 bytes
+string 'hello ♁': 9 bytes

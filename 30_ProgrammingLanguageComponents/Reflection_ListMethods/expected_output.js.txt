@@ -1,0 +1,5 @@
+enumerable methods, own and inherited: ["superOwn","subOwn","constructor","toString","doSub","doSup"]
+same, through the property list: ["superOwn","subOwn","constructor","toString","doSub","doSup"]
+own methods, enumerable or not: ["superOwn","subOwn","quiet"]
+own enumerable methods: ["superOwn","subOwn"]
+own enumerable methods with values: superOwn = super owned; subOwn = sub owned

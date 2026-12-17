@@ -1,0 +1,7 @@
+Name of function : some_func
+Name of file     : main_c.c
+Line number      : 8
+Source           :
+void some_func(void) {
+    puts("some_func called");
+}

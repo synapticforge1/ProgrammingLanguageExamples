@@ -1,0 +1,11 @@
+// Rosetta Code: Null object - https://rosettacode.org/wiki/Null_object
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no null; the program uses an Option set to None.
+module Main
+
+let x: Option<Number> = None
+if (x == None) {
+  print("x is None")
+} else {
+  print("x is not None")
+}

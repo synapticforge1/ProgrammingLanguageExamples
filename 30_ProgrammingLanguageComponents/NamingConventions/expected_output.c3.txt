@@ -1,0 +1,9 @@
+Naming conventions: C3
+module: lower_snake_case module names (std::io, solar_system)
+type: PascalCase structs, enums and unions (SolarSystem, Planet); the compiler requires a capital first letter
+function: snake_case, compiler-checked lower-case first letter (show_sun_diameter, planet_count)
+variable: snake_case, lower-case first letter (solar_system)
+constant: UPPER_SNAKE_CASE, compiler-checked (SOLAR_DIAMETER, EARTH)
+private: the @private attribute, no prefix; a leading _ is not required
+use: 4 planets, home is EARTH
+use: The diameter of the sun is approximately 1390000 km

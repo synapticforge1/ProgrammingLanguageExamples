@@ -1,0 +1,4 @@
+(start $init): the start function ran before _start
+(memory 1): linear memory size in 64 KiB pages = 1
+(data (i32.const 1024) ...): first byte of the data segment = 40
+global state set by the start function = 7

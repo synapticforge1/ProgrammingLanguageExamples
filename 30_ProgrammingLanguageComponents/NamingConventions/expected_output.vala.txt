@@ -1,0 +1,9 @@
+Naming conventions: Vala
+module: UpperCamelCase namespaces (GLib); files lower_snake_case (solar_system.vala)
+type: UpperCamelCase classes, structs and enums (SolarSystem, Planet)
+function: lower_snake_case methods (show_sun_diameter, planet_count)
+variable: lower_snake_case (solar_system)
+constant: UPPER_SNAKE_CASE constants and enum values (SOLAR_DIAMETER, EARTH)
+private: the private keyword, no prefix (planets); a C name is namespace plus snake_case
+use: 4 planets, home index is 2
+use: The diameter of the sun is approximately 1390000 km

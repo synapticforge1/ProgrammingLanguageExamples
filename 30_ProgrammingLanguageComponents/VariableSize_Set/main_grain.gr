@@ -1,0 +1,49 @@
+// Rosetta Code: Variable size/Set - https://rosettacode.org/wiki/Variable_size/Set
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no sizeof and its numbers are boxed: the only fixed sizes are the ones of the Bytes setters. Each size
+// below is measured: a Bytes buffer of 16 zero bytes gets the value (every byte non-zero) from the setter for that type,
+// and the bytes that became non-zero are counted. A complex number is two floats, stored one after the other.
+module Main
+
+from "bytes" include Bytes
+
+let count = (b) => {
+  let mut n = 0
+  for (let mut i = 0; i < 16; i += 1) {
+    if (Bytes.getUint8(i, b) != 0us) n += 1
+  }
+  n
+}
+
+let fresh = () => Bytes.make(16)
+
+let report = (name, size) => print(name ++ ": " ++ toString(size) ++ " bytes")
+
+let allOnes64 = Bytes.fromString("\x01\x02\x03\x04\x05\x06\x07\x08") // read back as a float, every byte non-zero
+
+let b1 = fresh()
+Bytes.setInt32(0, -1l, b1)
+report("i", count(b1))
+let b2 = fresh()
+Bytes.setInt32(0, -1l, b2)
+report("r", count(b2))
+let b3 = fresh()
+Bytes.setFloat64(0, Bytes.getFloat64(0, allOnes64), b3)
+report("f", count(b3))
+let b4 = fresh()
+Bytes.setFloat64(0, Bytes.getFloat64(0, allOnes64), b4)
+Bytes.setFloat64(8, Bytes.getFloat64(0, allOnes64), b4)
+report("c", count(b4))
+let b5 = fresh()
+Bytes.setInt8(0, -1s, b5)
+report("iMin", count(b5))
+let b6 = fresh()
+Bytes.setUint8(0, 255us, b6)
+report("rMin", count(b6))
+let b7 = fresh()
+Bytes.setFloat32(0, Bytes.getFloat32(0, allOnes64), b7)
+report("fMin", count(b7))
+let b8 = fresh()
+Bytes.setFloat32(0, Bytes.getFloat32(0, allOnes64), b8)
+Bytes.setFloat32(4, Bytes.getFloat32(0, allOnes64), b8)
+report("cMin", count(b8))

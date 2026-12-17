@@ -1,30 +1,101 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Polymorphism - https://rosettacode.org/wiki/Polymorphism
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A trait gives the polymorphic print; Clone is the copy constructor, assignment moves or copies a value, and the destructor is the automatic Drop.
+trait Shape {
+    fn print(&self);
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Point {
+    x: f64,
+    y: f64,
+}
+
+impl Point {
+    fn new(x: f64, y: f64) -> Point {
+        Point { x, y }
+    }
+    fn x(&self) -> f64 {
+        self.x
+    }
+    fn y(&self) -> f64 {
+        self.y
+    }
+    fn set_x(&mut self, x: f64) {
+        self.x = x;
+    }
+    fn set_y(&mut self, y: f64) {
+        self.y = y;
+    }
+}
+
+impl Shape for Point {
+    fn print(&self) {
+        println!("<Point x: {:.6} y: {:.6}>", self.x, self.y);
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Circle {
+    center: Point,
+    radius: f64,
+}
+
+impl Circle {
+    fn new(x: f64, y: f64, radius: f64) -> Circle {
+        Circle { center: Point::new(x, y), radius }
+    }
+    fn from_point(p: &Point, radius: f64) -> Circle {
+        Circle { center: p.clone(), radius }
+    }
+    fn set_x(&mut self, x: f64) {
+        self.center.set_x(x);
+    }
+    fn radius(&self) -> f64 {
+        self.radius
+    }
+    fn set_radius(&mut self, r: f64) {
+        self.radius = r;
+    }
+}
+
+impl Default for Circle {
+    fn default() -> Circle {
+        Circle::new(0.0, 0.0, 1.0)
+    }
+}
+
+impl Shape for Circle {
+    fn print(&self) {
+        println!("<Circle x: {:.6} y: {:.6} radius: {:.6}>", self.center.x(), self.center.y(), self.radius());
+    }
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
+    let list: Vec<Box<dyn Shape>> = vec![
+        Box::new(Point::default()),
+        Box::new(Point::new(3.0, 4.0)),
+        Box::new(Point::new(0.0, 4.0)),
+        Box::new(Point::new(3.0, 0.0)),
+        Box::new(Circle::default()),
+        Box::new(Circle::new(3.0, 4.0, 1.0)),
+        Box::new(Circle::new(3.0, 4.0, 7.0)),
+        Box::new(Circle::new(0.0, 0.0, 10.0)),
+        Box::new(Circle::new(127.0, 0.0, 1.0)),
     ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    for q in &list {
+        q.print();
     }
+    let mut p = Point::new(1.25, 3.87);
+    p.print();
+    p.set_x(10.81);
+    p.print();
+    let mut c = Circle::from_point(&p, 21.4);
+    c.print();
+    c.set_x(1.0);
+    c.print();
+    let copy = c.clone();
+    assert_eq!(copy, c);
+    c.set_radius(0.5);
+    assert_ne!(copy, c);
 }

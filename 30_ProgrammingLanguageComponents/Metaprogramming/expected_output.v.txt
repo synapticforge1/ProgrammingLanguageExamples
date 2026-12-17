@@ -1,0 +1,5 @@
+Not a mobile device.
+A desktop operating system.
+Using a desktop OS
+test returns int: 123
+test2 returns string: foo

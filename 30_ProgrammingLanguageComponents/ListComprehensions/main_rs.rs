@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: List comprehensions - https://rosettacode.org/wiki/List_comprehensions
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn main() {
     let n = 20;
     println!("Triples1: {:?}", pts1(n));

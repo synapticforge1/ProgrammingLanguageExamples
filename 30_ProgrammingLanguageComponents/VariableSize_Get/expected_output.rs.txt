@@ -1,0 +1,9 @@
+i32: 4 bytes
+u8: 1 bytes
+i64: 8 bytes
+f64: 8 bytes
+char: 4 bytes
+usize: 8 bytes
+&str: 16 bytes
+String: 24 bytes
+[u16; 3] value: 6 bytes

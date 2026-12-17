@@ -1,0 +1,10 @@
+Naming conventions: Java
+module: all-lower-case dotted package names (com.example.solar); one public class per file, named like the file
+type: UpperCamelCase for classes, interfaces and enums (SolarSystem, Planet)
+function: lowerCamelCase method names (showSunDiameter, listPlanets)
+variable: lowerCamelCase (solarSystem, arguments)
+constant: UPPER_SNAKE_CASE for static final fields and enum values (SOLAR_DIAMETER, MERCURY)
+private: no prefix or suffix; the private keyword does the work (planets)
+use: The diameter of the sun is approximately 1390000 km
+use: The planetary system comprises of:
+[MERCURY, VENUS, EARTH, MARS, JUPITER, SATURN, URANUS, NEPTUNE, PLUTO]

@@ -1,0 +1,7 @@
+Name of function : some_func
+Name of file     : main_cpp.cpp
+Line number      : 9
+Source           :
+void some_func() {
+    std::cout << "some_func called\n";
+}

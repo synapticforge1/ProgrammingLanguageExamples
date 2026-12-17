@@ -1,6 +1,10 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Reflection/List methods - https://rosettacode.org/wiki/Reflection/List_methods
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Rust has no run-time reflection and no way to list methods (Rosetta Code omits Rust from this task): the program keeps its own table of the methods, written by hand (D73).
+// Changed: `#[no_mangle]` became `#[unsafe(no_mangle)]`, which the current Rust edition requires (it did not compile otherwise); output unchanged.
 #![allow(dead_code)]
 #![allow(non_snake_case)]
 
@@ -12,8 +16,8 @@ trait Inspectable {
 struct MySuperClass;
 
 impl MySuperClass {
-    // #[no_mangle] keeps the symbol name "mySuperClassMethod" in the binary
-    #[no_mangle]
+    // #[unsafe(no_mangle)] keeps the symbol name "mySuperClassMethod" in the binary
+    #[unsafe(no_mangle)]
     pub fn mySuperClassMethod(&self) {}
 }
 
@@ -26,16 +30,16 @@ impl MyClass {
         MyClass { base: MySuperClass }
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub fn myPublicMethod(&self) {}
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub fn myInternalMethod(&self) {}
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub fn myProtectedMethod(&self) {}
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub fn myPrivateMethod(&self) {}
 }
 

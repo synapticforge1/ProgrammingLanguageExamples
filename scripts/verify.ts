@@ -11,7 +11,7 @@
 // read their saved page). Swift and Vala are compiled and run inside WSL (Ubuntu).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
-import { WORK, BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
+import { BUILD_ROOT, LANG_FILES, REPO, LDC2, AS_DIR, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
 if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
@@ -39,8 +39,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   tinygo: f => [["tinygo", "build", "-o", exe("tinygo"), f], [exe("tinygo")]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
-  // D68: a folder with pyUv runs the file with uv, which reads its PEP 723 block (PyPI packages, requires-python).
-  py:    f => EXC.pyUv ? [["pixi", "exec", "--spec", "uv", "uv", "run", "--quiet", "--script", f]]
+  // D68: a folder with pyScript runs the file with `pixi run --script`, which reads its PEP 723 block (PyPI packages,
+  // requires-python); `pixi exec` only installs conda-forge packages.
+  py:    f => EXC.pyScript ? [["pixi", "run", "--quiet", "--script", f]]
                        : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
@@ -115,8 +116,7 @@ async function run(step: Step, input?: string) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
-    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD,
-    UV_CACHE_DIR: join(WORK, "uv-cache"), UV_PYTHON_INSTALL_DIR: join(WORK, "uv-python") } as Record<string, string | undefined>;
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
@@ -131,7 +131,14 @@ async function run(step: Step, input?: string) {
 const results: Record<string, { status: string; output?: string; error?: string }> = {};
 const norm = (t: string) => t.replace(/\r\n/g, "\n").split("\n").map(l => l.trimEnd()).join("\n").trim();
 const expFile = join(folder, "expected_output.txt");
-const expected = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
+const shared = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
+// D72: a perLang folder compares each language with its own expected_output.<lang>.txt.
+const expectedFor = (lang: string) => {
+  // TinyGo builds main_go.go (D27), so it falls back to the Go file.
+  const own = join(folder, `expected_output.${lang}.txt`), go = join(folder, "expected_output.go.txt");
+  const f = lang === "tinygo" && !existsSync(own) ? go : own;
+  return EXC.perLang ? (existsSync(f) ? norm(readFileSync(f, "utf8")) : null) : shared;
+};
 const folderFiles = new Set(readdirSync(folder));
 // D45: build what the folder's programs need (a C library, a host) before any language runs.
 for (const step of EXC.prebuild ?? []) {
@@ -165,7 +172,7 @@ for (const lang of Object.keys(LANG_FILES)) {
   results[lang] = failed
     ? { status: last!.timedOut ? "timeout" : "fail", output: out.slice(-1500), error: last!.err.slice(-2500) }
     // A folder without expected_output.txt fails unless exceptions.ts says otherwise (D29).
-    : { status: expected === null ? (EXC.noExpected ? "pass" : "no-expected") : norm(out) === expected ? "pass" : "MISMATCH",
+    : { status: expectedFor(lang) === null ? (EXC.noExpected ? "pass" : "no-expected") : norm(out) === expectedFor(lang) ? "pass" : "MISMATCH",
         output: out.length > 4000 ? out.slice(0, 4000) + "\n...[truncated]" : out };
 }
 console.log(`${basename(folder)} => ${Object.entries(results).map(([l, r]) => `${l}:${r.status}`).join(" ")}`);

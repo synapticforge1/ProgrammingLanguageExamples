@@ -1,0 +1,4 @@
+Void MyPrivateMethod()
+Void MyPrivateStaticMethod()
+Void MyPublicMethod()
+Void MyPublicStaticMethod()

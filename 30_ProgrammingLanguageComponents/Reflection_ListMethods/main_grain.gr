@@ -1,0 +1,29 @@
+// Rosetta Code: Reflection/List methods - https://rosettacode.org/wiki/Reflection/List_methods
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no classes, methods or reflection (D73): a function over a record plays a method, and the program keeps its
+// own method table (name, visibility, function) for MySuperClass and MyClass and lists it sorted by name.
+module Main
+
+from "list" include List
+
+record MyClass { id: Number }
+
+let mySuperClassMethod = (c: MyClass) => c.id
+let myPublicMethod = (c: MyClass) => c.id
+let myInternalMethod = (c: MyClass) => c.id
+let myProtectedMethod = (c: MyClass) => c.id
+let myPrivateMethod = (c: MyClass) => c.id
+
+let methods = [
+  ("mySuperClassMethod", "public", mySuperClassMethod),
+  ("myPublicMethod", "public", myPublicMethod),
+  ("myInternalMethod", "internal", myInternalMethod),
+  ("myProtectedMethod", "protected", myProtectedMethod),
+  ("myPrivateMethod", "private", myPrivateMethod),
+]
+
+let name = ((n, _, _)) => n
+let sorted = List.sort(compare=(a, b) => compare(name(a), name(b)), methods)
+
+print("List of methods declared in MyClass and its superclasses:\n")
+List.forEach(((n, v, _)) => print(n ++ ", " ++ v), sorted)

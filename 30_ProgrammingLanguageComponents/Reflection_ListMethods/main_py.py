@@ -1,3 +1,6 @@
+# Rosetta Code: Reflection/List methods - https://rosettacode.org/wiki/Reflection/List_methods
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Python has no private or protected methods: the visibility shown is the underscore naming convention.
 import inspect
 
 class MySuperClass:

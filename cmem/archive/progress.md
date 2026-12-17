@@ -214,3 +214,16 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   - Fixed in review: four headers that misstated the RC source; Go LockOSThread in WindowManagement and
     Menu_Graphical; WindowCreation rs timer started before the loop (hung when the webview was slow).
   - Untested branches: real-console reads (Dimensions, ten PositionalRead languages) run only the fallback under verify.
+- 2026-12-16, W15 30_ProgrammingLanguageComponents (35 folders; the gate passed 35/35): three waves of sub-agents.
+  - Owner decisions: D72 (per-language expected output, ten folders), D73 (emulate a missing feature, say so), D74
+    (library-dependent floats: 14 significant digits, ties to even), D75 (TruthTable keeps its input loop; stdin.txt),
+    D76 (PointersAndReferences py additions kept; VariableSize_Set ts measures; UndefinedValuesvb.vb deleted).
+    CallObjectMethod/my_class_module.mod (unreferenced gzip) deleted. D68 moved from uv to `pixi run --script`.
+  - Script changes: verify `perLang` (D72) and `pyScript` (renamed from pyUv); TruthTable stdin entry.
+  - Owner files changed (Changed lines): CallFunction py/ts round(2.6); FunctionComposition py/ts (D74);
+    PointersAndReferences py; Polymorphism py (no id address); PragmaticDirectives py (undefined `problem`);
+    Reflection_ListProperties ts (reflection); Reflection_ListMethods rs (`#[unsafe(no_mangle)]`); StackTraces py
+    (trace to stdout); TruthTable py/rs/ts (D75); VariableSize_Get py (Python 3 array codes); VariableSize_Set ts
+    (D76); Variables py (prints); VariadicFunction py (a variadic function); AnonymousRecursion rs/ts.
+    All 21 main_rs and 16 main_ts D17 placeholders in 30 replaced.
+  - Watch: VariableSize_Get py uses array 'u', removed in Python 3.16 (a DeprecationWarning on stderr now).

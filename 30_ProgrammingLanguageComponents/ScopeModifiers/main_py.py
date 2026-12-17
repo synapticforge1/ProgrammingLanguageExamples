@@ -1,3 +1,5 @@
+# Rosetta Code: Scope modifiers - https://rosettacode.org/wiki/Scope_modifiers
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 x="From global scope"
 def outerfunc():
     x = "From scope at outerfunc"

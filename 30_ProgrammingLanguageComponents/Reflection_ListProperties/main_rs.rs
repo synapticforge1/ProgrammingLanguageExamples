@@ -3,6 +3,9 @@
 indexmap = "2.13.0"
 ---
 
+// Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Rust has no run-time reflection (D73): the program builds the property map by hand (an IndexMap in Python's order).
 use indexmap::IndexMap;
 
 struct BaseExample {

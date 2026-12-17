@@ -1,0 +1,9 @@
+b: 1 bytes
+i: 4 bytes
+r: 16 bytes
+f: 8 bytes
+c: 16 bytes
+i_min: 1 bytes
+r_min: 4 bytes
+f_min: 4 bytes
+c_min: 8 bytes

@@ -1,17 +1,20 @@
+# Rosetta Code: Polymorphism - https://rosettacode.org/wiki/Polymorphism
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: the printed text no longer holds the object's memory address (id), which differs on every run, so the output is deterministic.
 class Point(object):
     def __init__(self, x=0.0, y=0.0):
         self.x = x
         self.y = y
     def __repr__(self):
-        return '<Point 0x%x x: %f y: %f>' % (id(self), self.x, self.y)
+        return '<Point x: %f y: %f>' % (self.x, self.y)
 
 class Circle(Point):
     def __init__(self, x=0.0, y=0.0, radius=1.0):
         Point.__init__(self, x, y)
         self.radius = radius
     def __repr__(self):
-        return '<Circle 0x%x x: %f y: %f radius: %f>' % (
-            id(self), self.x, self.y, self.radius)
+        return '<Circle x: %f y: %f radius: %f>' % (
+            self.x, self.y, self.radius)
 
 p1 = Point()
 print(Point())

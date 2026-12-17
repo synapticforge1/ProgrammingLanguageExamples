@@ -1,0 +1,6 @@
+i8 (store8) contains 1 bytes.
+i16 (store16) contains 2 bytes.
+i32 contains 4 bytes.
+i64 contains 8 bytes.
+f32 contains 4 bytes.
+f64 contains 8 bytes.

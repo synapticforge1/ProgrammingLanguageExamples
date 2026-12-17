@@ -1,0 +1,12 @@
+No arguments
+One argument = 2
+One required argument = 3, one optional argument = 0
+Variable number of arguments = [4, 5, 6]
+One required argument = 7, one optional argument = 8
+One argument = 9
+20
+25
+3
+No arguments
+5.5
+Hello world

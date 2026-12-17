@@ -1,0 +1,4 @@
+Properties of S:
+    b
+Properties of C:
+    b

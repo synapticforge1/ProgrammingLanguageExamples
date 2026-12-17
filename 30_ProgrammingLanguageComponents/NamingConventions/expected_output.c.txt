@@ -1,0 +1,9 @@
+Naming conventions: C
+module: lower_snake_case file names (solar_system.c, solar_system.h)
+type: snake_case with a _t suffix (planet_t); enum values UPPER_SNAKE_CASE (MERCURY)
+function: lower_snake_case with a library prefix (solar_show_diameter); type suffixes as in cosf, cosl
+variable: lower_snake_case (planet_count)
+constant: UPPER_SNAKE_CASE macros (SOLAR_DIAMETER)
+private: static at file scope (planet_table); a leading _ or __ is reserved for the implementation
+use: 4 planets, home is EARTH
+use: The diameter of the sun is approximately 1390000 km

@@ -1,0 +1,5 @@
+const is evaluated at parse time
+double 21 = 42
+@category: math
+@search-terms: double, twice
+@example count: 1

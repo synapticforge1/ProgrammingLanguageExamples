@@ -1,0 +1,3 @@
+at inner() in main_swift.swift:line 12
+at middle() in main_swift.swift:line 17
+at outer() in main_swift.swift:line 22

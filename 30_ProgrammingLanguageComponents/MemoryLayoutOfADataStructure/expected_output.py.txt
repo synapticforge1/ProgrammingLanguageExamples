@@ -1,0 +1,5 @@
+RS-232 9-pin plug as a ctypes Structure of one-bit c_int fields (bit 0 is the unused _0)
+size: 4 bytes
+size of the 25-pin structure: 4 bytes
+word: 0x020a
+CD=1 RD=0 TD=1 DTR=0 SG=0 DSR=0 RTS=0 CTS=0 RI=1

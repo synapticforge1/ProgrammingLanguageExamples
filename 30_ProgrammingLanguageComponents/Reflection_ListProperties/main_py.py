@@ -1,3 +1,6 @@
+# Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Python lists its properties at run time: the class attributes, then the instance attributes, in definition order.
 from dataclasses import dataclass, field
 from typing import Any
 

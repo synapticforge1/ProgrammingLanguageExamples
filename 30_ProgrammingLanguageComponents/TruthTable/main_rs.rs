@@ -3,6 +3,9 @@
 evalexpr = "11.3.0"
 itertools = "0.12.0"
 ---
+// Rosetta Code: Truth table - https://rosettacode.org/wiki/Truth_table
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D75): evalexpr has no `^`, `|` or `&` on booleans, so the text is passed to it with `^` as `!=`, `|` as `||` and `&` as `&&`, and results print as 1 and 0 (was True and False) like the Python version.
 use evalexpr::*;
 use itertools::Itertools;
 use std::collections::HashSet;
@@ -14,6 +17,7 @@ fn main() {
         io::stdout().flush().unwrap();
 
         let mut bexp = String::new();
+        // read_line gives 0 bytes at the end of input, which ends the loop like an empty line
         io::stdin().read_line(&mut bexp).unwrap();
         let bexp = bexp.trim();
 
@@ -61,11 +65,13 @@ fn evaluate_and_print(bexp: &str, names: &[String], values: &[i32]) {
         context.set_value(name.clone(), Value::from(val != 0)).unwrap();
     }
 
-    match eval_boolean_with_context(bexp, &context) {
+    // evalexpr's boolean operators: xor is `!=`, or is `||`, and is `&&`
+    let text = bexp.replace('^', "!=").replace('|', "||").replace('&', "&&");
+    match eval_boolean_with_context(&text, &context) {
         Ok(res) => {
             let val_str = values.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" ");
-            // Outputs 'True' or 'False' to match Python style
-            let bool_str = if res { "True" } else { "False" };
+            // Outputs 1 or 0 to match Python's integer results
+            let bool_str = if res { "1" } else { "0" };
             println!("{} : {}", val_str, bool_str);
         }
         Err(e) => println!("Error: {}", e),

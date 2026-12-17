@@ -1,0 +1,10 @@
+List of methods declared in MyClass and its superclasses:
+
+equals, PUBLIC
+hashCode, PUBLIC
+myInternalMethod, INTERNAL
+myPrivateMethod, PRIVATE
+myProtectedMethod, PROTECTED
+myPublicMethod, PUBLIC
+mySuperClassMethod, PUBLIC
+toString, PUBLIC

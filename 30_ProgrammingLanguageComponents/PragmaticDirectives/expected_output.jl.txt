@@ -1,0 +1,4 @@
+@inbounds: sum(x) = 2.597226e6, sum(y) = 2.623107e6
+@inline add(2, 3) = 5, @noinline sub(5, 3) = 2
+@fastmath 1.5 + 2.5 = 4.0
+@static if: 64-bit word size

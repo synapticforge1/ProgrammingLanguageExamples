@@ -1,3 +1,6 @@
+// Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the hard-coded name list is replaced by run-time reflection (own fields, then the prototype's getters), sorted by name; the old list asked for `_protectedProp` and printed `undefined` for it.
 class BaseExample {
     public baseProp: string;
     protected protectedProp: string = "inherited protected value";
@@ -31,22 +34,15 @@ class Example extends BaseExample {
 (function main() {
     const example = new Example("abc", 1, "inherited public value");
 
-    // To match Python's specific order exactly:
-    // 1. Private fields (init=False in Python dataclass)
-    // 2. Class Prototype Getters (prop3, prop4)
-    // 3. Instance Fields (prop1, prop2, baseProp, etc)
-    
-    const propertyOrder = [
-        "_privateProp", // First in Python output
-        "prop3", 
-        "prop4", 
-        "prop1", 
-        "prop2", 
-        "baseProp", 
-        "_protectedProp"
-    ];
+    // Own fields come from the instance, the getters from its prototype.
+    const names = new Set<string>(Object.getOwnPropertyNames(example));
+    for (let p = Object.getPrototypeOf(example); p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+        for (const name of Object.getOwnPropertyNames(p)) {
+            if (name !== "constructor") names.add(name);
+        }
+    }
 
-    for (const name of propertyOrder) {
+    for (const name of [...names].sort()) {
         const value = (example as any)[name];
         console.log(`${name.padEnd(15)} -> ${value}`);
     }

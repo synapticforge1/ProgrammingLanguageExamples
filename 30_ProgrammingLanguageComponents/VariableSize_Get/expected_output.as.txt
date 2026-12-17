@@ -1,0 +1,8 @@
+An i32 contains 4 bytes.
+A u8 contains 1 bytes.
+An i16 contains 2 bytes.
+An i64 contains 8 bytes.
+An f32 contains 4 bytes.
+An f64 contains 8 bytes.
+A usize contains 4 bytes.
+A bool contains 1 bytes.

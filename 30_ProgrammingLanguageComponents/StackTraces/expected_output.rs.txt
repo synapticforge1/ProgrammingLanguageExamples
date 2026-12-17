@@ -1,0 +1,8 @@
+inner
+    at main.rs:10:17
+middle
+    at main.rs:38:5
+outer
+    at main.rs:44:5
+main
+    at main.rs:50:5

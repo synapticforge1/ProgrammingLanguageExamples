@@ -1,0 +1,9 @@
+Naming conventions: Julia
+module: UpperCamelCase module names (SolarSystem); file names lower case (solar_system.jl)
+type: UpperCamelCase (SolarSystem, Planet, CelestialBody)
+function: lower_case, words often run together; a trailing ! mutates (planet_count, add_planet!)
+variable: lower_snake_case (solar_system)
+constant: UPPER_SNAKE_CASE for const globals (SOLAR_DIAMETER)
+private: no private keyword: a leading underscore (_helper) or an unexported name hides it from using
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

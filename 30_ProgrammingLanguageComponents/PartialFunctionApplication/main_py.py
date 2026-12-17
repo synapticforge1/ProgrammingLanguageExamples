@@ -1,3 +1,5 @@
+# Rosetta Code: Partial function application - https://rosettacode.org/wiki/Partial_function_application
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def partial(f, g):
 	def fg(*x): return f(g, *x)
 	return fg

@@ -1,0 +1,12 @@
+An int contains 4 bytes.
+A char contains 1 bytes.
+A short contains 2 bytes.
+A long contains 4 bytes.
+A long long contains 8 bytes.
+A float contains 4 bytes.
+A double contains 8 bytes.
+A pointer contains 8 bytes.
+A size_t contains 8 bytes.
+The variable a occupies 4 bytes.
+The expression 3*6 + 7.5 has 8 bytes.
+An int[13] array occupies 52 bytes.

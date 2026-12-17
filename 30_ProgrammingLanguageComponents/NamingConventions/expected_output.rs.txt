@@ -1,0 +1,9 @@
+Naming conventions: Rust
+module: snake_case modules and crates (solar_system); files match the module
+type: UpperCamelCase for structs, enums, traits (SolarSystem, Planet); enum variants too (Mercury)
+function: snake_case for functions and methods (show_sun_diameter, planet_count)
+variable: snake_case (solar_system)
+constant: SCREAMING_SNAKE_CASE for const and static (SOLAR_DIAMETER); rustc warns about violations
+private: no prefix: items are private unless marked pub (planets); a leading _ silences an unused warning
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

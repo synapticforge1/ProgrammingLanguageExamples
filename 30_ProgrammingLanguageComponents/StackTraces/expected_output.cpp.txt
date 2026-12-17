@@ -1,0 +1,4 @@
+void inner() at main_cpp.cpp:25
+void middle() at main_cpp.cpp:26
+void outer() at main_cpp.cpp:27
+int main() at main_cpp.cpp:30

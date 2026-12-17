@@ -1,0 +1,8 @@
+This author is indicating that this method is deprecated
+THe compiler is warning that the generic type declaration is missing.
+The correct syntax is: List<String> words = new ArrayList<String>()
+This annotation suppresses unchecked warnings about a non-reifiable variable arity type
+[a, b, c]
+Display @Deprecated at run time: true
+Adder @FunctionalInterface at run time: true
+adder.add(2, 3) = 5

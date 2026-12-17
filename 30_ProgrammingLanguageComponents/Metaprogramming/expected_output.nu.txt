@@ -1,0 +1,8 @@
+256.0
+def pwr [ exp: float ] { $in ** $exp }
+42
+╭───┬─────────────────╮
+│ 0 │ double          │
+│ 1 │ make-multiplier │
+│ 2 │ pwr             │
+╰───┴─────────────────╯

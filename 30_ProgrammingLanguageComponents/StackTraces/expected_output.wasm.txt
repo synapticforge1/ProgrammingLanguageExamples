@@ -1,0 +1,4 @@
+at inner (main_wasm.wat)
+at middle (main_wasm.wat)
+at outer (main_wasm.wat)
+at main (main_wasm.wat)

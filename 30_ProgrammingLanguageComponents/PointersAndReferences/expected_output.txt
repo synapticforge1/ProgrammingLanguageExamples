@@ -1,0 +1,9 @@
+10
+foo
+var = 3, *pointer = 3
+after *pointer = 42: var = 42
+pointer rebound to other: *pointer = 7
+element 4 through an array pointer: 7
+alias of an object sees the change: 5
+arr = 99 77 3, alias = 99 77 3, copy = 99 2 3
+pointer is null: true

@@ -1,0 +1,14 @@
+// Rosetta Code: Variables - https://rosettacode.org/wiki/Variables
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain is statically typed: example1 cannot refer to a string later, so a second variable holds "goodbye".
+module Main
+
+let example1 = 3
+let example2 = 3.0
+let example3 = true
+let example4 = "hello"
+let b = if (example3) "True" else "False"
+print(toString(example1) ++ " " ++ toString(example2) ++ " " ++ b ++ " " ++ example4)
+
+let example1Text = "goodbye"
+print(example1Text ++ " " ++ toString(example2) ++ " " ++ b ++ " " ++ example4)

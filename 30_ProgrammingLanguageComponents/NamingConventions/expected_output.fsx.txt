@@ -1,0 +1,9 @@
+Naming conventions: F#
+module: PascalCase modules and namespaces (SolarSystem.Models); file names PascalCase
+type: PascalCase types and union cases (SolarSystem, Planet, Earth)
+function: camelCase let-bound functions (line); PascalCase members (ShowSunDiameter, PlanetCount)
+variable: camelCase values and parameters (solarSystem, planets)
+constant: camelCase let values (solarDiameter); [<Literal>] values are PascalCase
+private: the private keyword, or a let binding in a class (secretCount); no prefix
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

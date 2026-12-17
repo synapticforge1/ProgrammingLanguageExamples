@@ -1,0 +1,6 @@
+#define TRACE_ON: this line is compiled
+#undef VERBOSE: VERBOSE is not defined
+#pragma warning disable/restore CS0219 around an unused variable
+[Obsolete] OldAdd(2, 3) = 5
+[MethodImpl(NoInlining)] Add(2, 3) = 5
+#nullable enable: maybe is null

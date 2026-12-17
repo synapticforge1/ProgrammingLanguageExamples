@@ -1,0 +1,3 @@
+function without directive, this is undefined: false
+function with "use strict" directive, this is undefined: true
+eslint-disable-next-line covered an unused variable

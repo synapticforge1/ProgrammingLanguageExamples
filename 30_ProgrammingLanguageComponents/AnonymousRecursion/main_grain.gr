@@ -1,0 +1,21 @@
+// Rosetta Code: Anonymous recursion - https://rosettacode.org/wiki/Anonymous_recursion
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let fib = (n) => {
+  let rec actualFib = (n) => {
+    if (n < 2) n else actualFib(n - 1) + actualFib(n - 2)
+  }
+  if (n < 0) None else Some(actualFib(n))
+}
+
+let show = (n) => {
+  match (fib(n)) {
+    Some(r) => print("Fib(" ++ toString(n) ++ ") = " ++ toString(r)),
+    None => print("Fib(" ++ toString(n) ++ ") = None"),
+  }
+}
+
+List.forEach(show, [-1, 0, 1, 2, 3, 4, 5, 10])

@@ -96,8 +96,8 @@ Allocator: `init.gpa` or `init.arena.allocator()`. When unsure of an API, grep Z
   single-threaded version and say so in the header.
 
 ## GUI and Python-from-PyPI (W14, 2026-12-16)
-- `pyUv` folders (D68) run main_py with `pixi exec --spec uv uv run --script`; uv's cache and Python installs live
-  in `$PLE_WORK_DIR/uv-cache` and `uv-python` (set by verify). toga 0.6.0 installs this way on Python 3.12.
+- `pyScript` folders (D68) run main_py with `pixi run --script` (pixi 0.87), which installs the PEP 723 block's PyPI
+  packages and Python version; it writes nothing beside the script. toga 0.6.0 installs this way on Python 3.12.
 - WSLg works for Swift and Vala windows: no GTK or X11 headers in WSL, so programs dlopen libX11.so.6, libGL.so.1
   or libgtk-3.so.0. WSLg's window manager ignores minimize and move requests (D69).
 - Rust webview programs (wry, windows-gnu) need WebView2Loader.dll beside the exe; verify copies it from the

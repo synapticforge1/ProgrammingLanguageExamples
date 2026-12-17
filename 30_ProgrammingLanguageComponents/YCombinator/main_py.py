@@ -1,3 +1,5 @@
+# Rosetta Code: Y combinator - https://rosettacode.org/wiki/Y_combinator
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from typing import Callable, TypeVar
 
 T = TypeVar('T')

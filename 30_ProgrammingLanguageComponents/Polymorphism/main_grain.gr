@@ -1,0 +1,76 @@
+// Rosetta Code: Polymorphism - https://rosettacode.org/wiki/Polymorphism
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no classes: an object is a record of closures over its own data (print, getX, getY, setX), so the call
+// o.print() runs the method of whichever kind of object it is. No files or threads are used.
+module Main
+
+from "list" include List
+from "number" include Number
+from "string" include String
+
+// Grain has no toFixed: v scaled to millionths and rounded (the values printed here are never near a tie).
+let fixed6 = (v: Number) => {
+  let q = Number.trunc(Number.round(v * 1000000))
+  let whole = Number.trunc(q / 1000000)
+  let frac = q - whole * 1000000
+  let mut fs = toString(frac)
+  while (String.length(fs) < 6) {
+    fs = "0" ++ fs
+  }
+  toString(whole) ++ "." ++ fs
+}
+
+record Data {
+  mut x: Number,
+  mut y: Number,
+  mut r: Number,
+}
+
+record Obj {
+  print: () => Void,
+  getX: () => Number,
+  getY: () => Number,
+  setX: (Number) => Void,
+}
+
+let newPoint = (x, y) => {
+  let d = { x: x, y: y, r: 0 }
+  {
+    print: () => print("<Point x: " ++ fixed6(d.x) ++ " y: " ++ fixed6(d.y) ++ ">"),
+    getX: () => d.x,
+    getY: () => d.y,
+    setX: v => d.x = v,
+  }
+}
+
+let newCircle = (x, y, r) => {
+  let d = { x: x, y: y, r: r }
+  {
+    print: () =>
+      print("<Circle x: " ++ fixed6(d.x) ++ " y: " ++ fixed6(d.y) ++ " radius: " ++ fixed6(d.r) ++ ">"),
+    getX: () => d.x,
+    getY: () => d.y,
+    setX: v => d.x = v,
+  }
+}
+
+let list = [
+  newPoint(0, 0),
+  newPoint(3, 4),
+  newPoint(0, 4),
+  newPoint(3, 0),
+  newCircle(0, 0, 1),
+  newCircle(3, 4, 1),
+  newCircle(3, 4, 7),
+  newCircle(0, 0, 10),
+  newCircle(127, 0, 1),
+]
+List.forEach(o => o.print(), list)
+let p = newPoint(1.25, 3.87)
+p.print()
+p.setX(10.81)
+p.print()
+let c = newCircle(p.getX(), p.getY(), 21.4)
+c.print()
+c.setX(1.0)
+c.print()

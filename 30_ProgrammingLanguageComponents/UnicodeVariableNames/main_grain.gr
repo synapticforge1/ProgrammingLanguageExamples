@@ -1,0 +1,8 @@
+// Rosetta Code: Unicode variable names - https://rosettacode.org/wiki/Unicode_variable_names
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain identifiers are ASCII only (the compiler rejects Δ), so this program names the variable delta instead of Δ.
+module Main
+
+let mut delta = 1
+delta = delta + 1
+print(delta)

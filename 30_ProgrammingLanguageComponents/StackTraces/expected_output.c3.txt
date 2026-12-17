@@ -1,0 +1,8 @@
+inner
+    at main_c3.c3:8
+middle
+    at main_c3.c3:20
+outer
+    at main_c3.c3:22
+_$main
+    at main_c3.c3:24

@@ -1,3 +1,5 @@
+# Rosetta Code: Ternary logic - https://rosettacode.org/wiki/Ternary_logic
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Trit(int):
     def __new__(cls, value):
         if value == 'TRUE':

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Undefined values - https://rosettacode.org/wiki/Undefined_values
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 #[allow(dead_code)]
 #[derive(Debug)]
 enum NameValue {

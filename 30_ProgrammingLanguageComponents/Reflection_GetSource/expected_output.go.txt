@@ -1,0 +1,3 @@
+Name of function : main.someFunc
+Name of file     : main_go.go
+Line number      : 12

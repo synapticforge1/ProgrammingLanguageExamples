@@ -29,7 +29,7 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 - Every program exits 0. A task about failing (an assertion) shows the passing case and prints a fixed line; the
   failing case is a comment (D13). A task asking for a test library uses plain asserts and a summary line (D14).
 
-## Where code comes from (owner decisions, design-decisions.md D3, D4, D9)
+## Where code comes from (owner decisions D3, D4, D9; D1-D12 are in archive/design-decisions-D1-D12.md)
 
 - R1. When Rosetta Code (RC) has a solution in the language, start from it: keep its functions, algorithm and
   structure; change only test data, printing and what the current toolchain needs.

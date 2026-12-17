@@ -1,11 +1,33 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Scope modifiers - https://rosettacode.org/wiki/Scope_modifiers
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D17): the file held the Ackermann C code, a placeholder; replaced by this program.
+(globalThis as Record<string, unknown>).x = "From global scope"; // a property of the global object
+
+class MyClass {
+  #privateVar = "initial"; // instance private variable
+  static #staticVar = 0; // a class (rather than instance) private variable
+  publicMethod(): string { return this.#privateMethod() + MyClass.#staticVar; }
+  #privateMethod(): string { return this.#privateVar; }
+}
+new MyClass().publicMethod();
+
+function outerfunc() {
+  const x = "From scope at outerfunc";
+
+  function scopedLocal() {
+    const x = "scope local";
+    return "scoped_local scope gives x = " + x;
+  }
+  console.log(scopedLocal());
+
+  function scopedNonlocal() { return "scoped_nonlocal scope gives x = " + x; }
+  console.log(scopedNonlocal());
+
+  function scopedGlobal() { return "scoped_global scope gives x = " + (globalThis as Record<string, unknown>).x; }
+  console.log(scopedGlobal());
+
+  function scopedNotdefinedlocally() { return "scoped_notdefinedlocally scope gives x = " + x; }
+  console.log(scopedNotdefinedlocally());
+}
+
+outerfunc();

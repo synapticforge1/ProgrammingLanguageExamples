@@ -1,0 +1,8 @@
+Name of function : some_func
+Name of file     : main_c3.c3
+Line number      : 8
+Source           :
+fn void some_func()
+{
+	io::printn("some_func called");
+}

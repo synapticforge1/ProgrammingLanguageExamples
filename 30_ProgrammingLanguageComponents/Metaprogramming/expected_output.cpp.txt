@@ -1,0 +1,5 @@
+Factorial<10> = 3628800
+fib(20) = 6765 (constexpr)
+sum(1, 2, 3, 4) = 10
+int is integral, double is floating point, const char* is other
+my_min(7, 3) * 2 = 6

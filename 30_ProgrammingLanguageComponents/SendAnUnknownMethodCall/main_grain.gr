@@ -1,0 +1,16 @@
+// Rosetta Code: Send an unknown method call - https://rosettacode.org/wiki/Send_an_unknown_method_call
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no reflection or methods: the functions are listed by name in a list of pairs, and looked up at run time.
+module Main
+
+from "list" include List
+
+let foo = (x) => 42 + x
+
+let methods = [("foo", foo)]
+
+let name = "foo"
+match (List.find(((n, _)) => n == name, methods)) {
+  Some((_, f)) => print(f(5)),
+  None => print("No method of that name found!"),
+}

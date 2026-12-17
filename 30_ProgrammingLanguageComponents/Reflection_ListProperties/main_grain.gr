@@ -1,0 +1,42 @@
+// Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no classes or run-time reflection (D73): a record holds the properties, and a list of (name, getter)
+// pairs, which the program walks, stands in for the property listing. The list is in name order.
+module Main
+
+from "list" include List
+from "string" include String
+
+record Example {
+  basePropValue: String,
+  protectedPropValue: String,
+  prop1Value: String,
+  prop2Value: Number,
+  privatePropValue: String,
+}
+
+let example = {
+  basePropValue: "inherited public value",
+  protectedPropValue: "inherited protected value",
+  prop1Value: "abc",
+  prop2Value: 1,
+  privatePropValue: "private value",
+}
+
+let properties = [
+  ("base_prop", (e: Example) => e.basePropValue),
+  ("private_prop", (e: Example) => e.privatePropValue),
+  ("prop1", (e: Example) => e.prop1Value),
+  ("prop2", (e: Example) => toString(e.prop2Value)),
+  ("prop3", (e: Example) => "property without backing field"),
+  ("prop4", (e: Example) => "delegated value"),
+  ("protected_prop", (e: Example) => e.protectedPropValue),
+]
+
+let pad = (s) => {
+  let mut t = s
+  while (String.length(t) < 13) t = t ++ " "
+  t
+}
+
+List.forEach(((name, getter)) => print(pad(name) ++ " -> " ++ getter(example)), properties)

@@ -1,0 +1,6 @@
+Methods of S:
+    bar
+    foo
+Methods of C:
+    bar
+    foo

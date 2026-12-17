@@ -1,0 +1,5 @@
+@sizeOf extern struct = 8
+@bitSizeOf packed struct = 40
+@setEvalBranchQuota(10000) comptime sumTo(2000) = 2001000
+noinline add(2, 3) = 5
+@setRuntimeSafety(false) block: 255 +% 1 = 0

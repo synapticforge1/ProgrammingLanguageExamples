@@ -1,0 +1,8 @@
+size_of(Padded) = 8
+#packed size_of(Packed) = 5
+#assert(size_of(Packed) == 5) passed at compile time
+@(private = "file") hidden() = 7
+@(require_results) add(2, 3) = 5
+@(deprecated) old_add(2, 3) = 5
+#no_bounds_check sum_unchecked = 10
+when (compile-time if): the branch for a desktop OS was compiled

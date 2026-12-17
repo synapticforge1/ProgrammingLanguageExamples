@@ -1,0 +1,16 @@
+// Rosetta Code: Stack traces - https://rosettacode.org/wiki/Stack_traces
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Grain has no API for the call stack, so by D73 each function adds its own name to a list of callers that inner prints, innermost first. Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let inner = (stack) => {
+  let stack = ["inner", ...stack]
+  List.forEach((name) => print("at " ++ name ++ " (main_grain.gr)"), stack)
+}
+
+let middle = (stack) => inner(["middle", ...stack])
+
+let outer = (stack) => middle(["outer", ...stack])
+
+outer(["main"])

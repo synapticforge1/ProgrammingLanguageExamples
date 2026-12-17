@@ -1,3 +1,6 @@
+// Rosetta Code: Truth table - https://rosettacode.org/wiki/Truth_table
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D75): verify feeds stdin.txt, so all of stdin is read at once and split into lines (one read returned only the first chunk), and the prompt is written without a trailing newline like Python's input(); end of input also ends the loop.
 /**
  * Generates the Cartesian product of an array with itself.
  * Equivalent to Python's itertools.product(range(2), repeat=len(names))
@@ -13,13 +16,12 @@ function* product(repeat: number): Generator<number[]> {
   }
 }
 
+// piped stdin arrives in one chunk, so read it whole and take one line per prompt
+const lines = (await new Response(Deno.stdin.readable).text()).split(/\r?\n/);
+let next = 0;
 while (true) {
-  const buf = new Uint8Array(1024);
-  console.log("\nBoolean expression: ");
-  const n = await Deno.stdin.read(buf);
-  if (n === null) break;
-
-  const bexp = new TextDecoder().decode(buf.subarray(0, n)).trim();
+  Deno.stdout.writeSync(new TextEncoder().encode("\nBoolean expression: "));
+  const bexp = (lines[next++] ?? "").trim();
   if (!bexp) {
     console.log("\nThank you");
     break;

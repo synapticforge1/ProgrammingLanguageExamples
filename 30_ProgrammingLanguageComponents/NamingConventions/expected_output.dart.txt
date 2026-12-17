@@ -1,0 +1,9 @@
+Naming conventions: Dart
+module: lowercase_with_underscores for libraries and files (solar_system.dart)
+type: UpperCamelCase (SolarSystem, Planet)
+function: lowerCamelCase (showSunDiameter)
+variable: lowerCamelCase (planetCount, solarSystem)
+constant: lowerCamelCase (solarDiameter), enum values too (earth)
+private: a leading underscore makes a name library-private (_planets)
+use: 4 planets, home is earth
+use: The diameter of the sun is approximately 1390000 km

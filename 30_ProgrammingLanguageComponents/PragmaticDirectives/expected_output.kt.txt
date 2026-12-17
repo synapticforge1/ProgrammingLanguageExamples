@@ -1,0 +1,4 @@
+@Suppress("UNUSED_VARIABLE") applied to suppressed() and to the file
+oldName called
+newName called
+@JvmStatic Util.twice(21) = 42

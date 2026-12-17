@@ -1,0 +1,5 @@
+(PrivateNumber, 2)
+(PublicNumber, 4)
+(<PrivateNumber>k__BackingField, 2)
+(<PublicNumber>k__BackingField, 4)
+(privateField, 7)

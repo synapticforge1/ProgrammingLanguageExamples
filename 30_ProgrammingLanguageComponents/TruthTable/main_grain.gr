@@ -1,0 +1,132 @@
+// Rosetta Code: Truth table - https://rosettacode.org/wiki/Truth_table
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no eval, so a small recursive-descent evaluator reads the infix text (single-letter variables; & binds tighter than ^, ^ tighter than |; parentheses).
+module Main
+
+from "string" include String
+from "char" include Char
+from "array" include Array
+from "list" include List
+from "number" include Number
+from "bytes" include Bytes
+from "wasi/file" include File
+
+let mut text = ""
+let mut pos = 0
+let env = Array.make(256, 0)
+
+let code = i => Char.code(String.charAt(i, text))
+
+let peek = () => {
+  while (pos < String.length(text) && code(pos) == 32) pos += 1
+  if (pos < String.length(text)) code(pos) else 0
+}
+
+let rec parseOr = () => {
+  let mut v = parseXor()
+  while (peek() == 124) {
+    pos += 1
+    let r = parseXor()
+    v = if (v == 1 || r == 1) 1 else 0
+  }
+  v
+}
+and parseXor = () => {
+  let mut v = parseAnd()
+  while (peek() == 94) {
+    pos += 1
+    let r = parseAnd()
+    v = if (v == r) 0 else 1
+  }
+  v
+}
+and parseAnd = () => {
+  let mut v = parseAtom()
+  while (peek() == 38) {
+    pos += 1
+    let r = parseAtom()
+    v = if (v == 1 && r == 1) 1 else 0
+  }
+  v
+}
+and parseAtom = () => {
+  let c = peek()
+  pos += 1
+  if (c == 40) {
+    let v = parseOr()
+    peek()
+    pos += 1 // the closing parenthesis
+    v
+  } else {
+    env[c]
+  }
+}
+
+let join = (sep, items) => {
+  let mut out = ""
+  let mut first = true
+  List.forEach(s => {
+    out = if (first) s else out ++ sep ++ s
+    first = false
+  }, items)
+  out
+}
+
+let out = s => ignore(File.fdWrite(File.stdout, Bytes.fromString(s)))
+
+// all of stdin is read through WASI fd_read (file descriptor 0), then taken one line per prompt
+let readAll = () => {
+  let mut all = Bytes.make(0)
+  let mut going = true
+  while (going) {
+    match (File.fdRead(File.stdin, 4096)) {
+      Ok((chunk, n)) => {
+        if (n == 0) {
+          going = false
+        } else {
+          all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+        }
+      },
+      Err(_) => going = false,
+    }
+  }
+  String.decode(all, String.UTF8)
+}
+
+let inputLines = String.split("\n", readAll())
+let mut k = 0
+let mut running = true
+while (running) {
+  out("\nBoolean expression: ")
+  let bexp = if (k < Array.length(inputLines)) String.trim(inputLines[k]) else ""
+  k += 1
+  if (String.length(bexp) == 0) {
+    running = false
+  } else {
+  let mut names = []
+  for (let mut i = 0; i < String.length(bexp); i += 1) {
+    let c = Char.code(String.charAt(i, bexp))
+    if (c >= 65 && c <= 90 && !List.contains(c, names)) names = List.append(names, [c])
+  }
+  let n = List.length(names)
+  out("\n" ++ join(" ", List.map(c => Char.toString(Char.fromCode(c)), names)) ++ " : " ++ bexp ++ "\n")
+  let mut total = 1
+  for (let mut k = 0; k < n; k += 1) total = total * 2
+  for (let mut mask = 0; mask < total; mask += 1) {
+    let mut values = []
+    let mut i = 0
+    let mut p = total
+    List.forEach(c => {
+      p = Number.trunc(p / 2)
+      let v = Number.trunc(mask / p) % 2
+      env[c] = v
+      values = List.append(values, [toString(v)])
+      i += 1
+    }, names)
+    text = bexp
+    pos = 0
+    out(join(" ", values) ++ " : " ++ toString(parseOr()) ++ "\n")
+  }
+  }
+}
+out("\nThank you\n")

@@ -1,0 +1,3 @@
+Name of function : main.someFunc
+Name of file     : main_tinygo.go
+Line number      : 13

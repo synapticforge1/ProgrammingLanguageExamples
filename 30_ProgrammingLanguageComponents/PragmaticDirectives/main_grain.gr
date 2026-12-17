@@ -1,0 +1,23 @@
+// Rosetta Code: Pragmatic directives - https://rosettacode.org/wiki/Pragmatic_directives
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has a few attributes (@unsafe, @disableGC) and the "module" and "include" directives. They are used here.
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "number" include Number
+from "list" include List
+
+// @unsafe lets a function use the raw WebAssembly types.
+@unsafe
+let wasmTwice = (n: Number) => {
+  let w = WasmI32.fromGrain(n)
+  let _ = w
+  n * 2
+}
+
+provide let answer = 42
+
+print("module Main: this file is a module named Main")
+print("from \"list\" include List: List.length([1, 2, 3]) = " ++ toString(List.length([1, 2, 3])))
+print("@unsafe wasmTwice(21) = " ++ toString(wasmTwice(21)))
+print("provide let answer = " ++ toString(answer))

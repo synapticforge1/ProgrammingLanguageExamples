@@ -1,30 +1,55 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Pragmatic directives - https://rosettacode.org/wiki/Pragmatic_directives
+// Written for this collection from the task description (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+#![allow(dead_code, unused_variables)]
+
+use std::mem::size_of;
+
+#[repr(C)]
+struct Padded {
+    c: u8,
+    i: u32,
+}
+
+#[repr(C, packed)]
+struct Packed {
+    c: u8,
+    i: u32,
+}
+
+#[inline(never)]
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+#[deprecated(note = "use add")]
+fn old_add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+#[cfg(target_pointer_width = "64")]
+fn width() -> &'static str {
+    "64-bit"
+}
+
+#[cfg(not(target_pointer_width = "64"))]
+fn width() -> &'static str {
+    "not 64-bit"
+}
+
+#[must_use]
+fn twice(x: i32) -> i32 {
+    2 * x
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let unused = 1; // #![allow(unused_variables)] at the top of the file silences the warning
+    println!("#![allow(dead_code, unused_variables)] applied to the whole file");
+    println!("size_of Padded (#[repr(C)])         = {}", size_of::<Padded>());
+    println!("size_of Packed (#[repr(C, packed)]) = {}", size_of::<Packed>());
+    println!("#[inline(never)] add(2, 3) = {}", add(2, 3));
+    #[allow(deprecated)]
+    let r = old_add(2, 3);
+    println!("#[deprecated] old_add(2, 3) = {} (warning silenced by #[allow(deprecated)])", r);
+    println!("#[cfg(target_pointer_width = \"64\")] chose: {}", width());
+    println!("#[must_use] twice(21) = {}", twice(21));
 }

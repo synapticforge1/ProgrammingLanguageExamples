@@ -1,0 +1,5 @@
+--- (depth 4) ---
+inner at main_c.c:25
+middle at main_c.c:32
+outer at main_c.c:39
+main at main_c.c:46

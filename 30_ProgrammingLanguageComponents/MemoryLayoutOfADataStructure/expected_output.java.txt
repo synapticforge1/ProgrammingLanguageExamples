@@ -1,0 +1,13 @@
+OFF
+ON
+carrierDetect has status     OFF
+receivedData has status      ON
+transmittedData has status   OFF
+dataTerminalReady has status OFF
+signalGround has status      ON
+dataSetReady has status      OFF
+requestToSend has status     OFF
+clearToSend has status       OFF
+ringIndicator has status     OFF
+size: 2 bytes (Short.BYTES, the packed word)
+word: 0x0012

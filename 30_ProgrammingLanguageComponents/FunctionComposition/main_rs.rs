@@ -1,30 +1,20 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Function composition - https://rosettacode.org/wiki/Function_composition
+// Adapted from the Rosetta Code Rust solution (GFDL 1.3), updated for current Rust (impl Fn needs no feature gate). See ATTRIBUTION.md.
+fn compose<'a, F, G, T, U, V>(f: F, g: G) -> impl Fn(T) -> V + 'a
+where
+    F: Fn(U) -> V + 'a,
+    G: Fn(T) -> U + 'a,
+{
+    move |x| f(g(x))
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
+    let fs: Vec<Box<dyn Fn(f64) -> f64>> = vec![
+        Box::new(compose(f64::sin, f64::asin)),
+        Box::new(compose(f64::cos, f64::acos)),
+        Box::new(compose(|x: f64| x.powf(3.0), |x: f64| x.powf(1.0 / 3.0))),
     ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    // each value rounded to 14 significant digits (D74)
+    let r: Vec<String> = fs.iter().map(|f| format!("{:?}", format!("{:.13e}", f(0.5)).parse::<f64>().unwrap())).collect();
+    println!("[{}]", r.join(", "));
 }

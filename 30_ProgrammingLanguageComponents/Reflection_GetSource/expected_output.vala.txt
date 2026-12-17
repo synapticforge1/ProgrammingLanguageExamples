@@ -1,0 +1,7 @@
+Name of function : some_func
+Name of file     : main_vala.vala
+Line number      : 5
+Source           :
+void some_func () {
+    print ("some_func called\n");
+}

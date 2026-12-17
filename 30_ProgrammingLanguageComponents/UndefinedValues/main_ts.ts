@@ -1,3 +1,5 @@
+// Rosetta Code: Undefined values - https://rosettacode.org/wiki/Undefined_values
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 let name_var: string | number | undefined = undefined;
 
 // 1. Check to see whether a name is defined

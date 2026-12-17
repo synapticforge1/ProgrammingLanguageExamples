@@ -1,0 +1,9 @@
+Naming conventions: Python
+module: short lower_snake_case module names (solar_system.py), PEP 8
+type: CapWords classes (SolarSystem, Planet)
+function: lower_snake_case (show_sun_diameter, planet_count)
+variable: lower_snake_case (solar_system)
+constant: UPPER_SNAKE_CASE module level (SOLAR_DIAMETER); only a convention
+private: one leading underscore means internal (_planets); two mangle the name (__secret); __dunder__ names belong to the language
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

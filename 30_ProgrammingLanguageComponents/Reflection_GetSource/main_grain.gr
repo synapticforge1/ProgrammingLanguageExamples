@@ -1,0 +1,62 @@
+// Rosetta Code: Reflection/Get source - https://rosettacode.org/wiki/Reflection/Get_source
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no reflection (D73), so the program reads its own source file, main_grain.gr, through WASI (verify
+// compiles a copy of it in the build folder, which is the run folder), finds the definition of someFunc and prints
+// its name, file, line and source text.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "array" include Array
+
+let someFunc = () => {
+  print("someFunc called")
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let lines = Array.toList(String.split("\n", readTextFile("main_grain.gr")))
+
+let mut found = false
+let mut n = 0
+List.forEach(line => {
+  n += 1
+  if (!found && String.startsWith("let someFunc =", line)) {
+    found = true
+    print("Name of function : someFunc")
+    print("Name of file     : main_grain.gr")
+    print("Line number      : " ++ toString(n))
+    print("Source           :")
+  }
+  if (found) {
+    print(line)
+    if (String.startsWith("}", line)) {
+      found = false
+    }
+  }
+}, lines)

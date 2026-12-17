@@ -1,3 +1,5 @@
+# Rosetta Code: Anonymous recursion - https://rosettacode.org/wiki/Anonymous_recursion
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def fib(n):
     def actual_fib(n):
         if n < 2:

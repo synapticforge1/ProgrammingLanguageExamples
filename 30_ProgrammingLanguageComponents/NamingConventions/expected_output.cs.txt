@@ -1,0 +1,12 @@
+Naming conventions: C#
+module: PascalCase namespaces (SolarSystem.Models); one file per type
+type: PascalCase for classes, structs and enums (Planet, Days); an I prefix for interfaces (IPrinter<T>); generic parameters start with T (Dictionary<TKey, TValue>)
+function: PascalCase methods (ShowSunDiameter)
+variable: camelCase locals and parameters (solarSystem, planetCount)
+constant: PascalCase for const fields and enum members (SolarDiameter, Mercury); [Flags] enums are plural (Days)
+private: an underscore plus camelCase for private fields (_planets)
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km
+use: Days.Workdays is Workdays
+use: IPrinter<T> implemented by ConsolePrinter
+use: Dictionary<TKey, TValue> holds sun = 1390000

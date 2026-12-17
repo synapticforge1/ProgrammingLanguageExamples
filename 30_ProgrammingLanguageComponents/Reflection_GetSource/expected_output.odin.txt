@@ -1,0 +1,3 @@
+Name of function : some_func
+Name of file     : main_odin.odin
+Line number      : 9

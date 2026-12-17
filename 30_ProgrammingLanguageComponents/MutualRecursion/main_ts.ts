@@ -1,11 +1,8 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Mutual recursion - https://rosettacode.org/wiki/Mutual_recursion
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+function F(n: number): number { return n === 0 ? 1 : n - M(F(n - 1)); }
+function M(n: number): number { return n === 0 ? 0 : n - F(M(n - 1)); }
+
+const range: number[] = Array.from({ length: 20 }, (_, i) => i);
+console.log("[" + range.map(F).join(", ") + "]");
+console.log("[" + range.map(M).join(", ") + "]");

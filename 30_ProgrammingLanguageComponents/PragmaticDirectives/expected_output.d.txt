@@ -1,0 +1,8 @@
+Padded.sizeof = 8
+align(1): Packed.sizeof = 5
+pragma(inline, true) add(2, 3) = 5
+pragma(inline, false) sub(5, 3) = 2
+pragma(mangle) mangled() = 42
+version(all) branch compiled
+version(none) branch skipped
+debug statement not compiled (no -debug)

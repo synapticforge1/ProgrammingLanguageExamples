@@ -1,0 +1,4 @@
+    at inner (main_ts.ts:5:17)
+    at middle (main_ts.ts:8:27)
+    at outer (main_ts.ts:9:26)
+    at main_ts.ts:10:1

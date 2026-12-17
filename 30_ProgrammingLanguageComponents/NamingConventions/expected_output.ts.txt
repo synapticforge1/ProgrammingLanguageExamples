@@ -1,0 +1,10 @@
+Naming conventions: TypeScript
+module: kebab-case or camelCase file names (solar-system.ts); ES module imports by path
+type: PascalCase classes, interfaces, enums and type aliases (SolarSystem, Printable, Planet); no I prefix in the official style
+function: camelCase (showSunDiameter, planetCount)
+variable: camelCase (solarSystem)
+constant: UPPER_SNAKE_CASE for true constants (SOLAR_DIAMETER); enum members PascalCase (Earth)
+private: the private keyword or a #field, historically an underscore prefix (planets, #secret)
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km
+use: secret is 42

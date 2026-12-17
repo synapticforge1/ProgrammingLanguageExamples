@@ -1,0 +1,9 @@
+Naming conventions: Go
+module: short, lower case package names without underscores (main, fmt); file names lower_snake_case
+type: MixedCaps, exported when capitalised (SolarSystem, Planet)
+function: MixedCaps; the first letter decides export (ShowSunDiameter exported, line private)
+variable: mixedCaps, short names in small scopes (planetCount, solarSystem)
+constant: MixedCaps, never ALL_CAPS (SolarDiameter, Earth)
+private: a lower-case first letter keeps a name inside the package (planets, planetNames); gofmt and golint check style
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

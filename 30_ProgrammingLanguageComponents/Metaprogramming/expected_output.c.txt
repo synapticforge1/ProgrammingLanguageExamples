@@ -1,0 +1,6 @@
+static asserts passed at compile time
+node value: alpha
+node value: beta
+node value: gamma
+0.0 1 1
+my_min(7, 3) * 2 = 6

@@ -1,0 +1,6 @@
+sizeof(int) = 4 bytes
+an int has 32 bits
+sizeof a = 4 bytes
+sizeof (3*6 + 7.5) = 8 bytes
+sizeof(long) = 4 bytes
+sizeof(void*) = 8 bytes

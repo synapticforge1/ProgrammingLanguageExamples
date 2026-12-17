@@ -1,0 +1,8 @@
+main.inner()
+	main_go.go:14
+main.middle(...)
+	main_go.go:23
+main.outer(...)
+	main_go.go:25
+main.main()
+	main_go.go:28

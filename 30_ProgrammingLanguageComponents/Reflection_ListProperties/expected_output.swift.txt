@@ -1,0 +1,6 @@
+baseProp      -> inherited public value
+privateProp   -> private value
+prop1         -> abc
+prop2         -> 1
+prop4         -> delegated value
+protectedProp -> inherited protected value

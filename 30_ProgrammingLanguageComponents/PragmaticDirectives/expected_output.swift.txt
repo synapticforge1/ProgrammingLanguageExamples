@@ -1,0 +1,7 @@
+Swift 5.0 or later (#if swift(>=5.0))
+compiler 6.0 or later (#if compiler(>=6.0))
+DEBUG is not defined (#if DEBUG)
+@inline(never) add(2, 3) = 5
+@inline(__always) sub(5, 3) = 2
+@available(*, deprecated) oldAdd(2, 3) = 5
+@discardableResult counter() called and ignored

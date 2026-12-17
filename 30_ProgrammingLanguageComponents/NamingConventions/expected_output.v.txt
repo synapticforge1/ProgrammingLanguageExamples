@@ -1,0 +1,9 @@
+Naming conventions: V
+module: short lower_snake_case module names (main)
+type: PascalCase structs, enums and interfaces (SolarSystem, Planet); the compiler enforces it
+function: snake_case functions and methods (show_sun_diameter); the compiler enforces it
+variable: snake_case (solar_system); no camelCase, no capitals
+constant: snake_case, no ALL_CAPS (solar_diameter); enum values snake_case (earth)
+private: fields and functions are private unless marked pub (planets); v fmt reformats the source
+use: 4 planets, home is earth
+use: The diameter of the sun is approximately 1390000 km

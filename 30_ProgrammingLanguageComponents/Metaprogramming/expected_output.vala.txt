@@ -1,0 +1,4 @@
+release build (the #if DEBUG branch is not compiled)
+property age : gint = 40
+property name : gchararray = "Dave"
+age after set_property: 41

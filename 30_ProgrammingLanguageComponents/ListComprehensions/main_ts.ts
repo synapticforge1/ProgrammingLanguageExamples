@@ -1,3 +1,5 @@
+// Rosetta Code: List comprehensions - https://rosettacode.org/wiki/List_comprehensions
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Define the Triple type
 type Triple = [number, number, number];
 

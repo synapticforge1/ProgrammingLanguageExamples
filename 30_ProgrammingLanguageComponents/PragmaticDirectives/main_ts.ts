@@ -1,11 +1,15 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Pragmatic directives - https://rosettacode.org/wiki/Pragmatic_directives
+// Written for this collection from the task description (not transliterated; Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A "use strict" directive applies to the code it starts: the Function constructor builds sloppy-mode functions.
+const sloppy = new Function("return this === undefined");
+const strict = new Function('"use strict"; return this === undefined');
+console.log("function without directive, this is undefined:", sloppy());
+console.log('function with "use strict" directive, this is undefined:', strict());
+
+// @ts-expect-error: the next line has a type error, and the comment says so to the compiler.
+const n: number = "text";
+console.log("@ts-expect-error covered:", typeof n);
+
+// deno-lint-ignore no-unused-vars
+const unused = 1;
+console.log("deno-lint-ignore covered an unused variable");

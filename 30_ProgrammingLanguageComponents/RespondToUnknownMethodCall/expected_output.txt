@@ -1,0 +1,5 @@
+this is foo
+this is bar
+tried to handle unknown method grill
+tried to handle unknown method ding
+it had arguments: ('dong',)

@@ -1,0 +1,20 @@
+// Rosetta Code: Metaprogramming - https://rosettacode.org/wiki/Metaprogramming
+// Transliterated from main_kt.kt (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no macros and no reflection. Its one syntax-level facility is the user-defined infix operator; the
+// program also builds new functions from a function (a closure factory) as the nearest stand-in for generated code.
+module Main
+
+from "number" include Number
+from "list" include List
+
+provide let (**) = (base, exp) => {
+  let mut r = 1.0
+  for (let mut i = 0; i < exp; i += 1) { r = r * base }
+  r
+}
+
+let makeAdder = (n) => (x) => x + n
+let adders = List.map(makeAdder, [1, 10, 100])
+
+print(2.0 ** 8)
+print(List.map((f) => f(5), adders))

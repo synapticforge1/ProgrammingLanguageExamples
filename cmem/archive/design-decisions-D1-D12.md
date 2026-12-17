@@ -1,0 +1,32 @@
+# design-decisions D1-D12 (moved from design-decisions.md on 2026-12-16)
+
+The owner's earliest decisions (the move and the first conversion rules). Their rules are in working-rules.md.
+
+- **D1 (2026-12-08): keep `07_SoftwareLicensing`.** Proposed for folding into text processing during the category
+  reorganization; the owner said it "is there for a reason".
+- **D2 (2026-12-08): the category reorganization.** The owner approved a full reorganization into numbered
+  categories (01 to 40). Attribution to Rosetta Code (GFDL 1.3) is in the root and per-folder ATTRIBUTION.md.
+- **D3 (2026-12-08): 18 languages, `main_<lang>.<ext>`.** First 15 languages, then Julia, Nu and Vala the same day.
+  The canonical file per language is `main_<lang>.<ext>` (owner: "the intended base file ... is main_py.py").
+- **D4 (2026-12-08): real sourcing.** Rosetta Code code is the starting point wherever it exists. Sub-agents had
+  generated languages from shared skeletons and labelled them "Based on RC"; the owner chose to rework them.
+- **D5 (2026-12-08): Rosetta Code behaviour is the standard.** A user-owned file whose results differ from the RC task
+  (NaturalSorting `main_ts.ts` used localeCompare) is fixed to the RC behaviour without asking, and reported.
+- **D6 (2026-12-08): WASM is hand-written WAT.** An earlier plan compiled WASM from Rust; the owner reversed it:
+  "we want wasm .wat files no rust translations".
+- **D7 (2026-12-08): pilot first.** `10_SortingAndSearching` (44 folders) was done and reviewed before scaling up.
+  User-owned file changes there were kept (SortNumbersLexicographically, StreamMerge, TopologicalSort, SortStability),
+  and the RankingMethods `main_py`/`main_ts` bug fixes were approved.
+- **D8 (2026-12-08): network examples run offline too.** Live fetch with a saved-page fallback (`--offline`,
+  `RC_OFFLINE=1`, fetch failure). time.gov serves no time to scripts (403); Web scraping uses timeanddate.com's UTC
+  page. Yahoo answers scripts with bot checks, so Yahoo search parses only hand-made sample pages.
+- **D9 (2026-12-08): unreachable Rosetta Code pages.** RC serves a bot-check page after bulk fetching; the browser
+  route could not return URL-heavy text. The owner chose to write those files from the task description
+  (folder 40), with a header that says so, rather than wait.
+- **D10 (2026-12-08): disk use.** The owner does not want the drive filled by build output: clean per finished
+  folder, including sub-agents' work and the WSL `/tmp` binaries. The `.tk` build caches (about 7.9 GB) were deleted.
+- **D11 (2026-12-09): the move into this repository.** From the old examples folder: copied and hash-verified; the
+  owner approved deleting the old folder; it is deleted from a session in this repository, since a session
+  whose working directory is the old folder is refused by a safety check. Build output (compiled programs, `target`, a compiled Julia app, `.vscode`) was left behind.
+  The reorganization's undo log, which holds drive paths, went to `cmem/local/`. The workspace rules apply from here.
+- **D12 (2026-12-09): the order of the remaining categories** is least effort first (open-work.md).

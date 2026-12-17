@@ -3,34 +3,8 @@
 Covers: every recorded decision, newest last, with its ID, date and reason. Last verified 2026-12-09.
 The rules these produce are stated in working-rules.md; this file says why.
 
-- **D1 (2026-12-08): keep `07_SoftwareLicensing`.** Proposed for folding into text processing during the category
-  reorganization; the owner said it "is there for a reason".
-- **D2 (2026-12-08): the category reorganization.** The owner approved a full reorganization into numbered
-  categories (01 to 40). Attribution to Rosetta Code (GFDL 1.3) is in the root and per-folder ATTRIBUTION.md.
-- **D3 (2026-12-08): 18 languages, `main_<lang>.<ext>`.** First 15 languages, then Julia, Nu and Vala the same day.
-  The canonical file per language is `main_<lang>.<ext>` (owner: "the intended base file ... is main_py.py").
-- **D4 (2026-12-08): real sourcing.** Rosetta Code code is the starting point wherever it exists. Sub-agents had
-  generated languages from shared skeletons and labelled them "Based on RC"; the owner chose to rework them.
-- **D5 (2026-12-08): Rosetta Code behaviour is the standard.** A user-owned file whose results differ from the RC task
-  (NaturalSorting `main_ts.ts` used localeCompare) is fixed to the RC behaviour without asking, and reported.
-- **D6 (2026-12-08): WASM is hand-written WAT.** An earlier plan compiled WASM from Rust; the owner reversed it:
-  "we want wasm .wat files no rust translations".
-- **D7 (2026-12-08): pilot first.** `10_SortingAndSearching` (44 folders) was done and reviewed before scaling up.
-  User-owned file changes there were kept (SortNumbersLexicographically, StreamMerge, TopologicalSort, SortStability),
-  and the RankingMethods `main_py`/`main_ts` bug fixes were approved.
-- **D8 (2026-12-08): network examples run offline too.** Live fetch with a saved-page fallback (`--offline`,
-  `RC_OFFLINE=1`, fetch failure). time.gov serves no time to scripts (403); Web scraping uses timeanddate.com's UTC
-  page. Yahoo answers scripts with bot checks, so Yahoo search parses only hand-made sample pages.
-- **D9 (2026-12-08): unreachable Rosetta Code pages.** RC serves a bot-check page after bulk fetching; the browser
-  route could not return URL-heavy text. The owner chose to write those files from the task description
-  (folder 40), with a header that says so, rather than wait.
-- **D10 (2026-12-08): disk use.** The owner does not want the drive filled by build output: clean per finished
-  folder, including sub-agents' work and the WSL `/tmp` binaries. The `.tk` build caches (about 7.9 GB) were deleted.
-- **D11 (2026-12-09): the move into this repository.** From the old examples folder: copied and hash-verified; the
-  owner approved deleting the old folder; it is deleted from a session in this repository, since a session
-  whose working directory is the old folder is refused by a safety check. Build output (compiled programs, `target`, a compiled Julia app, `.vscode`) was left behind.
-  The reorganization's undo log, which holds drive paths, went to `cmem/local/`. The workspace rules apply from here.
-- **D12 (2026-12-09): the order of the remaining categories** is least effort first (open-work.md).
+- **D1-D12 (2026-12-08 to 2026-12-09)** are in [archive/design-decisions-D1-D12.md](archive/design-decisions-D1-D12.md);
+  their rules are in working-rules.md.
 - **D13 (2026-12-09): tasks whose point is a failure (Assertions).** verify needs exit 0 and fixed output, and a
   failed assertion aborts. The owner chose: assert the passing case (x == 42) and print one fixed line; the failing
   assert stays as a comment showing what failure looks like. Applies to the user-owned files too.
@@ -229,9 +203,10 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D67 (2026-12-15): GUI tasks open a real window that closes itself** after about a second and print check lines.
   Languages with no way to open a window are exempt (D63); the exempt list is shown to the owner before it is
   applied.
-- **D68 (2026-12-15): the owner's toga apps run with uv.** toga is on PyPI only, not conda-forge. A folder with
-  `pyUv` in exceptions.ts runs main_py with `pixi exec --spec uv uv run --script`, which reads the PEP 723 block
-  (PyPI packages, requires-python); caches live in the work dir. Used by the four toga GUI folders.
+- **D68 (2026-12-15; changed 2026-12-16): the owner's toga apps run with `pixi run --script`.** toga is on PyPI only,
+  and `pixi exec` installs only conda-forge packages. A folder with `pyScript` in exceptions.ts runs main_py with
+  `pixi run --script`, which reads the PEP 723 block (PyPI packages, requires-python). Used by the four toga GUI
+  folders. It first used uv through pixi; the owner pointed to pixi's own script support (pixi 0.87).
 - **D69 (2026-12-15): GUI exemptions.** Nu, WASM, AssemblyScript and Grain are exempt in the five GUI folders (WASI
   has no windows; Nu has no FFI). Swift and Vala are exempt in WindowManagement only: WSLg's window manager ignores
   minimize and move requests, so those read-backs cannot match. Revisit as D63 says.
@@ -240,3 +215,22 @@ The rules these produce are stated in working-rules.md; this file says why.
   WindowCreation C, C++, Go, Julia, Odin, D; WindowManagement Go, Julia (libraries this collection lacks: SDL, GTK,
   Qt, GLUT, glutin, Makie, dglut, a browser); Menu_Graphical, all (RC's Menu task is a text menu).
 - **D71 (2026-12-15): MusicalScale's rsc/ (play_sounds.py, sound_data.bin) is deleted**; main_rs writes a WAV (D66).
+- **D72 (2026-12-16): ten W15 tasks have per-language expected output.** StackTraces, Reflection_GetSource,
+  Reflection_ListMethods, Reflection_ListProperties, VariableSize_Get, VariableSize_Set, Metaprogramming,
+  PragmaticDirectives, NamingConventions and MemoryLayoutOfADataStructure have `perLang` in exceptions.ts: verify
+  compares each language with `expected_output.<lang>.txt` (TinyGo falls back to the Go file). Each program shows
+  its language's real result, without machine paths, addresses or timings; the files are recorded from a passing
+  run and read before they are kept.
+- **D73 (2026-12-16): a language without the task's feature emulates it and says so** (reflection in C, Zig, WASM,
+  Grain; unknown method calls in static languages; Unicode identifiers where forbidden): the closest honest means
+  (a method table, a dispatch map, an ASCII name), with header line 2 or 3 saying the language has no such feature.
+- **D74 (2026-12-16): floats whose last digits depend on the math library print rounded to 14 significant digits**
+  (`%.14g` form), so every language and platform agrees; an exact halfway value rounds to the even digit
+  (scientific rounding, like Python and C printf; JS `toPrecision` rounds half up, so JS-family code corrects
+  it). First used in FunctionComposition, whose main_py printed full precision: Go's own
+  acos/cos differ from libm by one ulp. The owner's file gets a `Changed (D74)` line.
+- **D75 (2026-12-16): TruthTable keeps the owner's input loop**; verify feeds the expressions from `stdin.txt` (as D64),
+  and every language reads them from stdin.
+- **D76 (2026-12-16): W15 owner-file calls.** PointersAndReferences keeps main_py's added pointer, alias and copy lines
+  (9-line output); VariableSize_Set main_ts measures real sizes (typed arrays) instead of assumed ones;
+  UndefinedValues/UndefinedValuesvb.vb (an Ackermann template copy) is deleted, as D58.

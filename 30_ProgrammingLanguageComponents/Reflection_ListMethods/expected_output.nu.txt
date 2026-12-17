@@ -1,0 +1,7 @@
+List of methods declared in MyClass and its superclasses:
+
+my-internal-method, internal
+my-private-method, private
+my-protected-method, protected
+my-public-method, public
+my-super-class-method, public (inherited)

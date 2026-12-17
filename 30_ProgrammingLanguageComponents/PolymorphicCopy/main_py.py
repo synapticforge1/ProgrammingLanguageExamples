@@ -1,3 +1,5 @@
+# Rosetta Code: Polymorphic copy - https://rosettacode.org/wiki/Polymorphic_copy
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import copy
 
 class T:

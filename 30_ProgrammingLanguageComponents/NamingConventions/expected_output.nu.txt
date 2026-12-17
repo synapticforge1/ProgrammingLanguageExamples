@@ -1,0 +1,9 @@
+Naming conventions: Nu
+module: kebab-case module and file names (solar-system.nu); a module exports with 'export'
+type: Nu has no user-defined types; built-in type names are lower case (list, record, int)
+function: kebab-case commands (planet-count, show-sun-diameter), as in the built-ins (str join)
+variable: snake_case variables (solar_system); loop and flag names are short
+constant: snake_case or UPPER_SNAKE_CASE after const (SOLAR_DIAMETER)
+private: a def without export stays private to its module (planet-count)
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Y combinator - https://rosettacode.org/wiki/Y_combinator
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::rc::Rc;
 
 // We use Rc (Reference Counting) to share the function pointers

@@ -1,0 +1,9 @@
+Naming conventions: C++
+module: namespaces and files in lower_snake_case (solar_system, solar_system.hpp)
+type: PascalCase classes and enums (SolarSystem, Planet); the standard library uses snake_case (std::string)
+function: lower_snake_case (diameter, home_name); the standard library is the model
+variable: lower_snake_case (planet_count)
+constant: constexpr in snake_case (solar_diameter); macros stay UPPER_SNAKE_CASE
+private: a trailing underscore on data members (planet_names_)
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

@@ -66,3 +66,9 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   that opens a Win32 window calls runtime.LockOSThread() first or hangs now and then; WebView2 runs collide, so
   serialize GUI runs with `until mkdir "$PLE_WORK_DIR/tmp/gui.lock"; do sleep 5; done` ... `rmdir`; start a
   self-close timer when the event loop starts, not before (building a webview can take longer than the timer).
+- Lessons from W15: each agent uses its own `$PLE_WORK_DIR/tmp/<Folder>/` (agents sharing tmp emptied each other's
+  files); never run bare `python`, `python3` or `py` (a Windows stub opens the Microsoft Store on the owner's
+  screen; use `pixi exec --spec python=3.14 python` or `bun -e`); never search the whole disk (`find /` ran on in
+  the background); a library-dependent float prints by D74 (14 significant digits, ties to even: JS toPrecision/
+  toFixed, Dart, Java/Kotlin String.format, C++ std::format, V strsci and Zig {e} round a tie up); an owner input
+  loop stays and verify feeds stdin.txt (D64, D75); any owner-file change no D-number covers still gets a Changed line.

@@ -1,3 +1,6 @@
+# Rosetta Code: Call a function - https://rosettacode.org/wiki/Call_a_function
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: round(2.5) became round(2.6) so every language prints 3 (Python rounds half to even, JavaScript half up).
 import math
 
 def fun1():
@@ -37,7 +40,7 @@ if __name__ == "__main__":
         fun2(9)         # statement context
     print(1 + fun6(4, fun5) + 3)  # first class context within an expression
     print(fun5(5))      # obtaining return value
-    print(round(2.5))   # no distinction between built-in and user-defined functions
+    print(round(2.6))   # no distinction between built-in and user-defined functions
     fun1()              # calling sub-routine which has a None return type by default
     print(fun7(11))     # calling function with a return type of float
     print(fun8("Hello")("world"))   # partial application isn't supported though you can do this

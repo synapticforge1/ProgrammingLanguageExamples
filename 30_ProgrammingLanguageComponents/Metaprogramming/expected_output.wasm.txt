@@ -1,0 +1,8 @@
+(func $times1 (param i32) (result i32) local.get 0 i32.const 1 i32.mul)
+(func $times2 (param i32) (result i32) local.get 0 i32.const 2 i32.mul)
+(func $times3 (param i32) (result i32) local.get 0 i32.const 3 i32.mul)
+(func $times4 (param i32) (result i32) local.get 0 i32.const 4 i32.mul)
+times1(7) = 7
+times2(7) = 14
+times3(7) = 21
+times4(7) = 28

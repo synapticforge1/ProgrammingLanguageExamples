@@ -1,0 +1,7 @@
+Name of function : someFunc
+Name of file     : main_grain.gr
+Line number      : 14
+Source           :
+let someFunc = () => {
+  print("someFunc called")
+}

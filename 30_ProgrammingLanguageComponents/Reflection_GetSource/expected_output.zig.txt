@@ -1,0 +1,3 @@
+Name of function : someFunc
+Name of file     : main_zig.zig
+Line number      : 8

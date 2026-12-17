@@ -1,3 +1,5 @@
+# Rosetta Code: Undefined values - https://rosettacode.org/wiki/Undefined_values
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Check to see whether a name is defined
 try: 
 	name

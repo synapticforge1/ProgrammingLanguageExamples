@@ -1,0 +1,4 @@
+function without directive, this is undefined: false
+function with "use strict" directive, this is undefined: true
+@ts-expect-error covered: string
+deno-lint-ignore covered an unused variable

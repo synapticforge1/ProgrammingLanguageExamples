@@ -1,0 +1,7 @@
+Name of function : some_func
+Name of file     : main_wasm.wat
+Line number      : 26
+Source           :
+  (func $some_func (export "some_func")
+    (call $write (i32.const 480) (i32.const 16))
+  )

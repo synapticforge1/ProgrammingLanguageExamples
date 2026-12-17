@@ -1,0 +1,11 @@
+i: 4 bytes
+r: 1 bytes
+f: 8 bytes
+c: 16 bytes
+iMin: 1 bytes
+rMin: 1 bytes
+fMin: 4 bytes
+cMin: 8 bytes
+foo (int_least32_t): 4 bytes
+union u: 8 bytes
+union must_be_at_least_512_bytes: 512 bytes

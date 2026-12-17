@@ -1,0 +1,9 @@
+An i32 contains 4 bytes.
+A u8 contains 1 bytes.
+An i64 contains 8 bytes.
+An f32 contains 4 bytes.
+An f64 contains 8 bytes.
+A usize contains 8 bytes.
+A slice []const u8 contains 16 bytes.
+The variable a occupies 4 bytes.
+An [13]i32 array occupies 52 bytes.

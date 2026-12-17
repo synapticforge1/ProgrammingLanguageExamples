@@ -1,0 +1,4 @@
+add_assign: [11, 22, 33]
+mul_assign: [22, 44, 66]
+sub_assign: [21, 43, 65]
+add_assign +=

@@ -1,0 +1,7 @@
+Name of function : some_func
+Name of file     : main_v.v
+Line number      : 7
+Source           :
+fn some_func() {
+	println('some_func called')
+}

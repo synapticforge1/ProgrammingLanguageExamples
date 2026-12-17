@@ -1,0 +1,5 @@
+Function : some-func
+Source   :
+def some-func [] {
+    print "some-func called"
+}

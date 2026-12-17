@@ -1,0 +1,8 @@
+4 methods for generic function "area":
+  Tuple{typeof(area), Float64}
+  Tuple{typeof(area), Int64, Int64}
+  Tuple{typeof(area), Int64}
+  Tuple{typeof(area), String}
+2 methods for generic function "describe":
+  Tuple{typeof(describe), Any}
+  Tuple{typeof(describe), Number}

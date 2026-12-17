@@ -1,0 +1,9 @@
+Naming conventions: Swift
+module: UpperCamelCase module and framework names (Foundation, SolarSystem)
+type: UpperCamelCase (SolarSystem, Planet)
+function: lowerCamelCase, read as a phrase at the call site (showSunDiameter)
+variable: lowerCamelCase (solarSystem, planetCount)
+constant: lowerCamelCase, not ALL_CAPS (solarDiameter); enum cases lowerCamelCase (earth)
+private: the private keyword, no prefix (planets); an underscore prefix marks an internal API
+use: 4 planets, home is earth
+use: The diameter of the sun is approximately 1390000 km

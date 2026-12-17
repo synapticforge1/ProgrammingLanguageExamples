@@ -1,0 +1,4 @@
+at Program.Inner() in main_cs.cs:line 11
+at Program.Middle() in main_cs.cs:line 18
+at Program.Outer() in main_cs.cs:line 23
+at Program.Main() in main_cs.cs:line 28

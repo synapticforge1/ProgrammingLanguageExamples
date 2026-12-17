@@ -1,0 +1,7 @@
+A  Byte   variable occupies:  1 byte
+A  Short  variable occupies:  2 bytes
+An Int    variable occupies:  4 bytes
+A  Long   variable occupies:  8 bytes
+A  Float  variable occupies:  4 bytes
+A  Double variable occupies:  8 bytes
+A  Char   variable occupies:  2 bytes

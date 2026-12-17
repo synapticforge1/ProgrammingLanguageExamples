@@ -1,30 +1,43 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Respond to an unknown method call - https://rosettacode.org/wiki/Respond_to_an_unknown_method_call
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Rust has no method-missing hook: methods live in a table of names, and a name that is not in it is handled by call().
+use std::collections::HashMap;
+
+struct Example {
+    methods: HashMap<&'static str, fn(&Example)>,
+}
+
+impl Example {
+    fn new() -> Self {
+        let mut methods: HashMap<&'static str, fn(&Example)> = HashMap::new();
+        methods.insert("foo", Example::foo);
+        methods.insert("bar", Example::bar);
+        Example { methods }
+    }
+    fn foo(&self) {
+        println!("this is foo");
+    }
+    fn bar(&self) {
+        println!("this is bar");
+    }
+    fn call(&self, name: &str, args: &[&str]) {
+        match self.methods.get(name) {
+            Some(method) => method(self),
+            None => {
+                println!("tried to handle unknown method {}", name);
+                if !args.is_empty() {
+                    let comma = if args.len() == 1 { "," } else { "" };
+                    println!("it had arguments: ('{}'{})", args.join("', '"), comma);
+                }
+            }
+        }
+    }
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let example = Example::new();
+    example.call("foo", &[]);
+    example.call("bar", &[]);
+    example.call("grill", &[]);
+    example.call("ding", &["dong"]);
 }

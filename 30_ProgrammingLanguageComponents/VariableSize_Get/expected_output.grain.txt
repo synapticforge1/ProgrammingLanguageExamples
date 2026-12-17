@@ -1,0 +1,6 @@
+Int8 contains 1 bytes.
+Int16 contains 2 bytes.
+Int32 contains 4 bytes.
+Int64 contains 8 bytes.
+Float32 contains 4 bytes.
+Float64 contains 8 bytes.

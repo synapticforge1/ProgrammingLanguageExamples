@@ -1,0 +1,5 @@
+Stack trace:
+  Main.main
+    Main.outer
+      Main.middle
+        Main.inner

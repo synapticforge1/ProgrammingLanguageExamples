@@ -1,0 +1,6 @@
+All public fields (including inherited):
+public int Main.examplePublicField	42
+
+All declared fields (excluding inherited):
+private boolean Main.examplePrivateField	true
+public int Main.examplePublicField	42

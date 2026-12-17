@@ -1,0 +1,7 @@
+An int contains 8 bytes.
+An i32 contains 4 bytes.
+A u8 contains 1 bytes.
+An f64 contains 8 bytes.
+A string contains 16 bytes.
+A []int slice contains 16 bytes.
+A [13]i32 array occupies 52 bytes.

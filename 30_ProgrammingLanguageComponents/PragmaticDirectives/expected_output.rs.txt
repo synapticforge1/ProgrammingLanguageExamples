@@ -1,0 +1,7 @@
+#![allow(dead_code, unused_variables)] applied to the whole file
+size_of Padded (#[repr(C)])         = 8
+size_of Packed (#[repr(C, packed)]) = 5
+#[inline(never)] add(2, 3) = 5
+#[deprecated] old_add(2, 3) = 5 (warning silenced by #[allow(deprecated)])
+#[cfg(target_pointer_width = "64")] chose: 64-bit
+#[must_use] twice(21) = 42

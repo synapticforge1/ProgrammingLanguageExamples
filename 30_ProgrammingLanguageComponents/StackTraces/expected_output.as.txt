@@ -1,0 +1,3 @@
+    at inner (main_as.ts)
+    at middle (main_as.ts)
+    at outer (main_as.ts)

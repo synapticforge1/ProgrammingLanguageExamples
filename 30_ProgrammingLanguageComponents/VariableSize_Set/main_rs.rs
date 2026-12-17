@@ -1,30 +1,23 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
-}
+// Rosetta Code: Variable size/Set - https://rosettacode.org/wiki/Variable_size/Set
+// Transliterated from main_go.go (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Rust has no complex type in std: a complex number is a pair of floats, whose size is the size of the pair.
+use std::mem;
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
-
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let i = 5;
+    let r = '5';
+    let f = 5.0;
+    let c = (0.0, 5.0); // f64 pair
+    println!("i: {} bytes", mem::size_of_val(&i));
+    println!("r: {} bytes", mem::size_of_val(&r));
+    println!("f: {} bytes", mem::size_of_val(&f));
+    println!("c: {} bytes", mem::size_of_val(&c));
+    let i_min: i8 = 5;
+    let r_min = b'5';
+    let f_min = 5.0f32;
+    let c_min: (f32, f32) = (0.0, 5.0);
+    println!("iMin: {} bytes", mem::size_of_val(&i_min));
+    println!("rMin: {} bytes", mem::size_of_val(&r_min));
+    println!("fMin: {} bytes", mem::size_of_val(&f_min));
+    println!("cMin: {} bytes", mem::size_of_val(&c_min));
 }

@@ -1,0 +1,6 @@
+squares computed at compile time: { 0, 1, 4, 9, 16, 25, 36, 49 }
+fib(15) at compile time: 610
+main_zig.Pair(i32): max = 9
+unrolled 0: alpha (5 bytes)
+unrolled 1: beta (4 bytes)
+unrolled 2: gamma (5 bytes)

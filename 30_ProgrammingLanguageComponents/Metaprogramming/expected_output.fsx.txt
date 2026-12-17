@@ -1,0 +1,5 @@
+256.0
+bound 3
+bound 4
+12
+call op_Addition, value 1, call op_Multiply, value 2, value 3

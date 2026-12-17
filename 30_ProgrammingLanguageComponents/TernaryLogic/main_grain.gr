@@ -1,0 +1,35 @@
+// Rosetta Code: Ternary logic - https://rosettacode.org/wiki/Ternary_logic
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A trit is -1 (FALSE), 0 (MAYBE) or 1 (TRUE): and is the minimum, or the maximum, not the negation.
+module Main
+
+let tNot = (a) => 0 - a
+let tAnd = (a, b) => if (a < b) a else b
+let tOr = (a, b) => if (a > b) a else b
+// exclusive-or: the negation of equivalence (the product)
+let tXor = (a, b) => 0 - (a * b)
+
+// the operand form pads TRUE to five columns, as the other languages print it
+let pad = (a) => if (a == 1) "TRUE " else if (a == -1) "FALSE" else "MAYBE"
+let res = (a) => if (a == 1) "TRUE" else if (a == -1) "FALSE" else "MAYBE"
+
+let values = [> -1, 1, 0]
+
+let showOp = (f, name, sym) => {
+  print("")
+  print("Trit logical " ++ name ++ ", '" ++ sym ++ "'")
+  for (let mut i = 0; i < 3; i += 1) {
+    for (let mut j = 0; j < 3; j += 1) {
+      print("  " ++ pad(values[i]) ++ " " ++ sym ++ " " ++ pad(values[j]) ++ " = " ++ res(f(values[i], values[j])))
+    }
+  }
+}
+
+print("")
+print("Trit logical inverse, '~'")
+for (let mut i = 0; i < 3; i += 1) {
+  print("  ~" ++ pad(values[i]) ++ " = " ++ res(tNot(values[i])))
+}
+showOp(tAnd, "and", "&")
+showOp(tOr, "or", "|")
+showOp(tXor, "exclusive-or", "^")

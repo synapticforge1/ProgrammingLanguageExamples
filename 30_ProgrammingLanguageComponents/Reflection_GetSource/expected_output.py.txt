@@ -1,0 +1,7 @@
+Module os is defined in: os.py
+Function : some_func
+File     : main_py.py
+Line     : 8
+Source   :
+def some_func():
+    print("some_func called")

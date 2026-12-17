@@ -1,0 +1,4 @@
+List of methods declared in MyClass and its superclasses:
+
+myPublicMethod, public
+mySuperClassMethod, public

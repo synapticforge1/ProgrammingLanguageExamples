@@ -1,30 +1,14 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
-}
-
+// Rosetta Code: Variables - https://rosettacode.org/wiki/Variables
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Rust is statically typed: example1 cannot change type, so the name is shadowed by a new variable holding "goodbye".
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let example1: i32 = 3; // RC: let var05: i8 = 5; // Type annotation + Initialization
+    let example2: f64;     // RC: let var02: u32; // The compiler will check if a value is assigned before use
+    let example3 = true;
+    let example4 = "hello";
+    example2 = 3.0;        // RC: var02 = 9u32; // Assigning after declaration
+    println!("{} {:?} {} {}", example1, example2, if example3 { "True" } else { "False" }, example4);
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let example1 = "goodbye"; // shadowing: a new variable of another type with the same name
+    println!("{} {:?} {} {}", example1, example2, if example3 { "True" } else { "False" }, example4);
 }

@@ -1,0 +1,4 @@
+RS-232 9-pin plug as 2 bytes of WebAssembly linear memory, one bit per pin
+size: 2 bytes
+word: 0x0105
+CD=1 RD=0 TD=1 DTR=0 SG=0 DSR=0 RTS=0 CTS=0 RI=1

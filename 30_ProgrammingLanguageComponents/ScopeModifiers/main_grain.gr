@@ -1,0 +1,28 @@
+// Rosetta Code: Scope modifiers - https://rosettacode.org/wiki/Scope_modifiers
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Grain cannot name a module-level value that a local hides, so scoped_global calls a module-level function. Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+let x = "From global scope"
+
+let globalX = () => x
+
+let outerfunc = () => {
+  let x = "From scope at outerfunc"
+
+  let scopedLocal = () => {
+    let x = "scope local"
+    "scoped_local scope gives x = " ++ x
+  }
+  print(scopedLocal())
+
+  let scopedNonlocal = () => "scoped_nonlocal scope gives x = " ++ x
+  print(scopedNonlocal())
+
+  let scopedGlobal = () => "scoped_global scope gives x = " ++ globalX()
+  print(scopedGlobal())
+
+  let scopedNotdefinedlocally = () => "scoped_notdefinedlocally scope gives x = " ++ x
+  print(scopedNotdefinedlocally())
+}
+
+outerfunc()

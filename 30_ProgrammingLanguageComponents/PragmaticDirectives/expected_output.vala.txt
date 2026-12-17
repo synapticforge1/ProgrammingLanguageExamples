@@ -1,0 +1,5 @@
+#if VALA_0_40: this Vala is 0.40 or newer
+#if NO_SUCH_SYMBOL: not defined, branch skipped
+[Flags] READ | WRITE = 3, has EXEC: false
+add (2, 3) = 5
+[Version (deprecated = true)] old_add (2, 3) = 5

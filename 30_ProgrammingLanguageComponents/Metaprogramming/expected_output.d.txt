@@ -1,0 +1,3 @@
+struct Foo{ int bar; }
+f.bar = 10
+get_x + get_y = 7

@@ -1,0 +1,6 @@
+ON
+ON
+ON
+OFF
+size: 2 bytes (Short.SIZE_BYTES, the packed word)
+word: 0x000f

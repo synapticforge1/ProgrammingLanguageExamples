@@ -1,0 +1,14 @@
+// Rosetta Code: Call an object method - https://rosettacode.org/wiki/Call_an_object_method
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+// Grain has no classes: the "object" is a record holding a function; the "static method" is a plain function.
+record MyClass {
+  instanceMethod: (String) => Void,
+}
+
+let staticMethod = (s) => print(s)
+
+let mc = { instanceMethod: (s) => print(s) }
+mc.instanceMethod("Hello instance world!")
+staticMethod("Hello static world!")

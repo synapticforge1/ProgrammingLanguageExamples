@@ -1,0 +1,46 @@
+// Rosetta Code: Variable size/Get - https://rosettacode.org/wiki/Variable_size/Get
+// Transliterated from main_wasm.wat (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no sizeof. The closest honest means is to measure: write a value of each type into a Bytes buffer
+// that holds 0xAA everywhere and count the bytes that changed.
+module Main
+
+from "bytes" include Bytes
+from "uint8" include Uint8
+
+let fresh = () => {
+  let b = Bytes.make(8)
+  for (let mut i = 0; i < 8; i += 1) {
+    Bytes.setUint8(i, Uint8.fromNumber(170), b)
+  }
+  b
+}
+
+let changed = (b) => {
+  let mut n = 0
+  for (let mut i = 0; i < 8; i += 1) {
+    if (Uint8.toNumber(Bytes.getUint8(i, b)) != 170) n += 1
+  }
+  n
+}
+
+let report = (name, n) =>
+  print(name ++ " contains " ++ toString(n) ++ " bytes.")
+
+let b1 = fresh()
+Bytes.setInt8(0, -1s, b1)
+report("Int8", changed(b1))
+let b2 = fresh()
+Bytes.setInt16(0, -1S, b2)
+report("Int16", changed(b2))
+let b3 = fresh()
+Bytes.setInt32(0, -1l, b3)
+report("Int32", changed(b3))
+let b4 = fresh()
+Bytes.setInt64(0, -1L, b4)
+report("Int64", changed(b4))
+let b5 = fresh()
+Bytes.setFloat32(0, 1.0f, b5)
+report("Float32", changed(b5))
+let b6 = fresh()
+Bytes.setFloat64(0, 1.0d, b6)
+report("Float64", changed(b6))

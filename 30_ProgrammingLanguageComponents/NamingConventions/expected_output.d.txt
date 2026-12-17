@@ -1,0 +1,9 @@
+Naming conventions: D
+module: all lower case module and file names, no underscores (std.stdio, solarsystem)
+type: PascalCase classes, structs and interfaces (SolarSystem); enum members camelCase (earth)
+function: camelCase (showSunDiameter, planetCount)
+variable: camelCase (solarSystem)
+constant: the style guide asks for camelCase; older code uses UPPER_SNAKE_CASE (SOLAR_DIAMETER)
+private: the private keyword, no prefix (planets); a trailing underscore avoids a keyword clash (class_)
+use: 4 planets, home is earth
+use: The diameter of the sun is approximately 1390000 km

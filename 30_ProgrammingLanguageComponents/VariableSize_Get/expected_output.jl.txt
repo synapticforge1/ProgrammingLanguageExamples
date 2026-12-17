@@ -1,0 +1,7 @@
+sizeof(Int8) = 1
+sizeof(t) = 8
+sizeof(Float64) = 8
+sizeof(Char) = 4
+sizeof(Int128) = 16
+sizeof(Int[1, 2, 3]) = 24
+sizeof("Rosetta") = 7

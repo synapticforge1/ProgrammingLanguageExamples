@@ -1,0 +1,8 @@
+An int contains 4 bytes.
+A char contains 1 bytes.
+A short contains 2 bytes.
+A long contains 8 bytes.
+A float contains 4 bytes.
+A double contains 8 bytes.
+A usz contains 8 bytes.
+An int[13] array occupies 52 bytes.

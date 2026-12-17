@@ -1,3 +1,5 @@
+// Rosetta Code: Unicode variable names - https://rosettacode.org/wiki/Unicode_variable_names
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 if (import.meta.main) {
   let Δx = 1;
   Δx += 1;

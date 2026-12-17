@@ -1,0 +1,7 @@
+  File "main_py.py", line 14, in <module>
+    print(f())
+  File "main_py.py", line 8, in f
+    def f(): return g()
+  File "main_py.py", line 10, in g
+    stack = traceback.extract_stack()
+None

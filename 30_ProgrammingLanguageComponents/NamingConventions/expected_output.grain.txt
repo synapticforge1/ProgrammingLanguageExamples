@@ -1,0 +1,9 @@
+Naming conventions: Grain
+module: PascalCase module names (Main, List); files lower case (solar_system.gr)
+type: PascalCase types, records, enums and variants (SolarSystem, Planet, Earth)
+function: camelCase (showSunDiameter, planetCount)
+variable: camelCase (solarSystem)
+constant: camelCase let bindings (solarDiameter); no ALL_CAPS
+private: everything is private unless exported with provide; no prefix
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

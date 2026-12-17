@@ -1,0 +1,9 @@
+Naming conventions: WebAssembly
+module: the text format has one (module ...); imports name a module and a field (wasi_snapshot_preview1 fd_write); files main_wasm.wat
+type: value types are lower case (i32, i64, f32, f64); this program declares no named types
+function: $snake_case identifiers ($solar_show_diameter, $put_str); the $ names exist only in the text format
+variable: $snake_case locals and globals ($planet_count, $out)
+constant: $UPPER_SNAKE_CASE immutable globals ($SOLAR_DIAMETER); nothing enforces it
+private: no visibility keyword: only what is exported by name (memory, _start) is visible outside
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km

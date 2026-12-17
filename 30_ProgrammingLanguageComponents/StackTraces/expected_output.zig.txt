@@ -1,0 +1,8 @@
+inner
+    at main_zig.zig:9
+middle
+    at main_zig.zig:26
+outer
+    at main_zig.zig:31
+main
+    at main_zig.zig:39

@@ -1,11 +1,13 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Variables - https://rosettacode.org/wiki/Variables
+// Transliterated from main_js.js (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+const show = (e1: number | string, e2: number, e3: boolean, e4: string): void =>
+  console.log(e1 + " " + e2.toFixed(1) + " " + (e3 ? "True" : "False") + " " + e4);
+
+let example1: number | string = 3;   // a union type lets the variable change type
+let example2: number = 3.0;
+const example3: boolean = true;
+let example4: string = "hello";
+show(example1, example2, example3, example4);
+
+example1 = "goodbye";
+show(example1, example2, example3, example4);

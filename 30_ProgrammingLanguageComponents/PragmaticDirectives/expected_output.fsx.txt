@@ -1,0 +1,6 @@
+#if INTERACTIVE: running under F# Interactive (dotnet fsi)
+#if NO_SUCH_SYMBOL: not defined, branch skipped
+#nowarn "25" partial (Some 5) = 5
+[<Obsolete>] oldAdd 2 3 = 5
+[<Literal>] Answer = 42
+[<Struct>] Point is a value type: true

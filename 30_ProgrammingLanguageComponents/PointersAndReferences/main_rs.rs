@@ -1,30 +1,50 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+// Rosetta Code: Pointers and references - https://rosettacode.org/wiki/Pointers_and_references
+// Transliterated from main_py.py (Rosetta Code has no Rust solution; the old main_rs.rs was a placeholder). Task text: GFDL 1.3. See ATTRIBUTION.md.
+use std::rc::Rc;
+use std::cell::RefCell;
+
+struct Cell {
+    value: i32,
+}
+
+fn foo(s: &str) {
+    println!("{}", s);
 }
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let d = Box::new(Cell { value: 10 });
+    println!("{}", d.value);
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+    let b: Vec<fn(&str)> = vec![foo]; // a function pointer in a vector
+    b[0]("foo");
+
+    let mut var = 3;
+    let mut other = 7;
+    let pointer: &mut i32 = &mut var; // a mutable reference
+    println!("var = {}, *pointer = {}", *pointer, *pointer);
+    *pointer = 42;
+    println!("after *pointer = 42: var = {}", var);
+    let pointer: &mut i32 = &mut other;
+    println!("pointer rebound to other: *pointer = {}", *pointer);
+
+    let array = [1, 2, 3, 7];
+    let p: *const i32 = array.as_ptr();
+    let v = unsafe { *p.add(3) }; // raw pointer arithmetic needs unsafe
+    println!("element 4 through an array pointer: {}", v);
+
+    let x = Rc::new(RefCell::new(Cell { value: 0 }));
+    let alias = Rc::clone(&x);
+    x.borrow_mut().value = 5;
+    println!("alias of an object sees the change: {}", alias.borrow().value);
+
+    let arr = Rc::new(RefCell::new(vec![1, 2, 3]));
+    let same = Rc::clone(&arr);
+    arr.borrow_mut()[0] = 99;
+    let copy = arr.borrow().clone();
+    arr.borrow_mut()[1] = 77;
+    let show = |v: &Vec<i32>| v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(" ");
+    println!("arr = {}, alias = {}, copy = {}", show(&arr.borrow()), show(&same.borrow()), show(&copy));
+
+    let null: Option<&i32> = None; // a safe reference cannot be null: Option is the null pointer
+    println!("pointer is null: {}", null.is_none());
 }

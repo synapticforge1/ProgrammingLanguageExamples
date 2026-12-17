@@ -1,0 +1,8 @@
+Naming conventions: Zig
+module: snake_case for a namespace or file used as a namespace (namespace_name); TitleCase when the file is a type (TypeName.zig)
+type: TitleCase (StructName, ShortList); a function that returns a type is TitleCase too
+function: camelCase (functionName, methodName); the standard library follows this
+variable: snake_case (global_var, field_name)
+constant: snake_case, no ALL_CAPS (const_name)
+private: no prefix: declarations are private unless pub; acronyms are words (xml_document, XmlParser, readU32Be)
+use: 4 planets, field value 4, const_name 1390000

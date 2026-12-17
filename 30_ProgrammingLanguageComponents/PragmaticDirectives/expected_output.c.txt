@@ -1,0 +1,5 @@
+Hi There.
+__STDC_VERSION__ is defined: 201710
+Hi was undefined again
+sizeof(struct Packed) = 5
+sizeof(struct Padded) = 8

@@ -1,0 +1,20 @@
+// Rosetta Code: Nested function - https://rosettacode.org/wiki/Nested_function
+// Transliterated from main_js.js (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain closures cannot assign to a captured let, so the outer function keeps its counter in a one-element array.
+module Main
+
+from "array" include Array
+
+let makeList = (separator) => {
+  let counter = [> 1]
+
+  let makeItem = (item) => {
+    let result = toString(counter[0]) ++ separator ++ item ++ "\n"
+    counter[0] = counter[0] + 1
+    result
+  }
+
+  makeItem("first") ++ makeItem("second") ++ makeItem("third")
+}
+
+print(makeList(". "))

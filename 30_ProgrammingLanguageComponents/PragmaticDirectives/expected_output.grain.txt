@@ -1,0 +1,4 @@
+module Main: this file is a module named Main
+from "list" include List: List.length([1, 2, 3]) = 3
+@unsafe wasmTwice(21) = 42
+provide let answer = 42

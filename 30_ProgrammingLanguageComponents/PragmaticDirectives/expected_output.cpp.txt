@@ -1,0 +1,7 @@
+Hi There.
+__cplusplus is defined: 202302
+Hi was undefined again
+sizeof(Packed) = 5
+sizeof(Padded) = 8
+twice(21) = 42
+old_twice(21) = 42 (deprecation warning silenced by pragma)

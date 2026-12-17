@@ -1,0 +1,16 @@
+// Rosetta Code: Variadic function - https://rosettacode.org/wiki/Variadic_function
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no variadic functions: printAll takes an Array, and the call site builds it.
+module Main
+
+from "array" include Array
+
+let printAll = (things) => {
+  for (let mut i = 0; i < Array.length(things); i += 1) {
+    print(things[i])
+  }
+}
+
+printAll([> "Mary", "had", "a", "little", "lamb"])
+let args = [> "Rosetta", "Code", "Is", "Awesome!"]
+printAll(args)

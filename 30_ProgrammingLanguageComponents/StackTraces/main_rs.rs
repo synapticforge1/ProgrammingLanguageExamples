@@ -1,30 +1,56 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+---
+[profile.release]
+debug = "line-tables-only"
+---
+// Rosetta Code: Stack traces - https://rosettacode.org/wiki/Stack_traces
+// Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Prints std::backtrace::Backtrace, the frames from `inner` up to `main` only (frame numbers dropped): the frames above `main` (the Rust
+// runtime start-up and the C runtime) and the frames of the capture call itself are left out because their names
+// and paths vary by toolchain. Each "at" path is reduced to its base file name.
+use std::backtrace::Backtrace;
+
+#[inline(never)]
+fn inner() {
+    let trace = Backtrace::force_capture().to_string();
+    let lines: Vec<&str> = trace.lines().collect();
+    let mut printing = false;
+    let mut i = 0;
+    while i < lines.len() {
+        let name = lines[i].trim().split_once(": ").map_or("", |p| p.1);
+        if name == "inner" {
+            printing = true;
+        } else if name.starts_with("call_once") || name.starts_with("std::") {
+            printing = false;
+        }
+        if printing {
+            println!("{name}");
+        }
+        i += 1;
+        // the frame's "at <path>:<line>:<col>" line follows its name
+        if i < lines.len() && lines[i].trim_start().starts_with("at ") {
+            if printing {
+                let at = lines[i].trim_start()[3..].replace('\\', "/");
+                println!("    at {}", at.rsplit('/').next().unwrap());
+            }
+            i += 1;
+        }
+    }
 }
 
-fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+#[inline(never)]
+fn middle() {
+    inner();
+    std::hint::black_box(());
+}
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
-    }
+#[inline(never)]
+fn outer() {
+    middle();
+    std::hint::black_box(());
+}
+
+#[inline(never)]
+fn main() {
+    outer();
+    std::hint::black_box(());
 }

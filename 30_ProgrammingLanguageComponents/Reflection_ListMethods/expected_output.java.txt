@@ -1,0 +1,8 @@
+All public methods (including inherited, except java.lang.Object's):
+public int Main.examplePublicInstanceMethod(char,double)
+public static void Main.main(java.lang.String[])
+
+All declared methods (excluding inherited):
+private boolean Main.examplePrivateInstanceMethod(java.lang.String)
+public int Main.examplePublicInstanceMethod(char,double)
+public static void Main.main(java.lang.String[])

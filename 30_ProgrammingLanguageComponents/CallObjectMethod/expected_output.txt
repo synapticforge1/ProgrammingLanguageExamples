@@ -1,0 +1,2 @@
+Hello instance world!
+Hello static world!
