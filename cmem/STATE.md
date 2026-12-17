@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; gate passed, not yet committed)
+Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; committed c32eed0)
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
