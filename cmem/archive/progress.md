@@ -260,3 +260,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   Mojo sections). MD5, SHA-1 and SHA-256 are hand-written (no hashlib); ParallelBruteForce runs on one thread
   like Grain (no public threads). Review: ValidateISIN uses atol(c, 36) and print(List[Bool]) instead of a
   hand-made base-36 expansion and output string; UPC's slice-clipping and reverse helpers kept (real gaps).
+- 2026-12-17, M1 22_EncodingAndCompression (13 folders, 24/24 each): one wave; all transliterated (no RC Mojo
+  sections). std.base64 for both Base64 folders; hand-written URL encode/decode, regex-free Greek
+  transliteration, a scanned heap for HuffmanCoding (no heapq); MorseCode writes the same morse.wav bytes.
+  Review: MorseCode and Soundex use a Dict like the Python (agents had written if-chains); bin()/hex() replace
+  hand-made formatters (VariableLengthQuantity, UTF-8_EncodeAndDecode); Burrows-Wheeler uses plain sort().

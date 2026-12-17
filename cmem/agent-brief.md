@@ -106,3 +106,7 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 - Mojo 1.2 (M1 21, 2026-12-17): `atol(s, 36)` parses any base like `int(s, 36)`; `print(xs)` of a `List[Bool]`
   prints like Python; slices past the end crash (no clipping) and strings have no `[::-1]`; no hashlib (MD5,
   SHA-1, SHA-256 are hand-written; `UInt32` arithmetic wraps); `List[T](length=n, fill=x)`.
+- Mojo 1.2 (M1 22, 2026-12-17): Dict literals work (`def f() -> Dict[String, String]: return {"a": "b"}`;
+  `d.get(k, default)`; `d[k]` raises); `hex()`, `bin()`; plain `sort()` on `List[String]`; `std.base64` has
+  `b64encode(Span(bytes))` and `b64decode(s)` (a `List[UInt8]`); `open(p, "wb")` is rejected: use "w" with
+  `f.write_bytes(list)`.
