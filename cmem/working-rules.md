@@ -56,6 +56,16 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 - A cargo-script frontmatter (`---` ... `---`) comes first in `main_rs.rs`, the header right after it.
 - A leading runner line such as `#!rsxtk csrun` stays first; `scripts/verify.ts` skips it.
 
+## Licences and provenance (H49, owner 2026-12-18)
+
+- Everything committed says whose it is: a clone redistributes it. Examples are GFDL 1.3 (`LICENSE`); `scripts/`
+  is MIT, licensor Jon Marcum (`scripts/LICENSE`), and every script opens with `// SPDX-License-Identifier: MIT`.
+- Third-party code goes in `THIRD-PARTY-NOTICES.md` with its licence text copied from the source, never from memory.
+- A data file copied from elsewhere gets a line in a `PROVENANCE.md` beside it: source URL, version or date, licence.
+  Own test inputs and program outputs need none. W16 and W17 add these for 01 and 03 as they finish each folder.
+- `bun scripts/headers.ts` checks the script SPDX lines and the header of every file in complete folders; run it
+  before each commit (it must print "all ... files hold"). No compiled binaries are committed.
+
 ## User-owned files (the main_py, main_rs and main_ts files that existed before the conversion)
 
 - A `main_rs.rs` that is the `fn delta_bearing` template (outside AngleDifferenceBetweenTwoBearings), or a `main_ts.ts`

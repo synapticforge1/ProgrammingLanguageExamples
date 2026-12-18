@@ -1,5 +1,5 @@
 // Rosetta Code: Stream merge - https://rosettacode.org/wiki/Stream_merge
-// Adapted from the Rosetta Code C solution (GFDL 1.3), generalised from two integer files named on the command line to three word streams (tmpfile()) for the shared test data; the GET/PUT one-item-buffer algorithm is kept.
+// Adapted from the Rosetta Code C solution (GFDL 1.3), generalised from two integer files named on the command line to three word streams (tmpfile()) for the shared test data; the GET/PUT one-item-buffer algorithm is kept. See ATTRIBUTION.md.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

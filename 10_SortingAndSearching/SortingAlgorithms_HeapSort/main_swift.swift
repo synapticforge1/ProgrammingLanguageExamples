@@ -1,5 +1,5 @@
 // Rosetta Code: Sorting algorithms/Heapsort - https://rosettacode.org/wiki/Sorting_algorithms/Heapsort
-// Adapted from the Rosetta Code Swift solution (GFDL 1.3), rewritten for Swift 6 (the RC code uses removed syntax: inout label position, argument labels, start--).
+// Adapted from the Rosetta Code Swift solution (GFDL 1.3), rewritten for Swift 6 (the RC code uses removed syntax: inout label position, argument labels, start--). See ATTRIBUTION.md.
 func heapsort<T: Comparable>(_ list: inout [T]) {
     let count = list.count
 

@@ -1,5 +1,5 @@
 // Rosetta Code: Stream merge - https://rosettacode.org/wiki/Stream_merge
-// Adapted from the Rosetta Code Kotlin solution (GFDL 1.3), reading in-memory text streams (StringReader) instead of files for the shared test data.
+// Adapted from the Rosetta Code Kotlin solution (GFDL 1.3), reading in-memory text streams (StringReader) instead of files for the shared test data. See ATTRIBUTION.md.
 import java.io.BufferedReader
 import java.io.StringReader
 

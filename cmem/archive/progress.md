@@ -300,3 +300,13 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   WindowManagement Mojo is exempt like Swift and Vala (D69, WSLg ignores minimize/move/unmaximize; owner kept the
   file). Review fixes: SparklineInUnicode parses with a comprehension, PositionalRead slices by byte; Command-LineArguments
   is an argv loop written in review.
+- 2026-12-18, H49 (workspace letter; owner chose GFDL examples + MIT scripts, removing macOS junk, PROVENANCE.md beside
+  data, replacing Lenna at W17): `LICENSE` is the GFDL 1.3 text from gnu.org; `scripts/LICENSE` the MIT text (Jon
+  Marcum) and an SPDX line in every script. THIRD-PARTY-NOTICES.md: Julia Microbenchmarks (MIT, an older snapshot of
+  JuliaLang/Microbenchmarks; randmtzig.c's BSD notice kept), the Benchmarks Game pidigits programs (BSD-3, text from
+  its licence page), Moment_c.zig (zig translate-c output). 22 PROVENANCE.md files; unixdict.txt and dwyl words.txt
+  checked byte for byte against their sources (only the final newline differs). New `scripts/headers.ts`: it found 14
+  real defects (10 headers in 10 lacking "See ATTRIBUTION.md.", 4 MemoryAllocation files with an empty line 1), fixed.
+  19 .DS_Store/._ files removed and ignored. No compiled binaries are committed.
+  Owner, same day: the Project Gutenberg START/END lines were removed from WordFrequency's les_mis_135-0.txt
+  (Gutenberg's terms: its licence, or no Gutenberg references); expected counts of "the" and "of" fall by 2.

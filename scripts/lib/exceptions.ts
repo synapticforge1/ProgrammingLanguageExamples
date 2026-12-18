@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Per-folder exceptions to scripts/verify.ts, each approved by the owner (cmem/design-decisions.md).
 // timeout: seconds per step for that folder (VERIFY_TIMEOUT still overrides it).
 // exempt: languages not run for that folder, with the reason; verify reports them as "exempt", which counts as passing.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Fetch the Rosetta Code solutions for every example folder under a path prefix.
 // usage: bun scripts/rcfetch.ts <pathPrefix>          e.g. bun scripts/rcfetch.ts 07_SoftwareLicensing
 // Reads the folder -> task index in ATTRIBUTION.md and writes <WORK>/rc_code/<folder>/<lang>.md (every code block of that

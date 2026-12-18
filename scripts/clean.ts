@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Free the disk space used while verifying an example folder.
 // usage: bun scripts/clean.ts <exampleFolder>   removes that folder's build dir (its Zig cache included)
 //                                               and its Swift/Vala binaries in WSL /tmp

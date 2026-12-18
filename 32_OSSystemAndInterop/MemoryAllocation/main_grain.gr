@@ -1,4 +1,4 @@
-// 
+// Rosetta Code: Memory allocation - https://rosettacode.org/wiki/Memory_allocation
 // Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Grain manages memory itself: Array.make allocates, and the runtime reclaims an array once it is unreferenced.
 module Main

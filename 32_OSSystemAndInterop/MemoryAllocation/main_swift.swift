@@ -1,4 +1,4 @@
-// 
+// Rosetta Code: Memory allocation - https://rosettacode.org/wiki/Memory_allocation
 // Transliterated from main_c.c (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Heap through UnsafeMutablePointer (malloc-style); the local array stands in for stack memory.
 func sum(_ p: UnsafeMutablePointer<Int32>, _ n: Int) -> Int32 {

@@ -1,4 +1,4 @@
-// 
+// Rosetta Code: Memory allocation - https://rosettacode.org/wiki/Memory_allocation
 // Transliterated from main_cs.cs (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 open System.Runtime.InteropServices
 

@@ -10,6 +10,15 @@ Rosetta Code contributors. Each page's history tab lists them.
 Every example folder that is based on a Rosetta Code task has an `ATTRIBUTION.md` file linking to the
 task page it implements. 364 folders are attributed this way.
 
+## Licences in this repository
+
+- The examples: GFDL 1.3, the full text in `LICENSE`.
+- The tooling in `scripts/`: the MIT License, Copyright (c) 2026 Jon Marcum (`scripts/LICENSE`); each script opens
+  with `SPDX-License-Identifier: MIT`.
+- Third-party code (the Julia Microbenchmarks, Benchmarks Game programs): `THIRD-PARTY-NOTICES.md`.
+- Data files copied from elsewhere (word lists, task data, a public-domain book, site images): a `PROVENANCE.md`
+  beside them names the source and its licence.
+
 ## Modifications
 
 The examples have been rewritten, translated or adapted to C, C#, Dart, Go, Kotlin, Python, Rust,
@@ -24,7 +33,7 @@ These modified versions are distributed under the same GFDL 1.3 license.
 | `01_Mathematics/NumberTheory/Nsieve` | nsieve benchmark (Computer Language Benchmarks Game style); related RC task: Sieve of Eratosthenes |
 | `20_Cryptography/SHA1Vault` | original example (XOR vault keyed by SHA-1; moved out of SHA-1, D24) |
 | `33_ConcurrencyAndPerformance/_SpeedTest` | original benchmarks |
-| `33_ConcurrencyAndPerformance/SpeedTest` | original benchmarks; Microbenchmarks-master/ is third-party and carries its own LICENSE |
+| `33_ConcurrencyAndPerformance/SpeedTest` | original benchmarks; Microbenchmarks-master/ and SpeedTest_pidigits/ are third-party (THIRD-PARTY-NOTICES.md) |
 | `21_HashingChecksumsAndValidation/miniMiner` | original proof-of-work demo |
 | `10_SortingAndSearching/JRMHybridSort` | original work |
 | `20_Cryptography/HellmanKeyExchange` | no Diffie-Hellman task exists on Rosetta Code |

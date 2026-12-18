@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Remove superseded or placeholder old files from an example folder after scripts/verify.ts has run on it.
 // usage: bun scripts/cleanup.ts <exampleFolder> [--run]      (without --run it only lists what it would delete)
 // An old source file for language L is deleted when main_L passed verification, or when it is a placeholder
@@ -20,7 +21,7 @@ const EXT: Record<string, string> = { ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".
   ".jl": "jl", ".nu": "nu", ".vala": "vala",
   ".c3": "c3", ".odin": "odin", ".d": "d", ".fsx": "fsx", ".gr": "grain" };
 const JUNK = new Set([".exe", ".pdb", ".jar", ".ilk", ".obj", ".o"]);
-const KEEP = new Set(["ATTRIBUTION.md", "expected_output.txt"]);
+const KEEP = new Set(["ATTRIBUTION.md", "PROVENANCE.md", "expected_output.txt"]);
 // D45: a source file that a prebuild step in scripts/lib/exceptions.ts names (a C library, a host) is kept.
 for (const step of EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")]?.prebuild ?? []) for (const a of step) KEEP.add(a);
 

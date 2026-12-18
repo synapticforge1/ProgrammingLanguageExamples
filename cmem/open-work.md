@@ -8,7 +8,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
 | M1 | 248 complete folders | 248 | Mojo backfill (D77): done 2026-12-18, every category gated 24/24 |
-| H49 | committed files | - | Letter H49, after M1 (owner, 2026-12-16): data-file provenance, scripts/ headers, audit |
+| H49 | committed files | - | Done 2026-12-18: licences, notices, PROVENANCE.md files, scripts/headers.ts (working-rules) |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
 | E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
@@ -46,15 +46,13 @@ and all 24 programs in the folder, so run the full verify on each.
 - `31_.../ArithmeticEvaluation` (D57): add task expressions with division and nesting; rewrite Kotlin (RC regex
   rewriter) as an AST evaluator.
 
-## H49: attribution for everything committed (workspace letter, 2026-12-11)
-
-After M1 (owner, 2026-12-16). Provenance notes for data files: _Base64EncodeData/favicon.ico, SHA-256-MerkleTree/title.png,
-the .png and .mod files in 01, SpeedTest/Microbenchmarks-master (a third-party project: check its license). No compiled
-binaries are committed. Give scripts/ the header, extend the header audit, record the rule, answer in the letter.
-
 ## Open questions and checks
 
 - Later cleanup: `07_.../TextProcessing_MaxLicensesInUse` has `mlijobs.txt` and an identical `rsc/mlijobs.txt` (the
   owner's py/rs/ts read the latter). The owner chose to keep both for now (2026-12-09).
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
+- W17 (owner, 2026-12-18): replace the Lenna images in `01_.../BilinearInterpolation` (`Lenna100.jpg`, `rsc/`) with a
+  public-domain image; Lenna is a copyrighted photograph. Then regenerate its expected output.
+- W16/W17 (H49): give the data files of 01 and 03 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
+  them when they are old program output; `scripts/headers.ts` checks each folder's headers once it is complete.

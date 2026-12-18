@@ -1,5 +1,5 @@
 // Rosetta Code: Sort using a custom comparator - https://rosettacode.org/wiki/Sort_using_a_custom_comparator
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (new std.Io writer API and std.process.Init main; std.debug.print goes to stderr).
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (new std.Io writer API and std.process.Init main; std.debug.print goes to stderr). See ATTRIBUTION.md.
 const std = @import("std");
 
 /// Sort by descending length and ascending lexicographical order.

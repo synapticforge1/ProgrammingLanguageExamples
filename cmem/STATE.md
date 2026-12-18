@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-18, after M1 06 (`06_UserInterface`, 24 folders); M1 is complete; next is H49
+Updated: 2026-12-18, after H49 (licences, notices, provenance, header audit); next is W16
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -23,8 +23,8 @@ Updated: 2026-12-18, after M1 06 (`06_UserInterface`, 24 folders); M1 is complet
 - Platforms passed: not applicable
 
 ## Next
-1. M1 done (2026-12-18): Mojo (D77) is in all 248 complete folders, each category gated 24/24 (06 last: GUI via
-   native GTK/X11, D81; WindowManagement Mojo exempt, D69). Next: H49, the provenance audit; then W16 (03) and W17 (01).
+1. M1 done (2026-12-18, 248 folders 24/24). H49 done (2026-12-18): GFDL `LICENSE`, MIT `scripts/LICENSE`,
+   THIRD-PARTY-NOTICES.md, PROVENANCE.md beside copied data, `bun scripts/headers.ts` before each commit. Next: W16 (03).
 2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in
    01 may be a real Angle difference program) and 4 main_ts hold C code (`#include`; 03: 3, 01: 1). Replace them
    like missing languages as W16-W17 reach them. C68 may later lift D38; E1 is a later pass the owner chose.

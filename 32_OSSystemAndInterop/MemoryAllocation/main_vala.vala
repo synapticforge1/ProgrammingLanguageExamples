@@ -1,4 +1,4 @@
-// 
+// Rosetta Code: Memory allocation - https://rosettacode.org/wiki/Memory_allocation
 // Transliterated from main_c.c (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Vala arrays are heap allocated and reference counted; a fixed-size local array lives on the stack.
 int sum(int[] a, int n) {

@@ -1,5 +1,5 @@
 # Rosetta Code: Stream merge - https://rosettacode.org/wiki/Stream_merge
-# Adapted from the Rosetta Code Julia solution (GFDL 1.3), generalised from two character streams to three word streams for the shared test data; the buffered-item merge loop is kept.
+# Adapted from the Rosetta Code Julia solution (GFDL 1.3), generalised from two character streams to three word streams for the shared test data; the buffered-item merge loop is kept. See ATTRIBUTION.md.
 # Merge sorted word streams (one word per line), keeping one buffered item per stream.
 function merge(streams...)
     bufs = Union{Nothing,String}[eof(s) ? nothing : readline(s) for s in streams]

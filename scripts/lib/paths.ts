@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Shared locations for the example scripts. Nothing machine-specific is written here.
 // - REPO: the repository root (two levels above this file).
 // - WORK: build output and fetched Rosetta Code pages. It is outside the repository and bounded:

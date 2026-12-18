@@ -1,5 +1,5 @@
 # Rosetta Code: Sorting algorithms/Heapsort - https://rosettacode.org/wiki/Sorting_algorithms/Heapsort
-# Adapted from the Rosetta Code Python solution (GFDL 1.3), rewritten for Python 3 (integer division // instead of /).
+# Adapted from the Rosetta Code Python solution (GFDL 1.3), rewritten for Python 3 (integer division // instead of /). See ATTRIBUTION.md.
 def heapsort(lst):
   ''' Heapsort. Note: this function sorts in-place (it mutates the list). '''
 

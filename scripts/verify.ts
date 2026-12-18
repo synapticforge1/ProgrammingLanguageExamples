@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
 //   langs: c cpp dart go kt java py rs zig swift cs v ts wasm jl nu vala c3 odin d fsx mojo grain tinygo

@@ -1,5 +1,5 @@
 // Rosetta Code: Stream merge - https://rosettacode.org/wiki/Stream_merge
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io writer instead of std.debug.print, std.process.Init main, ArrayList-free allocator from init.gpa) and generalised from i32 to word slices.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io writer instead of std.debug.print, std.process.Init main, ArrayList-free allocator from init.gpa) and generalised from i32 to word slices. See ATTRIBUTION.md.
 const std = @import("std");
 
 // Generic merge function for two sorted slices

@@ -1,5 +1,5 @@
 // Rosetta Code: Sort disjoint sublist - https://rosettacode.org/wiki/Sort_disjoint_sublist
-// Adapted from the Rosetta Code Swift solution (GFDL 1.3), updated for Swift 6 (MutableCollection/RandomAccessCollection requirements, sorted()/sort(), unsafe pointer API).
+// Adapted from the Rosetta Code Swift solution (GFDL 1.3), updated for Swift 6 (MutableCollection/RandomAccessCollection requirements, sorted()/sort(), unsafe pointer API). See ATTRIBUTION.md.
 struct DisjointSublistView<T> : MutableCollection, RandomAccessCollection {
   let array : UnsafeMutablePointer<T>
   let indexes : [Int]

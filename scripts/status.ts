@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Progress of the 18-language conversion, per category.
 // usage: bun scripts/status.ts [--folders]     --folders also lists every example folder that is not complete
 // An example folder is a directory holding ATTRIBUTION.md or any main_<lang> file; other directories are walked.
