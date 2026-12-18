@@ -223,3 +223,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   `external_call["pthread_create", Int32](...)` / `pthread_join` with an `abi("C")` Mojo worker function (tested
   2026-12-17 in WSL); not Python asyncio or threads (D79 stays limited to library gaps). Generators become a
   struct holding the state (D73).
+- **D81 (2026-12-18): Mojo GUI programs call GTK natively** (owner). The 06 GUI folders open real windows in WSL
+  (WSLg) as Swift and Vala do: Mojo loads the system GTK (or libX11 where the Swift version uses it) with
+  `std.ffi.OwnedDLHandle` and calls it directly, not through Python tkinter. Any Mojo exemption (e.g. WindowManagement,
+  where Swift and Vala are exempt, D69) needs the owner first.

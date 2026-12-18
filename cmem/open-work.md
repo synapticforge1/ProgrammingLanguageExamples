@@ -7,7 +7,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 
 | ID | Category | Examples | Notes |
 | --- | --- | --- | --- |
-| M1 | 248 complete folders | 248 | Mojo backfill (D77, owner 2026-12-16), category by category in waves, before W16 |
+| M1 | 248 complete folders | 248 | Mojo backfill (D77): done 2026-12-18, every category gated 24/24 |
 | H49 | committed files | - | Letter H49, after M1 (owner, 2026-12-16): data-file provenance, scripts/ headers, audit |
 | W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |

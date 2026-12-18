@@ -293,3 +293,10 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   across num_logical_cores() pthreads (about 17 s with compile, limit 300 s); SynchronousConcurrency is a state
   struct (the Python generator); Looping and TimeAFunction time with perf_counter_ns to stderr. Review fix:
   TimeAFunction qsort uses list comprehensions as the Python. Lesson: `keep()` stops dead-call removal in timing loops.
+- 2026-12-18, M1 06_UserInterface (24 folders): Console and TerminalControl folders transliterated from Python;
+  TakeNotesOnTheCommandLine uses Python datetime (D79). GUI folders follow D81: _WindowCreation and OpenGL use
+  libX11 (+libGL), _Menu_Graphical, _UserInput_Graphical and WindowManagement use GTK. MusicalScale's WAV is
+  byte-identical to Python's (352844 bytes). verify.ts passes `--` before Mojo arguments (Command-LineArguments).
+  WindowManagement Mojo is exempt like Swift and Vala (D69, WSLg ignores minimize/move/unmaximize; owner kept the
+  file). Review fixes: SparklineInUnicode parses with a comprehension, PositionalRead slices by byte; Command-LineArguments
+  is an argv loop written in review.

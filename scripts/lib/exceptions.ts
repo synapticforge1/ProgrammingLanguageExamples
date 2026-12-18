@@ -30,7 +30,8 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true },
   "06_UserInterface/GUIandGraphics/WindowManagement": { pyScript: true, exempt: { ...NO_WINDOW,
     swift: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
-    vala: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)" } },
+    vala: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
+    mojo: "WSLg's window manager ignores minimize, move and unmaximize requests (D69; owner 2026-12-18: file kept)" } },
   // D64: input tasks get their arguments or keyboard input from verify.
   "06_UserInterface/Console/Command-LineArguments": { args: ["-c", "alpha beta", "-h", "gamma"] },
   "06_UserInterface/Console/Menu_text": { stdin: "stdin.txt" },

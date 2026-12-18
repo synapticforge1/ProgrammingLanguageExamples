@@ -159,7 +159,8 @@ for (const lang of Object.keys(LANG_FILES)) {
   // D64: arguments go on the run (last) step; these toolchains need "--" before them. In WSL they join the bash line.
   if (EXC.args) {
     const s = steps[steps.length - 1];
-    if (lang === "swift" || lang === "vala" || lang === "mojo") s[s.length - 1] += " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
+    // Mojo: pixi run --script would read flags like -c as its own; "--" hands the rest to the script.
+    if (lang === "swift" || lang === "vala" || lang === "mojo") s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
     else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu"].includes(lang) ? ["--"] : []), ...EXC.args);
   }
   for (const [i, step] of steps.entries()) {

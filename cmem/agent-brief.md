@@ -132,3 +132,7 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   slot per thread in an `alloc(Layout[Int](...))` block, `pthread_create`/`pthread_join` via `external_call`,
   `num_logical_cores()`; `Pointer[Int, MutAnyOrigin](unsafe_from_address=arg)` reads the slot. Timing loops need
   `std.benchmark.keep(result)` or the call is optimised away. Generators become a state struct.
+- Mojo 1.2 (M1 06, 2026-12-18): GUI programs call GTK or libX11 natively (D81) through `std.ffi.OwnedDLHandle`,
+  never tkinter. Signal callbacks are top-level `abi("C")` defs passed directly. Keep each library handle in use
+  until all teardown is done (OpenGL crashed in XCloseDisplay until a later glGetError kept libGL alive). Program
+  arguments reach Mojo only after `--` (verify adds it: `pixi run --script` reads `-c` as its own flag).
