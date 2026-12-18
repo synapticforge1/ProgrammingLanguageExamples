@@ -128,3 +128,7 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `std.subprocess.run` (stdout only) reaches Windows from WSL; `std.os.listdir`, `getenv`. Heap memory:
   `alloc(Layout[Int](count=n))`, `.unsafe_ptr()`, `p[unsafe_offset=i]`, `dealloc(m^)` (old `alloc[Int](n)` is
   deprecated). List slices are views: copy two slices of one list before one call. SystemTime uses Python `time` (D79).
+- Mojo 1.2 (M1 33, 2026-12-18): parallel work uses native POSIX threads (D80): an `abi("C")` worker, one result
+  slot per thread in an `alloc(Layout[Int](...))` block, `pthread_create`/`pthread_join` via `external_call`,
+  `num_logical_cores()`; `Pointer[Int, MutAnyOrigin](unsafe_from_address=arg)` reads the slot. Timing loops need
+  `std.benchmark.keep(result)` or the call is optimised away. Generators become a state struct.

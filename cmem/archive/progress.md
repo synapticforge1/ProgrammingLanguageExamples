@@ -288,3 +288,8 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   of hand calendar math; ExecutableLibrary slices, sep="" and a Dict Counter; MemoryAllocation moved off the
   deprecated alloc to alloc(Layout)/dealloc. Two agents left background jobs (a WSL `find /`, a hung `cat`); both
   were stopped and the brief now forbids them.
+- 2026-12-18, M1 33_ConcurrencyAndPerformance (5 folders, 24/24; _Calc_N nu exemption unchanged): owner decision
+  D80 (native threads, not Python async). _ParallelCalculations runs one pthread per number; _Calc_N splits a1
+  across num_logical_cores() pthreads (about 17 s with compile, limit 300 s); SynchronousConcurrency is a state
+  struct (the Python generator); Looping and TimeAFunction time with perf_counter_ns to stderr. Review fix:
+  TimeAFunction qsort uses list comprehensions as the Python. Lesson: `keep()` stops dead-call removal in timing loops.
