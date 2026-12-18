@@ -5,36 +5,7 @@ The rules these produce are stated in working-rules.md; this file says why.
 
 - **D1-D12 (2026-12-08 to 2026-12-09)** are in [archive/design-decisions-D1-D12.md](archive/design-decisions-D1-D12.md);
   their rules are in working-rules.md.
-- **D13 (2026-12-09): tasks whose point is a failure (Assertions).** verify needs exit 0 and fixed output, and a
-  failed assertion aborts. The owner chose: assert the passing case (x == 42) and print one fixed line; the failing
-  assert stays as a comment showing what failure looks like. Applies to the user-owned files too.
-- **D14 (2026-12-09): tasks that ask for a test library (Test a function).** Test runners need extra files and
-  per-language runners that verify does not have. The owner chose plain asserts in one runnable file per language,
-  printing a fixed summary line; the header notes that the task asks for a test library.
-- **D15 (2026-12-09): C, C++ and Zig run through `zig run`.** The endpoint protection agent scans each new exe and
-  refuses one that is replaced or deleted before it has scanned it; a gcc-built exe was refused, then its path.
-  The owner set `zig run` as the standard for these three languages: the exe stays in the Zig cache, which is
-  inside the folder's build dir, and `scripts/clean.ts <folder>` removes it when the folder is finished.
-- **D16 (2026-12-09): plotting tasks write an SVG file.** A window cannot be verified. The owner chose: every
-  language writes the same `plot.svg` into the folder from the task's data (integer arithmetic, so the text is
-  identical) and prints a fixed confirmation line; the user's GUI plot programs are changed to do the same.
-- **D17 (2026-12-09): template placeholders under user-owned names.** 86 `main_rs.rs` files are the "delta bearing"
-  program (`fn delta_bearing`, from Angle difference between two bearings) and 63 `main_ts.ts` files are the
-  pasted Ackermann C code. The owner ruled them placeholders: such a file is replaced like a missing language,
-  with the normal header. The bearing program stays the user's own in `AngleDifferenceBetweenTwoBearings`.
-- **D18 (2026-12-09): timing tasks (folder 33).** Timings differ on every run. The owner chose: each program
-  prints only what is the same every run (results and a fixed line) on stdout, and the measured times go to
-  stderr, which verify ignores. These folders get a normal `expected_output.txt` and pass like any other.
-- **D19 (2026-12-09): the owner's own benchmarks (`33_ConcurrencyAndPerformance/_SpeedTest`).** Not Rosetta Code
-  tasks, so no ATTRIBUTION.md; they get all 18 languages under D18. Looping still builds the 1,000,000-number
-  string but prints a short summary of it, not the string (about 6.9 MB). Calc_N keeps its n values. The
-  `SpeedTest` archive folder (no `main_` files) stays as it is. Header line 1: `Original benchmark from this
-  collection (not a Rosetta Code task): <name>`; line 2 as usual, from main_py.py or "Existing ... version".
-- **D20 (2026-12-09): per-folder verify exceptions.** `_SpeedTest/_Calc_N` keeps n = 100..600 (about 1e11 steps).
-  The owner chose exceptions over a smaller workload: `scripts/lib/exceptions.ts` gives that folder a 300 s timeout
-  (WASM, which has no threads, takes about 143 s) and exempts Nu, whose interpreter would take hours. verify reports
-  an exempt language as `exempt`, which counts as passing. Any new exception needs the owner's approval. The folder's
-  stale compiled `main_ts.js` was deleted on the owner's word.
+- **D13-D20 (2026-12-09)** are in [archive/design-decisions-D13-D20.md](archive/design-decisions-D13-D20.md).
 - **D21 (2026-12-09): the Dinesman/Dijkstra mix-up.** `15_.../DijkstrasMultiple-DwellingProblem` was linked to
   Dinesman's multiple-dwelling problem, but the user's main_py/rs/ts (and the old c/py/rs copies) solved Dijkstra's
   shortest path. The owner chose to split it: the folder became `DinesmansMultiple-DwellingProblem` (all 18 written
@@ -247,3 +218,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   `from std.python import Python` and `Python.import_module(...)`, adds `# python = "3.14.*"` after the `mojo` line
   of the conda-script block (the end marker moves to line 10), and says so in the header note. Language features
   (`eval`, classes, generators) stay in Mojo (D73). Committed folders keep their hand-written workarounds.
+- **D80 (2026-12-18): Mojo concurrency uses native OS threads** (owner). Mojo 1.2 has no public `parallelize` or
+  threads, so a task that runs work in parallel (Pool, prange, threads) starts POSIX threads from Mojo through
+  `external_call["pthread_create", Int32](...)` / `pthread_join` with an `abi("C")` Mojo worker function (tested
+  2026-12-17 in WSL); not Python asyncio or threads (D79 stays limited to library gaps). Generators become a
+  struct holding the state (D73).
