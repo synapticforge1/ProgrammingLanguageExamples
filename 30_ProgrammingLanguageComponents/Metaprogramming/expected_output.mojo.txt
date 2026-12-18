@@ -1,0 +1,9 @@
+25
+add(2, 3) -> 5
+fib(20) = 6765 (computed at compile time)
+unrolled at compile time: 0
+unrolled at compile time: 1
+unrolled at compile time: 2
+Pair(1, 2)
+Pair(a, b)
+static assert passed at compile time

@@ -1,0 +1,13 @@
+i: 8 bytes
+r: 4 bytes
+f: 8 bytes
+c: 16 bytes
+iMin: 1 bytes
+rMin: 1 bytes
+fMin: 4 bytes
+cMin: 8 bytes
+Int8/16/32/64: 1 2 4 8
+UInt8/16/32/64: 1 2 4 8
+Float16/32/64: 2 4 8
+SIMD[Float32, 4]: 16 bytes
+SIMD[UInt8, 16]: 16 bytes

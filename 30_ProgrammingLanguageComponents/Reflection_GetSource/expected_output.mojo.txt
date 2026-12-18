@@ -1,0 +1,8 @@
+Function : some_func
+File     : main_mojo.mojo
+Called at line: 21
+Line     : 16
+Source   :
+def some_func():
+    print("some_func called")
+some_func called

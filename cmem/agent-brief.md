@@ -110,3 +110,11 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   `d.get(k, default)`; `d[k]` raises); `hex()`, `bin()`; plain `sort()` on `List[String]`; `std.base64` has
   `b64encode(Span(bytes))` and `b64decode(s)` (a `List[UInt8]`); `open(p, "wb")` is rejected: use "w" with
   `f.write_bytes(list)`.
+- Mojo 1.2 (M1 30, 2026-12-17): nested `capturing` defs close over outer vars, but cannot recurse, be stored,
+  returned or passed as arguments; function parameters need `thin` (`f: def(Int) thin -> Int`); list
+  comprehensions exist, generators do not; typed variadics `*args: String` (no `f(*list)` splat); tuple
+  returns and `var a, b = f()`; `Pointer(to=x)`, `ArcPointer`; `__getattr__`; traits + generics (no
+  inheritance); `std.reflection` (`reflect[T]` fields only, `source_location()`), `std.complex`; non-ASCII
+  identifiers only in backticks; Writable needs `write_to`. Naming per the stdlib style guide: `comptime`
+  values are snake_case. Stdin: `input()` loses lines after the first; read all of stdin with
+  `std.sys.stdin.read_bytes` (`30_.../TruthTable/main_mojo.mojo`).

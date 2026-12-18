@@ -265,3 +265,11 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   transliteration, a scanned heap for HuffmanCoding (no heapq); MorseCode writes the same morse.wav bytes.
   Review: MorseCode and Soundex use a Dict like the Python (agents had written if-chains); bin()/hex() replace
   hand-made formatters (VariableLengthQuantity, UTF-8_EncodeAndDecode); Burrows-Wheeler uses plain sort().
+- 2026-12-17, M1 30_ProgrammingLanguageComponents (35 folders, 24/24 each; 10 perLang expected_output.mojo.txt):
+  three waves; all transliterated (no RC Mojo sections; Metaprogramming rcfetch checked by me). Real Mojo
+  features where they exist (reflection, comptime, Pointer, __getattr__, list comprehensions, backtick
+  identifiers); D73 header notes where Mojo 1.2 lacks one (no inheritance, eval, stored closures, runtime
+  traceback, method reflection). Review fixes: NamingConventions follows the official stdlib style guide
+  (comptime values are snake_case; the agent had claimed UPPER_SNAKE_CASE); VariableSize_Set uses std.complex
+  (the agent had claimed Mojo has none); RespondToUnknownMethodCall takes `*args: String` so the call reads
+  `ding("dong")`; FunctionComposition's D74 tie cases run and pass; ScopeModifiers header rewritten.

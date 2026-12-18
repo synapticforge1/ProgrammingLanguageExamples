@@ -1,0 +1,9 @@
+List of methods declared in MyClass and its superclasses:
+
+myInternalMethod, public
+myPrivateMethod, public
+myProtectedMethod, public
+myPublicMethod, public
+mySuperClassMethod, public
+
+std.reflection reports 2 fields of main_mojo.MyClass : [counter, label]

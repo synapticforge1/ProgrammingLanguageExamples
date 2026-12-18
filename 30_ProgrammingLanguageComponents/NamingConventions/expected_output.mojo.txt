@@ -1,0 +1,9 @@
+Naming conventions: Mojo
+module: lowercase module and package names, as in the stdlib (std.collections, std.time)
+type: PascalCase for structs, traits and type parameters (SolarSystem, Planet, Copyable, T)
+function: snake_case for def functions and methods (show_sun_diameter, planet_count)
+variable: snake_case (solar_system)
+constant: snake_case for a comptime value (solar_diameter); PascalCase for a comptime type alias
+private: a leading _ marks internal names (_planets), as in the stdlib: nothing is enforced or mangled; __dunder__ methods (__init__) belong to the language
+use: 4 planets, home is Earth
+use: The diameter of the sun is approximately 1390000 km
