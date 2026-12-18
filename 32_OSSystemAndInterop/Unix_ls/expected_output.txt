@@ -12,6 +12,7 @@ main_grain.gr
 main_java.java
 main_jl.jl
 main_kt.kt
+main_mojo.mojo
 main_nu.nu
 main_odin.odin
 main_py.py

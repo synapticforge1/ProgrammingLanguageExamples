@@ -123,3 +123,8 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   defs may recurse (only nested defs cannot), so AST walkers are methods on a struct of parallel lists; no eval
   (RuntimeEvaluation: a small evaluator, as main_rs.rs); `self.m(self.field)` on a `mut self` method is an
   aliasing error (copy into a local first). Every option of the Python (`--debug`, an output file) is kept.
+- Mojo 1.2 (M1 32, 2026-12-17): FFI is native: `OwnedDLHandle(path).call["f", Int32](ptr)` loads a .so;
+  `external_call["mmap", Int](...)` and a `Pointer(to=slot).unsafe_bitcast[FnType]()[]` run machine code;
+  `std.subprocess.run` (stdout only) reaches Windows from WSL; `std.os.listdir`, `getenv`. Heap memory:
+  `alloc(Layout[Int](count=n))`, `.unsafe_ptr()`, `p[unsafe_offset=i]`, `dealloc(m^)` (old `alloc[Int](n)` is
+  deprecated). List slices are views: copy two slices of one list before one call. SystemTime uses Python `time` (D79).

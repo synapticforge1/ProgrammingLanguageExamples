@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; committed c32eed0)
+Updated: 2026-12-17, paused after M1 32 (`32_OSSystemAndInterop`, 9 folders); next session starts M1 33
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -28,8 +28,8 @@ Updated: 2026-12-16, after W15 (`30_ProgrammingLanguageComponents`, 35 folders; 
 1. M1 (owner, 2026-12-16): Mojo joins the list (D77; 24 languages since D78); verify runs it in WSL. Backfill main_mojo.mojo into
    the 248 folders that were complete, category by category in waves, before W16 and W17. Until then status.ts
    counts them as missing Mojo. Trial (04, 05, 07, 40; 11 folders) passes 24/24, gate 2026-12-16.
-   08 (20), 02 (24), 12 (13), 15 (10), 10 (44), 20 (13), 21 (9), 22 (13), 30 (35) and 31 (18) pass 24/24, gates
-   2026-12-17: 210/374 complete. Next: 32, 33, then 06 (GUI and concurrency folders may need owner calls).
+   08 (20), 02 (24), 12 (13), 15 (10), 10 (44), 20 (13), 21 (9), 22 (13), 30 (35), 31 (18) and 32 (9) pass 24/24, gates
+   2026-12-17: 219/374 complete. Next: 33, then 06 (GUI and concurrency folders may need owner calls).
 2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in
    01 may be a real Angle difference program) and 4 main_ts hold C code (`#include`; 03: 3, 01: 1). Replace them
    like missing languages as W16-W17 reach them. C68 may later lift D38; E1 is a later pass the owner chose.

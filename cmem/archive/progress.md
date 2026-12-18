@@ -280,3 +280,11 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   Compiler_08 opcodes renamed snake_case (`op_fetch`); Compiler_01 sent back twice to add `--debug`, the
   mismatch diagnostic and the output file (stdout and written file checked against main_py.py); UTM and
   Subleq use list comprehensions and `chr()`. D73 gaps kept: no regex (hand scanners), no eval, no struct.pack.
+- 2026-12-17, M1 32_OSSystemAndInterop (9 folders, 24/24 each; wasm/grain/nu exemptions unchanged): one wave, all
+  transliterated. Native Mojo for the hard ones: CallFunctionFromSharedLibrary via OwnedDLHandle (the real .so,
+  handle 100), MachineCode via mmap and a bitcast function pointer, WriteToWindowsEventLog via std.subprocess and
+  powershell.exe (as Swift/Vala), UseAnotherLanguageToCallAFunction under host.exe unchanged. Unix_ls
+  expected_output.txt gains `main_mojo.mojo`. Review fixes: SystemTime uses Python `time` (D79, first use) instead
+  of hand calendar math; ExecutableLibrary slices, sep="" and a Dict Counter; MemoryAllocation moved off the
+  deprecated alloc to alloc(Layout)/dealloc. Two agents left background jobs (a WSL `find /`, a hung `cat`); both
+  were stopped and the brief now forbids them.
