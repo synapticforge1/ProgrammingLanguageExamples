@@ -242,3 +242,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   deleted. A TypeScript header that named the dropped file now names that file's own source; Grain, Nu and Dart
   headers name main_ts.ts. rcfetch still saves the Rosetta Code `js` section as a source for TypeScript only, and
   cleanup treats an old `.js` copy as superseded once main_ts passes.
+- **D79 (2026-12-17): Mojo may call Python libraries, only for library gaps, from M1 32 on** (owner). Where the Mojo
+  1.2 stdlib lacks a library (regex `re`, `struct`, `hashlib`, `csv`, HTTP) the program may use
+  `from std.python import Python` and `Python.import_module(...)`, adds `# python = "3.14.*"` after the `mojo` line
+  of the conda-script block (the end marker moves to line 10), and says so in the header note. Language features
+  (`eval`, classes, generators) stay in Mojo (D73). Committed folders keep their hand-written workarounds.

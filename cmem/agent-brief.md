@@ -118,3 +118,8 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   identifiers only in backticks; Writable needs `write_to`. Naming per the stdlib style guide: `comptime`
   values are snake_case. Stdin: `input()` loses lines after the first; read all of stdin with
   `std.sys.stdin.read_bytes` (`30_.../TruthTable/main_mojo.mojo`).
+- Mojo 1.2 (M1 31, 2026-12-17): `**` works on Int and Float64 (never a multiply loop); `List[UInt8](s.as_bytes())`
+  copies bytes and `String(s[byte=i:j])` cuts a substring (no byte-copy helpers); struct methods and top-level
+  defs may recurse (only nested defs cannot), so AST walkers are methods on a struct of parallel lists; no eval
+  (RuntimeEvaluation: a small evaluator, as main_rs.rs); `self.m(self.field)` on a `mut self` method is an
+  aliasing error (copy into a local first). Every option of the Python (`--debug`, an output file) is kept.

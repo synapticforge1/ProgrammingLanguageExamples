@@ -273,3 +273,10 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   (comptime values are snake_case; the agent had claimed UPPER_SNAKE_CASE); VariableSize_Set uses std.complex
   (the agent had claimed Mojo has none); RespondToUnknownMethodCall takes `*args: String` so the call reads
   `ding("dong")`; FunctionComposition's D74 tie cases run and pass; ScopeModifiers header rewritten.
+- 2026-12-17, M1 31_InterpretersParsersAndVMs (18 folders incl. the 8 Compiler stages, 24/24 each): two waves,
+  all transliterated (no RC Mojo sections). Review fixes: ArithmeticEvaluation and RuntimeEvaluation_InAnEnvironment
+  power loops became `**` (the loop was wrong for negative exponents); byte-copy loops became stdlib calls
+  (both RuntimeEvaluation folders); Shunting-yard ops back to a Dict (was three if-chain functions);
+  Compiler_08 opcodes renamed snake_case (`op_fetch`); Compiler_01 sent back twice to add `--debug`, the
+  mismatch diagnostic and the output file (stdout and written file checked against main_py.py); UTM and
+  Subleq use list comprehensions and `chr()`. D73 gaps kept: no regex (hand scanners), no eval, no struct.pack.
