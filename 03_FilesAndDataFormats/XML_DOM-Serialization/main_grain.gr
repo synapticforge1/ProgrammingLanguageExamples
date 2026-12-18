@@ -1,0 +1,34 @@
+// Rosetta Code: XML/DOM serialization - https://rosettacode.org/wiki/XML/DOM_serialization
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain's standard library has no XML module, so a small hand-written DOM and serializer are used.
+module Main
+
+from "list" include List
+from "string" include String
+
+// A minimal DOM: an element has a name, text and child elements.
+enum rec Node {
+  Element(String, String, List<Node>),
+}
+
+let appendChild = (parent, child) => match (parent) {
+  Element(name, text, children) => Element(name, text, List.append(children, [child])),
+}
+
+// Pretty-print like Python's minidom: text-only elements stay on one line.
+let rec serialize = (n, depth) => {
+  let pad = String.repeat(depth * 4, " ")
+  match (n) {
+    Element(name, text, []) => print(pad ++ "<" ++ name ++ ">" ++ text ++ "</" ++ name ++ ">"),
+    Element(name, _, children) => {
+      print(pad ++ "<" ++ name ++ ">")
+      List.forEach(c => serialize(c, depth + 1), children)
+      print(pad ++ "</" ++ name ++ ">")
+    },
+  }
+}
+
+let root = appendChild(Element("root", "", []), Element("element", "Some text here", []))
+
+print("<?xml version=\"1.0\" ?>")
+serialize(root, 0)

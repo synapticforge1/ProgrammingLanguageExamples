@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Read a specific line from a file - https://rosettacode.org/wiki/Read_a_specific_line_from_a_file
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the path is built from "rsc/input.txt"; push("/rsc/input.txt") replaced the whole path with a root path, so the file was not found.
 use std::env;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -16,7 +19,7 @@ fn run() -> Result<(), String> {
     let mut file_path = env::current_dir()
         .map_err(|_| "Failed to get current working directory".to_string())?;
     
-    file_path.push("/rsc/input.txt");
+    file_path.push("rsc/input.txt");
 
     let file = File::open(&file_path)
         .map_err(|_| "File 'input.txt' not found in current directory.".to_string())?;

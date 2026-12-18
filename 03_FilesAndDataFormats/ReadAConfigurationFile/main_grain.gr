@@ -1,0 +1,94 @@
+// Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Reads rsc/rosetta.conf through WASI calls on the preopened folder (--dir .).
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Parallel arrays keep insertion order, like the Python dict.
+let keys = Array.make(16, "")
+let values = Array.make(16, "")
+let mut count = 0
+
+let put = (key, value) => {
+  let mut found = false
+  for (let mut i = 0; i < count; i += 1) {
+    if (keys[i] == key) {
+      values[i] = value
+      found = true
+    }
+  }
+  if (!found) {
+    keys[count] = key
+    values[count] = value
+    count += 1
+  }
+}
+
+put("Needs Peeling", "true")
+
+Array.forEach(raw => {
+  let line = String.trim(raw)
+  // slice only a non-empty line
+  let first = if (String.length(line) > 0) String.slice(0, end=1, line) else "#"
+  if (first != "#" && first != ";") {
+    let (key, value) = match (String.indexOf(" ", line)) {
+      Some(i) => (String.slice(0, end=i, line), String.slice(i + 1, line)),
+      None => (line, ""),
+    }
+    if (key == "FULLNAME") {
+      put("Full Name", value)
+    } else if (key == "FAVOURITEFRUIT") {
+      put("Favorite Fruit", value)
+    } else if (key == "NEEDSPEELING") {
+      put("Needs Peeling", value)
+    } else if (key == "SEEDSREMOVED") {
+      put("Seeds Removed", value)
+    } else if (key == "OTHERFAMILY") {
+      let mut list = "["
+      Array.forEachi((part, i) => {
+        if (i > 0) {
+          list = list ++ ", "
+        }
+        list = list ++ "'" ++ String.trim(part) ++ "'"
+      }, String.split(",", value))
+      put("Other Family", list ++ "]")
+    } else {
+      print("Encountered unexpected key " ++ key ++ "=" ++ value)
+    }
+  }
+}, String.split("\n", readTextFile("rsc/rosetta.conf")))
+
+for (let mut i = 0; i < count; i += 1) {
+  print(keys[i] ++ ":")
+  print(values[i])
+  print("")
+}

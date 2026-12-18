@@ -1,3 +1,6 @@
+// Rosetta Code: XML/XPath - https://rosettacode.org/wiki/XML/XPath
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: prints "item :  upc" with two spaces, as the Python and Kotlin programs do, so every language prints the same lines.
 import { parse } from "jsr:@libs/xml@7.0.3";
 import { join, fromFileUrl, dirname } from "jsr:@std/path@1.1.3";
 import { exists } from "jsr:@std/fs@1.0.20";
@@ -50,7 +53,7 @@ async function main() {
       const items = ensureArray(sections[0].item);
       if (items.length > 0) {
         const firstItem = items[0];
-        console.log(`For the first item : upc = ${firstItem["@upc"]} and stock = ${firstItem["@stock"]}`);
+        console.log(`For the first item :  upc = ${firstItem["@upc"]} and stock = ${firstItem["@stock"]}`);
       }
     }
 

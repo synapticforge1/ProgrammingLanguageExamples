@@ -1,3 +1,8 @@
+// Rosetta Code: Update a configuration file - https://rosettacode.org/wiki/Update_a_configuration_file
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: with no argument it reads rsc/config.txt (the task's file), so verify needs no arguments.
+// Changed (D82): copies the file into a fresh work_ts/ folder, updates it there in place, prints it back and removes work_ts/ (retries removal: Windows can briefly hold a deleted file).
+// Changed: a final newline in the file no longer adds an empty line to the output (the Python and Rust versions read line by line).
 // config_manager.ts
 
 const DISABLED_PREFIX = ';';
@@ -45,7 +50,9 @@ class Config {
   async parseFile(fname: string) {
     // @ts-ignore
     const text = await Deno.readTextFile(fname);
-    this.parseLines(text.split(/\r?\n/));
+    const lines = text.split(/\r?\n/);
+    if (lines[lines.length - 1] === "") lines.pop(); // a final newline ends the last line, it does not start another
+    this.parseLines(lines);
   }
 
   parseLines(lines: string[]) {
@@ -107,17 +114,37 @@ class Config {
 // @ts-ignore
 if (import.meta.main) {
   const cfg = new Config();
-  
-  // @ts-ignore
-  if (Deno.args.length > 0) {
+  const work = "work_ts";
+
+  // Remove the work folder, retrying (Windows can briefly hold a deleted file).
+  const removeWork = async () => {
+    for (let i = 0; i < 50; i++) {
+      // @ts-ignore
+      try { await Deno.remove(work, { recursive: true }); } catch { /* retry */ }
+      let there = true;
+      // @ts-ignore
+      try { await Deno.stat(work); } catch (e) { there = !(e instanceof Deno.errors.NotFound); }
+      if (!there) return;
+      await new Promise((r) => setTimeout(r, 20));
+    }
     // @ts-ignore
-    await cfg.parseFile(Deno.args[0]);
-  }
+    await Deno.remove(work, { recursive: true });
+  };
+  await removeWork();
+  // @ts-ignore
+  await Deno.mkdir(work, { recursive: true });
+  // @ts-ignore
+  await Deno.copyFile(Deno.args.length > 0 ? Deno.args[0] : "rsc/config.txt", work + "/config.txt");
+  await cfg.parseFile(work + "/config.txt");
 
   cfg.disableOption("needspeeling");
   cfg.enableOption("seedsremoved");
   cfg.enableOption("numberofbananas", "1024");
   cfg.enableOption("numberofstrawberries", "62000");
 
-  console.log(cfg.toString());
+  // @ts-ignore
+  await Deno.writeTextFile(work + "/config.txt", cfg.toString() + "\n");
+  // @ts-ignore
+  console.log((await Deno.readTextFile(work + "/config.txt")).replace(/\n$/, ""));
+  await removeWork();
 }

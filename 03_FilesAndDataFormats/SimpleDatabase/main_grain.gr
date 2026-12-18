@@ -1,0 +1,477 @@
+// Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Works on a copy of rsc/simdb.csv in work_grain/ through WASI calls on the preopened folder (--dir .) (D82, removed at the end; removal retries because Windows can briefly hold a deleted file). -h help text and Python's repr quoting rules are not reproduced.
+module Main
+
+from "wasi/file" include File
+from "wasi/process" include Process
+from "string" include String
+from "bytes" include Bytes
+from "buffer" include Buffer
+from "list" include List
+from "array" include Array
+from "char" include Char
+from "int64" include Int64
+from "number" include Number
+from "runtime/wasi" include Wasi
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/dataStructures" include DataStructures
+
+let root = File.FileDescriptor(3)
+let work = "work_grain"
+let db = "work_grain/simdb.csv"
+
+let out = s => ignore(File.fdWrite(File.stdout, Bytes.fromString(s)))
+let outln = s => out(s ++ "\n")
+
+record Args {
+  mut command: String,
+  mut desc: String,
+  mut tag: String,
+  mut date: String,
+  mut fields: List<(String, String)>,
+  mut interactive: Bool,
+}
+
+let newArgs = () => { command: "pa", desc: "", tag: "", date: "", fields: [], interactive: false }
+
+// ---- files through WASI ----
+// WASI has no sleep call in Grain 0.7: wait about 20 ms by polling the monotonic clock.
+@unsafe
+let sleep20ms = () => {
+  let buf = Memory.malloc(8n)
+  ignore(Wasi.clock_time_get(1n, 1N, buf))
+  let stop = WasmI64.(+)(WasmI64.load(buf, 0n), 20000000N)
+  let mut going = true
+  while (going) {
+    ignore(Wasi.clock_time_get(1n, 1N, buf))
+    going = WasmI64.ltU(WasmI64.load(buf, 0n), stop)
+  }
+  Memory.free(buf)
+}
+
+// Realtime clock through WASI clock_time_get, in seconds since 1970
+@unsafe
+let nowSeconds = () => {
+  let ptr = Memory.malloc(8n)
+  ignore(Wasi.clock_time_get(0n, 1000N, ptr))
+  let t = WasmI64.load(ptr, 0n)
+  Memory.free(ptr)
+  let ns: Int64 = WasmI32.toGrain(DataStructures.newInt64(t))
+  Number.trunc(Int64.toNumber(ns) / 1000000000)
+}
+
+let readFile = path => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let writeFile = (path, text) => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, String.encode(text, String.UTF8)))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => void,
+  }
+}
+
+let isFile = path => {
+  match (File.pathFilestats(root, [File.SymlinkFollow], path)) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+}
+
+let ch = (s, i) => Char.code(String.charAt(i, s))
+
+// byte-order string comparison (the dates are ASCII)
+let rec cmpFrom = (a, b, i, n) => {
+  if (i >= n) {
+    0
+  } else if (ch(a, i) != ch(b, i)) {
+    if (ch(a, i) < ch(b, i)) -1 else 1
+  } else {
+    cmpFrom(a, b, i + 1, n)
+  }
+}
+let strCmp = (a, b) => {
+  let la = String.length(a)
+  let lb = String.length(b)
+  let c = cmpFrom(a, b, 0, if (la < lb) la else lb)
+  if (c != 0) c else if (la < lb) -1 else if (la > lb) 1 else 0
+}
+
+// ---- CSV (quotes, doubled quotes, commas) ----
+let parseCsv = text => {
+  let mut rows = []
+  let mut row = []
+  let f = Buffer.make(64)
+  let mut inq = false
+  let mut hasData = false
+  let n = String.length(text)
+  let mut i = 0
+  while (i < n) {
+    let c = ch(text, i)
+    if (inq) {
+      if (c == 34) {
+        if (i + 1 < n && ch(text, i + 1) == 34) {
+          Buffer.addChar(Char.fromCode(34), f)
+          i += 1
+        } else {
+          inq = false
+        }
+      } else {
+        Buffer.addChar(Char.fromCode(c), f)
+      }
+    } else if (c == 34) {
+      inq = true
+      hasData = true
+    } else if (c == 44) {
+      row = List.append(row, [Buffer.toString(f)])
+      Buffer.clear(f)
+      hasData = true
+    } else if (c == 10 || c == 13) {
+      if (c == 13 && i + 1 < n && ch(text, i + 1) == 10) i += 1
+      if (hasData || Buffer.length(f) > 0) {
+        row = List.append(row, [Buffer.toString(f)])
+        rows = List.append(rows, [row])
+      }
+      row = []
+      Buffer.clear(f)
+      hasData = false
+    } else {
+      Buffer.addChar(Char.fromCode(c), f)
+      hasData = true
+    }
+    i += 1
+  }
+  if (hasData || Buffer.length(f) > 0) {
+    row = List.append(row, [Buffer.toString(f)])
+    rows = List.append(rows, [row])
+  }
+  rows
+}
+
+let needsQuote = s => String.contains("\"", s) || String.contains(",", s) || String.contains("\n", s) || String.contains("\r", s)
+
+let csvLine = row => {
+  let b = Buffer.make(64)
+  List.forEachi((f, i) => {
+    if (i > 0) Buffer.addString(",", b)
+    if (needsQuote(f)) {
+      Buffer.addString("\"" ++ String.replaceAll("\"", "\"\"", f) ++ "\"", b)
+    } else {
+      Buffer.addString(f, b)
+    }
+  }, row)
+  Buffer.addString("\n", b)
+  Buffer.toString(b)
+}
+
+let readRows = () => parseCsv(readFile(db))
+let fld = (r, i) => match (List.nth(i, r)) {
+  Some(x) => x,
+  None => "",
+}
+
+let printRecord = r => {
+  out("\nDate: " ++ fld(r, 3) ++ "\nTag: " ++ fld(r, 1) ++ "\nDesc: " ++ fld(r, 0) ++ "\nFields: " ++ fld(r, 2) ++ "\n")
+}
+
+// ---- commands ----
+let doAdd = a => {
+  // a Python dict: a repeated key keeps its first place and takes the last value
+  let mut keys = []
+  let mut vals = []
+  List.forEach(((k, v)) => {
+    if (List.contains(k, keys)) {
+      vals = List.map(((k2, v2)) => if (k2 == k) (k2, v) else (k2, v2), vals)
+    } else {
+      keys = List.append(keys, [k])
+      vals = List.append(vals, [(k, v)])
+    }
+  }, a.fields)
+  let parts = List.map(((k, v)) => "'" ++ k ++ "': '" ++ v ++ "'", vals)
+  let mut fields = "{"
+  List.forEachi((p, i) => {
+    fields = if (i > 0) fields ++ ", " ++ p else fields ++ p
+  }, parts)
+  fields = fields ++ "}"
+  writeFile(db, readFile(db) ++ csvLine([a.desc, a.tag, fields, a.date]))
+  outln("Added record to simdb.csv")
+}
+
+let doRemove = a => {
+  if (a.desc == "") {
+    outln("Error: -d (description) is required to identify the record to remove.")
+  } else if (!isFile(db)) {
+    outln("Database not found.")
+  } else {
+    let kept = List.filter(r => fld(r, 0) != a.desc, readRows())
+    writeFile(db, List.reduce((acc, r) => acc ++ csvLine(r), "", kept))
+    outln("Removed records matching \"" ++ a.desc ++ "\"")
+  }
+}
+
+let doPl = () => {
+  if (!isFile(db)) {
+    outln("Database empty or not found.")
+  } else {
+    let rows = readRows()
+    match (List.nth(List.length(rows) - 1, rows)) {
+      Some(last) => printRecord(last),
+      None => outln("No records found."),
+    }
+  }
+}
+
+let doPt = a => {
+  if (a.tag == "") {
+    outln("Error: -t (tag) is required for this command.")
+  } else if (!isFile(db)) {
+    outln("Database not found.")
+  } else {
+    List.forEach(r => {
+      if (List.length(r) > 1 && fld(r, 1) == a.tag) printRecord(r)
+    }, readRows())
+  }
+}
+
+let doPa = () => {
+  if (!isFile(db)) {
+    outln("Database not found.")
+  } else {
+    let recs = List.filter(r => List.length(r) >= 4, readRows())
+    if (List.length(recs) == 0) {
+      outln("No records to display.")
+    } else {
+      // insertion into a sorted list, after equal dates: stable
+      let mut sorted = []
+      List.forEach(r => {
+        let mut before = []
+        let mut after = []
+        List.forEach(s => {
+          if (strCmp(fld(s, 3), fld(r, 3)) <= 0) before = List.append(before, [s]) else after = List.append(after, [s])
+        }, sorted)
+        sorted = List.append(before, List.append([r], after))
+      }, recs)
+      List.forEach(printRecord, sorted)
+    }
+  }
+}
+
+let two = n => if (n < 10) "0" ++ toString(n) else toString(n)
+
+let isLeap = y => (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+let daysInMonth = (y, m) => {
+  if (m == 2) {
+    if (isLeap(y)) 29 else 28
+  } else if (m == 4 || m == 6 || m == 9 || m == 11) {
+    30
+  } else {
+    31
+  }
+}
+
+// the current UTC time as YYYY-MM-DDTHH:MM:SS.000000+00:00
+let nowText = () => {
+  let secs = nowSeconds()
+  let mut days = Number.trunc(secs / 86400)
+  let rem = secs - days * 86400
+  let mut y = 1970
+  while (days >= (if (isLeap(y)) 366 else 365)) {
+    days -= if (isLeap(y)) 366 else 365
+    y += 1
+  }
+  let mut m = 1
+  while (days >= daysInMonth(y, m)) {
+    days -= daysInMonth(y, m)
+    m += 1
+  }
+  toString(y) ++ "-" ++ two(m) ++ "-" ++ two(days + 1) ++ "T" ++ two(Number.trunc(rem / 3600)) ++ ":" ++ two(Number.trunc((rem % 3600) / 60)) ++ ":" ++ two(rem % 60) ++ ".000000+00:00"
+}
+
+// returns false when the session should end
+let runLogic = a => {
+  if (a.command == "exit") {
+    outln("Exiting...")
+    false
+  } else {
+    if (a.command == "add") {
+      if (a.date == "") a.date = nowText()
+      doAdd(a)
+    } else if (a.command == "remove") {
+      doRemove(a)
+    } else if (a.command == "pl") {
+      doPl()
+    } else if (a.command == "pt") {
+      doPt(a)
+    } else if (a.command == "pa") {
+      doPa()
+    }
+    true
+  }
+}
+
+let isCommand = s => s == "add" || s == "remove" || s == "pl" || s == "pt" || s == "pa" || s == "exit"
+
+// None for anything argparse would reject
+let parseArgs = t => {
+  let a = newArgs()
+  let n = Array.length(t)
+  let mut have = false
+  let mut ok = true
+  let mut i = 0
+  while (ok && i < n) {
+    let s = t[i]
+    if (s == "-d" || s == "--description") {
+      if (i + 1 >= n) ok = false else { i += 1; a.desc = t[i] }
+    } else if (s == "-t" || s == "--tag") {
+      if (i + 1 >= n) ok = false else { i += 1; a.tag = t[i] }
+    } else if (s == "-D" || s == "--date") {
+      if (i + 1 >= n) ok = false else { i += 1; a.date = t[i] }
+    } else if (s == "-f" || s == "--field") {
+      if (i + 2 >= n) {
+        ok = false
+      } else {
+        a.fields = List.append(a.fields, [(t[i + 1], t[i + 2])])
+        i += 2
+      }
+    } else if (s == "-i" || s == "--interactive") {
+      a.interactive = true
+    } else if (isCommand(s) && !have) {
+      a.command = s
+      have = true
+    } else {
+      ok = false
+    }
+    i += 1
+  }
+  if (ok) Some(a) else None
+}
+
+// shlex.split: whitespace, 'single' and "double" quotes
+let shlex = s => {
+  let mut res = []
+  let cur = Buffer.make(32)
+  let mut inTok = false
+  let mut q = 0
+  for (let mut i = 0; i < String.length(s); i += 1) {
+    let c = ch(s, i)
+    if (q != 0) {
+      if (c == q) q = 0 else Buffer.addChar(Char.fromCode(c), cur)
+    } else if (c == 39 || c == 34) {
+      q = c
+      inTok = true
+    } else if (c == 32 || c == 9) {
+      if (inTok) {
+        res = List.append(res, [Buffer.toString(cur)])
+        Buffer.clear(cur)
+        inTok = false
+      }
+    } else {
+      Buffer.addChar(Char.fromCode(c), cur)
+      inTok = true
+    }
+  }
+  if (inTok) res = List.append(res, [Buffer.toString(cur)])
+  Array.fromList(res)
+}
+
+// all of stdin is read through WASI fd_read (file descriptor 0), then taken one line per prompt
+let readStdin = () => {
+  let mut all = Bytes.make(0)
+  let mut going = true
+  while (going) {
+    match (File.fdRead(File.stdin, 4096)) {
+      Ok((chunk, n)) => {
+        if (n == 0) {
+          going = false
+        } else {
+          all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+        }
+      },
+      Err(_) => going = false,
+    }
+  }
+  String.decode(all, String.UTF8)
+}
+
+let startInteractive = () => {
+  outln("--- SimDB Interactive Mode (Type 'exit' to quit) ---")
+  let text = readStdin()
+  let lines = String.split("\n", text)
+  let mut count = Array.length(lines)
+  if (count > 0 && String.length(lines[count - 1]) == 0) count -= 1
+  let mut k = 0
+  let mut running = true
+  while (running) {
+    out("\nsimdb> ")
+    if (k >= count) {
+      running = false
+    } else {
+      let line = String.trim(lines[k])
+      k += 1
+      if (String.length(line) > 0) {
+        match (parseArgs(shlex(line))) {
+          None => void,
+          Some(a) => {
+            if (!runLogic(a)) running = false
+          },
+        }
+      }
+    }
+  }
+}
+
+// Windows can briefly hold a deleted file, so removal retries (the folder is gone when pathFilestats fails).
+let removeWork = () => {
+  let mut tries = 0
+  let mut gone = false
+  while (!gone && tries < 50) {
+    ignore(File.pathUnlink(root, db))
+    ignore(File.pathRemoveDirectory(root, work))
+    if (isFile(work)) sleep20ms() else gone = true
+    tries += 1
+  }
+  if (!gone) {
+    ignore(File.pathUnlink(root, db))
+    ignore(File.pathRemoveDirectory(root, work))
+  }
+}
+
+removeWork()
+ignore(File.pathCreateDirectory(root, work))
+writeFile(db, readFile("rsc/simdb.csv"))
+match (Process.argv()) {
+  Ok(argv) => {
+    match (parseArgs(Array.fromList(List.drop(1, Array.toList(argv))))) {
+      Some(a) => if (a.interactive) startInteractive() else ignore(runLogic(a)),
+      None => void,
+    }
+  },
+  Err(_) => void,
+}
+removeWork()

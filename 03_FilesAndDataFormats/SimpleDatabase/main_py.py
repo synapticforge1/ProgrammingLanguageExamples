@@ -1,9 +1,15 @@
+# Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D82): works on a copy of rsc/simdb.csv in a fresh work_py/ folder (removed at the end, removal retries because Windows can briefly hold a deleted file) and prints the database name without its path; the old path join with a leading slash found no file.
+# Changed: new option -D/--date DATE enters the date by hand (the task allows it), so output is repeatable; end of input ends the interactive loop; stdout is UTF-8. verify runs it with -i and stdin.txt.
 import argparse
 from datetime import datetime, timezone
 import shlex
 import csv
 import os
 import sys
+import shutil
+import time
 
 def print_record(record):
     """Helper to format record output"""
@@ -18,7 +24,7 @@ def do_add(args, dbname):
     with open(dbname, 'a', newline='', encoding='utf-8') as db:
         writer = csv.writer(db)
         writer.writerow([description, tag, str(fields), date])
-    print(f'Added record to {dbname}')
+    print(f'Added record to {os.path.basename(dbname)}')
 
 def do_remove(args, dbname):
     if not args.description:
@@ -112,6 +118,7 @@ def parse_args(input_list=None):
     parser.add_argument('-d', '--description', help='A description of the item.')
     parser.add_argument('-t', '--tag', help='A category or tag')
     parser.add_argument('-f', '--field', nargs=2, action='append', help='Other optional fields (key value)')
+    parser.add_argument('-D', '--date', help='Enter the date by hand (default: now, UTC)')
     
     # Hide -i flag in interactive help
     if is_interactive:
@@ -130,7 +137,7 @@ def run_logic(args, dbname):
         sys.exit(0)
         
     if args.command in do_command:
-        args._date = datetime.now(timezone.utc).isoformat()
+        args._date = args.date or datetime.now(timezone.utc).isoformat()
         do_command[args.command](args, dbname)
 
 def start_interactive(dbname):
@@ -146,6 +153,8 @@ def start_interactive(dbname):
             parsed = parse_args(split_input)
             run_logic(parsed, dbname)
             
+        except EOFError:
+            break
         except SystemExit:
             # Catch argparse's exit (like -h) to keep the loop alive
             # unless the command was explicitly 'exit'
@@ -155,13 +164,30 @@ def start_interactive(dbname):
         except Exception as e:
             print(f"Error: {e}")
 
+def remove_work(work):
+    # Windows can briefly hold a deleted file, so removal retries
+    for _ in range(50):
+        shutil.rmtree(work, ignore_errors=True)
+        if not os.path.exists(work):
+            return
+        time.sleep(0.02)
+    raise OSError("cannot remove " + work)
+
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8', newline='\n')
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    dbname = os.path.join(script_dir, '/rsc/simdb.csv')
-    
-    args = parse_args()
-    
-    if args.interactive:
-        start_interactive(dbname)
-    else:
-        run_logic(args, dbname)
+    work = os.path.join(script_dir, 'work_py')
+    remove_work(work)
+    os.makedirs(work, exist_ok=True)
+    shutil.copyfile(os.path.join(script_dir, 'rsc', 'simdb.csv'), os.path.join(work, 'simdb.csv'))
+    dbname = os.path.join(work, 'simdb.csv')
+    try:
+        args = parse_args()
+        if args.interactive:
+            start_interactive(dbname)
+        else:
+            run_logic(args, dbname)
+    except SystemExit:
+        pass
+    finally:
+        remove_work(work)

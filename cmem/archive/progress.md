@@ -310,3 +310,10 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   19 .DS_Store/._ files removed and ignored. No compiled binaries are committed.
   Owner, same day: the Project Gutenberg START/END lines were removed from WordFrequency's les_mis_135-0.txt
   (Gutenberg's terms: its licence, or no Gutenberg references); expected counts of "the" and "of" fall by 2.
+- 2026-12-18, W16 03_FilesAndDataFormats (25 folders, 24/24; owner chose D82 work folders, a committed Walk fixture,
+  Create a file skipping the root, and deleting old outputs after review): one agent per folder in three waves. Writing
+  programs work in `work_<key>/` (gitignored) and remove it with a 50 x 20 ms retry helper after Windows' delete-pending
+  state failed rmtree and Dart's existsSync; four TruncateAFile helpers that called themselves were rewritten to raise
+  after the loop. The D17 placeholders of 03 are replaced. Owner answers (D83): SimpleDatabase runs with `-i` and
+  stdin.txt (exceptions entry), the UTF-8 input is `RosettaGrüße€`, `_SecureTemporaryFile` uses the OS temp folder.
+  20 old outputs, copies and a VB template deleted; 4 PROVENANCE.md files (CSV, config, XPath, rosetta.conf).

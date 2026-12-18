@@ -1,3 +1,7 @@
+// Rosetta Code: Table creation/Postal addresses - https://rosettacode.org/wiki/Table_creation/Postal_addresses
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_ts/ folder (removed at the end) instead of rsc/addresses.dat, and retries removal (Windows can briefly hold a deleted file).
+// Changed: the White House street is "The Oval Office, 1600 Pennsylvania Avenue NW", as on the Rosetta Code page and in main_py.
 // @ts-ignore
 import * as fs from 'node:fs';
 // @ts-ignore
@@ -90,16 +94,29 @@ class Address {
     }
 }
 
+// Windows can briefly hold a deleted file, so removal retries.
+function removeWork(work: string) {
+    for (let i = 0; i < 50; i++) {
+        try { fs.rmSync(work, { recursive: true, force: true }); } catch (_e) { }
+        if (!fs.existsSync(work)) return;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+    throw new Error("cannot remove " + work);
+}
+
 // EXECUTION
 // @ts-ignore
-const dbPath = path.join(import.meta.dirname!, '/rsc/addresses.dat');
+const work = path.join(import.meta.dirname!, 'work_ts');
+removeWork(work);
+fs.mkdirSync(work, { recursive: true });
+const dbPath = path.join(work, 'addresses.dat');
 
 // Initialize file if not present
 if (!fs.existsSync(dbPath)) fs.writeFileSync(dbPath, "");
 
 const addresses = [
     new Address("FSF Inc.", "51 Franklin Street", "Boston", "MA", "02110-1301"),
-    new Address("The White House", "1600 Pennsylvania Ave", "Washington", "DC", "20500")
+    new Address("The White House", "The Oval Office, 1600 Pennsylvania Avenue NW", "Washington", "DC", "20500")
 ];
 
 addresses.forEach(a => a.writeRecord(dbPath));
@@ -107,3 +124,4 @@ addresses.forEach(a => a.writeRecord(dbPath));
 for (let i = 2; i > 0; i--) {
     console.log(Address.readRecord(dbPath, i).toString());
 }
+removeWork(work);

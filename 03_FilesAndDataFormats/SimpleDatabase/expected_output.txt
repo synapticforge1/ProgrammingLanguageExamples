@@ -1,0 +1,84 @@
+--- SimDB Interactive Mode (Type 'exit' to quit) ---
+
+simdb> 
+Date: 2026-01-27T00:22:53.040148+00:00
+Tag: 1
+Desc: test
+Fields: {'my': 'entry'}
+
+Date: 2026-01-27T00:38:40.403278+00:00
+Tag: me
+Desc: test
+Fields: {'test_ing': '1'}
+
+Date: 2026-01-27T00:45:53.787910+00:00
+Tag: 2
+Desc: test
+Fields: {'my': 'test'}
+
+Date: 2026-01-27T01:01:52.143Z
+Tag: 1
+Desc: deno
+Fields: {}
+
+simdb> Added record to simdb.csv
+
+simdb> Added record to simdb.csv
+
+simdb> Added record to simdb.csv
+
+simdb> Added record to simdb.csv
+
+simdb> 
+Date: 2026-02-04T20:00:00+00:00
+Tag: film
+Desc: Heat
+Fields: {'note': 'seen thrice', 'year': '1995'}
+
+simdb> 
+Date: 2026-02-02T10:30:00+00:00
+Tag: film
+Desc: Alien
+Fields: {}
+
+Date: 2026-02-04T20:00:00+00:00
+Tag: film
+Desc: Heat
+Fields: {'note': 'seen thrice', 'year': '1995'}
+
+simdb> Error: -t (tag) is required for this command.
+
+simdb> Error: -d (description) is required to identify the record to remove.
+
+simdb> Removed records matching "test"
+
+simdb> Removed records matching "Alien"
+
+simdb> 
+Date: 2026-02-04T20:00:00+00:00
+Tag: film
+Desc: Heat
+Fields: {'note': 'seen thrice', 'year': '1995'}
+
+simdb> 
+Date: 2026-01-27T01:01:52.143Z
+Tag: 1
+Desc: deno
+Fields: {}
+
+Date: 2026-02-01T09:00:00+00:00
+Tag: book
+Desc: Dune, first edition
+Fields: {'author': 'Herbert', 'year': '1965'}
+
+Date: 2026-02-03T08:15:00+00:00
+Tag: book
+Desc: Solaris
+Fields: {'author': 'Lem'}
+
+Date: 2026-02-04T20:00:00+00:00
+Tag: film
+Desc: Heat
+Fields: {'note': 'seen thrice', 'year': '1995'}
+
+simdb> Exiting...

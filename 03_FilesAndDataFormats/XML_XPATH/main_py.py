@@ -1,3 +1,5 @@
+# Rosetta Code: XML/XPath - https://rosettacode.org/wiki/XML/XPath
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import xml.etree.ElementTree as ET
 import os
 

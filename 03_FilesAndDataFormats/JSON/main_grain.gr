@@ -1,0 +1,160 @@
+// Rosetta Code: JSON - https://rosettacode.org/wiki/JSON
+// Written for this collection from main_java.java (Grain has no JSON library, so a small parser and writer are hand-made; strings are kept as raw text, so escapes are copied unchanged). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "string" include String
+from "list" include List
+
+// A JSON value; an object is a list of key/value pairs (order kept).
+enum rec Json {
+  JNull,
+  JBool(Bool),
+  JInt(Number),
+  JStr(String),
+  JArr(List<Json>),
+  JObj(List<(String, Json)>),
+}
+
+let mut src = ""
+let mut pos = 0
+
+let at = () => String.charCodeAt(pos, src)
+
+let skipWs = () => {
+  while (pos < String.length(src) && (at() == 32 || at() == 10 || at() == 13 || at() == 9)) {
+    pos += 1
+  }
+}
+
+// pos is at the opening quote; returns the raw text between the quotes
+let parseString = () => {
+  pos += 1
+  let start = pos
+  while (at() != 34) {
+    if (at() == 92) {
+      pos += 1
+    }
+    pos += 1
+  }
+  let s = String.slice(start, end=pos, src)
+  pos += 1
+  s
+}
+
+let rec parseValue = () => {
+  skipWs()
+  let c = at()
+  if (c == 123) {
+    pos += 1
+    skipWs()
+    let mut members: List<(String, Json)> = []
+    if (at() == 125) {
+      pos += 1
+    } else {
+      let mut going = true
+      while (going) {
+        skipWs()
+        let key = parseString()
+        skipWs()
+        pos += 1
+        let v = parseValue()
+        members = [(key, v), ...members]
+        skipWs()
+        let d = at()
+        pos += 1
+        if (d != 44) {
+          going = false
+        }
+      }
+    }
+    JObj(List.reverse(members))
+  } else if (c == 91) {
+    pos += 1
+    skipWs()
+    let mut items: List<Json> = []
+    if (at() == 93) {
+      pos += 1
+    } else {
+      let mut going = true
+      while (going) {
+        let v = parseValue()
+        items = [v, ...items]
+        skipWs()
+        let d = at()
+        pos += 1
+        if (d != 44) {
+          going = false
+        }
+      }
+    }
+    JArr(List.reverse(items))
+  } else if (c == 34) {
+    JStr(parseString())
+  } else if (c == 116) {
+    pos += 4
+    JBool(true)
+  } else if (c == 102) {
+    pos += 5
+    JBool(false)
+  } else if (c == 110) {
+    pos += 4
+    JNull
+  } else {
+    let negative = c == 45
+    if (negative) {
+      pos += 1
+    }
+    let mut n = 0
+    while (pos < String.length(src) && at() >= 48 && at() <= 57) {
+      n = n * 10 + (at() - 48)
+      pos += 1
+    }
+    JInt(if (negative) 0 - n else n)
+  }
+}
+
+let parseJson = text => {
+  src = text
+  pos = 0
+  parseValue()
+}
+
+// toJson, arrayItems and objectMembers call each other (a closure passed to List.map inside toJson printed
+// nested values wrongly in a --release build, so the lists are walked by plain recursion).
+let rec toJson = j => match (j) {
+  JNull => "null",
+  JBool(b) => if (b) "true" else "false",
+  JInt(n) => toString(n),
+  JStr(s) => "\"" ++ s ++ "\"",
+  JArr(items) => "[" ++ arrayItems(items) ++ "]",
+  JObj(members) => "{" ++ objectMembers(members) ++ "}",
+}
+and arrayItems = items => match (items) {
+  [] => "",
+  [last] => toJson(last),
+  [first, ...rest] => toJson(first) ++ "," ++ arrayItems(rest),
+}
+and objectMembers = members => match (members) {
+  [] => "",
+  [(k, v)] => "\"" ++ k ++ "\":" ++ toJson(v),
+  [(k, v), ...rest] => "\"" ++ k ++ "\":" ++ toJson(v) ++ "," ++ objectMembers(rest),
+}
+
+let rec lookup = (members, key) => match (members) {
+  [] => JNull,
+  [(k, v), ...rest] => if (k == key) v else lookup(rest, key),
+}
+
+// Build a new data structure and serialize it.
+let sample = JObj([("blue", JArr([JInt(1), JInt(2)])), ("ocean", JStr("water"))])
+print(toJson(sample))
+
+// Load a JSON string into the data structure.
+let data = parseJson("{ \"foo\": 1, \"bar\": [10, \"apples\"] }")
+match (data) {
+  JObj(members) => {
+    print("foo = " ++ toJson(lookup(members, "foo")))
+    print("bar = " ++ toJson(lookup(members, "bar")))
+  },
+  _ => print("not an object"),
+}

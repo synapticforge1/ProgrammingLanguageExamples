@@ -1,11 +1,12 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Walk a directory/Non-recursively - https://rosettacode.org/wiki/Walk_a_directory/Non-recursively
+// Transliterated from main_py.py (the Rosetta Code JavaScript solution needs Windows WScript and ActiveX). Task text: GFDL 1.3. See ATTRIBUTION.md.
+const names: string[] = [];
+for (const entry of Deno.readDirSync("rsc")) {
+  if (entry.name.endsWith(".mp3")) {
+    names.push(entry.name);
+  }
+}
+names.sort();
+for (const name of names) {
+  console.log(name);
+}

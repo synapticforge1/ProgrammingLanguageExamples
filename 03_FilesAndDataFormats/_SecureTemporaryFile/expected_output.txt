@@ -1,0 +1,3 @@
+Temporary file created exclusively - Exists: true
+Wrote and read back: Hello, temporary file
+Cleanup Check - Exists: false

@@ -2,11 +2,18 @@
 [dependencies]
 regex = "1.12.2"
 ---
+// Rosetta Code: Update a configuration file - https://rosettacode.org/wiki/Update_a_configuration_file
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: with no argument it reads rsc/config.txt (the task's file), so verify needs no arguments.
+// Changed (D82): copies the file into a fresh work_rs/ folder, updates it there in place, prints it back and removes work_rs/ (retries removal: Windows can briefly hold a deleted file).
 use regex::Regex;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::env;
-use std::fs::read_to_string;
+use std::fs::{self, read_to_string};
+use std::path::Path;
+use std::thread::sleep;
+use std::time::Duration;
 use std::rc::Rc;
 
 const DISABLED_PREFIX: &str = ";";
@@ -135,11 +142,14 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let mut cfg = Config::new(DISABLED_PREFIX);
 
-    if args.len() > 1 {
-        if let Ok(content) = read_to_string(&args[1]) {
-            for line in content.lines() {
-                cfg.parse_line(line);
-            }
+    let source = if args.len() > 1 { args[1].as_str() } else { "rsc/config.txt" };
+    remove_work();
+    fs::create_dir_all(WORK).unwrap();
+    let path = format!("{}/config.txt", WORK);
+    fs::copy(source, &path).unwrap();
+    if let Ok(content) = read_to_string(&path) {
+        for line in content.lines() {
+            cfg.parse_line(line);
         }
     }
 
@@ -148,5 +158,21 @@ fn main() {
     cfg.enable_option("numberofbananas", Some("1024".to_string()));
     cfg.enable_option("numberofstrawberries", Some("62000".to_string()));
 
-    println!("{}", cfg.display());
+    fs::write(&path, format!("{}\n", cfg.display())).unwrap();
+    print!("{}", read_to_string(&path).unwrap());
+    remove_work();
+}
+
+const WORK: &str = "work_rs";
+
+// Remove the work folder, retrying (Windows can briefly hold a deleted file).
+fn remove_work() {
+    for _ in 0..50 {
+        let _ = fs::remove_dir_all(WORK);
+        if !Path::new(WORK).try_exists().unwrap_or(true) {
+            return;
+        }
+        sleep(Duration::from_millis(20));
+    }
+    fs::remove_dir_all(WORK).expect("cannot remove work_rs");
 }

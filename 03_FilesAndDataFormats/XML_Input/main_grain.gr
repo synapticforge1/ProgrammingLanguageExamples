@@ -1,0 +1,142 @@
+// Rosetta Code: XML/Input - https://rosettacode.org/wiki/XML/Input
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no XML library: a small hand-written scanner prints the Name of every Student element, decoding &#x..; references.
+module Main
+
+from "string" include String
+from "char" include Char
+from "buffer" include Buffer
+
+let xml = "<Students>
+    <Student Name=\"April\" Gender=\"F\" DateOfBirth=\"1989-01-02\" />
+    <Student Name=\"Bob\" Gender=\"M\"  DateOfBirth=\"1990-03-04\" />
+    <Student Name=\"Chad\" Gender=\"M\"  DateOfBirth=\"1991-05-06\" />
+    <Student Name=\"Dave\" Gender=\"M\"  DateOfBirth=\"1992-07-08\">
+        <Pet Type=\"dog\" Name=\"Rover\" />
+    </Student>
+    <Student DateOfBirth=\"1993-09-10\" Gender=\"F\" Name=\"&#x00C9;mily\" />
+</Students>
+"
+
+let code = (s, i) => Char.code(String.charAt(i, s))
+
+let isSpace = c => c == 32 || c == 9 || c == 10 || c == 13
+
+let isNameChar = c =>
+  (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c == 95 || c == 58 || c == 45 || c == 46
+
+// Decode the XML entities and character references of an attribute value.
+let decode = s => {
+  let n = String.length(s)
+  let buf = Buffer.make(16)
+  let mut i = 0
+  while (i < n) {
+    let mut handled = false
+    if (code(s, i) == 38) {
+      let mut semi = i + 1
+      while (semi < n && code(s, semi) != 59) {
+        semi += 1
+      }
+      if (semi < n) {
+        handled = true
+        if (code(s, i + 1) == 35) {
+          let mut cp = 0
+          if (code(s, i + 2) == 120) {
+            let mut j = i + 3
+            while (j < semi) {
+              let d = code(s, j)
+              let v = if (d <= 57) d - 48 else if (d >= 97) d - 87 else d - 55
+              cp = cp * 16 + v
+              j += 1
+            }
+          } else {
+            let mut j = i + 2
+            while (j < semi) {
+              cp = cp * 10 + (code(s, j) - 48)
+              j += 1
+            }
+          }
+          Buffer.addChar(Char.fromCode(cp), buf)
+        } else {
+          let r = String.slice(i + 1, end=semi, s)
+          if (r == "amp") {
+            Buffer.addString("&", buf)
+          } else if (r == "lt") {
+            Buffer.addString("<", buf)
+          } else if (r == "gt") {
+            Buffer.addString(">", buf)
+          } else if (r == "quot") {
+            Buffer.addString("\"", buf)
+          } else if (r == "apos") {
+            Buffer.addString("'", buf)
+          }
+        }
+        i = semi + 1
+      }
+    }
+    if (!handled) {
+      Buffer.addChar(String.charAt(i, s), buf)
+      i += 1
+    }
+  }
+  Buffer.toString(buf)
+}
+
+let printNames = xml => {
+  let n = String.length(xml)
+  let mut p = 0
+  while (p < n) {
+    if (code(xml, p) != 60) {
+      p += 1
+    } else {
+      p += 1
+      let c = code(xml, p)
+      if (c != 47 && c != 33 && c != 63) {
+        let ns = p
+        while (p < n && isNameChar(code(xml, p))) {
+          p += 1
+        }
+        let isStudent = String.slice(ns, end=p, xml) == "Student"
+        let mut inTag = true
+        while (inTag && p < n && code(xml, p) != 62) {
+          while (p < n && (isSpace(code(xml, p)) || code(xml, p) == 47)) {
+            p += 1
+          }
+          if (p >= n || code(xml, p) == 62) {
+            inTag = false
+          } else {
+            let an = p
+            while (p < n && code(xml, p) != 61 && !isSpace(code(xml, p)) && code(xml, p) != 62) {
+              p += 1
+            }
+            let attr = String.slice(an, end=p, xml)
+            while (p < n && isSpace(code(xml, p))) {
+              p += 1
+            }
+            if (p < n && code(xml, p) == 61) {
+              p += 1
+              while (p < n && isSpace(code(xml, p))) {
+                p += 1
+              }
+              let q = code(xml, p)
+              p += 1
+              let vs = p
+              while (p < n && code(xml, p) != q) {
+                p += 1
+              }
+              let value = String.slice(vs, end=p, xml)
+              if (p < n) {
+                p += 1
+              }
+              if (isStudent && attr == "Name") {
+                print(decode(value))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+printNames(xml)

@@ -1,3 +1,6 @@
+// Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: SEEDSREMOVED is read like the Python (it printed as an unexpected key); a list prints as ['a', 'b'] like the Python.
 // @ts-ignore
 import * as fs from 'node:fs';
 // @ts-ignore
@@ -68,6 +71,9 @@ function main(args: string[]): void {
             case "NEEDSPEELING":
                 configurationMap.set("Needs Peeling", value.toLowerCase() === "true");
                 break;
+            case "SEEDSREMOVED":
+                configurationMap.set("Seeds Removed", value);
+                break;
             case "OTHERFAMILY":
                 configurationMap.set("Other Family", value.split(",").map(item => item.trim()));
                 break;
@@ -81,7 +87,7 @@ function main(args: string[]): void {
     // Print the results using the internal map
     configuration.map.forEach((value, key) => {
         console.log(`${key}:`);
-        console.log(Array.isArray(value) ? value.join(", ") : value);
+        console.log(Array.isArray(value) ? "[" + value.map(v => `'${v}'`).join(", ") + "]" : value);
         console.log("");
     });
 }

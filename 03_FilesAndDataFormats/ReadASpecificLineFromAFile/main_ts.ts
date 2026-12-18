@@ -1,3 +1,5 @@
+// Rosetta Code: Read a specific line from a file - https://rosettacode.org/wiki/Read_a_specific_line_from_a_file
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Import path utilities from JSR (Standard Library)
 // @ts-ignore
 import * as path from "jsr:@std/path";

@@ -1,0 +1,14 @@
+pa
+add -d "Dune, first edition" -t book -D 2026-02-01T09:00:00+00:00 -f author Herbert -f year 1965
+add -d Alien -t film -D 2026-02-02T10:30:00+00:00
+add -d Solaris --tag book --date 2026-02-03T08:15:00+00:00 -f author Lem
+add -d Heat -t film -f note 'seen twice' -D 2026-02-04T20:00:00+00:00 -f year 1995 -f note 'seen thrice'
+pl
+pt -t film
+pt
+remove
+remove -d test
+remove -d Alien
+pt -t film
+pa
+exit

@@ -227,3 +227,16 @@ The rules these produce are stated in working-rules.md; this file says why.
   (WSLg) as Swift and Vala do: Mojo loads the system GTK (or libX11 where the Swift version uses it) with
   `std.ffi.OwnedDLHandle` and calls it directly, not through Python tkinter. Any Mojo exemption (e.g. WindowManagement,
   where Swift and Vala are exempt, D69) needs the owner first.
+- **D82 (2026-12-18): 03 programs leave their folder unchanged** (owner, W16). A program that writes, renames,
+  truncates or deletes files copies what it needs into a fresh `work_<lang>/` subfolder of the example folder, works
+  there, prints relative names only and removes the subfolder at the end (`work_*/` is gitignored; WASI sees it through
+  `--dir .`). Create a file skips the filesystem root (it needs admin rights) and says so in the header. Both Walk a
+  directory tasks walk a committed fixture tree under `rsc/`, printing matches sorted by relative path. Old outputs
+  and `reset.py` scripts are deleted once the folder passes, after the owner sees the list.
+- **D83 (2026-12-18): W16 gate answers** (owner). `_SecureTemporaryFile` uses the OS temp folder, as the task asks
+  (WASM and Grain cannot reach it and use `work_<key>/`). SimpleDatabase runs with `-i` and `stdin.txt` (verify
+  exceptions entry); all its programs follow the owner's `main_py` because every RC solution has its own commands and
+  record format (as D60/D70), and the task's "latest entry per category" command stays out. The UTF-8 task's input is
+  `RosettaGrüße€` (BMP only: the RC C, C#, Java and Kotlin code breaks beyond it). `rosetta.conf` keeps the owner's
+  reversed values; XML DOM serialization keeps Python's one-line output. The W16 changes to the owner's py/rs/ts files
+  stand, each marked with a `Changed` header line.

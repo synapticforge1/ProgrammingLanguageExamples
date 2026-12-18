@@ -32,3 +32,6 @@ obj/
 .DS_Store
 ._*
 Thumbs.db
+
+# Work folders of 03 programs (D82)
+work_*/

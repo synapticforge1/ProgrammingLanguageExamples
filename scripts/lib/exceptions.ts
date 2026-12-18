@@ -38,6 +38,7 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "06_UserInterface/Console/Menu_text": { stdin: "stdin.txt" },
   "06_UserInterface/Console/UserInput_text": { stdin: "stdin.txt" },
   "30_ProgrammingLanguageComponents/TruthTable": { stdin: "stdin.txt" }, // D75
+  "03_FilesAndDataFormats/SimpleDatabase": { args: ["-i"], stdin: "stdin.txt" }, // interactive mode, owner 2026-12-18
   // D20: n = 100..600 is about 1e11 innermost steps. WASM (no threads in WASI preview 1) takes about 143 s;
   // Nu's interpreter would take hours (n = 160 alone takes about 26 s).
   "33_ConcurrencyAndPerformance/_SpeedTest/_Calc_N": {

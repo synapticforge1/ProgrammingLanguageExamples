@@ -1,0 +1,4 @@
+Renamed docs/input.txt to docs/output.txt
+Renamed docs to mydocs
+mydocs/output.txt exists: true
+Filesystem root: skipped (needs administrator rights)

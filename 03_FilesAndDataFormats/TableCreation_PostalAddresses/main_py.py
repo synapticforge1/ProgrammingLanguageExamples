@@ -1,8 +1,22 @@
+# Rosetta Code: Table creation/Postal addresses - https://rosettacode.org/wiki/Table_creation/Postal_addresses
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D82): works in a fresh work_py/ folder (removed at the end) instead of rsc/addresses.dat, and retries removal (Windows can briefly hold a deleted file).
 import struct
 import os
+import shutil
+import time
 
 def to_fixed_length(string, length):
     return string.ljust(length)[:length]
+
+# Windows can briefly hold a deleted file, so removal retries
+def remove_work(work):
+    for _ in range(50):
+        shutil.rmtree(work, ignore_errors=True)
+        if not os.path.exists(work):
+            return
+        time.sleep(0.02)
+    raise OSError("cannot remove " + work)
 
 class Address:
     RECORD_LENGTH = 127  # including 2 bytes for UTF string length
@@ -66,7 +80,11 @@ class Address:
 
 if __name__ == "__main__":
     cwd = os.path.dirname(os.path.abspath(__file__))
-    file = cwd + "/rsc/addresses.dat"
+    work = cwd + "/work_py"
+    remove_work(work)
+    os.makedirs(work, exist_ok=True)
+    file = work + "/addresses.dat"
+    open(file, "wb").close()
     addresses = [
         Address("FSF Inc.", "51 Franklin Street", "Boston", "MA", "02110-1301"),
         Address("The White House", "The Oval Office, 1600 Pennsylvania Avenue NW", "Washington", "DC", "20500")
@@ -78,3 +96,4 @@ if __name__ == "__main__":
     # now read them back in reverse order and print them out
     for i in range(2, 0, -1):
         print(Address.read_record(file, i))
+    remove_work(work)

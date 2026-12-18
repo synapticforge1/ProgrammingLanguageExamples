@@ -1,0 +1,127 @@
+// Rosetta Code: Rename a file - https://rosettacode.org/wiki/Rename_a_file
+// Transliterated from main_c.c (Rosetta Code has no Grain solution); files are renamed, read, written and deleted with WASI calls (run with --dir .). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_grain/ copy of docs/ (removed at the end) so the folder stays unchanged, and skips the filesystem root (needs administrator rights). Windows can briefly lock a just-written directory, so a failed rename is retried after a 20 ms poll_oneoff sleep. Removal of the work folder is retried too (Windows can briefly hold a deleted file).
+module Main
+
+from "wasi/file" include File
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+from "string" include String
+from "bytes" include Bytes
+foreign wasm poll_oneoff: (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 as pollOneoff from "wasi_snapshot_preview1"
+
+let root = File.FileDescriptor(3) // the preopened directory
+
+// Read a whole file from the preopened directory.
+let readTextFile = path => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+// Write text to a file in the preopened directory, creating or truncating it.
+let writeTextFile = (path, text) => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, String.encode(text, String.UTF8)))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => void,
+  }
+}
+
+let exists = path => {
+  match (File.pathFilestats(root, [File.SymlinkFollow], path)) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+}
+
+// Sleep 20 ms with one relative clock subscription to poll_oneoff.
+@unsafe
+let sleep20 = () => {
+  let sub = Memory.malloc(48n)
+  let ev = Memory.malloc(32n)
+  let cnt = Memory.malloc(8n)
+  Memory.fill(sub, 0n, 48n)
+  WasmI32.store(sub, 0n, 8n) // tag: eventtype.CLOCK (userdata 0, flags relative = 0)
+  WasmI32.store(sub, 1n, 16n) // clock id: monotonic
+  WasmI64.store(sub, Conv.fromInt64(20000000L), 24n) // timeout in ns
+  ignore(pollOneoff(sub, ev, 1n, cnt))
+  Memory.free(sub)
+  Memory.free(ev)
+  Memory.free(cnt)
+}
+
+let rename = (src, dst) => {
+  let mut attempt = 0
+  let mut done = false
+  while (!done && attempt < 100) {
+    match (File.pathRename(root, src, root, dst)) {
+      Ok(_) => done = true,
+      Err(_) => {
+        sleep20()
+        attempt += 1
+      },
+    }
+  }
+  done
+}
+
+let removeWork = () => {
+  ignore(File.pathUnlink(root, "work_grain/mydocs/output.txt"))
+  ignore(File.pathUnlink(root, "work_grain/docs/output.txt"))
+  ignore(File.pathUnlink(root, "work_grain/docs/input.txt"))
+  ignore(File.pathRemoveDirectory(root, "work_grain/mydocs"))
+  ignore(File.pathRemoveDirectory(root, "work_grain/docs"))
+  ignore(File.pathRemoveDirectory(root, "work_grain"))
+}
+
+// Retry the removal while the work folder is still there (Windows can briefly hold a deleted file).
+let removeWorkRetry = () => {
+  let mut attempt = 0
+  let mut present = true
+  while (present && attempt < 50) {
+    removeWork()
+    present = exists("work_grain")
+    if (present) {
+      sleep20()
+    }
+    attempt += 1
+  }
+}
+
+removeWorkRetry()
+ignore(File.pathCreateDirectory(root, "work_grain"))
+ignore(File.pathCreateDirectory(root, "work_grain/docs"))
+writeTextFile("work_grain/docs/input.txt", readTextFile("docs/input.txt"))
+
+if (rename("work_grain/docs/input.txt", "work_grain/docs/output.txt")) {
+  print("Renamed docs/input.txt to docs/output.txt")
+}
+if (rename("work_grain/docs", "work_grain/mydocs")) {
+  print("Renamed docs to mydocs")
+}
+print("mydocs/output.txt exists: " ++ (if (exists("work_grain/mydocs/output.txt")) "true" else "false"))
+removeWorkRetry()
+print("Filesystem root: skipped (needs administrator rights)")

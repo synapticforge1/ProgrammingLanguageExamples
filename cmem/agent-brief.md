@@ -136,3 +136,14 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
   never tkinter. Signal callbacks are top-level `abi("C")` defs passed directly. Keep each library handle in use
   until all teardown is done (OpenGL crashed in XCloseDisplay until a later glGetError kept libGL alive). Program
   arguments reach Mojo only after `--` (verify adds it: `pixi run --script` reads `-c` as its own flag).
+- Lessons from W16 (file I/O, D82): a program that writes works in a fresh `work_<key>/` and removes it with a
+  retry helper (50 tries, 20 ms apart): Windows can hold a just-deleted file, so removal fails with "directory not
+  empty" and even an existence check can throw (count that as "still there"). The helper never calls itself; after
+  the loop it raises. Close every handle before removal (V's `os.create`). Run the full verify 3 times in a row and
+  check `ls -a` for `work_*` after each. Report old outputs and `reset.py` as "Leftovers to delete" and data files
+  under "Data file sources" (copied data gets a PROVENANCE.md). WASI: rights 24576 to create in the preopened
+  folder, oflags 9 to create and truncate, an 8-aligned filestat buffer. Odin `os.remove_all` is unreliable
+  (remove one by one); TinyGo lacks `File.WriteAt`/`ReadAt` (Seek, Write, io.ReadFull); valac does not link `-lm`;
+  Rust chrono `to_rfc3339_opts(Micros)` matches Python; a `main_rs.rs` must start with `---` for verify to find its
+  frontmatter. Mojo: no XML or JSON in std (Python interop, D79); `open(p, "rw")` reads and writes without
+  truncating; `NamedTemporaryFile(mode="rw", delete=False)`; `String(b).lower()` for Python-style booleans.

@@ -3,6 +3,9 @@
 serde_json = "1.0"
 indexmap = { version = "2.0", features = ["serde"] }
 ---
+// Rosetta Code: JSON - https://rosettacode.org/wiki/JSON
+// Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: prints the serialized sample in compact form and the loaded foo and bar, the same lines every language prints (the Debug lines differ per language).
 use serde_json::{json, Value};
 use indexmap::IndexMap; // Import IndexMap
 
@@ -17,7 +20,7 @@ fn main() {
 
     let json_string = serde_json::to_string(&sample).unwrap();
 
-    println!("{}", json_string); // Now matches TS order: {"blue":[1,2],"ocean":"water"}
-    println!("{:?}", sample);
-    println!("{:?}", data);
+    println!("{}", json_string); // {"blue":[1,2],"ocean":"water"}
+    println!("foo = {}", data["foo"]);
+    println!("bar = {}", serde_json::to_string(&data["bar"]).unwrap());
 }

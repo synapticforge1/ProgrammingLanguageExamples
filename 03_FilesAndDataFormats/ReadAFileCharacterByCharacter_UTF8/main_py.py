@@ -1,6 +1,10 @@
-import io, os
+# Rosetta Code: Read a file character by character/UTF8 - https://rosettacode.org/wiki/Read_a_file_character_by_character/UTF8
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: stdout is switched to UTF-8 (the Windows default code page cannot print every character).
+import io, os, sys
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     cwd = os.path.dirname(os.path.abspath(__file__))
     path = cwd + "/rsc/input.txt"
     

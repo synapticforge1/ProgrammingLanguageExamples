@@ -1,3 +1,5 @@
+# Rosetta Code: Read a specific line from a file - https://rosettacode.org/wiki/Read_a_specific_line_from_a_file
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # The following code reads the whole file into memory
 # and so should not be used for large files
 # which should instead be read line by line until the

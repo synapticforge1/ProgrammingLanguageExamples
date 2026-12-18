@@ -1,5 +1,3 @@
-// this is a cargo -Z script main_rs.rs [args] only script file
-// run only from terminal
 ---
 [dependencies]
 clap = { version = "4.0", features = ["derive"] }
@@ -7,11 +5,16 @@ csv = "1.1"
 chrono = "0.4"
 shlex = "1.3"
 ---
-use clap::{Parser, Subcommand};
+// Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works on a copy of rsc/simdb.csv in a fresh work_rs/ folder (removed at the end, removal retries because Windows can briefly hold a deleted file) and prints the database name without its path; the old path join with a leading slash found no file.
+// Changed: new -D/--date option on add (the date may be entered by hand); fields print and keep order like Python's dict instead of a HashMap's Debug text; remove without -d, pt without -t, exit and the empty-database messages are Python's; pa and pt skip short rows; end of input ends the interactive loop; the two comment lines that preceded the frontmatter (a cargo -Z script, run from a terminal) moved below it so verify finds the frontmatter.
+// this is a cargo -Z script main_rs.rs [args] only script file
+// run only from terminal
 use chrono::Utc;
-use std::collections::HashMap;
+use clap::{Parser, Subcommand};
 use std::error::Error;
-use std::fs::{OpenOptions, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::PathBuf;
 
@@ -40,18 +43,20 @@ enum Commands {
         tag: Option<String>,
         #[arg(short, long, value_names = &["KEY", "VALUE"], number_of_values = 2, action = clap::ArgAction::Append)]
         field: Vec<String>,
+        #[arg(short = 'D', long, help = "Enter the date by hand (default: now, UTC)")]
+        date: Option<String>,
     },
     /// Remove entry
     Remove {
         #[arg(short, long)]
-        description: String,
+        description: Option<String>,
     },
     /// Print latest
     Pl,
     /// Print by tag
     Pt {
         #[arg(short, long)]
-        tag: String,
+        tag: Option<String>,
     },
     /// Print all (default)
     Pa,
@@ -59,76 +64,115 @@ enum Commands {
     Exit,
 }
 
+const WORK: &str = "work_rs";
+
 fn main() -> Result<(), Box<dyn Error>> {
-    // This looks for the directory containing your .rs file at compile/run time
-    let script_dir = env!("CARGO_MANIFEST_DIR");
-    let db_path = PathBuf::from(script_dir).join("/rsc/simdb.csv");
+    remove_work();
+    fs::create_dir_all(WORK)?;
+    let db_path = PathBuf::from(WORK).join("simdb.csv");
+    fs::copy("rsc/simdb.csv", &db_path)?;
 
     let cli = Cli::parse();
 
-    if cli.interactive {
-        start_interactive(&db_path)?;
+    let result = if cli.interactive {
+        start_interactive(&db_path)
     } else {
         let cmd = cli.command.unwrap_or(Commands::Pa);
-        run_logic(cmd, &db_path)?;
-    }
-
-    Ok(())
+        run_logic(cmd, &db_path).map(|_| ())
+    };
+    remove_work();
+    result
 }
 
-fn run_logic(cmd: Commands, dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
+// Windows can briefly hold a deleted file, so removal retries.
+fn remove_work() {
+    let work = std::path::Path::new(WORK);
+    for _ in 0..50 {
+        let _ = fs::remove_dir_all(work);
+        // an error in the check counts as "still there"
+        if !work.try_exists().unwrap_or(true) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    fs::remove_dir_all(work).expect("cannot remove work_rs");
+}
+
+// returns false when the session should end
+fn run_logic(cmd: Commands, dbname: &PathBuf) -> Result<bool, Box<dyn Error>> {
     match cmd {
-        Commands::Add { description, tag, field } => {
-            let mut fields_map = HashMap::new();
+        Commands::Add { description, tag, field, date } => {
+            // a Python dict: a repeated key keeps its first place and takes the last value
+            let mut fields_map: Vec<(String, String)> = Vec::new();
             for chunk in field.chunks(2) {
-                fields_map.insert(chunk[0].clone(), chunk[1].clone());
+                match fields_map.iter_mut().find(|(k, _)| *k == chunk[0]) {
+                    Some(e) => e.1 = chunk[1].clone(),
+                    None => fields_map.push((chunk[0].clone(), chunk[1].clone())),
+                }
             }
-            let date = Utc::now().to_rfc3339();
-            
+            let fields_text = format!(
+                "{{{}}}",
+                fields_map.iter().map(|(k, v)| format!("'{}': '{}'", k, v)).collect::<Vec<_>>().join(", ")
+            );
+            let date = date.unwrap_or_else(|| Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, false));
+
             let file = OpenOptions::new().append(true).create(true).open(dbname)?;
             let mut wtr = csv::WriterBuilder::new().has_headers(false).from_writer(file);
-            wtr.write_record(&[
-                description.unwrap_or_default(),
-                tag.unwrap_or_default(),
-                format!("{:?}", fields_map),
-                date,
-            ])?;
+            wtr.write_record(&[description.unwrap_or_default(), tag.unwrap_or_default(), fields_text, date])?;
             wtr.flush()?;
-            println!("Added record to {:?}", dbname);
+            println!("Added record to simdb.csv");
         }
         Commands::Pa => {
-            print_records(dbname, None)?;
+            print_records(dbname)?;
         }
         Commands::Pl => {
-            let records = read_all(dbname)?;
-            if let Some(last) = records.last() {
+            if !dbname.exists() {
+                println!("Database empty or not found.");
+            } else if let Some(last) = read_all(dbname)?.last() {
                 print_record(last);
             } else {
                 println!("No records found.");
             }
         }
         Commands::Pt { tag } => {
-            print_records(dbname, Some(tag))?;
+            match tag.filter(|t| !t.is_empty()) {
+                None => println!("Error: -t (tag) is required for this command."),
+                Some(_) if !dbname.exists() => println!("Database not found."),
+                Some(t) => {
+                    for r in read_all(dbname)? {
+                        if r.get(1) == Some(&t) {
+                            print_record(&r);
+                        }
+                    }
+                }
+            }
         }
         Commands::Remove { description } => {
-            let records = read_all(dbname)?;
-            let filtered: Vec<Vec<String>> = records.into_iter()
-                .filter(|r| r.get(0).map_or(true, |d| d != &description))
-                .collect();
-            
-            let file = File::create(dbname)?;
-            let mut wtr = csv::WriterBuilder::new().has_headers(false).from_writer(file);
-            for row in filtered {
-                wtr.write_record(&row)?;
+            match description.filter(|d| !d.is_empty()) {
+                None => println!("Error: -d (description) is required to identify the record to remove."),
+                Some(_) if !dbname.exists() => println!("Database not found."),
+                Some(description) => {
+                    let records = read_all(dbname)?;
+                    let filtered: Vec<Vec<String>> = records.into_iter()
+                        .filter(|r| r.get(0).map_or(true, |d| d != &description))
+                        .collect();
+
+                    let file = File::create(dbname)?;
+                    let mut wtr = csv::WriterBuilder::new().has_headers(false).from_writer(file);
+                    for row in filtered {
+                        wtr.write_record(&row)?;
+                    }
+                    wtr.flush()?;
+                    println!("Removed records matching \"{}\"", description);
+                }
             }
-            println!("Removed records matching \"{}\"", description);
         }
         Commands::Exit => {
             println!("Exiting...");
-            std::process::exit(0);
+            return Ok(false);
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 fn start_interactive(dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
@@ -140,7 +184,9 @@ fn start_interactive(dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
         io::stdout().flush()?;
 
         let mut input = String::new();
-        stdin.read_line(&mut input)?;
+        if stdin.read_line(&mut input)? == 0 {
+            break; // end of input
+        }
         let input = input.trim();
         if input.is_empty() { continue; }
 
@@ -149,13 +195,11 @@ fn start_interactive(dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
 
         match Cli::try_parse_from(args) {
             Ok(cli) => {
-                if let Some(cmd) = cli.command {
-                    if let Err(e) = run_logic(cmd, dbname) {
-                        println!("Error: {}", e);
-                    }
-                } else {
-                    // Fallback to 'pa' if just enter/flags are pressed
-                    run_logic(Commands::Pa, dbname)?;
+                let cmd = cli.command.unwrap_or(Commands::Pa);
+                match run_logic(cmd, dbname) {
+                    Ok(true) => {}
+                    Ok(false) => break,
+                    Err(e) => println!("Error: {}", e),
                 }
             }
             Err(e) => {
@@ -164,6 +208,7 @@ fn start_interactive(dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
             }
         }
     }
+    Ok(())
 }
 
 fn read_all(dbname: &PathBuf) -> Result<Vec<Vec<String>>, Box<dyn Error>> {
@@ -183,19 +228,19 @@ fn print_record(record: &[String]) {
     }
 }
 
-fn print_records(dbname: &PathBuf, tag_filter: Option<String>) -> Result<(), Box<dyn Error>> {
-    let mut records = read_all(dbname)?;
+fn print_records(dbname: &PathBuf) -> Result<(), Box<dyn Error>> {
+    if !dbname.exists() {
+        println!("Database not found.");
+        return Ok(());
+    }
+    let mut records: Vec<Vec<String>> = read_all(dbname)?.into_iter().filter(|r| r.len() >= 4).collect();
     if records.is_empty() {
-        println!("No records found.");
+        println!("No records to display.");
         return Ok(());
     }
     records.sort_by(|a, b| a[3].cmp(&b[3]));
     for r in records {
-        if let Some(ref t) = tag_filter {
-            if r.get(1) == Some(t) { print_record(&r); }
-        } else {
-            print_record(&r);
-        }
+        print_record(&r);
     }
     Ok(())
 }

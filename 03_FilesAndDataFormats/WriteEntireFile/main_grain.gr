@@ -1,0 +1,99 @@
+// Rosetta Code: Write entire file - https://rosettacode.org/wiki/Write_entire_file
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_grain/ folder and removes it at the end, so the example folder stays unchanged. Retries removal (Windows can briefly hold a deleted file).
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+foreign wasm poll_oneoff: (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 as pollOneoff from "wasi_snapshot_preview1"
+
+let root = File.FileDescriptor(3)
+
+// Sleep 20 ms with one relative clock subscription to poll_oneoff.
+@unsafe
+let sleep20 = () => {
+  let sub = Memory.malloc(48n)
+  let ev = Memory.malloc(32n)
+  let cnt = Memory.malloc(8n)
+  Memory.fill(sub, 0n, 48n)
+  WasmI32.store(sub, 0n, 8n) // tag: eventtype.CLOCK (userdata 0, flags relative = 0)
+  WasmI32.store(sub, 1n, 16n) // clock id: monotonic
+  WasmI64.store(sub, Conv.fromInt64(20000000L), 24n) // timeout in ns
+  ignore(pollOneoff(sub, ev, 1n, cnt))
+  Memory.free(sub)
+  Memory.free(ev)
+  Memory.free(cnt)
+}
+
+// Remove the work folder, retrying while it still exists (Windows can briefly hold a deleted file).
+let removeWork = () => {
+  let mut attempt = 0
+  let mut present = true
+  while (present && attempt < 50) {
+    ignore(File.pathUnlink(root, "work_grain/filename.txt"))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    present = match (File.pathFilestats(root, [File.SymlinkFollow], "work_grain")) {
+      Ok(_) => true,
+      Err(_) => false,
+    }
+    if (present) {
+      sleep20()
+    }
+    attempt += 1
+  }
+}
+
+// Write a whole file in the preopened directory (fd 3): create or truncate, write the bytes, close.
+let writeTextFile = (path, text) => {
+  let data = String.encode(text, String.UTF8)
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, data))
+      ignore(File.fdClose(fd))
+      Bytes.length(data)
+    },
+    Err(_) => -1,
+  }
+}
+
+let readTextFile = path => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+removeWork()
+ignore(File.pathCreateDirectory(root, "work_grain"))
+
+let n = writeTextFile("work_grain/filename.txt", "Old content, longer than the new text.")
+print("wrote filename.txt (" ++ toString(n) ++ " bytes)")
+
+let n = writeTextFile("work_grain/filename.txt", "Sample text.")
+print("overwrote filename.txt (" ++ toString(n) ++ " bytes)")
+
+print("read back: " ++ readTextFile("work_grain/filename.txt"))
+
+removeWork()

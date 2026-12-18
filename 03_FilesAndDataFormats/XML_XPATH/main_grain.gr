@@ -1,0 +1,123 @@
+// Rosetta Code: XML/XPath - https://rosettacode.org/wiki/XML/XPath
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain's standard library has no XML parser, so a small hand-written tag search (plain elements and attributes
+// only) stands in for the three XPath queries. The file is read through WASI calls on the preopened folder.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let doc = readTextFile("rsc/test3.xml")
+let docLen = String.length(doc)
+
+// The one-character string at offset i.
+let at = i => String.slice(i, end=i + 1, doc)
+
+// Offset of the character c at or after `from`, or -1.
+let findChar = (c, start) => {
+  let mut i = start
+  let mut r = -1
+  while (r < 0 && i < docLen) {
+    if (at(i) == c) {
+      r = i
+    }
+    i += 1
+  }
+  r
+}
+
+// Does the document hold t at offset p?
+let startsAt = (p, t) => {
+  let n = String.length(t)
+  p + n <= docLen && String.slice(p, end=p + n, doc) == t
+}
+
+// The next "<tag" start tag at or after `from` (the name must end there: space, ">" or "/"), or -1.
+let findOpen = (tag, start) => {
+  let tl = String.length(tag)
+  let mut p = findChar("<", start)
+  let mut r = -1
+  while (r < 0 && p >= 0) {
+    let e = p + 1 + tl
+    if (e < docLen && startsAt(p + 1, tag)) {
+      let c = at(e)
+      if (c == " " || c == ">" || c == "/" || c == "\n" || c == "\t" || c == "\r") {
+        r = p
+      }
+    }
+    p = findChar("<", p + 1)
+  }
+  r
+}
+
+// The value of attribute `name` in the start tag at `open`.
+let attribute = (open, name) => {
+  let stop = findChar(">", open)
+  let key = " " ++ name ++ "=\""
+  let mut i = open
+  let mut r = ""
+  let mut found = false
+  while (!found && i < stop) {
+    if (startsAt(i, key)) {
+      let start = i + String.length(key)
+      r = String.slice(start, end=findChar("\"", start), doc)
+      found = true
+    }
+    i += 1
+  }
+  r
+}
+
+// The text between the start tag at `open` and the next "<" (the text() of a leaf element).
+let innerText = open => {
+  let start = findChar(">", open) + 1
+  String.slice(start, end=findChar("<", start), doc)
+}
+
+// //item[1]: the first item
+let item = findOpen("item", 0)
+let mut out = "For the first item :  upc = " ++ attribute(item, "upc") ++ " and stock = " ++ attribute(item, "stock") ++ "\n"
+
+// //price/text()
+out = out ++ "\nThe prices of each item are : "
+let mut p = findOpen("price", 0)
+while (p >= 0) {
+  out = out ++ innerText(p) ++ "  "
+  p = findOpen("price", p + 1)
+}
+out = out ++ "\n"
+
+// //name
+out = out ++ "\nThe names of each item are as follows :"
+let mut n = findOpen("name", 0)
+while (n >= 0) {
+  out = out ++ "\n  " ++ innerText(n)
+  n = findOpen("name", n + 1)
+}
+print(out)

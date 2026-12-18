@@ -1,7 +1,9 @@
 ---
 [dependencies]
 ---
-use std::collections::HashMap;
+// Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the path is rsc/rosetta.conf (the leading slash made it absolute and nothing was found); the map keeps insertion order (a HashMap printed in a different order each run); SEEDSREMOVED is read like the Python; a list prints as ['a', 'b'] like the Python.
 use std::env;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
@@ -9,7 +11,7 @@ use std::path::PathBuf;
 
 #[derive(Debug)]
 struct Configuration {
-    pub map: HashMap<String, ConfigValue>,
+    pub map: Vec<(String, ConfigValue)>,
 }
 
 #[derive(Debug)]
@@ -22,20 +24,33 @@ enum ConfigValue {
 // Suppress the warnings since these are "helper" getters
 #[allow(dead_code)]
 impl Configuration {
+    fn get(&self, key: &str) -> Option<&ConfigValue> {
+        self.map.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+    }
+
     fn full_name(&self) -> &str {
-        if let Some(ConfigValue::Text(s)) = self.map.get("Full Name") { s } else { "" }
+        if let Some(ConfigValue::Text(s)) = self.get("Full Name") { s } else { "" }
     }
 
     fn favorite_fruit(&self) -> &str {
-        if let Some(ConfigValue::Text(s)) = self.map.get("Favorite Fruit") { s } else { "" }
+        if let Some(ConfigValue::Text(s)) = self.get("Favorite Fruit") { s } else { "" }
     }
 
     fn needs_peeling(&self) -> bool {
-        if let Some(ConfigValue::Boolean(b)) = self.map.get("Needs Peeling") { *b } else { true }
+        if let Some(ConfigValue::Boolean(b)) = self.get("Needs Peeling") { *b } else { true }
     }
 
     fn other_family(&self) -> Vec<String> {
-        if let Some(ConfigValue::List(l)) = self.map.get("Other Family") { l.clone() } else { vec![] }
+        if let Some(ConfigValue::List(l)) = self.get("Other Family") { l.clone() } else { vec![] }
+    }
+}
+
+// Insert or replace, keeping the position of an existing key.
+fn put(map: &mut Vec<(String, ConfigValue)>, key: &str, value: ConfigValue) {
+    if let Some(entry) = map.iter_mut().find(|(k, _)| k == key) {
+        entry.1 = value;
+    } else {
+        map.push((key.to_string(), value));
     }
 }
 
@@ -44,7 +59,7 @@ fn main() -> io::Result<()> {
     
     // Get the current directory
     let mut default_path = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    default_path.push("/rsc/rosetta.conf");
+    default_path.push("rsc/rosetta.conf");
 
     // Logic: Use arg[1] ONLY if it exists AND is not the word "run" (common in some IDE wrappers)
     // and if it actually points to an existing file.
@@ -72,9 +87,9 @@ fn main() -> io::Result<()> {
     };
     
     let reader = BufReader::new(file);
-    let mut configuration_map: HashMap<String, ConfigValue> = HashMap::new();
+    let mut configuration_map: Vec<(String, ConfigValue)> = Vec::new();
     
-    configuration_map.insert("Needs Peeling".to_string(), ConfigValue::Boolean(true));
+    put(&mut configuration_map, "Needs Peeling", ConfigValue::Boolean(true));
 
     for line in reader.lines() {
         let line = line?.trim().to_string();
@@ -86,18 +101,21 @@ fn main() -> io::Result<()> {
 
         match key.as_str() {
             "FULLNAME" => {
-                configuration_map.insert("Full Name".to_string(), ConfigValue::Text(value));
+                put(&mut configuration_map, "Full Name", ConfigValue::Text(value));
             }
             "FAVOURITEFRUIT" => {
-                configuration_map.insert("Favorite Fruit".to_string(), ConfigValue::Text(value));
+                put(&mut configuration_map, "Favorite Fruit", ConfigValue::Text(value));
             }
             "NEEDSPEELING" => {
                 let parsed_bool = value.to_lowercase().trim() == "true";
-                configuration_map.insert("Needs Peeling".to_string(), ConfigValue::Boolean(parsed_bool));
+                put(&mut configuration_map, "Needs Peeling", ConfigValue::Boolean(parsed_bool));
+            }
+            "SEEDSREMOVED" => {
+                put(&mut configuration_map, "Seeds Removed", ConfigValue::Text(value));
             }
             "OTHERFAMILY" => {
                 let list = value.split(',').map(|s| s.trim().to_string()).collect();
-                configuration_map.insert("Other Family".to_string(), ConfigValue::List(list));
+                put(&mut configuration_map, "Other Family", ConfigValue::List(list));
             }
             _ => println!("Encountered unexpected key {}={}", key, value),
         }
@@ -110,7 +128,10 @@ fn main() -> io::Result<()> {
         match value {
             ConfigValue::Text(s) => println!("{}", s),
             ConfigValue::Boolean(b) => println!("{}", b),
-            ConfigValue::List(l) => println!("{:?}", l),
+            ConfigValue::List(l) => {
+                let quoted: Vec<String> = l.iter().map(|s| format!("'{}'", s)).collect();
+                println!("[{}]", quoted.join(", "));
+            }
         }
         println!();
     }

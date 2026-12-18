@@ -1,62 +1,74 @@
 ---
 [dependencies]
 ---
-use std::fs::File;
+// Rosetta Code: Write float arrays to a text file - https://rosettacode.org/wiki/Write_float_arrays_to_a_text_file
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_rs/ folder (removed at the end, retrying because Windows can briefly hold a deleted file) and prints only the file's lines, relative to it.
+// Changed: writes the task's format (%.3g, a tab, %.5g, no column padding: Rust has no %g, so format_g builds it from {:e}) and no longer prints the y list.
+use std::fs::{self, File};
 use std::io::{Read, Write};
+use std::path::Path;
 
-fn format_x(v: f64) -> String {
-    if v >= 10.0 {
-        format!("{v:.2e}") // e.g., 1.00e+11
+// Windows can briefly hold a deleted file, so removal retries.
+fn remove_work(work: &Path) {
+    for _ in 0..50 {
+        let _ = fs::remove_dir_all(work);
+        if !work.exists() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    panic!("cannot remove work_rs");
+}
+
+// C's %.{prec}g: prec significant digits, trailing zeros dropped, exponent form below 1e-4 or from 10^prec.
+fn format_g(v: f64, prec: usize) -> String {
+    let e_form = format!("{:.*e}", prec - 1, v);
+    let (mant, exp) = e_form.split_once('e').unwrap();
+    let exp: i32 = exp.parse().unwrap();
+    if exp < -4 || exp >= prec as i32 {
+        let mant = if mant.contains('.') {
+            mant.trim_end_matches('0').trim_end_matches('.')
+        } else {
+            mant
+        };
+        format!("{}e{}{:02}", mant, if exp < 0 { '-' } else { '+' }, exp.abs())
     } else {
-        format!("{v:.0}") // e.g., 1, 2, 3
+        let fixed = format!("{:.*}", (prec as i32 - 1 - exp) as usize, v);
+        if fixed.contains('.') {
+            fixed.trim_end_matches('0').trim_end_matches('.').to_string()
+        } else {
+            fixed
+        }
     }
 }
 
-fn format_y(v: f64) -> String {
-    if v >= 10.0 {
-        format!("{v:.4e}") // e.g., 3.1623e+05
-    } else {
-        format!("{v:.4}") // e.g., 1.0000, 1.4142, 1.7321
-    }
-}
-
-fn write_dat(filename: &str, x: &[f64], y: &[f64]) -> std::io::Result<()> {
-    let x_strs: Vec<String> = x.iter().map(|&v| format_x(v)).collect();
-    let y_strs: Vec<String> = y.iter().map(|&v| format_y(v)).collect();
-
-    let max_x_len = x_strs.iter().map(|s| s.len()).max().unwrap_or(0);
-    let max_y_len = y_strs.iter().map(|s| s.len()).max().unwrap_or(0);
-
-    let mut lines = Vec::new();
-    for i in 0..x.len() {
-        let line = format!(
-            "{:>width$}    {:<width2$}",
-            x_strs[i],
-            y_strs[i],
-            width = max_x_len,
-            width2 = max_y_len
-        );
-        lines.push(line);
-    }
-
+fn write_dat(filename: &Path, x: &[f64], y: &[f64]) -> std::io::Result<()> {
     let mut file = File::create(filename)?;
-    writeln!(file, "{}", lines.join("\n"))
+    for i in 0..x.len() {
+        writeln!(file, "{}\t{}", format_g(x[i], 3), format_g(y[i], 5))?;
+    }
+    Ok(())
 }
 
 fn main() -> std::io::Result<()> {
+    let work = std::env::current_dir()?.join("work_rs");
+    remove_work(&work);
+    fs::create_dir_all(&work)?;
+    let path = work.join("sqrt.dat");
+
     let x = vec![1.0, 2.0, 3.0, 1e11];
 
     // Fully qualified syntax for sqrt
     let y: Vec<f64> = x.iter().map(|&v| f64::sqrt(v)).collect();
 
-    println!("{:?}", y);
-
-    write_dat("sqrt_rs.dat", &x, &y)?;
+    write_dat(&path, &x, &y)?;
 
     // Check: read and print file content
     let mut content = String::new();
-    File::open("sqrt_rs.dat")?.read_to_string(&mut content)?;
+    File::open(&path)?.read_to_string(&mut content)?;
     print!("{}", content);
 
+    remove_work(&work);
     Ok(())
 }

@@ -2,12 +2,15 @@
 [dependencies]
 roxmltree = "0.20"
 ---
+// Rosetta Code: XML/XPath - https://rosettacode.org/wiki/XML/XPath
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: reads "rsc/test3.xml" relative to the folder (the leading slash made the path absolute, so the file was never found).
 use roxmltree::Document;
 use std::fs;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Read the external XML file
-    let xml_data = fs::read_to_string("/rsc/test3.xml")?;
+    let xml_data = fs::read_to_string("rsc/test3.xml")?;
 
     // Parse the XML
     let doc = Document::parse(&xml_data)?;

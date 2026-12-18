@@ -1,3 +1,5 @@
+# Rosetta Code: XML/DOM serialization - https://rosettacode.org/wiki/XML/DOM_serialization
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import xml.dom.minidom
 import xml.etree.ElementTree as ET
 

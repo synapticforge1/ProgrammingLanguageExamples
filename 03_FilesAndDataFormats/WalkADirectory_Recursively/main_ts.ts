@@ -1,11 +1,19 @@
-#include <stdio.h>
-//
-int ack(int m, int n){
-        if (!m) return n + 1;
-        if (!n) return ack(m - 1, 1);
-        return ack(m - 1, ack(m, n - 1));}
-//
-int main(void){
-        for (int m = 0; m <= 4; m++)
-                for (int n = 0; n < 6 - m; n++)
-                        printf("A(%d, %d) = %d\n", m, n, ack(m, n));}
+// Rosetta Code: Walk a directory/Recursively - https://rosettacode.org/wiki/Walk_a_directory/Recursively
+// Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+const root = "rsc/music";
+const found: string[] = [];
+
+function walk(dir: string, rel: string): void {
+  for (const entry of Deno.readDirSync(dir)) {
+    const path = rel === "" ? entry.name : `${rel}/${entry.name}`;
+    if (entry.isDirectory) {
+      walk(`${dir}/${entry.name}`, path);
+    } else if (entry.name.endsWith(".mp3")) {
+      found.push(path);
+    }
+  }
+}
+
+walk(root, "");
+found.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+for (const path of found) console.log(path);

@@ -1,0 +1,5 @@
+before: test.txt has 24 bytes
+Truncated test.txt to 10 bytes
+after: test.txt has 10 bytes: this is my
+Requested file size isn't less than existing size
+File not found

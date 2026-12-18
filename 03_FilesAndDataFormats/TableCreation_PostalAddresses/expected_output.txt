@@ -1,0 +1,14 @@
+Id       : 2
+Name     : The White House
+Street   : The Oval Office, 1600 Pennsylvania Avenue NW
+City     : Washington
+State    : DC
+Zip Code : 20500
+
+Id       : 1
+Name     : FSF Inc.
+Street   : 51 Franklin Street
+City     : Boston
+State    : MA
+Zip Code : 02110-1301
+

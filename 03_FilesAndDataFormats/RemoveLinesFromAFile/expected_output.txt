@@ -1,0 +1,17 @@
+
+Contents of input.txt before removal:
+Line 1
+Line 2
+Line 3
+Line 4
+Line 5
+Line 6
+Line 7
+Line 8
+
+Contents of input.txt after removal of 3 lines starting from the second:
+Line 1
+Line 5
+Line 6
+Line 7
+Line 8

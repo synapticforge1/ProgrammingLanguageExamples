@@ -1,0 +1,146 @@
+// Rosetta Code: CSV data manipulation - https://rosettacode.org/wiki/CSV_data_manipulation
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Works in a fresh work_grain/ folder (D82) through WASI calls on the preopened folder (--dir .): copies rsc/data.csv there, adds the SUM column, prints the result, cleans up. Retries removal (Windows can briefly hold a deleted file), sleeping with poll_oneoff.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "array" include Array
+from "number" include Number
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+
+foreign wasm poll_oneoff: (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 as pollOneoff from "wasi_snapshot_preview1"
+
+let root = File.FileDescriptor(3)
+
+// Read a whole file from the preopened directory (fd 3); None when it cannot be opened.
+let readTextFile = path => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      Some(String.decode(all, String.UTF8))
+    },
+    Err(_) => None,
+  }
+}
+
+// Write a whole file: create or truncate, write the bytes, close.
+let writeTextFile = (path, text) => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, String.encode(text, String.UTF8)))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => print("cannot write " ++ path),
+  }
+}
+
+// Sleep 20 ms with one relative clock subscription to poll_oneoff.
+@unsafe
+let sleep20 = () => {
+  let sub = Memory.malloc(48n)
+  let ev = Memory.malloc(32n)
+  let cnt = Memory.malloc(8n)
+  Memory.fill(sub, 0n, 48n)
+  WasmI32.store(sub, 0n, 8n) // tag: eventtype.CLOCK (userdata 0, flags relative = 0)
+  WasmI32.store(sub, 1n, 16n) // clock id: monotonic
+  WasmI64.store(sub, Conv.fromInt64(20000000L), 24n) // timeout in ns
+  ignore(pollOneoff(sub, ev, 1n, cnt))
+  Memory.free(sub)
+  Memory.free(ev)
+  Memory.free(cnt)
+}
+
+let exists = path => {
+  match (File.pathFilestats(root, [File.SymlinkFollow], path)) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+}
+
+let removeFiles = () => {
+  ignore(File.pathUnlink(root, "work_grain/data.csv"))
+  ignore(File.pathUnlink(root, "work_grain/data_revised.csv"))
+  ignore(File.pathRemoveDirectory(root, "work_grain"))
+}
+
+// Windows can briefly hold a deleted file: retry the removal up to 50 times, 20 ms apart.
+let removeWork = () => {
+  let mut attempt = 0
+  let mut present = true
+  while (present && attempt < 50) {
+    removeFiles()
+    present = exists("work_grain")
+    if (present) {
+      sleep20()
+    }
+    attempt += 1
+  }
+  if (present) {
+    removeFiles()
+    if (exists("work_grain")) {
+      fail "cannot remove work_grain"
+    }
+  }
+}
+
+// sum of a row of integers, or "NA" when a cell is not a number
+let sumRow = cells => {
+  let mut total = 0
+  let mut ok = true
+  Array.forEach(cell => {
+    match (Number.parseInt(String.trim(cell), 10)) {
+      Ok(n) => total += n,
+      Err(_) => ok = false,
+    }
+  }, cells)
+  if (ok) toString(total) else "NA"
+}
+
+removeWork()
+ignore(File.pathCreateDirectory(root, "work_grain"))
+match (readTextFile("rsc/data.csv")) {
+  Some(text) => writeTextFile("work_grain/data.csv", text),
+  None => print("rsc/data.csv not found"),
+}
+
+match (readTextFile("work_grain/data.csv")) {
+  None => print("work_grain/data.csv not found"),
+  Some(text) => {
+    let lines = String.split("\n", String.trim(text))
+    let mut out = ""
+    for (let mut i = 0; i < Array.length(lines); i += 1) {
+      let line = String.trim(Array.get(i, lines))
+      let extra = if (i == 0) "SUM" else sumRow(String.split(",", line))
+      out = out ++ line ++ "," ++ extra ++ "\n"
+    }
+    writeTextFile("work_grain/data_revised.csv", out)
+  },
+}
+
+match (readTextFile("work_grain/data_revised.csv")) {
+  Some(text) => {
+    let lines = String.split("\n", String.trim(text))
+    Array.forEach(l => print(l), lines)
+  },
+  None => print("work_grain/data_revised.csv not found"),
+}
+removeWork()

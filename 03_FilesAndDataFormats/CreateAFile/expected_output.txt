@@ -1,0 +1,3 @@
+docs successfully created
+output.txt successfully created
+Filesystem root skipped (D82): creating files there needs administrator rights

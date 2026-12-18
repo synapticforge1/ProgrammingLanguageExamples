@@ -2,6 +2,8 @@
 [dependencies]
 quick-xml = "0.36"
 ---
+// Rosetta Code: XML/Input - https://rosettacode.org/wiki/XML/Input
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use quick_xml::events::Event;
 use quick_xml::{Reader, Error as XmlError};

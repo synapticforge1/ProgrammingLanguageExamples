@@ -1,0 +1,108 @@
+// Rosetta Code: Secure temporary file - https://rosettacode.org/wiki/Secure_temporary_file
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// WASI cannot reach the OS temp folder, so the file is created in work_grain/ on the preopened folder (--dir .) with the Create and Exclusive flags under a random name (random_get), a name collision picks a new name, and work_grain/ is removed at the end; removal retries (Windows can briefly hold a deleted file).
+module Main
+
+from "wasi/file" include File
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/wasi" include Wasi
+from "runtime/unsafe/conv" include Conv
+from "int32" include Int32
+from "string" include String
+from "bytes" include Bytes
+
+let root = File.FileDescriptor(3)
+
+// WASI has no sleep call in Grain 0.7: wait about 20 ms by polling the monotonic clock.
+@unsafe
+let sleep20ms = () => {
+  let buf = Memory.malloc(8n)
+  ignore(Wasi.clock_time_get(1n, 1N, buf))
+  let stop = WasmI64.(+)(WasmI64.load(buf, 0n), 20000000N)
+  let mut going = true
+  while (going) {
+    ignore(Wasi.clock_time_get(1n, 1N, buf))
+    going = WasmI64.ltU(WasmI64.load(buf, 0n), stop)
+  }
+  Memory.free(buf)
+}
+
+// Four random bytes as eight hex digits.
+@unsafe
+let randomHex = () => {
+  let buf = Memory.malloc(4n)
+  ignore(Wasi.random_get(buf, 4n))
+  let digits = "0123456789abcdef"
+  let mut out = ""
+  for (let mut i = 0n; WasmI32.ltU(i, 4n); i = WasmI32.(+)(i, 1n)) {
+    let b = Int32.toNumber(Conv.toInt32(WasmI32.load8U(WasmI32.(+)(buf, i), 0n)))
+    let lo = b % 16
+    let hi = (b - lo) / 16
+    out = out ++ String.slice(hi, end=hi + 1, digits) ++ String.slice(lo, end=lo + 1, digits)
+  }
+  Memory.free(buf)
+  out
+}
+
+let exists = path => {
+  match (File.pathFilestats(root, [], path)) {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+}
+
+// Windows can briefly hold a deleted file, so removal retries (the folder is gone when pathFilestats fails).
+let removeWork = (file) => {
+  let mut tries = 0
+  let mut gone = false
+  while (!gone && tries < 50) {
+    ignore(File.pathUnlink(root, file))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    if (exists("work_grain")) {
+      sleep20ms()
+    } else {
+      gone = true
+    }
+    tries += 1
+  }
+}
+
+ignore(File.pathCreateDirectory(root, "work_grain"))
+
+// create the file exclusively: Exclusive makes pathOpen fail when the name already exists
+let mut path = ""
+let mut handle = None
+let mut tries = 0
+while (handle == None && tries < 100) {
+  path = "work_grain/example_" ++ randomHex() ++ ".tmp"
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Exclusive], [File.FdRead, File.FdWrite], [], [])) {
+    Ok(fd) => handle = Some(fd),
+    Err(_) => void,
+  }
+  tries += 1
+}
+
+match (handle) {
+  Some(fd) => {
+    print("Temporary file created exclusively - Exists: " ++ toString(exists(path)))
+    ignore(File.fdWrite(fd, String.encode("Hello, temporary file", String.UTF8)))
+    ignore(File.fdClose(fd))
+    // read it back through a second descriptor
+    match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+      Ok(rfd) => {
+        match (File.fdRead(rfd, 64)) {
+          Ok((chunk, n)) => print("Wrote and read back: " ++ String.decode(Bytes.slice(0, n, chunk), String.UTF8)),
+          Err(_) => print("cannot read the temporary file"),
+        }
+        ignore(File.fdClose(rfd))
+      },
+      Err(_) => print("cannot open the temporary file"),
+    }
+    ignore(File.pathUnlink(root, path))
+    print("Cleanup Check - Exists: " ++ toString(exists(path)))
+  },
+  None => print("cannot create a temporary file"),
+}
+removeWork(path)

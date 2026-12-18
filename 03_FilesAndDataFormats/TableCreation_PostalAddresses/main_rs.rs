@@ -1,10 +1,26 @@
 ---
 [dependencies]
 ---
-use std::fs::{File, OpenOptions};
+// Rosetta Code: Table creation/Postal addresses - https://rosettacode.org/wiki/Table_creation/Postal_addresses
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_rs/ folder (removed at the end) instead of the broken /rsc/addresses.dat path, and retries removal (Windows can briefly hold a deleted file).
+// Changed: the White House street is "The Oval Office, 1600 Pennsylvania Avenue NW", as on the Rosetta Code page and in main_py.
+use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 
 const RECORD_LENGTH: u64 = 127;
+
+// Windows can briefly hold a deleted file, so removal retries.
+fn remove_work(work: &std::path::Path) {
+    for _ in 0..50 {
+        let _ = fs::remove_dir_all(work);
+        if !work.exists() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    panic!("cannot remove work_rs");
+}
 
 struct Address {
     id: u64,
@@ -89,7 +105,11 @@ impl Address {
 }
 
 fn main() -> std::io::Result<()> {
-    let path = "/rsc/addresses.dat";
+    let work = std::env::current_dir().expect("Failed to get CWD").join("work_rs");
+    remove_work(&work);
+    fs::create_dir_all(&work).expect("Failed to create work_rs");
+    let path_buf = work.join("addresses.dat");
+    let path = path_buf.to_str().expect("path");
 
     let addr1 = Address::new(
         1,
@@ -102,7 +122,7 @@ fn main() -> std::io::Result<()> {
     let addr2 = Address::new(
         2,
         "The White House",
-        "1600 Pennsylvania Ave",
+        "The Oval Office, 1600 Pennsylvania Avenue NW",
         "Washington",
         "DC",
         "20500",
@@ -117,5 +137,6 @@ fn main() -> std::io::Result<()> {
                  a.id, a.name, a.street, a.city, a.state, a.zip_code);
     }
 
+    remove_work(&work);
     Ok(())
 }

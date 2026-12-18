@@ -1,0 +1,145 @@
+// Rosetta Code: Object serialization - https://rosettacode.org/wiki/Object_serialization
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no classes or serialization library: an object is a record (Person has a constructor of its own), and the objects are written by hand (tag byte, 32-bit length, name) to work_grain/objects.dat through WASI calls on the preopened folder (--dir .) (D82); removal retries (Windows can briefly hold a deleted file).
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "bytes" include Bytes
+from "list" include List
+from "number" include Number
+from "uint8" include Uint8
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+foreign wasm poll_oneoff: (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 as pollOneoff from "wasi_snapshot_preview1"
+
+let root = File.FileDescriptor(3)
+
+record Entity {
+  tag: Number,
+  name: String,
+}
+
+let newEntity = () => { tag: 0, name: "Entity" }
+
+// Person plays the subclass: its constructor sets its own tag and name
+let newPerson = () => { tag: 1, name: "Cletus" }
+
+let printName = (e: Entity) => print(e.name)
+
+// tag byte, then the 32-bit little-endian length and the name
+let serialize = (e: Entity) => {
+  let nameBytes = String.encode(e.name, String.UTF8)
+  let n = Bytes.length(nameBytes)
+  let head = Bytes.make(5)
+  Bytes.setUint8(0, Uint8.fromNumber(e.tag), head)
+  Bytes.setUint8(1, Uint8.fromNumber(n % 256), head)
+  Bytes.setUint8(2, Uint8.fromNumber(Number.trunc(n / 256) % 256), head)
+  Bytes.setUint8(3, Uint8.fromNumber(Number.trunc(n / 65536) % 256), head)
+  Bytes.setUint8(4, Uint8.fromNumber(Number.trunc(n / 16777216)), head)
+  Bytes.concat(head, nameBytes)
+}
+
+// the tag byte decides the class
+let unserialize = (data: Bytes) => {
+  let mut objects = []
+  let mut pos = 0
+  while (pos < Bytes.length(data)) {
+    let byte = i => Uint8.toNumber(Bytes.getUint8(pos + i, data))
+    let n = byte(1) + byte(2) * 256 + byte(3) * 65536 + byte(4) * 16777216
+    let name = String.decode(Bytes.slice(pos + 5, n, data), String.UTF8)
+    objects = [{ tag: byte(0), name: name }, ...objects]
+    pos += 5 + n
+  }
+  List.reverse(objects)
+}
+
+// Sleep 20 ms with one relative clock subscription to poll_oneoff.
+@unsafe
+let sleep20 = () => {
+  let sub = Memory.malloc(48n)
+  let ev = Memory.malloc(32n)
+  let cnt = Memory.malloc(8n)
+  Memory.fill(sub, 0n, 48n)
+  WasmI32.store(sub, 0n, 8n) // tag: eventtype.CLOCK (userdata 0, flags relative = 0)
+  WasmI32.store(sub, 1n, 16n) // clock id: monotonic
+  WasmI64.store(sub, Conv.fromInt64(20000000L), 24n) // timeout in ns
+  ignore(pollOneoff(sub, ev, 1n, cnt))
+  Memory.free(sub)
+  Memory.free(ev)
+  Memory.free(cnt)
+}
+
+// Remove the work folder, retrying while it still exists (Windows can briefly hold a deleted file).
+let removeWork = () => {
+  let mut attempt = 0
+  let mut present = true
+  while (present && attempt < 50) {
+    ignore(File.pathUnlink(root, "work_grain/objects.dat"))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    present = match (File.pathFilestats(root, [File.SymlinkFollow], "work_grain")) {
+      Ok(_) => true,
+      Err(_) => false,
+    }
+    if (present) {
+      sleep20()
+    }
+    attempt += 1
+  }
+}
+
+let writeFile = (path, data) => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, data))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => void,
+  }
+}
+
+let readFile = path => {
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      all
+    },
+    Err(_) => Bytes.make(0),
+  }
+}
+
+let instance1 = newPerson()
+printName(instance1)
+
+let instance2 = newEntity()
+printName(instance2)
+
+removeWork()
+ignore(File.pathCreateDirectory(root, "work_grain"))
+
+// Serialize
+writeFile("work_grain/objects.dat", Bytes.concat(serialize(instance1), serialize(instance2)))
+print("Serialized...")
+
+// Unserialize
+let loaded = unserialize(readFile("work_grain/objects.dat"))
+print("Unserialized...")
+
+List.forEach(printName, loaded)
+removeWork()

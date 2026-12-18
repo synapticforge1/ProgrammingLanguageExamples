@@ -1,0 +1,3 @@
+wrote filename.txt (38 bytes)
+overwrote filename.txt (12 bytes)
+read back: Sample text.

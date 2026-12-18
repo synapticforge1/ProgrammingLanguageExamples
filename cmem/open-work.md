@@ -9,7 +9,6 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | --- | --- | --- | --- |
 | M1 | 248 complete folders | 248 | Mojo backfill (D77): done 2026-12-18, every category gated 24/24 |
 | H49 | committed files | - | Done 2026-12-18: licences, notices, PROVENANCE.md files, scripts/headers.ts (working-rules) |
-| W16 | 03_FilesAndDataFormats | 25 | File I/O, JSON, XML, XPath in every language |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
 | E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | N1 | category folders | 19 | Later (owner, 2026-12-16): renumber the categories to run in order without gaps; no renames until the owner says |
@@ -54,5 +53,5 @@ and all 24 programs in the folder, so run the full verify on each.
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
 - W17 (owner, 2026-12-18): replace the Lenna images in `01_.../BilinearInterpolation` (`Lenna100.jpg`, `rsc/`) with a
   public-domain image; Lenna is a copyrighted photograph. Then regenerate its expected output.
-- W16/W17 (H49): give the data files of 01 and 03 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
-  them when they are old program output; `scripts/headers.ts` checks each folder's headers once it is complete.
+- W17 (H49): give the data files of 01 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
+  them when they are old program output (03 done in W16); `scripts/headers.ts` checks each folder's headers once it is complete.

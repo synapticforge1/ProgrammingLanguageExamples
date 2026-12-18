@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-18, after H49 (licences, notices, provenance, header audit); next is W16
+Updated: 2026-12-18, after W16 (03_FilesAndDataFormats); next is W17
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -8,8 +8,8 @@ Updated: 2026-12-18, after H49 (licences, notices, provenance, header audit); ne
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
-- 374 example folders in 19 categories (367 until the Compiler split, D53/D59). 248 pass in all 24 languages and
-  are committed (M1, Mojo, finished 2026-12-18); 03 (25) and 01 (101) are W16 and W17.
+- 374 example folders in 19 categories (367 until the Compiler split, D53/D59). 273 pass in all 24 languages
+  (W16 added 03, 2026-12-18); 01 (101) is W17, the last category.
 - 2026-12-09: moved here from the old examples folder (D11), which is now deleted; scripts in `scripts/`,
   memory in `cmem/`. The working tree is LF. The gate passed on all 47 complete folders.
 - `scripts/verify.ts` builds C# before running it, and runs C, C++ and Zig with `zig run` (D15). Owner-approved
@@ -24,10 +24,11 @@ Updated: 2026-12-18, after H49 (licences, notices, provenance, header audit); ne
 
 ## Next
 1. M1 done (2026-12-18, 248 folders 24/24). H49 done (2026-12-18): GFDL `LICENSE`, MIT `scripts/LICENSE`,
-   THIRD-PARTY-NOTICES.md, PROVENANCE.md beside copied data, `bun scripts/headers.ts` before each commit. Next: W16 (03).
-2. D17 placeholders (2026-12-16, after W15): 7 main_rs hold the `fn delta_bearing` template (03: 3, 01: 4; one in
-   01 may be a real Angle difference program) and 4 main_ts hold C code (`#include`; 03: 3, 01: 1). Replace them
-   like missing languages as W16-W17 reach them. C68 may later lift D38; E1 is a later pass the owner chose.
+   THIRD-PARTY-NOTICES.md, PROVENANCE.md beside copied data, `bun scripts/headers.ts` before each commit. W16 done
+   (2026-12-18, 25 folders 24/24; D82 work folders, D83 gate answers). Next: W17 (01), when the owner says.
+2. D17 placeholders (2026-12-16, after W15): the 03 ones are replaced (W16). Left in 01: 4 main_rs hold
+   the `fn delta_bearing` template (one may be a real Angle difference program) and 1 main_ts holds C code
+   (`#include`). Replace them like missing languages in W17. C68 may later lift D38; E1 is a later pass the owner chose.
 3. After W17: P1, the faithfulPort/ and speedOptimized/ subfolders (D31). Not before every faithful port is done.
 
 ## Waiting on owner

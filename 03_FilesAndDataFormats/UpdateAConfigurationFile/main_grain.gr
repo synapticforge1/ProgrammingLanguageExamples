@@ -1,0 +1,245 @@
+// Rosetta Code: Update a configuration file - https://rosettacode.org/wiki/Update_a_configuration_file
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Works in a fresh work_grain/ folder through WASI calls on the preopened folder (--dir .) (D82): copies rsc/config.txt there, updates that file in place, prints it back and removes work_grain/ (retries removal: Windows can briefly hold a deleted file).
+// Grain has no regex library, so the option pattern is matched by hand.
+module Main
+
+from "array" include Array
+from "bytes" include Bytes
+from "char" include Char
+from "list" include List
+from "string" include String
+from "wasi/file" include File
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+foreign wasm poll_oneoff: (WasmI32, WasmI32, WasmI32, WasmI32) => WasmI32 as pollOneoff from "wasi_snapshot_preview1"
+
+record Entry {
+  text: String,
+  mut value: String,
+  mut hasValue: Bool,
+  isOption: Bool,
+  mut disabled: Bool,
+}
+
+let root = File.FileDescriptor(3)
+
+// Sleep 20 ms with one relative clock subscription to poll_oneoff.
+@unsafe
+let sleep20 = () => {
+  let sub = Memory.malloc(48n)
+  let ev = Memory.malloc(32n)
+  let cnt = Memory.malloc(8n)
+  Memory.fill(sub, 0n, 48n)
+  WasmI32.store(sub, 0n, 8n) // tag: eventtype.CLOCK (userdata 0, flags relative = 0)
+  WasmI32.store(sub, 1n, 16n) // clock id: monotonic
+  WasmI64.store(sub, Conv.fromInt64(20000000L), 24n) // timeout in ns
+  ignore(pollOneoff(sub, ev, 1n, cnt))
+  Memory.free(sub)
+  Memory.free(ev)
+  Memory.free(cnt)
+}
+
+// Remove the work folder, retrying while it still exists (Windows can briefly hold a deleted file).
+let removeWork = () => {
+  let mut attempt = 0
+  let mut present = true
+  while (present && attempt < 50) {
+    ignore(File.pathUnlink(root, "work_grain/config.txt"))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    present = match (File.pathFilestats(root, [File.SymlinkFollow], "work_grain")) {
+      Ok(_) => true,
+      Err(_) => false,
+    }
+    if (present) {
+      sleep20()
+    }
+    attempt += 1
+  }
+  if (present) {
+    ignore(File.pathUnlink(root, "work_grain/config.txt"))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    match (File.pathFilestats(root, [File.SymlinkFollow], "work_grain")) {
+      Ok(_) => fail "cannot remove work_grain",
+      Err(_) => void,
+    }
+  }
+}
+
+// Write a whole file in the preopened directory: create or truncate, write the bytes, close.
+let writeTextFile = (path, text) => {
+  let data = String.encode(text, String.UTF8)
+  match (File.pathOpen(root, [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(File.fdWrite(fd, data))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => void,
+  }
+}
+
+// Read a whole file from the preopened directory (fd 3).
+let readTextFile = path => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [], [File.FdRead], [], [])) {
+    Ok(fd) => {
+      let mut all = Bytes.make(0)
+      let mut going = true
+      while (going) {
+        match (File.fdRead(fd, 65536)) {
+          Ok((chunk, n)) => {
+            if (n == 0) {
+              going = false
+            } else {
+              all = Bytes.concat(all, Bytes.slice(0, n, chunk))
+            }
+          },
+          Err(_) => going = false,
+        }
+      }
+      ignore(File.fdClose(fd))
+      String.decode(all, String.UTF8)
+    },
+    Err(_) => "",
+  }
+}
+
+let isSpace = c => c == 32 || (c >= 9 && c <= 13)
+
+let isWord = c =>
+  (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95
+
+let upper = s =>
+  String.implode(Array.map(c => {
+    let k = Char.code(c)
+    if (k >= 97 && k <= 122) Char.fromCode(k - 32) else c
+  }, String.explode(s)))
+
+// the Python regex ^\s*(;*)\s*(\w+)(?:\s+(.+?))?\s*$ on an ASCII string:
+// (matched, disabled, name, value, hasValue)
+let matchOption = s => {
+  let n = String.length(s)
+  let at = i => String.charCodeAt(i, s)
+  let mut i = 0
+  while (i < n && isSpace(at(i))) {
+    i += 1
+  }
+  let mut j = i
+  while (j < n && at(j) == 59) {
+    j += 1
+  }
+  let disabled = j > i
+  i = j
+  while (i < n && isSpace(at(i))) {
+    i += 1
+  }
+  let mut k = i
+  while (k < n && isWord(at(k))) {
+    k += 1
+  }
+  if (k == i) {
+    (false, false, "", "", false)
+  } else {
+    let name = String.slice(i, end=k, s)
+    if (k == n) {
+      (true, disabled, name, "", false)
+    } else if (!isSpace(at(k))) {
+      (false, false, "", "", false)
+    } else {
+      let mut m = k
+      while (m < n && isSpace(at(m))) {
+        m += 1
+      }
+      let mut e = n
+      while (e > m && isSpace(at(e - 1))) {
+        e -= 1
+      }
+      if (m == e) (true, disabled, name, "", false)
+      else (true, disabled, name, String.slice(m, end=e, s), true)
+    }
+  }
+}
+
+let mut contents: List<Entry> = []
+
+let findOption = name => List.find(e => e.isOption && e.text == name, contents)
+
+let setOption = (name, value, hasValue, disabled) => {
+  let name = upper(name)
+  match (findOption(name)) {
+    Some(e) => {
+      e.value = value
+      e.hasValue = hasValue
+      e.disabled = disabled
+    },
+    None => {
+      contents = List.append(contents, [{ text: name, value, hasValue, isOption: true, disabled }])
+    },
+  }
+}
+
+let parseLine = line => {
+  let codes = Array.map(Char.code, String.explode(line))
+  let n = Array.length(codes)
+  let mut lo = 0
+  let mut hi = n
+  while (lo < hi && isSpace(codes[lo])) {
+    lo += 1
+  }
+  while (hi > lo && isSpace(codes[hi - 1])) {
+    hi -= 1
+  }
+  // keep printable ASCII (and white space) only, like Python's string.printable
+  let mut kept = []
+  for (let mut i = hi - 1; i >= lo; i -= 1) {
+    let c = codes[i]
+    if ((c >= 32 && c < 127) || (c >= 9 && c <= 13)) {
+      kept = [Char.fromCode(c), ...kept]
+    }
+  }
+  let s = String.implode(Array.fromList(kept))
+  let (matched, disabled, name, value, hasValue) = matchOption(s)
+  if (matched) {
+    let name = upper(name)
+    match (findOption(name)) {
+      Some(_) => void,
+      None => setOption(name, value, hasValue, disabled),
+    }
+  } else if (String.length(s) == 0 || String.charCodeAt(0, s) != 59) {
+    let mut e = n
+    while (e > 0 && isSpace(codes[e - 1])) {
+      e -= 1
+    }
+    contents = List.append(contents, [{ text: String.slice(0, end=e, line), value: "", hasValue: false, isOption: false, disabled: false }])
+  }
+}
+
+removeWork()
+ignore(File.pathCreateDirectory(root, "work_grain"))
+writeTextFile("work_grain/config.txt", readTextFile("rsc/config.txt"))
+let lines = String.split("\n", readTextFile("work_grain/config.txt"))
+let count = Array.length(lines)
+Array.forEachi((line, i) => {
+  if (!(i == count - 1 && String.length(line) == 0)) {
+    parseLine(line)
+  }
+}, lines)
+setOption("needspeeling", "", false, true)
+setOption("seedsremoved", "", false, false)
+setOption("numberofbananas", "1024", true, false)
+setOption("numberofstrawberries", "62000", true, false)
+let mut result = ""
+List.forEach(e => {
+  if (e.isOption) {
+    let prefix = if (e.disabled) "; " else ""
+    let suffix = if (e.hasValue) " " ++ e.value else ""
+    result = result ++ prefix ++ e.text ++ suffix ++ "\n"
+  } else {
+    result = result ++ e.text ++ "\n"
+  }
+}, contents)
+writeTextFile("work_grain/config.txt", result)
+let back = readTextFile("work_grain/config.txt")
+print(String.slice(0, end=String.length(back) - 1, back))
+removeWork()

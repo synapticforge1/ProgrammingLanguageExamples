@@ -1,0 +1,9 @@
+For the first item :  upc = 123456789 and stock = 12
+
+The prices of each item are : 14.50  23.99  4.95  3.56  
+
+The names of each item are as follows :
+  Invisibility Cream
+  Levitation Salve
+  Blork and Freen Instameal
+  Grob winglets

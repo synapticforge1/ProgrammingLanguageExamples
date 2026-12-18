@@ -1,18 +1,19 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Read entire file - https://rosettacode.org/wiki/Read_entire_file
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: reads rsc/input.txt relative to the working directory (the example folder); the old code joined
+// "/rsc/input.txt" (an absolute path) onto the source file's directory and could not find the file.
+use std::env;
 use std::fs;
-use std::path::Path;
 
 fn main() -> std::io::Result<()> {
-    // 1. Get the directory of this source file at compile time
-    let current_file = file!();
-    let cwd = Path::new(current_file).parent().unwrap_or(Path::new("."));
+    let cwd = env::current_dir()?;
 
-    // 2. Join path and read to string (replaces with open(...) as file)
-    let input_path = cwd.join("/rsc/input.txt");
+    let input_path = cwd.join("rsc/input.txt");
     let content = fs::read_to_string(input_path)?;
 
-    print!("{}", content);
+    println!("{}", content);
     Ok(())
 }

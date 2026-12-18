@@ -1,30 +1,74 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+---
+[dependencies]
+serde = { version = "1.0.89", features = ["derive"] }
+bincode = "1.1.2"
+---
+// Rosetta Code: Object serialization - https://rosettacode.org/wiki/Object_serialization
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared test data (an enum of Entity and Person, since Rust has no inheritance) and to work in work_rs/objects.dat (D82); removal retries (Windows can briefly hold a deleted file). See ATTRIBUTION.md.
+use std::fmt;
+use std::fs;
+use std::path::Path;
+
+use bincode::{deserialize, serialize};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+enum Object {
+    Entity { name: String },
+    Person { name: String },
 }
 
-fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
+impl fmt::Display for Object {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Object::Entity { name } => write!(f, "{}", name),
+            Object::Person { name } => write!(f, "{}", name),
+        }
+    }
+}
+
+// Windows can briefly hold a deleted file, so removal retries.
+fn remove_work(work: &Path) {
+    for _ in 0..50 {
+        let _ = fs::remove_dir_all(work);
+        if !work.exists() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    panic!("cannot remove work_rs");
+}
+
+fn main() -> bincode::Result<()> {
+    let objects = vec![
+        Object::Person {
+            name: "Cletus".into(),
+        },
+        Object::Entity {
+            name: "Entity".into(),
+        },
     ];
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    for object in &objects {
+        println!("{}", object);
     }
+
+    let work = Path::new("work_rs");
+    remove_work(work);
+    fs::create_dir_all(work)?;
+
+    let serialized = serialize(&objects)?;
+    fs::write("work_rs/objects.dat", &serialized)?;
+    println!("Serialized...");
+
+    let bytes = fs::read("work_rs/objects.dat")?;
+    let deserialized: Vec<Object> = deserialize(&bytes)?;
+    println!("Unserialized...");
+
+    for object in &deserialized {
+        println!("{}", object);
+    }
+
+    remove_work(work);
+    Ok(())
 }

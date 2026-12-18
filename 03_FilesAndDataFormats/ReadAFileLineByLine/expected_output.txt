@@ -1,0 +1,5 @@
+# This is the file input.txt
+you can use it
+to provide input
+to your program to do
+some processing.

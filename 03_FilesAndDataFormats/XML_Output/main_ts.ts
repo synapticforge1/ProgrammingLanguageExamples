@@ -1,3 +1,6 @@
+// Rosetta Code: XML/Output - https://rosettacode.org/wiki/XML/Output
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: xmldom leaves > unescaped in text, so it is escaped as &gt; here (the task asks for entity substitution), and lines end with LF instead of CRLF so the output is the same on every platform.
 // @ts-ignore
 import { DOMImplementation, XMLSerializer } from 'npm:xmldom';
 
@@ -24,7 +27,8 @@ function main() {
     }
 
     const serializer = new XMLSerializer();
-    const xmlString = serializer.serializeToString(doc);
+    const xmlString = serializer.serializeToString(doc)
+        .replace(/(<Character [^>]*>)([^<]*)(<\/Character>)/g, (_m: string, a: string, b: string, c: string) => a + b.replace(/>/g, "&gt;") + c);
 
     // Format XML with indentation
     const formattedXml = formatXml(xmlString);
@@ -39,12 +43,12 @@ function formatXml(xml: string): string {
         if (node.match( /^\/\w/ )) {
             indent = indent.substring(tab.length); // Decrease indent
         }
-        formatted += indent + '<' + node + '>\r\n';
+        formatted += indent + '<' + node + '>\n';
         if (node.match( /^<?\w[^>]*[^\/]$/ )) {
             indent += tab; // Increase indent
         }
     });
-    return formatted.substring(1, formatted.length-3);
+    return formatted.substring(1, formatted.length-2);
 }
 
 main();

@@ -3,6 +3,9 @@
 quick-xml = { version = "0.31", features = ["serialize"] }
 serde = { version = "1.0", features = ["derive"] }
 ---
+// Rosetta Code: XML/DOM serialization - https://rosettacode.org/wiki/XML/DOM_serialization
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: writes the declaration as <?xml version="1.0" ?> as the task shows it (no encoding, no escaped quotes).
 
 use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::Writer;
@@ -13,7 +16,7 @@ fn main() {
 
     // XML declaration
     writer
-        .write_event(Event::PI(BytesText::new("xml version=\"1.0\" encoding=\"UTF-8\"")))
+        .write_event(Event::PI(BytesText::from_escaped("xml version=\"1.0\" ")))
         .unwrap();
     writer.write_event(Event::Text(BytesText::new("\n"))).unwrap();
 

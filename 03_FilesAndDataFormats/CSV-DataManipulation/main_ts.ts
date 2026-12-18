@@ -1,3 +1,6 @@
+// Rosetta Code: CSV data manipulation - https://rosettacode.org/wiki/CSV_data_manipulation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D82): works in a fresh work_ts/ folder on a copy of rsc/data.csv (removed at the end), prints the revised file, and retries removal (Windows can briefly hold a deleted file).
 // @ts-ignore
 import * as fs from 'node:fs';
 // @ts-ignore
@@ -10,13 +13,24 @@ import process from 'node:process';
 // Resolving directory for ESM environments
 const filename: string = fileURLToPath(import.meta.url);
 const dirname: string = path.dirname(filename);
+const work: string = path.join(dirname, 'work_ts');
+
+// Windows can briefly hold a deleted file, so removal retries.
+function removeWork(): void {
+    for (let i = 0; i < 50; i++) {
+        try { fs.rmSync(work, { recursive: true, force: true }); } catch (_e) { }
+        if (!fs.existsSync(work)) return;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+    throw new Error('cannot remove work_ts');
+}
 
 /**
  * Reads the sample CSV file and returns a 2D array of strings.
  */
 function readSample(): string[][] {
     try {
-        const filePath: string = path.join(dirname, '/rsc/data.csv');
+        const filePath: string = path.join(work, 'data.csv');
         const data: string = fs.readFileSync(filePath, 'utf8');
         return data
             .trim()
@@ -72,7 +86,7 @@ function appendSum(rows: string[][]): void {
  */
 function writeChanges(rows: string[][]): void {
     try {
-        const filePath: string = path.join(dirname, '/rsc/data_revised_ts.csv');
+        const filePath: string = path.join(work, 'data_revised_ts.csv');
         const content: string = rows.map((row: string[]): string => row.join(',')).join('\n');
         fs.writeFileSync(filePath, content);
     } catch (err: unknown) {
@@ -83,6 +97,11 @@ function writeChanges(rows: string[][]): void {
 }
 
 // Execution logic
+removeWork();
+fs.mkdirSync(work);
+fs.copyFileSync(path.join(dirname, 'rsc', 'data.csv'), path.join(work, 'data.csv'));
 const rows: string[][] = readSample();
 appendSum(rows);
 writeChanges(rows);
+process.stdout.write(fs.readFileSync(path.join(work, 'data_revised_ts.csv'), 'utf8') + '\n');
+removeWork();

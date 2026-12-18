@@ -1,0 +1,15 @@
+Needs Peeling:
+false
+
+Full Name:
+Foo Barber
+
+Favorite Fruit:
+banana
+
+Seeds Removed:
+true
+
+Other Family:
+['Rhu Barber', 'Harry Barber']
+

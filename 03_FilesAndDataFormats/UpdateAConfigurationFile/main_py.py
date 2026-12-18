@@ -1,3 +1,7 @@
+# Rosetta Code: Update a configuration file - https://rosettacode.org/wiki/Update_a_configuration_file
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: with no argument it reads rsc/config.txt (the task's file), so verify needs no arguments.
+# Changed (D82): copies the file into a fresh work_py/ folder, updates it there in place, prints it back and removes work_py/ (retries removal: Windows can briefly hold a deleted file).
 #----------------------------------------------------------------------------
 # STANDARD MODULES
 #----------------------------------------------------------------------------
@@ -206,11 +210,39 @@ class Config(object):
 #----------------------------------------------------------------------------
 # MAIN
 #----------------------------------------------------------------------------
+WORK = 'work_py'
+
+
+def remove_work():
+    """Remove the work folder, retrying (Windows can briefly hold a deleted file)."""
+    import os, shutil, time
+    for _ in range(50):
+        try:
+            shutil.rmtree(WORK)
+        except OSError:
+            pass
+        try:
+            if not os.path.exists(WORK):
+                return
+        except OSError:
+            pass
+        time.sleep(0.02)
+    shutil.rmtree(WORK)
+
+
 if __name__ == '__main__':
-    import sys
-    cfg = Config(sys.argv[1] if len(sys.argv) > 1 else None)
+    import os, shutil, sys
+    remove_work()
+    os.makedirs(WORK, exist_ok=True)
+    work_file = WORK + '/config.txt'
+    shutil.copyfile(sys.argv[1] if len(sys.argv) > 1 else "rsc/config.txt", work_file)
+    cfg = Config(work_file)
     cfg.disable_option('needspeeling')
     cfg.enable_option('seedsremoved')
     cfg.enable_option('numberofbananas', 1024)
     cfg.enable_option('numberofstrawberries', 62000)
-    print(cfg)
+    with open(work_file, 'w') as f:
+        f.write(str(cfg) + '\n')
+    with open(work_file) as f:
+        print(f.read(), end='')
+    remove_work()

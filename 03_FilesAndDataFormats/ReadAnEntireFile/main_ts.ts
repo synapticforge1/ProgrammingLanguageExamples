@@ -1,3 +1,5 @@
+// Rosetta Code: Read entire file - https://rosettacode.org/wiki/Read_entire_file
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { dirname, fromFileUrl, join } from "jsr:@std/path";
 

@@ -1,3 +1,5 @@
+// Rosetta Code: Read a file line by line - https://rosettacode.org/wiki/Read_a_file_line_by_line
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
 import { join } from "jsr:@std/path";
 // @ts-ignore

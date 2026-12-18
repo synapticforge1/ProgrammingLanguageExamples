@@ -1,30 +1,27 @@
-fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
-}
+---
+[dependencies]
+regex = "1"
+---
+// Rosetta Code: Walk a directory/Non-recursively - https://rosettacode.org/wiki/Walk_a_directory/Non-recursively
+// Adapted from the Rosetta Code Rust solution (GFDL 1.3), updated for current Rust: docopt and rustc_serialize are gone, so the pattern is fixed. See ATTRIBUTION.md.
+// Walks the committed fixture folder rsc (not the current folder), matches the file name, and sorts the names (directory order is not fixed).
+use regex::Regex;
 
 fn main() {
-    let data_set = vec![
-        [20.0, 45.0],
-        [-45.0, 45.0],
-        [-85.0, 90.0],
-        [-95.0, 90.0],
-        [-45.0, 125.0],
-        [-45.0, 145.0],
-        [29.4803, -88.6381],
-        [-78.3251, -159.036],
-        [-70099.74233810938, 29840.67437876723],
-        [-165313.6666297357, 33693.9894517456],
-        [1174.8380510598456, -154146.66490124757],
-        [60175.77306795546, 42213.07192354373],
-    ];
+    let re = Regex::new(r"\.mp3$").unwrap();
+    let paths = std::fs::read_dir("rsc").unwrap();
 
-    println!(".{:^19}.{:^19}.{:^19}.", "b1", "b2", "db");
-    for d in data_set {
-        println!(
-            "|{:>19.11}|{:>19.11}|{:>19.11}|",
-            d[0],
-            d[1],
-            delta_bearing(d[0], d[1])
-        );
+    let mut names: Vec<String> = Vec::new();
+    for path in paths {
+        let path = path.unwrap().path();
+        let name = path.file_name().unwrap().to_str().unwrap().to_string();
+
+        if re.is_match(&name) {
+            names.push(name);
+        }
+    }
+    names.sort();
+    for name in names {
+        println!("{}", name);
     }
 }

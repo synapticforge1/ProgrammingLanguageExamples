@@ -1,0 +1,36 @@
+// Rosetta Code: XML/Output - https://rosettacode.org/wiki/XML/Output
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no XML library, so the elements are written by hand with entity substitution.
+module Main
+
+from "array" include Array
+from "string" include String
+
+let names = [> "April", "Tam O'Shanter", "Emily"]
+let remarks = [>
+  "Bubbly: I'm > Tam and <= Emily",
+  "Burns: \"When chapman billies leave the street ...\"",
+  "Short & shrift",
+]
+
+// Substitute the XML entities in s; quotes only inside attribute values.
+let escape = (s, inAttribute) => {
+  let mut out = ""
+  Array.forEach(c => {
+    out = out ++ match (c) {
+      '&' => "&amp;",
+      '<' => "&lt;",
+      '>' => "&gt;",
+      '"' => if (inAttribute) "&quot;" else "\"",
+      _ => String.implode([> c]),
+    }
+  }, String.explode(s))
+  out
+}
+
+let mut xml = "<CharacterRemarks>\n"
+for (let mut i = 0; i < Array.length(names); i += 1) {
+  xml = xml ++ "    <Character name=\"" ++ escape(names[i], true) ++ "\">" ++ escape(remarks[i], false) ++ "</Character>\n"
+}
+xml = xml ++ "</CharacterRemarks>"
+print(xml)

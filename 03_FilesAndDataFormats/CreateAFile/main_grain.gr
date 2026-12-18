@@ -1,0 +1,63 @@
+// Rosetta Code: Create a file - https://rosettacode.org/wiki/Create_a_file
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Works in work_grain/ through WASI calls on the preopened folder (--dir .) and skips the filesystem root (D82); removal retries (Windows can briefly hold a deleted file).
+module Main
+
+from "wasi/file" include File
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "runtime/wasi" include Wasi
+
+let root = File.FileDescriptor(3)
+
+// WASI has no sleep call in Grain 0.7: wait about 20 ms by polling the monotonic clock.
+@unsafe
+let sleep20ms = () => {
+  let buf = Memory.malloc(8n)
+  ignore(Wasi.clock_time_get(1n, 1N, buf))
+  let stop = WasmI64.(+)(WasmI64.load(buf, 0n), 20000000N)
+  let mut going = true
+  while (going) {
+    ignore(Wasi.clock_time_get(1n, 1N, buf))
+    going = WasmI64.ltU(WasmI64.load(buf, 0n), stop)
+  }
+  Memory.free(buf)
+}
+
+// Windows can briefly hold a deleted file, so removal retries (the folder is gone when pathFilestats fails).
+let removeWork = () => {
+  let mut tries = 0
+  let mut gone = false
+  while (!gone && tries < 50) {
+    ignore(File.pathUnlink(root, "work_grain/output.txt"))
+    ignore(File.pathRemoveDirectory(root, "work_grain/docs"))
+    ignore(File.pathRemoveDirectory(root, "work_grain"))
+    match (File.pathFilestats(root, [], "work_grain")) {
+      Ok(_) => sleep20ms(),
+      Err(_) => gone = true,
+    }
+    tries += 1
+  }
+}
+
+removeWork()
+match (File.pathCreateDirectory(root, "work_grain")) {
+  Ok(_) => void,
+  Err(_) => void,
+}
+
+match (File.pathCreateDirectory(root, "work_grain/docs")) {
+  Ok(_) => print("docs successfully created"),
+  Err(_) => print("docs already exists"),
+}
+
+match (File.pathOpen(root, [File.SymlinkFollow], "work_grain/output.txt", [File.Create, File.Exclusive], [File.FdWrite], [], [])) {
+  Ok(fd) => {
+    ignore(File.fdClose(fd))
+    print("output.txt successfully created")
+  },
+  Err(_) => print("output.txt already exists"),
+}
+
+print("Filesystem root skipped (D82): creating files there needs administrator rights")
+removeWork()
