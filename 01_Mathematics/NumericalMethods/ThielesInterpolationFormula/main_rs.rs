@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Thiele's interpolation formula - https://rosettacode.org/wiki/Thiele's_interpolation_formula
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): prints 10 decimals instead of 15: reciprocal differences magnify rounding, so one last-bit difference between math libraries can change the later ones.
 struct Thiele {
     x: Vec<f64>,
     y: Vec<f64>,
@@ -64,7 +67,7 @@ fn main() {
     let i_tan = Thiele::new(t_tan, x_val);
 
     // Task 3: Demonstrate identities (Approximating Pi)
-    println!("{:.15}", 6.0 * i_sin.interpolate(0.5));
-    println!("{:.15}", 3.0 * i_cos.interpolate(0.5));
-    println!("{:.15}", 4.0 * i_tan.interpolate(1.0));
+    println!("{:.10}", 6.0 * i_sin.interpolate(0.5));
+    println!("{:.10}", 3.0 * i_cos.interpolate(0.5));
+    println!("{:.10}", 4.0 * i_tan.interpolate(1.0));
 }

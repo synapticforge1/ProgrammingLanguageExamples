@@ -64,7 +64,8 @@ Machine facts (install locations, environment names) are in `local/environment.m
   32-bit ops are operator forms (`Uint32.(+)(a, b)`, `Uint32.(&)`, `Uint32.(>>>)`; no `Uint32.add`). Uint32 and
   Number values are heap-boxed: for millions of hashes use `runtime/unsafe` WasmI32 and Memory (21 ParallelBruteForce,
   miniMiner), and say why in the header.
-  It has a big integer: `from "bigint" include BigInt`, literals like `10t` (01 Pi).
+  It has a big integer: `from "bigint" include BigInt`, literals like `10t` (01 Pi). `Number.tan` is wrong from 0.674 to 0.896 (gives 1):
+  use sin / cos.
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
 - Integer division by zero traps on x64 only: ARM gives 0 and RISC-V gives -1 (C, C++; 01 DetectDivisionByZero).
 - Java: `public class Main` with `public static void main(String[] args)`.

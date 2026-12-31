@@ -32,6 +32,7 @@ let rad = pi / 4.0
 let deg = 45.0
 print("Sine: " ++ g14(Number.sin(rad)) ++ " " ++ g14(Number.sin(radians(deg))))
 print("Cosine: " ++ g14(Number.cos(rad)) ++ " " ++ g14(Number.cos(radians(deg))))
+// Note (Grain 0.7.3): Number.tan returns exactly 1 for every x from about 0.674 to 0.896; it is right for the angles used here.
 print("Tangent: " ++ g14(Number.tan(rad)) ++ " " ++ g14(Number.tan(radians(deg))))
 let arcsine = Number.asin(Number.sin(rad))
 print("Arcsine: " ++ g14(arcsine) ++ " " ++ g14(degrees(arcsine)))

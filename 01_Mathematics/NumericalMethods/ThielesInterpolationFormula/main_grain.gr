@@ -1,0 +1,58 @@
+// Rosetta Code: Thiele's interpolation formula - https://rosettacode.org/wiki/Thiele's_interpolation_formula
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The 10 printed decimals are the stable ones: reciprocal differences magnify rounding, so later ones depend on the math library (D74).
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// x >= 0 with 10 decimals (Grain has no "%.10f"; the values here are never exact ties)
+let fixed10 = x => {
+  let scale = 10000000000
+  let v = Number.trunc(x * scale + 0.5)
+  // Note (Grain 0.7.3): / on two whole numbers gives an exact fraction (7 / 2 is 7/2), so trunc takes the whole part.
+  let whole = Number.trunc(v / scale)
+  let mut frac = toString(v - whole * scale)
+  while (String.length(frac) < 10) frac = "0" ++ frac
+  toString(whole) ++ "." ++ frac
+}
+
+let thieleInterpolator = (x, y) => {
+  let n = Array.length(y)
+  let rho = Array.init(n, i => Array.make(n - i, y[i]))
+  for (let mut i = 0; i < n - 1; i += 1) {
+    rho[i][1] = (x[i] - x[i + 1]) / (rho[i][0] - rho[i + 1][0])
+  }
+  for (let mut i = 2; i < n; i += 1) {
+    for (let mut j = 0; j < n - i; j += 1) {
+      rho[j][i] = (x[j] - x[j + i]) / (rho[j][i - 1] - rho[j + 1][i - 1]) + rho[j + 1][i - 2]
+    }
+  }
+  let rho0 = rho[0]
+
+  xin => {
+    let mut a = 0.0
+    for (let mut i = n - 1; i > 1; i -= 1) {
+      a = (xin - x[i - 1]) / (rho0[i] - rho0[i - 2] + a)
+    }
+    y[0] + (xin - x[0]) / (rho0[1] + a)
+  }
+}
+
+// task 1: build 32 row trig table
+let xVal = Array.init(32, i => i * 0.05)
+let tSin = Array.map(x => Number.sin(x), xVal)
+let tCos = Array.map(x => Number.cos(x), xVal)
+// Note (Grain 0.7.3): Number.tan(x) wrongly returns 1 for x from about 0.6744 to 0.8964 (tan(0.7) is 0.8423), so tan is sin / cos.
+let tTan = Array.map(x => Number.sin(x) / Number.cos(x), xVal)
+
+// task 2: define inverses
+let iSin = thieleInterpolator(tSin, xVal)
+let iCos = thieleInterpolator(tCos, xVal)
+let iTan = thieleInterpolator(tTan, xVal)
+
+// task 3: demonstrate identities
+print(fixed10(6.0 * iSin(0.5)))
+print(fixed10(3.0 * iCos(0.5)))
+print(fixed10(4.0 * iTan(1.0)))

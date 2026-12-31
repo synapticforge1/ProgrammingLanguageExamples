@@ -1,3 +1,6 @@
+# Rosetta Code: Thiele's interpolation formula - https://rosettacode.org/wiki/Thiele's_interpolation_formula
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): prints 10 decimals instead of 15: reciprocal differences magnify rounding, so one last-bit difference between math libraries can change the later ones.
 import math
 
 def thiele_interpolator(x, y):
@@ -30,9 +33,9 @@ def main():
     i_tan = thiele_interpolator(t_tan, x_val)
 
     # task 3: demonstrate identities
-    print(f"{6 * i_sin(0.5):.15f}")
-    print(f"{3 * i_cos(0.5):.15f}")
-    print(f"{4 * i_tan(1.0):.15f}")
+    print(f"{6 * i_sin(0.5):.10f}")
+    print(f"{3 * i_cos(0.5):.10f}")
+    print(f"{4 * i_tan(1.0):.10f}")
 
 if __name__ == "__main__":
     main()

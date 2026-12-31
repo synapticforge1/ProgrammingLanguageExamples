@@ -62,6 +62,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
+| **`Number.tan` is wrong near pi/4:** it returns exactly 1 from about 0.674 to 0.896; `tan(0.7)` should be 0.842. Bug. | `Number.sin(x) / Number.cos(x)` | [ThielesInterpolationFormula](01_Mathematics/NumericalMethods/ThielesInterpolationFormula) |
 | **`/` on two whole numbers gives an exact fraction:** `7 / 2` prints `7/2`. By design. | `Number.trunc`, or multiply by 1.0 | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 | **`**` binds no tighter than `*` and `/`:** `6.0 / 3.0 ** 2.0` is 4.0. | Put every power in parentheses | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Operators are not overloaded:** `use BigInt.{ (+) }` turns every `+` into the BigInt one. By design. | Write `Number.(+)` for counters | [Pi](01_Mathematics/NumberTheory/Pi) |
@@ -78,6 +79,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
+| **Dividing a float by zero is an error,** not infinity. By design. | Catch it | [SteffensensMethod](01_Mathematics/NumericalMethods/SteffensensMethod) |
 | **Ranges only count up.** `4..0` is empty; 0.117 counted down. Changed in 0.118. | `(0..4 \| reverse)` | [ConvexHull](01_Mathematics/Geometry/ConvexHull) |
 | **`from csv` gives strings,** not numbers. Changed in 0.118. | `into int` | [CSV-DataManipulation](03_FilesAndDataFormats/CSV-DataManipulation) |
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |

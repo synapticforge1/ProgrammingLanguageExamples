@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Steffensen's method - https://rosettacode.org/wiki/Steffensen's_method
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): x and y print with 10 decimals instead of all digits, because the last digits depend on how the compiler orders the arithmetic and, with the tolerance 1e-8, are not those of the true point.
 
 fn de_casteljau(c0: f64, c1: f64, c2: f64, t: f64) -> f64 {
     let s = 1.0 - t;
@@ -49,7 +52,7 @@ fn test_steffensen(tol: f64, iters: usize, stepsize: f64) {
             let x = x_convex_left_parabola(t);
             let y = y_convex_right_parabola(t);
             if implicit_equation(x, y).abs() <= tol {
-                println!("intersection at ({}, {})", x, y);
+                println!("intersection at ({:.10}, {:.10})", x, y);
             } else {
                 println!("spurious solution");
             }

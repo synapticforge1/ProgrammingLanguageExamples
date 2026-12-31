@@ -1,3 +1,6 @@
+// Rosetta Code: Steffensen's method - https://rosettacode.org/wiki/Steffensen's_method
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): x and y print with 10 decimals instead of all digits, because the last digits depend on how the compiler orders the arithmetic and, with the tolerance 1e-8, are not those of the true point.
 // @ts-ignore   
 import process from 'node:process';
 
@@ -46,7 +49,7 @@ function testSteffensen(tol: number = 0.00000001, iters: number = 1000, stepsize
             const x = xConvexLeftParabola(t);
             const y = yConvexRightParabola(t);
             if (Math.abs(implicitEquation(x, y)) <= tol) {
-                console.log(`intersection at (${x}, ${y})`);
+                console.log(`intersection at (${x.toFixed(10)}, ${y.toFixed(10)})`);
             } else {
                 console.log('spurious solution');
             }

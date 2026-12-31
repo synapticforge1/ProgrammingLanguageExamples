@@ -1,3 +1,6 @@
+# Rosetta Code: Steffensen's method - https://rosettacode.org/wiki/Steffensen's_method
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): x and y print with 10 decimals instead of all digits, because the last digits depend on how the compiler orders the arithmetic and, with the tolerance 1e-8, are not those of the true point.
 # /// script
 # dependencies = [
 #     "numpy>=2.4.0",
@@ -51,7 +54,7 @@ def test_steffensen(tol=0.00000001, iters=1000, stepsize=0.1):
             x = xConvexLeftParabola(t)
             y = yConvexRightParabola(t)
             if abs(implicit_equation(x, y)) <= tol:
-                print(f'intersection at ({x}, {y})')
+                print(f'intersection at ({x:.10f}, {y:.10f})')
             else:
                 print('spurious solution')
     return 0

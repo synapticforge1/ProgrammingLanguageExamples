@@ -1,0 +1,34 @@
+// Original benchmark from this collection (not a Rosetta Code task): Nsieve
+// Transliterated from main_py.py (not a Rosetta Code task). See ATTRIBUTION.md.
+// Grain has no portable command-line access here, so n is fixed at the default 4.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "string" include String
+
+let pad8 = (x: Number) => {
+  let s = toString(x)
+  String.concat(String.repeat(8 - String.length(s), " "), s)
+}
+
+let nsieve = (n: Number) => {
+  let flags = Array.make(n, false)
+  let mut count = 0
+  for (let mut i = 2; i < n; i += 1) {
+    if (!flags[i]) {
+      count += 1
+      let mut j = i * 2
+      while (j < n) {
+        flags[j] = true
+        j += i
+      }
+    }
+  }
+  print(String.concat("Primes up to ", String.concat(pad8(n), String.concat(" ", pad8(count)))))
+}
+
+let n = 4
+for (let mut i = 0; i < 3; i += 1) {
+  nsieve(10000 * (2 ** (n - i)))
+}

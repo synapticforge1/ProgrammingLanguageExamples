@@ -1,3 +1,5 @@
+# Original benchmark from this collection (not a Rosetta Code task): Nsieve
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import sys
 
 def nsieve(n):

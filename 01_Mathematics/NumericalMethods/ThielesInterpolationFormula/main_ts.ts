@@ -1,3 +1,6 @@
+// Rosetta Code: Thiele's interpolation formula - https://rosettacode.org/wiki/Thiele's_interpolation_formula
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): prints 10 decimals instead of 15: reciprocal differences magnify rounding, so one last-bit difference between math libraries can change the later ones.
 function thieleInterpolator(x: number[], y: number[]): (xin: number) => number {
     const ρ: number[][] = y.map((yi, i) => Array(y.length - i).fill(yi));
     
@@ -35,7 +38,7 @@ function thieleInterpolator(x: number[], y: number[]): (xin: number) => number {
     const iTan = thieleInterpolator(tTan, xVal);
 
     // task 3: demonstrate identities
-    console.log((6 * iSin(0.5)).toFixed(15));
-    console.log((3 * iCos(0.5)).toFixed(15));
-    console.log((4 * iTan(1.0)).toFixed(15));
+    console.log((6 * iSin(0.5)).toFixed(10));
+    console.log((3 * iCos(0.5)).toFixed(10));
+    console.log((4 * iTan(1.0)).toFixed(10));
 })()
