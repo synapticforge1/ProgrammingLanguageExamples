@@ -181,7 +181,7 @@ fn main() {
 	}
 	println('')
 
-	pi_str := os.read_file('piDigits.txt') or { panic(err) }.trim_space()
+	pi_str := os.read_file('rsc/piDigits.txt') or { panic(err) }.trim_space()
 	for number in [1000, 10000, 100000] {
 		sw := time.new_stopwatch()
 		mut t := build_suffix_tree(pi_str[..number] + '$', 58)

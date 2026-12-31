@@ -1,6 +1,6 @@
 // Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 // Adapted from the Rosetta Code V solution (GFDL 1.3), updated for the shared test data. See ATTRIBUTION.md.
-// Changes: reads tasklist_sorenson.txt instead of the embedded names, a one-letter word is one token, bigrams are
+// Changes: reads rsc/tasklist_sorenson.txt instead of the embedded names, a one-letter word is one token, bigrams are
 // code points, six decimals and the shared output layout (as main_py).
 import os
 
@@ -49,7 +49,7 @@ struct Scored {
 }
 
 fn main() {
-	task_names := os.read_file('tasklist_sorenson.txt')!.split('\n')
+	task_names := os.read_file('rsc/tasklist_sorenson.txt')!.split('\n')
 	terms := ['Primordial primes', 'Sunkist-Giuliani formula', 'Sieve of Euripides',
 		'Chowder numbers']
 	for term in terms {

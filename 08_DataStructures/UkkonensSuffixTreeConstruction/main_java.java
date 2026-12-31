@@ -26,7 +26,7 @@ public final class Main {
         System.out.println();
 
         List<Integer> limits = List.of( 1_000, 10_000, 100_000 );
-        String contents = Files.readString(Path.of("piDigits.txt"));
+        String contents = Files.readString(Path.of("rsc/piDigits.txt"));
 
         for ( int limit : limits ) {
             String piDigits = contents.substring(0, limit);

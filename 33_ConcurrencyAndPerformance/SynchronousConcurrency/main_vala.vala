@@ -1,6 +1,6 @@
 // Rosetta Code: Synchronous concurrency - https://rosettacode.org/wiki/Synchronous_concurrency
 // Written for this collection from the task description (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-const string EOT = "\u0004";  // end of transmission
+const string EOT = "\x04";  // end of transmission
 
 void main() {
     var lines = new AsyncQueue<string>();
@@ -23,7 +23,7 @@ void main() {
 
     string contents;
     try {
-        FileUtils.get_contents("input.txt", out contents);
+        FileUtils.get_contents("rsc/input.txt", out contents);
     } catch (FileError e) {
         stderr.printf("%s\n", e.message);
         return;

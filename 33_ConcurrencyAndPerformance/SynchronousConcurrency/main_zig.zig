@@ -29,8 +29,8 @@ pub fn main(init: std.process.Init) !void {
 
     const thread = try std.Thread.spawn(.{}, printer, .{ io, &lines, &counts });
 
-    // The reader: send every line of input.txt to the printer.
-    const text = try Io.Dir.cwd().readFileAlloc(io, "input.txt", gpa, .limited(1 << 20));
+    // The reader: send every line of rsc/input.txt to the printer.
+    const text = try Io.Dir.cwd().readFileAlloc(io, "rsc/input.txt", gpa, .limited(1 << 20));
     defer gpa.free(text);
     var it = std.mem.splitScalar(u8, text, '\n');
     while (it.next()) |line| {

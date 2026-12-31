@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D59): reads input.txt when no file is given (the tests moved from the program to input.txt).
+# Changed (D59): reads rsc/input.txt when no file is given (the tests moved from the program to rsc/input.txt).
 # Changed: error() computed pos - startpos on strings (TypeError); the caret column is now len(startpos) - len(pos).
 import re
 import sys
@@ -66,7 +66,7 @@ def parse(source):
         pass
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "input.txt"
+    path = sys.argv[1] if len(sys.argv) > 1 else "rsc/input.txt"
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.rstrip("\r\n")

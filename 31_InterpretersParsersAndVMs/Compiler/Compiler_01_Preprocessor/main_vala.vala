@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 const int MAX_INCLUDE_DEPTH = 5;
 
@@ -44,7 +44,7 @@ string? match_include (string line) {
 	i++;
 	int b = i;
 	if (i >= n || !is_ident_start (line[i])) return null;
-	while (i < n && (is_word (line[i]) || line[i] == '.')) i++;
+	while (i < n && (is_word (line[i]) || line[i] == '.' || line[i] == '/')) i++;
 	if (i >= n || line[i] != '"') return null;
 	string name = line.substring (b, i - b);
 	i++;
@@ -202,7 +202,7 @@ void main (string[] args) {
 	constants = new HashTable<string, string> (str_hash, str_equal);
 	macros = new HashTable<string, Macro> (str_hash, str_equal);
 	output = new StringBuilder ();
-	string infile = args.length > 1 ? args[1] : "input.txt";
+	string infile = args.length > 1 ? args[1] : "rsc/input.txt";
 	preprocess (read_text (infile), 0);
 	print ("%s", output.str);
 }

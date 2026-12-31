@@ -1,6 +1,6 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved favicon.ico instead.
+// Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
 (async function main() {
   try {
     let uint8Array: Uint8Array | undefined;
@@ -19,11 +19,11 @@
         // 3. Convert ArrayBuffer to a Uint8Array
         uint8Array = new Uint8Array(arrayBuffer);
       } catch (error) {
-        console.error(`Fetch failed (${error}); reading favicon.ico instead`);
+        console.error(`Fetch failed (${error}); reading rsc/favicon.ico instead`);
       }
     }
     if (uint8Array === undefined) {
-      uint8Array = await Deno.readFile('favicon.ico');
+      uint8Array = await Deno.readFile('rsc/favicon.ico');
     }
 
     // 4. Encode to Base64

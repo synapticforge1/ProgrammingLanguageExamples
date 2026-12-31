@@ -175,7 +175,7 @@ def list-code [code: list<int>, globals: list<string>, strings: list<string>] {
 }
 
 def main [name?: string] {
-    let file = if $name == null { "input.txt" } else { $name }
+    let file = if $name == null { "rsc/input.txt" } else { $name }
     if not ($file | path exists) { fail $"Can't open ($file)" }
     let lines = (open --raw $file | lines)
     let tree = (load-ast $lines 0)

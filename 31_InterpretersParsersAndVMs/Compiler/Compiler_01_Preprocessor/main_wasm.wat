@@ -1,6 +1,6 @@
 ;; Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads the file named by the first argument, else input.txt (D59), and the
+;; WebAssembly text format using WASI preview 1. Reads the file named by the first argument, else rsc/input.txt (D59), and the
 ;; files it includes, from the preopened directory ".". Line by line, with the same token rules as main_py.py; the debug
 ;; flag and the output-file argument are left out (output goes to stdout).
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm [file]
@@ -22,14 +22,14 @@
 
   ;; Memory layout:
   ;;   0..7 iovec  8..11 count  12..15 opened fd  16..19 argc  20..23 argv buffer size
-  ;;   256 "input.txt"  288 "#include"  304 "#define"  320 error messages
+  ;;   256 "rsc/input.txt"  288 "#include"  304 "#define"  320 error messages
   ;;   512 argv pointers  640 argv buffer
   ;;   0x10000..0x2ffff  text of every file read (bump allocated, never freed)
   ;;   0x30000 constants table, 16 bytes each: name ptr, name len, text ptr, text len
   ;;   0x31000 macros table, 24 bytes each: name ptr, name len, expr ptr, expr len, params ptr, params len
   ;;   0x50000 output  0x60000 macro body buffer  0x70000 expansion buffer
   (memory (export "memory") 16)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 288) "#include")
   (data (i32.const 304) "#define")
   (data (i32.const 320) "maximum include depth reached\n")
@@ -355,7 +355,8 @@
     (block $d2 (loop $l2
       (br_if $d2 (i32.ge_u (local.get $i) (local.get $ll)))
       (br_if $d2 (i32.eqz (i32.or (call $isword (call $b (local.get $lp) (local.get $i)))
-                                  (i32.eq (call $b (local.get $lp) (local.get $i)) (i32.const 46)))))
+                                  (i32.or (i32.eq (call $b (local.get $lp) (local.get $i)) (i32.const 46))
+                                          (i32.eq (call $b (local.get $lp) (local.get $i)) (i32.const 47))))))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
       (br $l2)))
     (if (i32.or (i32.ge_u (local.get $i) (local.get $ll))
@@ -485,7 +486,7 @@
     (local $path i32) (local $plen i32)
     ;; argv[1] names the input file, when given
     (local.set $path (i32.const 256))
-    (local.set $plen (i32.const 9))
+    (local.set $plen (i32.const 13))
     (drop (call $args_sizes_get (i32.const 16) (i32.const 20)))
     (drop (call $args_get (i32.const 512) (i32.const 640)))
     (if (i32.gt_u (i32.load (i32.const 16)) (i32.const 1))

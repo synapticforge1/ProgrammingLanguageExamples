@@ -56,6 +56,6 @@ List.forEach(line => {
     slot = Some(line)
     printerStep()
   }
-}, Array.toList(String.split("\n", readTextFile("input.txt"))))
+}, Array.toList(String.split("\n", readTextFile("rsc/input.txt"))))
 
 print("Printed " ++ toString(count) ++ " lines.")

@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Transliterated from main_c.c (Rosetta Code has no Odin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 // The markup is matched with plain string searches instead of a regex library.
 package main
 
@@ -42,7 +42,7 @@ fix :: proc(s: string) -> string {
 }
 
 search_open :: proc(query: string, page: int) -> YahooSearch {
-	name := fmt.aprintf("yahoo_results_p%d.html", page)
+	name := fmt.aprintf("rsc/yahoo_results_p%d.html", page)
 	data, err := os.read_entire_file_from_path(name, context.allocator)
 	if err != nil {
 		fmt.eprintln("cannot read", name)

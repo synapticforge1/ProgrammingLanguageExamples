@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; bool results replace C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; bool results replace C's longjmp.
 string src;      // the statement being checked
 int pos = 0;     // current position in it
 
@@ -89,7 +89,7 @@ void parse (string source) {
 }
 
 void main (string[] args) {
-    string path = args.length > 1 ? args[1] : "input.txt";
+    string path = args.length > 1 ? args[1] : "rsc/input.txt";
     string text;
     try {
         FileUtils.get_contents (path, out text);

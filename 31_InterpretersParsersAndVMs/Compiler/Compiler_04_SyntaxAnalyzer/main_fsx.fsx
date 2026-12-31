@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no F# solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no F# solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 open System
 open System.IO
 open System.Text
@@ -208,7 +208,7 @@ let rec prtAst (t: Tree option) (o: StringBuilder) =
             prtAst n.Right o
 
 let argv = fsi.CommandLineArgs
-let inName = if argv.Length > 1 then argv.[1] else "input.txt"
+let inName = if argv.Length > 1 then argv.[1] else "rsc/input.txt"
 loadTokens (File.ReadAllText inName)
 let sb = StringBuilder()
 prtAst (parse ()) sb

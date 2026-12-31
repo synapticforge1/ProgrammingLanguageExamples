@@ -19,8 +19,8 @@ async function main() {
     const file = await Deno.open(filename, { read: true });
     source = iterateReader(file, { bufSize: blockSize });
   } else {
-    // No argument: the task's title.png
-    const file = await Deno.open("title.png", { read: true });
+    // No argument: the task's rsc/title.png
+    const file = await Deno.open("rsc/title.png", { read: true });
     source = iterateReader(file, { bufSize: blockSize });
   }
 

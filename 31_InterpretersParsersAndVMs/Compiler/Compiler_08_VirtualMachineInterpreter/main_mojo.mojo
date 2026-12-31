@@ -186,7 +186,7 @@ def run_vm(data_size: Int, code: List[Int], string_pool: List[String]):
 
 
 def main() raises:
-    var name = "input.txt"
+    var name = "rsc/input.txt"
     var args = argv()
     if len(args) > 1:
         name = String(args[1])

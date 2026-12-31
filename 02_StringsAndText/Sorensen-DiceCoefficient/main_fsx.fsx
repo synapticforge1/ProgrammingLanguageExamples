@@ -32,7 +32,7 @@ let sorensonDice (text1: string) (text2: string) =
         | _ -> ()
     2.0 * float inter / float (Seq.sum bc1.Values + Seq.sum bc2.Values)
 
-let alltasks = File.ReadAllText("tasklist_sorenson.txt", Encoding.UTF8).Split('\n')
+let alltasks = File.ReadAllText("rsc/tasklist_sorenson.txt", Encoding.UTF8).Split('\n')
 let sb = StringBuilder()
 for testtext in [ "Primordial primes"; "Sunkist-Giuliani formula"; "Sieve of Euripides"; "Chowder numbers" ] do
     // value descending, ties by task text descending (ordinal)

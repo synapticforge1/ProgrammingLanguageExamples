@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 import 'dart:io';
 
 class Failed implements Exception {}
@@ -99,7 +99,7 @@ void parse(String source) {
 }
 
 void main(List<String> args) {
-  final path = args.isNotEmpty ? args[0] : 'input.txt';
+  final path = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   for (final raw in File(path).readAsStringSync().split('\n')) {
     final line = raw.endsWith('\r') ? raw.substring(0, raw.length - 1) : raw;
     if (line.isNotEmpty) parse(line);

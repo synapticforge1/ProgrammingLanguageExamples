@@ -25,7 +25,7 @@ static void ConsoleWriter(BlockingCollection<string?> input, BlockingCollection<
 
 static void FileReader(BlockingCollection<int> input, BlockingCollection<string?> output)
 {
-    StreamReader file = new StreamReader("input.txt");
+    StreamReader file = new StreamReader("rsc/input.txt");
     string? line;
     while ((line = file.ReadLine()) != null)
     {

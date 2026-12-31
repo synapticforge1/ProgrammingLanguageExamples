@@ -33,7 +33,7 @@ fn String sorted_key(String word)
 
 fn int main()
 {
-	char[]? data = file::load_temp("unixdict.txt");
+	char[]? data = file::load_temp("rsc/unixdict.txt");
 	if (catch data) return 1;
 
 	WordMap anagrams;

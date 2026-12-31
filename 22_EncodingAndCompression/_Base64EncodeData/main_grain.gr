@@ -1,5 +1,5 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
-// Transliterated from main_c.c (Rosetta Code has no Grain solution); reads favicon.ico through WASI calls. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c (Rosetta Code has no Grain solution); reads rsc/favicon.ico through WASI calls. Task text: GFDL 1.3. See ATTRIBUTION.md.
 module Main
 
 from "wasi/file" include File
@@ -38,7 +38,7 @@ let readBytes = path => {
   }
 }
 
-let data = readBytes("favicon.ico")
+let data = readBytes("rsc/favicon.ico")
 let size = Bytes.length(data)
 let groups = Number.trunc((size + 2) / 3)
 let parts = Array.make(groups, "")

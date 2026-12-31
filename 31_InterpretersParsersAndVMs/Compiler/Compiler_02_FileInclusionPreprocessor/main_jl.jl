@@ -1,9 +1,9 @@
 # Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 # Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-# Changed: reads input.txt when no file is given (D59). Syntax: include("file") with whitespace on both sides; one pass, no nested includes.
+# Changed: reads rsc/input.txt when no file is given (D59). Syntax: include("file") with whitespace on both sides; one pass, no nested includes.
 # preprocess.jl convert includes to file contenets
 
-infile = length(ARGS) > 0 ? ARGS[1] : "input.txt"
+infile = length(ARGS) > 0 ? ARGS[1] : "rsc/input.txt"
 outfile = length(ARGS) > 1 ? ARGS[2] : stdout
 
 function includefile(s)

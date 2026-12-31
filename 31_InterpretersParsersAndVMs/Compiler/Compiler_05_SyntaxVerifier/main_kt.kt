@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Kotlin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from args[0] when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from args[0] when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 import java.io.File
 
 class Failed : RuntimeException(null, null, false, false)
@@ -74,7 +74,7 @@ fun parse(source: String) {
 }
 
 fun main(args: Array<String>) {
-    val path = if (args.isNotEmpty()) args[0] else "input.txt"
+    val path = if (args.isNotEmpty()) args[0] else "rsc/input.txt"
     for (raw in File(path).readText().split("\n")) {
         val line = raw.trimEnd('\r')
         if (line.isNotEmpty()) parse(line)

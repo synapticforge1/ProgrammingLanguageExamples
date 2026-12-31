@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Transliterated from main_cs.cs (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 open System.IO
 open System.Text.RegularExpressions
 
@@ -15,7 +15,7 @@ type YahooResult = { Title: string; Content: string; Url: string }
 type YahooSearch(query: string, page: int) =
     // the live URL this page would have been fetched from (not used, see above)
     let url = sprintf "http://search.yahoo.com/search?p=%s&b=%d" query ((page - 1) * 10 + 1)
-    let content = File.ReadAllText(sprintf "yahoo_results_p%d.html" page)
+    let content = File.ReadAllText(sprintf "rsc/yahoo_results_p%d.html" page)
     member _.Query = query
     member _.Page = page
     member _.Url = url

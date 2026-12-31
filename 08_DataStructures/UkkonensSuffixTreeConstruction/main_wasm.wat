@@ -1,6 +1,6 @@
 ;; Rosetta Code: Ukkonen’s suffix tree construction - https://rosettacode.org/wiki/Ukkonen%E2%80%99s_suffix_tree_construction
 ;; Transliterated from main_go.go (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads piDigits.txt from the preopened directory "."; timings go to stderr:
+;; WebAssembly text format using WASI preview 1. Reads rsc/piDigits.txt from the preopened directory "."; timings go to stderr:
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -16,15 +16,15 @@
 
   ;; Memory layout (bytes):
   ;;   0..7 iovec   8 count result   12 opened fd   16..23 clock result
-  ;;   0x100 "piDigits.txt"   0x120 heading   0x160 " is: "   0x170 "No repeated substring"   0x190 closing line
+  ;;   0x100 "rsc/piDigits.txt"   0x120 heading   0x160 " is: "   0x170 "No repeated substring"   0x190 closing line
   ;;   0x1c0 "  (this took "   0x1d0 "ms)\n"   0x200 the test strings (one per line, ends at a 0 byte)
   ;;   0x300 labels of the pi cases (32 bytes each)
   ;;   0x1000 stdout buffer   0x3000 stderr buffer
-  ;;   0x10000 the file piDigits.txt (up to 102400 bytes)   0x30000 the text of the current tree (up to 100100 bytes)
+  ;;   0x10000 the file rsc/piDigits.txt (up to 102400 bytes)   0x30000 the text of the current tree (up to 100100 bytes)
   ;;   node arrays (i32 per node, up to 200004 nodes, 0xC4000 bytes each): START 0x50000, END 0x114000, LINK 0x1D8000, SIDX 0x29C000
   ;;   CHILD 0x360000: maxNodes * maxChar i32 slots; node 0 is the root, so a child slot of 0 means "no child" (780 pages hold it)
   (memory (export "memory") 780)
-  (data (i32.const 0x100) "piDigits.txt")
+  (data (i32.const 0x100) "rsc/piDigits.txt")
   (data (i32.const 0x120) "Longest Repeated Substring in:\n\n")
   (data (i32.const 0x160) " is: ")
   (data (i32.const 0x170) "No repeated substring")
@@ -267,9 +267,9 @@
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $total i32) (local $p i32) (local $len i32)
     (local $k i32) (local $number i32) (local $t0 i64) (local $saved i32)
-    ;; read ./piDigits.txt (relative to preopened fd 3) into $FILE
+    ;; read rsc/piDigits.txt (relative to preopened fd 3) into $FILE
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 0x100) (i32.const 12) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 0x100) (i32.const 16) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

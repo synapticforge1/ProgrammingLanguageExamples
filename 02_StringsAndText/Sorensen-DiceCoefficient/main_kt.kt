@@ -28,7 +28,7 @@ fun sorensonDice(text1: String, text2: String): Double {
 
 fun main() {
     val out = PrintStream(System.out, false, "UTF-8")
-    val alltasks = File("tasklist_sorenson.txt").readText(Charsets.UTF_8).split('\n')
+    val alltasks = File("rsc/tasklist_sorenson.txt").readText(Charsets.UTF_8).split('\n')
     for (testtext in listOf("Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers")) {
         // value descending, ties by task text descending
         val taskvalues = alltasks.map { Pair(sorensonDice(testtext, it), it) }

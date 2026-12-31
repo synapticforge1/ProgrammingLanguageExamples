@@ -6,7 +6,7 @@ import std.string : chomp, splitLines, stripRight, toUpper;
 import std.algorithm : count, startsWith;
 import std.array : join;
 
-enum PAD = "pad.1tp"; // the task's Wikipedia example pad (never changed)
+enum PAD = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
 enum COPY = "otp_demo.1tp"; // temporary working copy, deleted at the end
 enum MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

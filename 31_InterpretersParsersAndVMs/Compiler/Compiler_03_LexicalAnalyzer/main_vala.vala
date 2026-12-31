@@ -243,7 +243,7 @@ class Lexer {
 }
 
 void main(string[] args) {
-    string name = args.length > 1 ? args[1] : "input.txt";
+    string name = args.length > 1 ? args[1] : "rsc/input.txt";
     uint8[] data;
     try {
         FileUtils.get_data(name, out data);

@@ -153,7 +153,7 @@ def interp [x, st: record] {
 }
 
 def main [file?: string] {
-    let fn = ($file | default "input.txt")
+    let fn = ($file | default "rsc/input.txt")
     let lines = (open --raw $fn | lines)
     let ast = (load-ast $lines 0)
     let r = (interp $ast.node {g: {}, out: ""})

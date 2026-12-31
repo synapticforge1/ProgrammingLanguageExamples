@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Java solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,7 +35,7 @@ public class Main {
         if (i >= line.length() || line.charAt(i) != '"') return null;
         int b = ++i;
         if (i >= line.length() || !isIdentStart(line.charAt(i))) return null;
-        while (i < line.length() && (isWord(line.charAt(i)) || line.charAt(i) == '.')) i++;
+        while (i < line.length() && (isWord(line.charAt(i)) || line.charAt(i) == '.' || line.charAt(i) == '/')) i++;
         if (i >= line.length() || line.charAt(i) != '"') return null;
         String name = line.substring(b, i);
         i++;
@@ -169,7 +169,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        String infile = args.length > 0 ? args[0] : "input.txt";
+        String infile = args.length > 0 ? args[0] : "rsc/input.txt";
         preprocess(Files.readString(Paths.get(infile)), 0);
         System.out.print(out);
         System.out.flush();

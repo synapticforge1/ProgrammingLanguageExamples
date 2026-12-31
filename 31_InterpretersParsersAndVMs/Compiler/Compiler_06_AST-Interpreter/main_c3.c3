@@ -224,7 +224,7 @@ fn Tree* load_ast()
 
 fn int main(String[] args)
 {
-    String fname = args.len > 1 ? args[1] : "input.txt";
+    String fname = args.len > 1 ? args[1] : "rsc/input.txt";
     char[]? raw = file::load_temp(fname);
     if (catch raw)
     {

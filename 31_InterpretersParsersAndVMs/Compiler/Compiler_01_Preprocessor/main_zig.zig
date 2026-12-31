@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 const std = @import("std");
 
@@ -41,7 +41,7 @@ fn matchInclude(line: []const u8) ?[]const u8 {
     i += 1;
     const b = i;
     if (i >= line.len or !isIdentStart(line[i])) return null;
-    while (i < line.len and (isWord(line[i]) or line[i] == '.')) i += 1;
+    while (i < line.len and (isWord(line[i]) or line[i] == '.' or line[i] == '/')) i += 1;
     if (i >= line.len or line[i] != '"') return null;
     const name = line[b..i];
     i += 1;
@@ -192,7 +192,7 @@ pub fn main(init: std.process.Init) !void {
     };
     var args = try std.process.Args.Iterator.initAllocator(init.minimal.args, gpa);
     _ = args.next();
-    const infile = args.next() orelse "input.txt";
+    const infile = args.next() orelse "rsc/input.txt";
     const source = std.Io.Dir.cwd().readFileAlloc(init.io, infile, gpa, .limited(1 << 20)) catch fail("cannot read input file");
     try preprocess(&st, source, 0);
 

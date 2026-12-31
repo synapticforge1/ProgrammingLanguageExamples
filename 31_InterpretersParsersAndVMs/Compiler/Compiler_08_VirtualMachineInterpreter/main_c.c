@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given. Also: the stack gets data_size + 1000 slots (it overflowed the heap with 2) and MOD computes the remainder (it divided).
+// Changed (D59): reads rsc/input.txt when no file is given. Also: the stack gets data_size + 1000 slots (it overflowed the heap with 2) and MOD computes the remainder (it divided).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -222,7 +222,7 @@ int load_code() {
 }
 
 int main(int argc, char *argv[]) {
-    const char *name = argc > 1 ? argv[1] : "input.txt";
+    const char *name = argc > 1 ? argv[1] : "rsc/input.txt";
     {
         input_file = fopen(name, "r");
         if (!input_file) {

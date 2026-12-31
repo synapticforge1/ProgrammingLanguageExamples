@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or input.txt, not stdin). See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or rsc/input.txt, not stdin). See ATTRIBUTION.md.
 //
 // The Rosetta Code Virtual Machine in D.
 //
@@ -883,7 +883,7 @@ ensure_that_vmint_is_suitable ()
 int
 main (char[][] args)
 {
-  auto inpFilename = "input.txt";
+  auto inpFilename = "rsc/input.txt";
   auto outFilename = "-";
   if (2 <= args.length)
     inpFilename = to!string (args[1]);

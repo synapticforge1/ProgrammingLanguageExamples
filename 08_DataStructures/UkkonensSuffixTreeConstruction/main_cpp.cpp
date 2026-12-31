@@ -195,7 +195,7 @@ int main() {
 
 	const std::vector<int32_t> limits = { 1'000, 10'000, 100'000 };
 
-	std::ifstream stream("piDigits.txt");
+	std::ifstream stream("rsc/piDigits.txt");
 	const std::string contents( ( std::istreambuf_iterator<char>(stream) ),
 						        ( std::istreambuf_iterator<char>() ) );
 

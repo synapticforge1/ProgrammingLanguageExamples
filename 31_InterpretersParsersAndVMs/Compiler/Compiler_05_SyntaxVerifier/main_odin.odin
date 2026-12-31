@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Odin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; bool results replace C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; bool results replace C's longjmp.
 package main
 
 import "core:fmt"
@@ -127,7 +127,7 @@ parse :: proc(source: string) {
 }
 
 main :: proc() {
-	path := len(os.args) > 1 ? os.args[1] : "input.txt"
+	path := len(os.args) > 1 ? os.args[1] : "rsc/input.txt"
 	data, err := os.read_entire_file_from_path(path, context.allocator)
 	if err != nil {
 		fmt.eprintln("cannot read", path)

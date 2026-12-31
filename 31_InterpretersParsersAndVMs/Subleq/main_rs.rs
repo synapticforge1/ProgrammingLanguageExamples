@@ -3,7 +3,7 @@
 ---
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed: the program is read from subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
+// Changed: the program is read from rsc/subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
 use std::io::{self, Read, Write};
 
 fn subleq(mut a: Vec<i32>) {
@@ -41,8 +41,8 @@ fn subleq(mut a: Vec<i32>) {
 }
 
 fn main() {
-    // subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
-    let text = std::fs::read_to_string("subleqCode.txt").unwrap();
+    // rsc/subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
+    let text = std::fs::read_to_string("rsc/subleqCode.txt").unwrap();
     let program: Vec<i32> = text.split_whitespace().skip(1).map(|s| s.parse().unwrap()).collect();
     subleq(program);
 }

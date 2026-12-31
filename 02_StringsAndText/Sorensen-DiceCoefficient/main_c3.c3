@@ -94,7 +94,7 @@ fn int cmp_text(String a, String b)
 
 fn void main()
 {
-	char[] data = file::load_temp("tasklist_sorenson.txt")!!;
+	char[] data = file::load_temp("rsc/tasklist_sorenson.txt")!!;
 	String text = (String)data;
 	String[] alltasks = text.tsplit("\n");
 	usz count = alltasks.len;

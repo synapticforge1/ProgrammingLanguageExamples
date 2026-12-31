@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D59): reads input.txt when no file is given.
+# Changed (D59): reads rsc/input.txt when no file is given.
 from __future__ import print_function
 import sys, struct, shlex, operator
 
@@ -245,7 +245,7 @@ def load_ast():
 
 #*** main driver
 input_file = None
-file_name = sys.argv[1] if len(sys.argv) > 1 else "input.txt"
+file_name = sys.argv[1] if len(sys.argv) > 1 else "rsc/input.txt"
 try:
     input_file = open(file_name, "r", 4096)
 except IOError as e:

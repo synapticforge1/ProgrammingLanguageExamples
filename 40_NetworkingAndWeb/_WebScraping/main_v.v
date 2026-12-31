@@ -5,7 +5,7 @@ import os
 import regex
 
 const url = 'https://www.timeanddate.com/worldclock/timezone/utc'
-const saved = 'utc_page.html'
+const saved = 'rsc/utc_page.html'
 
 fn fetch_live() !string {
 	resp := http.fetch(

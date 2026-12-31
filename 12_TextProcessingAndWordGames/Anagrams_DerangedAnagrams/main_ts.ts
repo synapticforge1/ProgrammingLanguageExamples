@@ -40,5 +40,5 @@ function findLongestDerangedPair(danas: string[][]): string[] {
     return longestPair;
 }
 
-const wordList = Deno.readTextFileSync('unixdict.txt').split(/\s+/);
+const wordList = Deno.readTextFileSync('rsc/unixdict.txt').split(/\s+/);
 console.log(findLongestDerangedPair(findDerangedAnagrams(findAnagrams(wordList))).join(' '));

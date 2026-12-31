@@ -10,9 +10,9 @@ import argh
 import hashlib  
 import sys
 
-@argh.arg('filename', nargs='?', default='title.png')
+@argh.arg('filename', nargs='?', default='rsc/title.png')
 def main(filename, block_size=1024):
-    # Hash the given file; with no argument, the task's title.png in 1024-byte blocks.
+    # Hash the given file; with no argument, the task's rsc/title.png in 1024-byte blocks.
     fin = open(filename, 'rb')
     
     stack = []

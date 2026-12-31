@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; bool results replace C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; bool results replace C's longjmp.
 import os
 
 struct Parser {
@@ -135,7 +135,7 @@ fn parse(source string) {
 }
 
 fn main() {
-	path := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	path := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	text := os.read_file(path) or {
 		eprintln('cannot read ${path}')
 		exit(1)

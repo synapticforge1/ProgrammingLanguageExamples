@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 package main
 
 import (
@@ -348,7 +348,7 @@ func prtAst(t *Tree) {
 }
 
 func main() {
-    name := "input.txt"
+    name := "rsc/input.txt"
     if len(os.Args) > 1 {
         name = os.Args[1]
     }

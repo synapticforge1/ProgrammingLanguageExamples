@@ -1,6 +1,6 @@
 # Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed: the program is read from subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
+# Changed: the program is read from rsc/subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
 # This is an example of a virtual machine
 import sys
 
@@ -22,6 +22,6 @@ def subleq(a):
         print("abort")
         print(a)
 
-# subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
-with open("subleqCode.txt") as f:
+# rsc/subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
+with open("rsc/subleqCode.txt") as f:
     subleq(list(map(int, f.read().split()))[1:])

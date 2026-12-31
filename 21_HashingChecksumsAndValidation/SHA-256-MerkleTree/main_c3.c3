@@ -7,7 +7,7 @@ const DIGEST_LENGTH = 32;
 
 fn void main()
 {
-    char[] data = file::load_temp("title.png")!!;
+    char[] data = file::load_temp("rsc/title.png")!!;
     List{char[DIGEST_LENGTH]} hashes;
     hashes.tinit();
     for (sz pos = 0; pos < data.len; pos += BLOCK_SIZE)

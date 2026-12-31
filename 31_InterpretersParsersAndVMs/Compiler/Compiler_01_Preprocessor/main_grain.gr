@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 module Main
 
@@ -88,7 +88,7 @@ let matchInclude = line => {
     ok = i < n && isIdentStart(code(line, i))
   }
   if (ok) {
-    while (i < n && (isWord(code(line, i)) || code(line, i) == 46)) {
+    while (i < n && (isWord(code(line, i)) || code(line, i) == 46 || code(line, i) == 47)) {
       i += 1
     }
     ok = i < n && code(line, i) == 34
@@ -286,8 +286,8 @@ let rec preprocess = (source, depth) => {
 
 // WASI arguments: argv[1], when given, names the input file.
 let infile = match (Process.argv()) {
-  Ok(argv) => if (Array.length(argv) > 1) Array.get(1, argv) else "input.txt",
-  Err(_) => "input.txt",
+  Ok(argv) => if (Array.length(argv) > 1) Array.get(1, argv) else "rsc/input.txt",
+  Err(_) => "rsc/input.txt",
 }
 preprocess(readTextFile(infile), 0)
 ignore(File.fdWrite(File.stdout, Bytes.fromString(output)))

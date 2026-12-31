@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no C++ solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no C++ solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -245,7 +245,7 @@ static void prt_ast(const Tree *t) {
 }
 
 int main(int argc, char *argv[]) {
-    std::ifstream in(argc > 1 ? argv[1] : "input.txt");
+    std::ifstream in(argc > 1 ? argv[1] : "rsc/input.txt");
     if (!in) report_error(0, 0, "Can't open input");
     load_tokens(in);
     Node t = parse();

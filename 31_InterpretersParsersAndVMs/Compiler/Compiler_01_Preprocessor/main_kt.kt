@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Kotlin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import java.io.File
 import kotlin.system.exitProcess
@@ -30,7 +30,7 @@ fun matchInclude(line: String): String? {
     i++
     val b = i
     if (i >= line.length || !isIdentStart(line[i])) return null
-    while (i < line.length && (isWord(line[i]) || line[i] == '.')) i++
+    while (i < line.length && (isWord(line[i]) || line[i] == '.' || line[i] == '/')) i++
     if (i >= line.length || line[i] != '"') return null
     val name = line.substring(b, i)
     i++
@@ -154,7 +154,7 @@ fun preprocess(source: String, depth: Int) {
 }
 
 fun main(args: Array<String>) {
-    val infile = if (args.isNotEmpty()) args[0] else "input.txt"
+    val infile = if (args.isNotEmpty()) args[0] else "rsc/input.txt"
     preprocess(File(infile).readText(), 0)
     print(out)
     System.out.flush()

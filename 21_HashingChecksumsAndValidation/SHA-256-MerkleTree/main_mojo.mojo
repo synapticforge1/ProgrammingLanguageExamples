@@ -122,7 +122,7 @@ def combine(a: Node, b: Node, level: Int) -> Node:
 
 
 def main() raises:
-    var filename = String("title.png")
+    var filename = String("rsc/title.png")
     var args = argv()
     if len(args) > 1:
         filename = String(args[1])

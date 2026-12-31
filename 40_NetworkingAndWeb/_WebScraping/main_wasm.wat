@@ -1,6 +1,6 @@
 ;; Rosetta Code: Web scraping - https://rosettacode.org/wiki/Web_scraping
 ;; Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WASI preview 1 has no network access, so this program only reads the saved page utc_page.html (preopened directory ".",
+;; WASI preview 1 has no network access, so this program only reads the saved page rsc/utc_page.html (preopened directory ".",
 ;; run with: wasmtime run --dir . main.wasm) and extracts the time from the id=ct span and the date from the id=ctdat span.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -13,11 +13,11 @@
   (memory (export "memory") 1)
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "id=ct " (6)   272 "id=ctdat" (8)   288 "utc_page.html" (13)   320 " UTC\n" (5)
+  ;;   256 "id=ct " (6)   272 "id=ctdat" (8)   288 "rsc/utc_page.html" (17)   320 " UTC\n" (5)
   ;;   4096..8191 output buffer   8192..  page text (up to 16000 bytes)
   (data (i32.const 256) "id=ct ")
   (data (i32.const 272) "id=ctdat")
-  (data (i32.const 288) "utc_page.html")
+  (data (i32.const 288) "rsc/utc_page.html")
   (data (i32.const 320) " UTC\n")
   (global $out (mut i32) (i32.const 4096))
   (global $page i32 (i32.const 8192))
@@ -89,9 +89,9 @@
 
   (func $main (export "_start")
     (local $ts i32) (local $te i32)
-    ;; open ./utc_page.html relative to preopened fd 3, then read it
+    ;; open rsc/utc_page.html relative to preopened fd 3, then read it
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 288) (i32.const 13) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 288) (i32.const 17) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

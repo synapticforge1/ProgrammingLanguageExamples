@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D59): reads input.txt when no file is given.
+# Changed (D59): reads rsc/input.txt when no file is given; an include name may hold "/" (rsc/Header.h, 2026-12-31).
 """Rosetta Code compiler/preprocessor. Requires Python >= 3.7."""
 import re
 import sys
@@ -34,7 +34,7 @@ class Token(NamedTuple):
     end: int
 
 
-FILENAME_PATTERN = r"[_a-zA-Z][_a-zA-Z0-9\.]*"
+FILENAME_PATTERN = r"[_a-zA-Z][_a-zA-Z0-9\./]*"
 IDENT_PATTERN = r"[_a-zA-Z][_a-zA-Z0-9]*"
 PARAMS_PATTERN = r"[_a-zA-Z0-9\., \t]*?"
 
@@ -324,8 +324,8 @@ if __name__ == "__main__":
         "infile",
         nargs="?",
         type=argparse.FileType("r"),
-        default="input.txt",
-        help="source file to preprocess, '-' means stdin (default: input.txt)",
+        default="rsc/input.txt",
+        help="source file to preprocess, '-' means stdin (default: rsc/input.txt)",
     )
     parser.add_argument(
         "outfile",

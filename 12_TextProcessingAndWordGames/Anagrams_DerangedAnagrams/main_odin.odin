@@ -23,7 +23,7 @@ sorted_key :: proc(word: string) -> string {
 }
 
 main :: proc() {
-	data, ok := os.read_entire_file("unixdict.txt", context.allocator)
+	data, ok := os.read_entire_file("rsc/unixdict.txt", context.allocator)
 	if ok != nil {
 		os.exit(1)
 	}

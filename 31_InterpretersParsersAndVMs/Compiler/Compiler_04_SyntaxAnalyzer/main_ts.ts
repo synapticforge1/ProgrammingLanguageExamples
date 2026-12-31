@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given (a file read replaces the readline stream, which has no read(); tokens keep quoted strings whole; node names are padded to 14 columns like the other versions).
+// Changed (D59): reads rsc/input.txt when no file is given (a file read replaces the readline stream, which has no read(); tokens keep quoted strings whole; node names are padded to 14 columns like the other versions).
 import * as fs from 'fs';
 
 const tk_EOI = 0, tk_Mul = 1, tk_Div = 2, tk_Mod = 3, tk_Add = 4, tk_Sub = 5, tk_Negate = 6, tk_Not = 7, tk_Lss = 8, tk_Leq = 9, tk_Gtr = 10,
@@ -285,7 +285,7 @@ function prt_ast(t: Node | null): void {
 
 //*** main driver
 const args = process.argv.slice(2);
-const in_name = args.length > 0 ? args[0] : "input.txt";
+const in_name = args.length > 0 ? args[0] : "rsc/input.txt";
 try {
     input_lines = fs.readFileSync(in_name, "utf8").split(/\r?\n/);
 } catch (e) {

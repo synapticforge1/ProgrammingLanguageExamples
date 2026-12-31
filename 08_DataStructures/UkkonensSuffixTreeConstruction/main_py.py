@@ -125,7 +125,7 @@ def main():
         print(f"  {test} is: {SuffixTree(test).longest_repeated_substring()}")
     print()
 
-    with open("piDigits.txt") as f:
+    with open("rsc/piDigits.txt") as f:
         pi_digits = f.read().strip()
     for number in (1000, 10000, 100000):
         start = time.perf_counter()

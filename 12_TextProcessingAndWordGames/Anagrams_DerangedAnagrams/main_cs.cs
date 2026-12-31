@@ -8,7 +8,7 @@ static bool Deranged(string a, string b)
     return true;
 }
 
-var words = File.ReadAllText("unixdict.txt").Split('\n');
+var words = File.ReadAllText("rsc/unixdict.txt").Split('\n');
 
 var m = new Dictionary<string, List<string>>();
 int bestLen = 0;

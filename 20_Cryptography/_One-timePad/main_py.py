@@ -6,7 +6,7 @@ import os
 import re
 import shutil
 
-PAD = "pad.1tp"          # the task's Wikipedia example pad (never changed)
+PAD = "rsc/pad.1tp"          # the task's Wikipedia example pad (never changed)
 COPY = "otp_demo.1tp"    # temporary working copy, deleted at the end
 MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON"
 

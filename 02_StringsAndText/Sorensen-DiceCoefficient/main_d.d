@@ -54,7 +54,7 @@ struct TaskValue
 
 void main()
 {
-    string[] alltasks = readText("tasklist_sorenson.txt").split('\n');
+    string[] alltasks = readText("rsc/tasklist_sorenson.txt").split('\n');
     foreach (testtext; ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"])
     {
         TaskValue[] taskvalues;

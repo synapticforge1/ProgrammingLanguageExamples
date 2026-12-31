@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Transliterated from main_c.c (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 // The markup is matched with plain string searches instead of a regex library.
 module yahoo;
 import std::io;
@@ -60,7 +60,7 @@ fn int find(String s, String needle)
 
 fn YahooSearch search_open(String query, int page)
 {
-	String name = string::tformat("yahoo_results_p%d.html", page);
+	String name = string::tformat("rsc/yahoo_results_p%d.html", page);
 	char[] data = file::load_temp(name)!!;
 	return {
 		.query = query,

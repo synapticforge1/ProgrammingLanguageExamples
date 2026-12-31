@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads os.args[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads os.args[1] or rsc/input.txt.
 import os
 
 fn is_space(c u8) bool {
@@ -8,7 +8,7 @@ fn is_space(c u8) bool {
 }
 
 fn main() {
-	infile := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	infile := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	text := os.read_file(infile) or {
 		eprintln('Error opening input file')
 		exit(1)

@@ -1,6 +1,6 @@
 // Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 // Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-// Changes: reads tasklist_sorenson.txt, ties sort by task text descending, output as the other languages print it.
+// Changes: reads rsc/tasklist_sorenson.txt, ties sort by task text descending, output as the other languages print it.
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -46,7 +46,7 @@ double sorensen(const std::string& s1, const std::string& s2) {
 
 int main() {
     std::vector<std::string> tasks;
-    std::ifstream is("tasklist_sorenson.txt", std::ios::binary);
+    std::ifstream is("rsc/tasklist_sorenson.txt", std::ios::binary);
     if (!is) {
         std::cerr << "Cannot open tasks file.\n";
         return EXIT_FAILURE;

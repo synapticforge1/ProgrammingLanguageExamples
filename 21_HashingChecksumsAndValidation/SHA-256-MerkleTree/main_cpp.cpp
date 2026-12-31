@@ -112,7 +112,7 @@ std::vector<unsigned char> sha256_merkle_tree(std::istream& in, size_t block_siz
 }
 
 int main(int argc, char** argv) {
-    const char* filename = argc > 1 ? argv[1] : "title.png";
+    const char* filename = argc > 1 ? argv[1] : "rsc/title.png";
     std::ifstream in(filename, std::ios::binary);
     if (!in) {
         std::cerr << "Cannot open file " << filename << ".\n";

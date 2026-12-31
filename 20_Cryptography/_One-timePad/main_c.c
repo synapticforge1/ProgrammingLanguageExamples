@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PAD "pad.1tp"          /* the task's Wikipedia example pad (never changed) */
+#define PAD "rsc/pad.1tp"          /* the task's Wikipedia example pad (never changed) */
 #define COPY "otp_demo.1tp"    /* temporary working copy, deleted at the end */
 #define MESSAGE "SEND MORE MONEY TO THE OLD MILL AT NOON"
 #define MAXLINES 64

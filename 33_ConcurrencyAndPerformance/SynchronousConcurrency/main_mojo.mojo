@@ -46,7 +46,7 @@ struct Reader(Movable):
 
 
 def main() raises:
-    var r = Reader("input.txt")
+    var r = Reader("rsc/input.txt")
 
     # printer
     var count = 0

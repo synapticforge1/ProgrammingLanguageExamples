@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read input.txt and to split a line at its first blank (the original cut it at column 15, which fails on short values). See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read rsc/input.txt and to split a line at its first blank (the original cut it at column 15, which fails on short values). See ATTRIBUTION.md.
 import java.util.Scanner;
 import java.io.File;
 import java.util.List;
@@ -228,7 +228,7 @@ class Interpreter {
 		
 		{
 			try {
-				s = new Scanner(new File(args.length > 0 ? args[0] : "input.txt"));
+				s = new Scanner(new File(args.length > 0 ? args[0] : "rsc/input.txt"));
 				n = load_ast();
 				interpret(n);
 			} catch (Exception e) {

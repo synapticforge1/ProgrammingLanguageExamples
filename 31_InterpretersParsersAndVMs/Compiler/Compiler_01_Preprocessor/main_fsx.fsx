@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 open System
 open System.Collections.Generic
@@ -35,7 +35,7 @@ let matchInclude (line: string) : string =
                 let b = i
                 if i >= n || not (isIdentStart line.[i]) then null
                 else
-                    while i < n && (isWord line.[i] || line.[i] = '.') do i <- i + 1
+                    while i < n && (isWord line.[i] || line.[i] = '.' || line.[i] = '/') do i <- i + 1
                     if i >= n || line.[i] <> '"' then null
                     else
                         let name = line.Substring(b, i - b)
@@ -157,7 +157,7 @@ let rec preprocess (source: string) (depth: int) : unit =
 
 let argv = fsi.CommandLineArgs
 // fsi.CommandLineArgs holds the script name first, then the script's own arguments
-let infile = if argv.Length > 1 then argv.[1] else "input.txt"
+let infile = if argv.Length > 1 then argv.[1] else "rsc/input.txt"
 preprocess (File.ReadAllText infile) 0
 Console.Out.Write(output.ToString())
 Console.Out.Flush()

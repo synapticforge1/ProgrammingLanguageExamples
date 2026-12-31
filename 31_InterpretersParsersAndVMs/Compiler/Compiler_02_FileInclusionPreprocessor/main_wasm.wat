@@ -1,6 +1,6 @@
 ;; Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads input.txt (no argument handling) from the preopened directory ".":
+;; WebAssembly text format using WASI preview 1. Reads rsc/input.txt (no argument handling) from the preopened directory ".":
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 ;; Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Text up to 64 KB.
 (module
@@ -15,10 +15,10 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "input.txt" (9)   288 `include("` (9)   320 "Warning: unable to open an included file\n" (41)
+  ;;   256 "rsc/input.txt" (13)   288 `include("` (9)   320 "Warning: unable to open an included file\n" (41)
   ;;   65536..131071 the input text   131072..196607 the text of one included file
   (memory (export "memory") 4)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 288) "include(\"")
   (data (i32.const 320) "Warning: unable to open an included file\n")
   (global $text i32 (i32.const 65536))
@@ -96,7 +96,7 @@
   (func $main (export "_start")
     (local $tlen i32) (local $pos i32) (local $s i32) (local $idx i32) (local $j i32) (local $k i32)
     (local $n i32)
-    (local.set $tlen (call $read_file (i32.const 256) (i32.const 9) (global.get $text)))
+    (local.set $tlen (call $read_file (i32.const 256) (i32.const 13) (global.get $text)))
     (if (i32.lt_s (local.get $tlen) (i32.const 0)) (then (unreachable)))
     (local.set $pos (i32.const 0))
     (local.set $s (i32.const 1))

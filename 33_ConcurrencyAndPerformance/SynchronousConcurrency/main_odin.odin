@@ -46,9 +46,9 @@ main :: proc() {
 	thread.start(t)
 
 	// The reader (main thread) reads every line of the file and passes it on.
-	data, err := os.read_entire_file_from_path("input.txt", context.allocator)
+	data, err := os.read_entire_file_from_path("rsc/input.txt", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read input.txt")
+		fmt.eprintln("cannot read rsc/input.txt")
 		os.exit(1)
 	}
 	text := string(data)

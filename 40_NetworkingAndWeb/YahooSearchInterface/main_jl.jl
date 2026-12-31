@@ -1,7 +1,7 @@
 # Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 # Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-# page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+# page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 struct YahooResult
     title::String
     content::String
@@ -19,7 +19,7 @@ end
 
 function YahooSearch(query, page = 1)
     url = "http://search.yahoo.com/search?p=$query&b=$((page - 1) * 10 + 1)"
-    YahooSearch(query, page, url, read("yahoo_results_p$page.html", String))
+    YahooSearch(query, page, url, read("rsc/yahoo_results_p$page.html", String))
 end
 
 function search_results(s::YahooSearch)

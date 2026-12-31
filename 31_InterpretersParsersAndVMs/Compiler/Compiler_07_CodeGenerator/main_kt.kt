@@ -243,7 +243,7 @@ fun loadAst(): Node? {
 }
 
 fun main(args: Array<String>) {
-    val fn = if (args.isNotEmpty()) args[0] else "input.txt"
+    val fn = if (args.isNotEmpty()) args[0] else "rsc/input.txt"
     val f = File(fn)
     if (!f.exists()) error("Can't open $fn")
     inputLines = f.readLines()

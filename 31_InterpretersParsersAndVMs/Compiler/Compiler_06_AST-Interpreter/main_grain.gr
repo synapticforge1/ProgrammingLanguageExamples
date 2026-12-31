@@ -299,8 +299,8 @@ let readTextFile = path => {
 }
 
 let fn = match (Process.argv()) {
-  Ok(args) => if (Array.length(args) > 1) args[1] else "input.txt",
-  Err(_) => "input.txt",
+  Ok(args) => if (Array.length(args) > 1) args[1] else "rsc/input.txt",
+  Err(_) => "rsc/input.txt",
 }
 let text = readTextFile(fn)
 if (String.length(text) == 0) fail("Can't open " ++ fn)

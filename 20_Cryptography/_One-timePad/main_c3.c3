@@ -3,7 +3,7 @@
 import std::io;
 import std::io::file;
 
-const String PAD = "pad.1tp";          // the task's Wikipedia example pad (never changed)
+const String PAD = "rsc/pad.1tp";          // the task's Wikipedia example pad (never changed)
 const String COPY = "otp_demo.1tp";    // temporary working copy, deleted at the end
 const String MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

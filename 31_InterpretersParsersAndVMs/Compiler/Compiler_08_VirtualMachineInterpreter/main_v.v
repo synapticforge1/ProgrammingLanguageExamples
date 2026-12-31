@@ -60,7 +60,7 @@ fn (mut vm Vm) emit_word(x int) {
 
 fn (vm &Vm) bytes_to_int(pc int) int {
 	v := u32(vm.code[pc]) | (u32(vm.code[pc + 1]) << 8) | (u32(vm.code[pc + 2]) << 16) | (u32(vm.code[pc + 3]) << 24)
-	return int(v)
+	return int(i32(v)) // i32 first: int is 64 bits wide from V 0.5.3, and jump offsets can be negative
 }
 
 fn b2i(b bool) int {
@@ -184,7 +184,7 @@ fn (mut vm Vm) load_code(text string) int {
 }
 
 fn main() {
-	name := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	name := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	text := os.read_file(name) or {
 		fail("Can't open ${name}")
 		return

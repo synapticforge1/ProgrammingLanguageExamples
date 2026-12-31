@@ -1,6 +1,6 @@
 # Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved favicon.ico instead.
+# Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
 import os
 import sys
 import urllib.request
@@ -18,9 +18,9 @@ def main():
             with urllib.request.urlopen(req) as response:
                 data = response.read()
         except Exception as e:
-            print(f"Fetch failed ({e}); reading favicon.ico instead", file=sys.stderr)
+            print(f"Fetch failed ({e}); reading rsc/favicon.ico instead", file=sys.stderr)
     if data is None:
-        with open("favicon.ico", "rb") as f:
+        with open("rsc/favicon.ico", "rb") as f:
             data = f.read()
     out_base64 = base64.b64encode(data).decode('utf-8')
     print(out_base64)

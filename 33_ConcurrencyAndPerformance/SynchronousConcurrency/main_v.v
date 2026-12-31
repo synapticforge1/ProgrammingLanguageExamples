@@ -19,7 +19,7 @@ fn main() {
 	count := chan int{}
 	t := spawn printer(lines, count)
 
-	for l in os.read_lines('input.txt') or { panic(err) } {
+	for l in os.read_lines('rsc/input.txt') or { panic(err) } {
 		lines <- l
 	}
 	lines.close()

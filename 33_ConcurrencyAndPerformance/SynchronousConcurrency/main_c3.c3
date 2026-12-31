@@ -46,7 +46,7 @@ fn int main()
     printer.create(&printer_entry, null)!!;
 
     // The reader (main thread) reads every line of the file and passes it on.
-    String text = (String)file::load_temp("input.txt")!!;
+    String text = (String)file::load_temp("rsc/input.txt")!!;
     foreach (l : text.tsplit("\n"))
     {
         if (l.len == 0) continue;

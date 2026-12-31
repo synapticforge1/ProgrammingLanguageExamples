@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Adapted from the Rosetta Code Rust solution (GFDL 1.3), updated for the syntax analyzer's AST (a ; line is a null node; unary nodes are followed by ;) and for reading input.txt. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Rust solution (GFDL 1.3), updated for the syntax analyzer's AST (a ; line is a null node; unary nodes are followed by ;) and for reading rsc/input.txt. See ATTRIBUTION.md.
 use std::collections::HashMap;
 use std::env;
 use std::fs::File;
@@ -377,8 +377,8 @@ fn load_ast<B: BufRead>(
 fn main() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
 
-    // Determine input source: the file named on the command line, else input.txt
-    let filename = if args.len() > 1 && !args[1].is_empty() { args[1].as_str() } else { "input.txt" };
+    // Determine input source: the file named on the command line, else rsc/input.txt
+    let filename = if args.len() > 1 && !args[1].is_empty() { args[1].as_str() } else { "rsc/input.txt" };
     let input: Box<dyn BufRead> = {
         let file = File::open(filename)
             .map_err(|e| format!("Cannot open file '{}': {}", filename, e))?;

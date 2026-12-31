@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the task's output columns. See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the task's output columns. See ATTRIBUTION.md.
 import std.stdio;
 import std.file : readText;
 import std.format : format;
@@ -313,8 +313,8 @@ int main(string[] args)
 
     string source;
 
-    // a file named on the command line, otherwise input.txt
-    source = readText(args.length == 1 ? "input.txt" : args[1]);
+    // a file named on the command line, otherwise rsc/input.txt
+    source = readText(args.length == 1 ? "rsc/input.txt" : args[1]);
 
     string output;
     auto lex = Lexer(source);

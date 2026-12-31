@@ -1,5 +1,5 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
-// Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data (the saved favicon.ico, one unwrapped line; no resolv.h or mmap, so it works under Zig/Windows). See ATTRIBUTION.md.
+// Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data (the saved rsc/favicon.ico, one unwrapped line; no resolv.h or mmap, so it works under Zig/Windows). See ATTRIBUTION.md.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -7,7 +7,7 @@ int main(void) {
   const char *alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         "abcdefghijklmnopqrstuvwxyz"
         "0123456789+/";
-  FILE *fin = fopen("favicon.ico", "rb");
+  FILE *fin = fopen("rsc/favicon.ico", "rb");
   if (fin == NULL)
     return 1;
 

@@ -138,7 +138,7 @@ let readBytes = path => {
 }
 
 let blockSize = 1024
-let data = readBytes("title.png")
+let data = readBytes("rsc/title.png")
 let size = Bytes.length(data)
 let count = Number.trunc((size + blockSize - 1) / blockSize)
 let hashes = Array.make(count, Bytes.make(0))

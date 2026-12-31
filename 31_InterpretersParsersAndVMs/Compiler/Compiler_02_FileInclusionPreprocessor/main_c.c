@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given. Also fixed: both text buffers start as empty strings (strcat on realloc(NULL) memory crashed), includefile returns only the replacement for the include (it returned the rest of the text too, so the text grew without end), and pos is no longer recomputed from freed memory.
+// Changed (D59): reads rsc/input.txt when no file is given. Also fixed: both text buffers start as empty strings (strcat on realloc(NULL) memory crashed), includefile returns only the replacement for the include (it returned the rest of the text too, so the text grew without end), and pos is no longer recomputed from freed memory.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +63,7 @@ char* includefile(const char* s) {
 }
 
 int main(int argc, char* argv[]) {
-    FILE* infile = fopen((argc > 1) ? argv[1] : "input.txt", "r");
+    FILE* infile = fopen((argc > 1) ? argv[1] : "rsc/input.txt", "r");
     FILE* outfile = (argc > 2) ? fopen(argv[2], "w") : stdout;
 
     if (infile == NULL) {

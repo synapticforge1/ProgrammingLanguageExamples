@@ -38,7 +38,7 @@ static byte[]? Sha256MerkleTree(Stream input, int blockSize)
     return digests[0];
 }
 
-string filename = args.Length > 0 ? args[0] : "title.png";
+string filename = args.Length > 0 ? args[0] : "rsc/title.png";
 using var input = File.OpenRead(filename);
 var digest = Sha256MerkleTree(input, 1024);
 if (digest != null)

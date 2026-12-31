@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read input.txt or args[0], to split an AST line at its first space and to print the jmp and jz columns like the other languages. See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read rsc/input.txt or args[0], to split an AST line at its first space and to print the jmp and jz columns like the other languages. See ATTRIBUTION.md.
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -331,7 +331,7 @@ public class Main {
 
         {
             try {
-                s = new Scanner(new File(args.length > 0 ? args[0] : "input.txt"));
+                s = new Scanner(new File(args.length > 0 ? args[0] : "rsc/input.txt"));
                 n = load_ast();
                 code_gen(n);
                 emit_byte(Mnemonic.HALT);

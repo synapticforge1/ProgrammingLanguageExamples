@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no Kotlin solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no Kotlin solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -200,7 +200,7 @@ fun prtAst(t: Tree?, out: StringBuilder) {
 }
 
 fun main(args: Array<String>) {
-    val inName = if (args.isNotEmpty()) args[0] else "input.txt"
+    val inName = if (args.isNotEmpty()) args[0] else "rsc/input.txt"
     loadTokens(File(inName).readText())
     val out = StringBuilder()
     prtAst(parse(), out)

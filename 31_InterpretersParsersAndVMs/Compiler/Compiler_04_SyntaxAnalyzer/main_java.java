@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Based on the Rosetta Code Java solution (GFDL 1.3), renamed class Main and trimmed the printed value, adapted to the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), renamed class Main and trimmed the printed value, adapted to the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
@@ -318,7 +318,7 @@ public class Main {
 				str_to_tokens.put("Integer", TokenType.Integer);
 				str_to_tokens.put("String", TokenType.String);
 
-				Scanner s = new Scanner(new File(args.length > 0 ? args[0] : "input.txt"));
+				Scanner s = new Scanner(new File(args.length > 0 ? args[0] : "rsc/input.txt"));
 				String source = " ";
 				while (s.hasNext()) {
 					String str = s.nextLine();

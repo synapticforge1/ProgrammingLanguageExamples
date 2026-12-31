@@ -232,7 +232,7 @@ def lpad(n: Int, width: Int) -> String:
 
 
 def main() raises:
-    var path = String("input.txt")
+    var path = String("rsc/input.txt")
     if len(argv()) > 1:
         path = String(argv()[1])
     var text: String

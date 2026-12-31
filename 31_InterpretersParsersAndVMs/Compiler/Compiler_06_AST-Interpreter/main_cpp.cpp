@@ -167,7 +167,7 @@ static Tree *load_ast() {
 }
 
 int main(int argc, char *argv[]) {
-    const char *fn = argc > 1 ? argv[1] : "input.txt";
+    const char *fn = argc > 1 ? argv[1] : "rsc/input.txt";
     source_fp.open(fn);
     if (!source_fp) error(std::string("Can't open ") + fn);
 

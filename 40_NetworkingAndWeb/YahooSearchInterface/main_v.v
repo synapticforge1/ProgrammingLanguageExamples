@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 // The markup is matched with plain string searches instead of a regex.
 import os
 
@@ -35,7 +35,7 @@ struct YahooSearch {
 }
 
 fn new_search(query string, page int) YahooSearch {
-	content := os.read_file('yahoo_results_p${page}.html') or { panic(err) }
+	content := os.read_file('rsc/yahoo_results_p${page}.html') or { panic(err) }
 	return YahooSearch{
 		query: query
 		page: page

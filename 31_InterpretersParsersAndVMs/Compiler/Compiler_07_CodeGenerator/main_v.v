@@ -297,7 +297,7 @@ fn (mut g Gen) load_ast() int {
 }
 
 fn main() {
-	file_name := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	file_name := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	lines := os.read_lines(file_name) or {
 		fail("Can't open ${file_name}")
 		return

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import Foundation
 
@@ -39,7 +39,7 @@ func matchInclude(_ line: [UInt8]) -> String? {
     i += 1
     let b = i
     if i >= line.count || !isIdentStart(line[i]) { return nil }
-    while i < line.count && (isWord(line[i]) || line[i] == 46) { i += 1 }
+    while i < line.count && (isWord(line[i]) || line[i] == 46 || line[i] == 47) { i += 1 }
     if i >= line.count || line[i] != 34 { return nil }
     let name = str(line[b..<i])
     i += 1
@@ -170,6 +170,6 @@ func preprocess(_ source: [UInt8], _ depth: Int) {
     }
 }
 
-let infile = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let infile = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 preprocess(readFile(infile), 0)
 FileHandle.standardOutput.write(out.data(using: .utf8)!)

@@ -1,6 +1,6 @@
 ;; Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 ;; Transliterated from main_c.c (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1: reads favicon.ico from the preopened directory (fd 3).
+;; WebAssembly text format using WASI preview 1: reads rsc/favicon.ico from the preopened directory (fd 3).
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -14,12 +14,12 @@
   (memory (export "memory") 1)
   ;; Memory layout:
   ;;   0..7 iovec   8..11 bytes read / written   12..15 opened fd
-  ;;   256 "favicon.ico" (11)   512 base64 alphabet (64)
+  ;;   256 "rsc/favicon.ico" (15)   512 base64 alphabet (64)
   ;;   8192..16383 file bytes (3638 are used)   16384..32767 output buffer
   (global $out (mut i32) (i32.const 16384))
   (global $in i32 (i32.const 8192))
 
-  (data (i32.const 256) "favicon.ico")
+  (data (i32.const 256) "rsc/favicon.ico")
   (data (i32.const 512) "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
 
   (func $putc (param $c i32)
@@ -38,7 +38,7 @@
   (func $main (export "_start")
     (local $fd i32) (local $len i32) (local $n i32) (local $i i32) (local $rest i32) (local $u i32)
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 11) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 15) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

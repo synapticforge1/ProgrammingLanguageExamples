@@ -30,7 +30,7 @@ def sorenson_dice [bc1: table, bc2: table] {
     2 * $inter / ($n1 + $n2)
 }
 
-let alltasks = (open --raw tasklist_sorenson.txt | split row "\n")
+let alltasks = (open --raw rsc/tasklist_sorenson.txt | split row "\n")
 let taskbigrams = ($alltasks | each {|t| tokenizetext $t })
 
 for testtext in ["Primordial primes" "Sunkist-Giuliani formula" "Sieve of Euripides" "Chowder numbers"] {

@@ -7,9 +7,9 @@
 # [dependencies]
 # mojo = "==1.2.0"
 # /// end-conda-script
-# Differs from main_py.py: Mojo has no HTTP client or regex in its standard library, so it always reads the saved page utc_page.html (the same page RC_OFFLINE=1 selects) and finds the two ids with string searches (D73).
+# Differs from main_py.py: Mojo has no HTTP client or regex in its standard library, so it always reads the saved page rsc/utc_page.html (the same page RC_OFFLINE=1 selects) and finds the two ids with string searches (D73).
 
-comptime SAVED = "utc_page.html"
+comptime SAVED = "rsc/utc_page.html"
 
 
 def text_after(page: String, marker: String) -> Optional[String]:

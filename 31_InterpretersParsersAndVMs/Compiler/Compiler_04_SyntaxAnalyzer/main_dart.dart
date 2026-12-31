@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no Dart solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no Dart solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 import 'dart:io';
 
 const tkEOI = 0, tkMul = 1, tkDiv = 2, tkMod = 3, tkAdd = 4, tkSub = 5, tkNegate = 6, tkNot = 7, tkLss = 8,
@@ -200,7 +200,7 @@ void prtAst(Tree? t, StringBuffer out) {
 }
 
 void main(List<String> args) {
-  final inName = args.isNotEmpty ? args[0] : 'input.txt';
+  final inName = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   loadTokens(File(inName).readAsStringSync());
   final out = StringBuffer();
   prtAst(parse(), out);

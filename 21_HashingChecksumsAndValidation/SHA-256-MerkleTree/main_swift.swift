@@ -84,7 +84,7 @@ func sha256MerkleTree(_ data: [UInt8], _ blockSize: Int) -> [UInt8]? {
     return digests[0]
 }
 
-let filename = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "title.png"
+let filename = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/title.png"
 guard let contents = FileManager.default.contents(atPath: filename) else {
     FileHandle.standardError.write("cannot read \(filename)\n".data(using: .utf8)!)
     exit(1)

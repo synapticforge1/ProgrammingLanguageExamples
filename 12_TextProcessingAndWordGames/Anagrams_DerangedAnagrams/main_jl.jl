@@ -32,7 +32,7 @@ end
 
 """ Task starts here, we load the wordlist line by line, strip eol char, and sort the wordlist
 # in a way that ensures that longer words come first and anagrams go next to each other """
-const words = sort(open(readlines, "unixdict.txt"), rev = true, lt = sortanagr)
+const words = sort(open(readlines, "rsc/unixdict.txt"), rev = true, lt = sortanagr)
 
 # Now we just look for deranged anagrams in the neighbouring words of the sorted wordlist
 for i in 1:length(words)-1

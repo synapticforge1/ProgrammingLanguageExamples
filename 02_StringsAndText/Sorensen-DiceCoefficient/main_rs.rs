@@ -33,7 +33,7 @@ fn sorenson_dice(text1: &str, text2: &str) -> f64 {
 }
 
 fn main() {
-    let data = fs::read_to_string("tasklist_sorenson.txt").expect("tasklist_sorenson.txt");
+    let data = fs::read_to_string("rsc/tasklist_sorenson.txt").expect("rsc/tasklist_sorenson.txt");
     let alltasks: Vec<&str> = data.split('\n').collect();
     for testtext in ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"] {
         let mut taskvalues: Vec<(f64, &str)> = alltasks.iter().map(|t| (sorenson_dice(testtext, t), *t)).collect();

@@ -208,7 +208,7 @@ Node? loadAst() {
 }
 
 void main(List<String> args) {
-  var fn = args.isNotEmpty ? args[0] : 'input.txt';
+  var fn = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   try {
     inputLines = File(fn).readAsLinesSync();
   } on FileSystemException {

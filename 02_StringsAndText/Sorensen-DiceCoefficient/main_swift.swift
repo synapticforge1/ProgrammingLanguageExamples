@@ -28,7 +28,7 @@ func sorensonDice(_ text1: String, _ text2: String) -> Double {
     return 2.0 * Double(inter) / Double(bc1.values.reduce(0, +) + bc2.values.reduce(0, +))
 }
 
-let alltasks = try! String(contentsOfFile: "tasklist_sorenson.txt", encoding: .utf8).components(separatedBy: "\n")
+let alltasks = try! String(contentsOfFile: "rsc/tasklist_sorenson.txt", encoding: .utf8).components(separatedBy: "\n")
 for testtext in ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"] {
     // value descending, ties by task text descending (UTF-8 byte order)
     let taskvalues = alltasks.map { (sorensonDice(testtext, $0), $0) }.sorted { a, b in

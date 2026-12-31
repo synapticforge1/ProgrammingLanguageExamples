@@ -2,7 +2,7 @@
 // Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 import java.io.File
 
-const val PAD = "pad.1tp" // the task's Wikipedia example pad (never changed)
+const val PAD = "rsc/pad.1tp" // the task's Wikipedia example pad (never changed)
 const val COPY = "otp_demo.1tp" // temporary working copy, deleted at the end
 const val MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON"
 

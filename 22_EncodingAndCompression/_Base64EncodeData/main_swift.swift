@@ -2,5 +2,5 @@
 // Transliterated from main_kt.kt (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import Foundation
 
-let data = FileManager.default.contents(atPath: "favicon.ico")!
+let data = FileManager.default.contents(atPath: "rsc/favicon.ico")!
 print(data.base64EncodedString())

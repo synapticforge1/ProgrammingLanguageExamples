@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-var name = args.Length > 0 ? args[0] : "input.txt";
+var name = args.Length > 0 ? args[0] : "rsc/input.txt";
 if (!File.Exists(name))
 {
     Vm.Error("Can't open " + name);

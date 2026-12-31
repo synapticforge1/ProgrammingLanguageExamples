@@ -18,5 +18,5 @@ function outputlines(iochannel)
 end
 
 c = Channel{Any}(0)
-@async inputlines("input.txt", c)
+@async inputlines("rsc/input.txt", c)
 outputlines(c)

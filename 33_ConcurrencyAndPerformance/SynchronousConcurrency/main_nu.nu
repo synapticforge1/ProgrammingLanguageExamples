@@ -13,7 +13,7 @@ let printer = job spawn {
     $count | job send $reader
 }
 
-for line in (open input.txt | lines) {
+for line in (open rsc/input.txt | lines) {
     $line | job send $printer
 }
 null | job send $printer

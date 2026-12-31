@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no C# solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no C# solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -33,7 +33,7 @@ var tokens = new List<Token>();
 int pos = 0;
 Token token = new Token(tkEOI, 0, 0, "");
 
-string inName = args.Length > 0 ? args[0] : "input.txt";
+string inName = args.Length > 0 ? args[0] : "rsc/input.txt";
 var lineRe = new Regex(@"^\s*(\d+)\s+(\d+)\s+(\S+)\s*(.*)$");
 foreach (var raw in File.ReadAllText(inName).Split('\n'))
 {

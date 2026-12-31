@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to read input.txt or argv[1], to treat a line starting with ; as an empty node, and to print like the other languages (address column, jump distances counted from the operand, no section line). See ATTRIBUTION.md.
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to read rsc/input.txt or argv[1], to treat a line starting with ; as an empty node, and to print like the other languages (address column, jump distances counted from the operand, no section line). See ATTRIBUTION.md.
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -605,7 +605,7 @@ fn main() {
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    let source_filename = args.get(1).map(String::as_str).unwrap_or("input.txt");
+    let source_filename = args.get(1).map(String::as_str).unwrap_or("rsc/input.txt");
     let dest_filename = args.get(2).map(String::as_str).unwrap_or("");
 
     // --- Setup I/O ---

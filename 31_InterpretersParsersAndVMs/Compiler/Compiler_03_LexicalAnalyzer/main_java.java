@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the task's output columns; the class is renamed Main. See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the task's output columns; the class is renamed Main. See ATTRIBUTION.md.
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.HashMap;
@@ -219,10 +219,10 @@ public class Main {
         System.out.println(t);
     }
     public static void main(String[] args) {
-        // a file named on the command line, otherwise input.txt
+        // a file named on the command line, otherwise rsc/input.txt
         {
             try {
-                File f = new File(args.length > 0 ? args[0] : "input.txt");
+                File f = new File(args.length > 0 ? args[0] : "rsc/input.txt");
                 Scanner s = new Scanner(f);
                 String source = " ";
                 while (s.hasNext()) {

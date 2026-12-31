@@ -52,9 +52,8 @@ and all 24 programs in the folder, so run the full verify on each.
 
 ## Open questions and checks
 
-- `rsc/` rule (owner, 2026-12-31; working-rules.md): 07 done. Input files still outside `rsc/`: 02 Sorensen-DiceCoefficient;
-  08 UkkonensSuffixTreeConstruction; 12 Anagrams_DerangedAnagrams; 20 _One-timePad; 21 SHA-256-MerkleTree;
-  22 _Base64EncodeData; 31 Subleq and Compiler_01 to _08; 33 SynchronousConcurrency; 40 _WebScraping, YahooSearchInterface.
+- `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. W17 folders follow it as they are
+  written. Not inputs, so left in place: files programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
 - W17 (owner, 2026-12-18): replace the Lenna images in `01_.../BilinearInterpolation` (`Lenna100.jpg`, `rsc/`) with a

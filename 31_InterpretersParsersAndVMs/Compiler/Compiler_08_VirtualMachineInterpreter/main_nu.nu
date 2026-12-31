@@ -124,7 +124,7 @@ def run_vm [code: list<int>, string_pool: list<string>, data_size: int] {
 }
 
 def main [name?: string] {
-    let file = if $name == null { "input.txt" } else { $name }
+    let file = if $name == null { "rsc/input.txt" } else { $name }
     if not ($file | path exists) { fail $"Can't open ($file)" }
     let lines = (open --raw $file | lines)
     if ($lines | is-empty) { fail "empty line" }

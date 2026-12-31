@@ -1,6 +1,6 @@
 # Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
 # Transliterated from main_go.go (Rosetta Code has no Nu solution); uses Nu's built-in `hash sha256`. Task text: GFDL 1.3. See ATTRIBUTION.md.
-let data = open --raw title.png
+let data = open --raw rsc/title.png
 let size = $data | bytes length
 let block = 1024
 

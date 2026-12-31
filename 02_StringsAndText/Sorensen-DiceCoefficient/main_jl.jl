@@ -1,7 +1,7 @@
 # Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 # Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 # Changes: a Dict of counts replaces the Multisets package (standard library only), words split on single spaces and a
-# word longer than one letter gives its bigrams, reads tasklist_sorenson.txt, prints with six decimals (as main_py).
+# word longer than one letter gives its bigrams, reads rsc/tasklist_sorenson.txt, prints with six decimals (as main_py).
 using Printf
 
 """ convert a phrase into a count of bigram tokens of its words """
@@ -29,7 +29,7 @@ function sorenson_dice(text1, text2)
     return 2 * inter / (sum(values(bc1)) + sum(values(bc2)))
 end
 
-const alltasks = split(read("tasklist_sorenson.txt", String), "\n")
+const alltasks = split(read("rsc/tasklist_sorenson.txt", String), "\n")
 
 # run tests
 for test in ["Primordial primes", "Sunkist-Giuliani formula",

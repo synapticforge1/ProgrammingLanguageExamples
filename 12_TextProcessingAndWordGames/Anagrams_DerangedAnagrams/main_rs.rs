@@ -12,7 +12,7 @@ use std::io::BufReader;
 pub fn get_words() -> Result<Vec<String>, io::Error> {
     let mut words = vec![];
     // open file
-    let f = File::open("unixdict.txt")?;
+    let f = File::open("rsc/unixdict.txt")?;
     // read line by line
     let reader = BufReader::new(&f);
     for line in reader.lines() {

@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 import 'dart:io';
 
 String fix(String x) => x.replaceAll(RegExp(r'<[^<]*?>'), '').replaceAll('&amp;', '&');
@@ -20,7 +20,7 @@ class YahooSearch {
 
   YahooSearch(this.query, [this.page = 1])
       : url = 'http://search.yahoo.com/search?p=$query&b=${(page - 1) * 10 + 1}',
-        content = File('yahoo_results_p$page.html').readAsStringSync();
+        content = File('rsc/yahoo_results_p$page.html').readAsStringSync();
 
   List<YahooResult> get searchResults {
     final re = RegExp(r'<a class="yschttl spt" href=".+?">(.+?)</a></h3></div>(.+?)</div>.*?<span class=url>(.+?)</span>');

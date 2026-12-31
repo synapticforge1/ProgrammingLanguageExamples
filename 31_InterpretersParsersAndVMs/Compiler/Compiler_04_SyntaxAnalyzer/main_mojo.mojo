@@ -349,7 +349,7 @@ struct Parser(Movable):
 
 def main() raises:
     var text: String
-    with open("input.txt", "r") as f:
+    with open("rsc/input.txt", "r") as f:
         text = f.read()
     var lines = List[String]()
     for piece in text.split("\n"):

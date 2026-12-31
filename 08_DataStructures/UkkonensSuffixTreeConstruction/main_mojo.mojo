@@ -176,7 +176,7 @@ def main() raises:
         print("  " + t + " is: " + tree.longest_repeated(t))
     print()
 
-    var pi_digits = String(open("piDigits.txt", "r").read().strip())
+    var pi_digits = String(open("rsc/piDigits.txt", "r").read().strip())
     var counts: List[Int] = [1000, 10000, 100000]
     for number in counts:
         var t0 = perf_counter_ns()

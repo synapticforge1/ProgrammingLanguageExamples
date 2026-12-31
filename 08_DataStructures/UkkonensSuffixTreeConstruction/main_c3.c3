@@ -205,7 +205,7 @@ fn void main()
     }
     io::printn("");
 
-    char[] pi_data = file::load_temp("piDigits.txt")!!;
+    char[] pi_data = file::load_temp("rsc/piDigits.txt")!!;
     int[3] numbers = { 1000, 10000, 100000 };
     foreach (number : numbers)
     {

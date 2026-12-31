@@ -67,7 +67,7 @@ List.forEach(line => {
       },
     }
   }
-}, Array.toList(String.split("\n", readTextFile("unixdict.txt"))))
+}, Array.toList(String.split("\n", readTextFile("rsc/unixdict.txt"))))
 
 let mut best1 = ""
 let mut best2 = ""

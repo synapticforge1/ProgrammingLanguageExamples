@@ -17,7 +17,7 @@ fn main() {
 
     // Define the work the reader will do.
     let reader_work = move || {
-        let file = File::open("input.txt").expect("Failed to open input.txt");
+        let file = File::open("rsc/input.txt").expect("Failed to open rsc/input.txt");
         let reader = BufReader::new(file);
 
         for line in reader.lines() {

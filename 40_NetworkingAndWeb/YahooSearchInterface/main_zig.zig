@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 // The markup is matched with plain string searches (std.mem.indexOfPos), no regex library.
 const std = @import("std");
 
@@ -40,7 +40,7 @@ const YahooSearch = struct {
 
     fn init(alloc: std.mem.Allocator, io: std.Io, query: []const u8, page: u32) !YahooSearch {
         const url = try std.fmt.allocPrint(alloc, "http://search.yahoo.com/search?p={s}&b={d}", .{ query, (page - 1) * 10 + 1 });
-        const name = try std.fmt.allocPrint(alloc, "yahoo_results_p{d}.html", .{page});
+        const name = try std.fmt.allocPrint(alloc, "rsc/yahoo_results_p{d}.html", .{page});
         const content = try std.Io.Dir.cwd().readFileAlloc(io, name, alloc, .limited(1 << 20));
         return .{ .alloc = alloc, .io = io, .query = query, .page = page, .url = url, .content = content };
     }

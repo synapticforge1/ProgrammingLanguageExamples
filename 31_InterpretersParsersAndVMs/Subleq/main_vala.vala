@@ -21,12 +21,12 @@ void subleq(int[] a) {
 void main() {
     string text;
     try {
-        FileUtils.get_contents("subleqCode.txt", out text);
+        FileUtils.get_contents("rsc/subleqCode.txt", out text);
     } catch (FileError e) {
         stderr.printf("%s\n", e.message);
         return;
     }
-    // subleqCode.txt: the number of words, then the words
+    // rsc/subleqCode.txt: the number of words, then the words
     string[] words = text.split_set(" \t\r\n");
     int[] mem = {};
     bool first = true;

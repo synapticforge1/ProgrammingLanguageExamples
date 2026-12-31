@@ -69,7 +69,7 @@ pub fn main(init: std.process.Init) !void {
     const w = &fw.interface;
     const gpa = init.gpa;
 
-    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "tasklist_sorenson.txt", gpa, .unlimited);
+    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/tasklist_sorenson.txt", gpa, .unlimited);
     defer gpa.free(text);
 
     var tasks: std.ArrayList([]const u8) = .empty;

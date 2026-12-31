@@ -18,7 +18,7 @@ bool is_deranged(const std::string& left, const std::string& right)
 
 int main()
 {
-    std::ifstream input("unixdict.txt");
+    std::ifstream input("rsc/unixdict.txt");
     if (!input) {
         std::cerr << "can't open input file\n";
         return EXIT_FAILURE;

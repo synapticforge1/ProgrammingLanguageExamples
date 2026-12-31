@@ -7,12 +7,12 @@
 # [dependencies]
 # mojo = "==1.2.0"
 # /// end-conda-script
-# Changed (D34): Mojo has no HTTP library, so it always reads the saved favicon.ico (as the Python does with RC_OFFLINE=1).
+# Changed (D34): Mojo has no HTTP library, so it always reads the saved rsc/favicon.ico (as the Python does with RC_OFFLINE=1).
 from std.base64 import b64encode
 
 
 def main() raises:
     var data: List[UInt8]
-    with open("favicon.ico", "r") as f:
+    with open("rsc/favicon.ico", "r") as f:
         data = f.read_bytes()
     print(b64encode(Span(data)))

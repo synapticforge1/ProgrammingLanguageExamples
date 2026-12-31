@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 import std.meta : aliasSeqOf;
 
 string use(string type, Names...)()
@@ -433,7 +433,7 @@ File dest_fp;
 
 void main(string[] args) {
     auto argc = args.length;
-    init_io(&source_fp, io.stdin, "r", argc > 1 ? args[1] : "input.txt");
+    init_io(&source_fp, io.stdin, "r", argc > 1 ? args[1] : "rsc/input.txt");
     init_io(&dest_fp, io.stdout, "wb", argc > 2 ? args[2] : "");
     prt_ast(parse());
 }

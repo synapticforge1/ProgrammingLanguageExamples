@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import std::io, std::collections::list, libc;
 
@@ -54,7 +54,7 @@ fn String match_include(String line)
 	i++;
 	usz b = i;
 	if (i >= n || !is_ident_start(line[i])) return "";
-	while (i < n && (is_word(line[i]) || line[i] == '.')) i++;
+	while (i < n && (is_word(line[i]) || line[i] == '.' || line[i] == '/')) i++;
 	if (i >= n || line[i] != '"') return "";
 	String name = line[b:i - b];
 	i++;
@@ -255,7 +255,7 @@ fn int main(String[] args)
 	constants.tinit();
 	macros.tinit();
 	output = dstring::temp();
-	String infile = args.len > 1 ? args[1] : "input.txt";
+	String infile = args.len > 1 ? args[1] : "rsc/input.txt";
 	preprocess(read_text(infile), 0);
 	io::print(output.str_view());
 	return 0;

@@ -18,7 +18,7 @@ foreach (var t in tests)
 }
 Console.WriteLine();
 
-var piStr = File.ReadAllText("piDigits.txt").Trim();
+var piStr = File.ReadAllText("rsc/piDigits.txt").Trim();
 foreach (var number in new[] { 1000, 10000, 100000 })
 {
     var sw = Stopwatch.StartNew();

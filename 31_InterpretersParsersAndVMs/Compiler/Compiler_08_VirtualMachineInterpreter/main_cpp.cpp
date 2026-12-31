@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or input.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or rsc/input.txt). See ATTRIBUTION.md.
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -196,6 +196,6 @@ void runVirtualMachine(const uint32_t& data_size, const std::vector<std::string>
 }
 
 int main(int argc, char* argv[]) {
-	VirtualMachineInfo info = load_code(argc > 1 ? argv[1] : "input.txt");
+	VirtualMachineInfo info = load_code(argc > 1 ? argv[1] : "rsc/input.txt");
 	runVirtualMachine(info.data_size, info.vm_strings, info.codes);
 }

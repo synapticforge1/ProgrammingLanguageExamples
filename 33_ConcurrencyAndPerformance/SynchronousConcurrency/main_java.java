@@ -39,7 +39,7 @@ public class Main
     writerThread.start();
 
     // No need to start a third thread for the reader, just use this thread
-    BufferedReader br = new BufferedReader(new FileReader("input.txt"));
+    BufferedReader br = new BufferedReader(new FileReader("rsc/input.txt"));
     String line;
     while ((line = br.readLine()) != null)
       queue.put(line);

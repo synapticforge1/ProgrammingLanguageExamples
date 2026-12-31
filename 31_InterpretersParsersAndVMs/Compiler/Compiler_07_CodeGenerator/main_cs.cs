@@ -32,7 +32,7 @@ var code = new List<byte>();
 var stringPool = new List<string>();
 var globals = new List<string>();
 
-var fileName = args.Length > 0 ? args[0] : "input.txt";
+var fileName = args.Length > 0 ? args[0] : "rsc/input.txt";
 if (!File.Exists(fileName)) Fail("Can't open " + fileName);
 var inputLines = File.ReadAllLines(fileName);
 var inputPos = 0;

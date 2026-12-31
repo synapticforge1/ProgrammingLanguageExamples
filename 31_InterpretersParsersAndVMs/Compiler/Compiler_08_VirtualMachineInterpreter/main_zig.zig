@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (reads argv[1] or input.txt, not stdin; output goes to a stdout writer). See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (reads argv[1] or rsc/input.txt, not stdin; output goes to a stdout writer). See ATTRIBUTION.md.
 const std = @import("std");
 
 pub const VirtualMachine = struct {
@@ -150,7 +150,7 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
 
     const args = try init.minimal.args.toSlice(allocator);
-    const file_name: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const file_name: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const input_content = try std.Io.Dir.cwd().readFileAlloc(init.io, file_name, allocator, .unlimited);
 
     var buf: [4096]u8 = undefined;

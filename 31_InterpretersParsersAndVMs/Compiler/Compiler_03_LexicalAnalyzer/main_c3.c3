@@ -282,7 +282,7 @@ fn Tok gettok()
 
 fn int main(String[] args)
 {
-	String name = args.len > 1 ? args[1] : "input.txt";
+	String name = args.len > 1 ? args[1] : "rsc/input.txt";
 	src = file::load_temp(name)!!;
 	while (true)
 	{

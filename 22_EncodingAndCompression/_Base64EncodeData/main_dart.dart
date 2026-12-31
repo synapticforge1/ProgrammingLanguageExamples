@@ -4,6 +4,6 @@ import 'dart:convert';
 import 'dart:io';
 
 void main() {
-  final bytes = File('favicon.ico').readAsBytesSync();
+  final bytes = File('rsc/favicon.ico').readAsBytesSync();
   print(base64Encode(bytes));
 }

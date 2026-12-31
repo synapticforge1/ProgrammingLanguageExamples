@@ -4,7 +4,7 @@ const std = @import("std");
 
 pub fn main(init: std.process.Init) !void {
     const gpa = init.gpa;
-    const data = try std.Io.Dir.cwd().readFileAlloc(init.io, "favicon.ico", gpa, .limited(1 << 20));
+    const data = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/favicon.ico", gpa, .limited(1 << 20));
     defer gpa.free(data);
 
     const encoder = std.base64.standard.Encoder;

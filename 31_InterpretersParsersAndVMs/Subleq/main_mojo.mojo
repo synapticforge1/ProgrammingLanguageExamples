@@ -50,9 +50,9 @@ def subleq(mut a: List[Int]) raises:
 
 
 def main() raises:
-    # subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
+    # rsc/subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
     var text: String
-    with open("subleqCode.txt", "r") as f:
+    with open("rsc/subleqCode.txt", "r") as f:
         text = f.read()
     var a = [atol(tok) for tok in text.split()[1:]]
     subleq(a)

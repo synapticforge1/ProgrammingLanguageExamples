@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; an error replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; an error replaces C's longjmp.
 const std = @import("std");
 
 const Parser = struct {
@@ -104,7 +104,7 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.gpa;
 
     const args = try init.minimal.args.toSlice(init.arena.allocator());
-    const path = if (args.len > 1) args[1] else "input.txt";
+    const path = if (args.len > 1) args[1] else "rsc/input.txt";
     const text = try std.Io.Dir.cwd().readFileAlloc(init.io, path, gpa, .unlimited);
     defer gpa.free(text);
 

@@ -173,7 +173,7 @@ void main() {
   }
   print('');
 
-  final piStr = File('piDigits.txt').readAsStringSync().trim();
+  final piStr = File('rsc/piDigits.txt').readAsStringSync().trim();
   for (final number in [1000, 10000, 100000]) {
     final sw = Stopwatch()..start();
     buildSuffixTree(piStr.substring(0, number) + '\$', 58);

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given (the tests moved from the program to input.txt).
+// Changed (D59): reads rsc/input.txt when no file is given (the tests moved from the program to rsc/input.txt).
 // Changed: the caret column used pos.length (the rest of the line); it is now startpos.length - pos.length, as in main_c.c.
 import * as readline from 'readline';
 
@@ -83,7 +83,7 @@ const parse = (source: string): void => {
 
 const main = (): void => {
     // @ts-ignore Deno
-    const path: string = Deno.args.length > 0 ? Deno.args[0] : "input.txt";
+    const path: string = Deno.args.length > 0 ? Deno.args[0] : "rsc/input.txt";
     // @ts-ignore Deno
     const text: string = Deno.readTextFileSync(path);
     for (const line of text.split(/\r?\n/)) {

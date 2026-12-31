@@ -1,11 +1,11 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 using System;
 using System.IO;
 using System.Text;
 
-var path = args.Length > 0 ? args[0] : "input.txt";
+var path = args.Length > 0 ? args[0] : "rsc/input.txt";
 var stdout = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { NewLine = "\n" };
 
 string src = "";  // the statement being checked

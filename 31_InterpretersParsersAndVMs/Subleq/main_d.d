@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 import std.algorithm : map;
 import std.array : array, split;
 import std.conv : to;
@@ -7,8 +7,8 @@ import std.file : readText;
 import std.stdio;
 
 void main() {
-    // subleqCode.txt: the number of words, then the words
-    int[] mem = readText("subleqCode.txt").split()[1 .. $].map!(to!int).array;
+    // rsc/subleqCode.txt: the number of words, then the words
+    int[] mem = readText("rsc/subleqCode.txt").split()[1 .. $].map!(to!int).array;
 
     int instructionPointer = 0;
 

@@ -11,7 +11,7 @@ bool deranged(String a, String b) {
 }
 
 void main() {
-  final words = File('unixdict.txt').readAsStringSync().split('\n');
+  final words = File('rsc/unixdict.txt').readAsStringSync().split('\n');
 
   final m = <String, List<String>>{};
   var bestLen = 0;

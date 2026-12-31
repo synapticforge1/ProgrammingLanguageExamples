@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given; the value is printed straight after the 15-column token name, as the task output shows.
+// Changed (D59): reads rsc/input.txt when no file is given; the value is printed straight after the 15-column token name, as the task output shows.
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -229,7 +229,7 @@ void init_io(FILE **fp, FILE *std, const char mode[], const char fn[]) {
 }
 
 int main(int argc, char *argv[]) {
-    init_io(&source_fp, stdin,  "r",  argc > 1 ? argv[1] : "input.txt");
+    init_io(&source_fp, stdin,  "r",  argc > 1 ? argv[1] : "rsc/input.txt");
     init_io(&dest_fp,   stdout, "wb", argc > 2 ? argv[2] : "");
     run();
     return 0;

@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 import java.io.File
 
 fun subleq(program: String) {
@@ -28,7 +28,7 @@ fun subleq(program: String) {
 }
 
 fun main(args: Array<String>) {
-    // subleqCode.txt: the number of words, then the words
-    val program = File("subleqCode.txt").readText().trim().split(Regex("\\s+")).drop(1).joinToString(" ")
+    // rsc/subleqCode.txt: the number of words, then the words
+    val program = File("rsc/subleqCode.txt").readText().trim().split(Regex("\\s+")).drop(1).joinToString(" ")
     subleq(program)
 }

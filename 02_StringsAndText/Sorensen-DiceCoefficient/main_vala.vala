@@ -44,7 +44,7 @@ double sorenson_dice(string[] bc1, string[] bc2) {
 void main() {
     string text;
     try {
-        FileUtils.get_contents("tasklist_sorenson.txt", out text);
+        FileUtils.get_contents("rsc/tasklist_sorenson.txt", out text);
     } catch (FileError e) {
         stderr.printf("%s\n", e.message);
         return;

@@ -22,5 +22,5 @@ def subleq [code: list<int>] {
     }
 }
 
-# subleqCode.txt: the number of words, then the words
-subleq (open --raw subleqCode.txt | str trim | split row -r "\\s+" | skip 1 | each { into int })
+# rsc/subleqCode.txt: the number of words, then the words
+subleq (open --raw rsc/subleqCode.txt | str trim | split row -r "\\s+" | skip 1 | each { into int })

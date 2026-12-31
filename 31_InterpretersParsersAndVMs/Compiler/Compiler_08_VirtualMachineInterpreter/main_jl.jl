@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (reads ARGS[1] or input.txt instead of the embedded text). See ATTRIBUTION.md.
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (reads ARGS[1] or rsc/input.txt instead of the embedded text). See ATTRIBUTION.md.
 mutable struct VM32
     code::Vector{UInt8}
     stack::Vector{Int32}
@@ -77,6 +77,6 @@ function runvm(vm)
     end
 end
 
-const iob = open(length(ARGS) > 0 ? ARGS[1] : "input.txt")
+const iob = open(length(ARGS) > 0 ? ARGS[1] : "rsc/input.txt")
 const vm = assemble(iob)
 runvm(vm)

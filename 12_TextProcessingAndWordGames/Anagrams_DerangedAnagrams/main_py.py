@@ -12,7 +12,7 @@ from typing import (Callable,
                     Tuple,
                     TypeVar)
 
-WORDS_FILE = 'unixdict.txt'
+WORDS_FILE = 'rsc/unixdict.txt'
 
 T1 = TypeVar('T1')
 T2 = TypeVar('T2')

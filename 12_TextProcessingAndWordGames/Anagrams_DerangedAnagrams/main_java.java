@@ -13,7 +13,7 @@ import java.util.Map;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        List<String> words = new ArrayList<>(Files.readAllLines(new File("unixdict.txt").toPath()));
+        List<String> words = new ArrayList<>(Files.readAllLines(new File("rsc/unixdict.txt").toPath()));
         printLongestDerangedAnagram(words);
     }
 

@@ -28,7 +28,7 @@ pub fn main(init: std.process.Init) !void {
     const w = &fw.interface;
     const arena = init.arena.allocator();
 
-    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "unixdict.txt", arena, .limited(1 << 24));
+    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/unixdict.txt", arena, .limited(1 << 24));
 
     var entries: std.ArrayList(Entry) = .empty;
     var it = std.mem.tokenizeAny(u8, text, " \t\r\n");

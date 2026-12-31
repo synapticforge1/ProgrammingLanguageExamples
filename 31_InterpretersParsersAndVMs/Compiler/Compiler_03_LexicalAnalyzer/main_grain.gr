@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 // Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads input.txt through WASI (no command-line argument is read).
+// Reads rsc/input.txt through WASI (no command-line argument is read).
 module Main
 
 from "wasi/file" include File
@@ -301,7 +301,7 @@ let pad = (w, s) => if (String.length(s) >= w) "" else String.repeat(w - String.
 let padLeft = (s, w) => pad(w, s) ++ s
 let padRight = (s, w) => s ++ pad(w, s)
 
-src = readTextFile("input.txt")
+src = readTextFile("rsc/input.txt")
 srcLen = String.length(src)
 let mut fin = false
 while (!fin) {

@@ -1,11 +1,11 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_cs.cs (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or rsc/input.txt.
 open System
 open System.IO
 open System.Text.RegularExpressions
 
-let infile = if fsi.CommandLineArgs.Length > 1 then fsi.CommandLineArgs.[1] else "input.txt"
+let infile = if fsi.CommandLineArgs.Length > 1 then fsi.CommandLineArgs.[1] else "rsc/input.txt"
 
 let includefile (m: Match) : string =
     try

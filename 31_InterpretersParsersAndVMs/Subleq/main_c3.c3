@@ -35,8 +35,8 @@ fn void subleq(int[] code)
 
 fn void main()
 {
-	// subleqCode.txt: the number of words, then the words
-	String text = (String)file::load_temp("subleqCode.txt")!!;
+	// rsc/subleqCode.txt: the number of words, then the words
+	String text = (String)file::load_temp("rsc/subleqCode.txt")!!;
 	int[] code = mem::talloc_array(int, 64);
 	usz n = 0;
 	bool first = true;

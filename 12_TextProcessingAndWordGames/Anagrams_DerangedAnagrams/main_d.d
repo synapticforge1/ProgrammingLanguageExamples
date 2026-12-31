@@ -18,7 +18,7 @@ string[2][] findDeranged(in string[] words) pure nothrow /*@safe*/ {
 
 void main() /*@safe*/ {
     Appender!(string[])[30] wClasses;
-    foreach (const w; "unixdict.txt".readText.splitter)
+    foreach (const w; "rsc/unixdict.txt".readText.splitter)
         wClasses[$ - w.length] ~= w;
 
     foreach (const ws; wClasses[].map!q{ a.data }.filter!(not!empty)) {

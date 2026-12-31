@@ -1,5 +1,5 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
-// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (the saved favicon.ico; prints a final newline). See ATTRIBUTION.md.
+// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (the saved rsc/favicon.ico; prints a final newline). See ATTRIBUTION.md.
 #include <iostream>
 #include <fstream>
 #include <iterator>
@@ -53,7 +53,7 @@ private:
 int main( int argc, char* argv[] )
 {
     base64 b;
-    ifstream f( "favicon.ico", ios::binary );
+    ifstream f( "rsc/favicon.ico", ios::binary );
     vector<u8> data( ( istreambuf_iterator<char>( f ) ), istreambuf_iterator<char>() );
     string r = b.encode( data );
     cout << r << endl;

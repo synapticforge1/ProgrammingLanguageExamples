@@ -134,7 +134,7 @@ func loadCode(_ text: String) -> Int {
     return dataSize
 }
 
-let name = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let name = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 guard let text = try? String(contentsOfFile: name, encoding: .utf8) else { fail("Can't open \(name)") }
 let dataSize = loadCode(text)
 runVM(dataSize)

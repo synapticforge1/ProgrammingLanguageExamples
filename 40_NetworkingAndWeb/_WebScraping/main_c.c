@@ -7,7 +7,7 @@
 #include <string.h>
 
 #define URL "https://www.timeanddate.com/worldclock/timezone/utc"
-#define SAVED "utc_page.html"
+#define SAVED "rsc/utc_page.html"
 
 // Read everything from a stream into a NUL-terminated heap buffer.
 static char *slurp(FILE *f)

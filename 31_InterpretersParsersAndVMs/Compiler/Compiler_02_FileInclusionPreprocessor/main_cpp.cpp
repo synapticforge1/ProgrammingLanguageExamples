@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no C++ solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or rsc/input.txt.
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -19,7 +19,7 @@ static bool readFile(const std::string &name, std::string &out) {
 
 int main(int argc, char *argv[]) {
     std::string input;
-    if (!readFile(argc > 1 ? argv[1] : "input.txt", input)) {
+    if (!readFile(argc > 1 ? argv[1] : "rsc/input.txt", input)) {
         std::cerr << "Error opening input file\n";
         return 1;
     }

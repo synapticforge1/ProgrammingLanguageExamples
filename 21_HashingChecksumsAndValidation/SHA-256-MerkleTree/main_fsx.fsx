@@ -29,7 +29,7 @@ let sha256MerkleTree (data: byte[]) (blockSize: int) : byte[] option =
             length <- j
         Some digests.[0]
 
-let filename = "title.png"
+let filename = "rsc/title.png"
 match sha256MerkleTree (File.ReadAllBytes filename) 1024 with
 | Some digest -> printfn "%s" ((Convert.ToHexString digest).ToLowerInvariant())
 | None -> ()

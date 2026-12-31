@@ -10,7 +10,7 @@
 
 namespace fs = std::filesystem;
 
-const std::string PAD = "pad.1tp";        // the task's Wikipedia example pad (never changed)
+const std::string PAD = "rsc/pad.1tp";        // the task's Wikipedia example pad (never changed)
 const std::string COPY = "otp_demo.1tp";  // temporary working copy, deleted at the end
 const std::string MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

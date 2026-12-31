@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or input.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (reads argv[1] or rsc/input.txt). See ATTRIBUTION.md.
 package main
 
 import (
@@ -297,7 +297,7 @@ func loadCode() int {
 }
 
 func main() {
-    name := "input.txt"
+    name := "rsc/input.txt"
     if len(os.Args) > 1 {
         name = os.Args[1]
     }

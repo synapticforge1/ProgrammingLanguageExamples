@@ -60,9 +60,9 @@ Scored :: struct {
 }
 
 main :: proc() {
-	data, err := os.read_entire_file_from_path("tasklist_sorenson.txt", context.allocator)
+	data, err := os.read_entire_file_from_path("rsc/tasklist_sorenson.txt", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read tasklist_sorenson.txt")
+		fmt.eprintln("cannot read rsc/tasklist_sorenson.txt")
 		os.exit(1)
 	}
 	alltasks := strings.split(string(data), "\n")

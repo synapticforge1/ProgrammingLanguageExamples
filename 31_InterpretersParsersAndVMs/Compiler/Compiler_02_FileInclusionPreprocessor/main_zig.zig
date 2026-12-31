@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads argv[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads argv[1] or rsc/input.txt.
 const std = @import("std");
 
 fn isSpace(c: u8) bool {
@@ -13,7 +13,7 @@ pub fn main(init: std.process.Init) !void {
     const w = &fw.interface;
     const gpa = init.gpa;
     const args = try init.minimal.args.toSlice(init.arena.allocator());
-    const infile: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const infile: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const text = try std.Io.Dir.cwd().readFileAlloc(init.io, infile, gpa, .unlimited);
     defer gpa.free(text);
 

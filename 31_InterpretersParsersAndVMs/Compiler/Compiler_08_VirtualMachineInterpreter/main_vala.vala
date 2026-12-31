@@ -184,7 +184,7 @@ int load_code (string text) {
 }
 
 void main (string[] args) {
-    string name = args.length > 1 ? args[1] : "input.txt";
+    string name = args.length > 1 ? args[1] : "rsc/input.txt";
     string text;
     try {
         FileUtils.get_contents (name, out text);

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (reads args[0] or input.txt; class renamed Main). See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (reads args[0] or rsc/input.txt; class renamed Main). See ATTRIBUTION.md.
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -13,7 +13,7 @@ import java.util.Stack;
 public final class Main {
 
 	public static void main(String[] args) throws IOException {
-		Path filePath = Path.of(args.length > 0 ? args[0] : "input.txt");
+		Path filePath = Path.of(args.length > 0 ? args[0] : "rsc/input.txt");
 		VirtualMachineInfo info = loadCode(filePath);		
 		runVirtualMachine(info.dataSize, info.vmStrings, info.codes());
 	}

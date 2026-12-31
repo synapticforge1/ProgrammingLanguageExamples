@@ -243,7 +243,7 @@ fn int load_code(String text)
 
 fn int main(String[] args)
 {
-    String name = args.len > 1 ? args[1] : "input.txt";
+    String name = args.len > 1 ? args[1] : "rsc/input.txt";
     char[]? raw = file::load_temp(name);
     if (catch raw)
     {

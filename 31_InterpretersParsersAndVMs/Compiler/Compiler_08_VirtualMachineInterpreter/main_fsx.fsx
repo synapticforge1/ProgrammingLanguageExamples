@@ -128,7 +128,7 @@ let loadCode (text: string) =
     dataSize
 
 let argv = fsi.CommandLineArgs
-let name = if argv.Length > 1 then argv.[1] else "input.txt"
+let name = if argv.Length > 1 then argv.[1] else "rsc/input.txt"
 if not (File.Exists name) then error (sprintf "Can't open %s" name)
 let dataSize = loadCode (File.ReadAllText name)
 runVM dataSize

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the name padded to 15 columns as the task output shows. See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the name padded to 15 columns as the task output shows. See ATTRIBUTION.md.
 package main
 
 import (
@@ -367,7 +367,7 @@ func check(err error) {
 }
 
 func main() {
-    name := "input.txt"
+    name := "rsc/input.txt"
     if len(os.Args) > 1 {
         name = os.Args[1]
     }

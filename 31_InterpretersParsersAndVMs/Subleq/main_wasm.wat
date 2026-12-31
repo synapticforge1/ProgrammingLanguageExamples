@@ -1,6 +1,6 @@
 ;; Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads subleqCode.txt from the preopened directory ".":
+;; WebAssembly text format using WASI preview 1. Reads rsc/subleqCode.txt from the preopened directory ".":
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 ;; The input instruction stores -1 (end of input): WASI is given no stdin here.
 (module
@@ -15,12 +15,12 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "subleqCode.txt" (14)
+  ;;   256 "rsc/subleqCode.txt" (18)
   ;;   1024..4095 output buffer
   ;;   8192..16383 the numbers of the file as i32 (the first is the word count; the machine memory starts at the second)
   ;;   65536..  the file text (one page more is plenty for this file)
   (memory (export "memory") 2)
-  (data (i32.const 256) "subleqCode.txt")
+  (data (i32.const 256) "rsc/subleqCode.txt")
   (global $out (mut i32) (i32.const 1024))
   (global $words i32 (i32.const 8192))
   (global $text i32 (i32.const 65536))
@@ -39,9 +39,9 @@
     (local $fd i32) (local $n i32) (local $tlen i32) (local $p i32) (local $end i32)
     (local $c i32) (local $neg i32) (local $val i32) (local $count i32)
     (local $mem i32) (local $ip i32) (local $a i32) (local $b i32)
-    ;; open ./subleqCode.txt relative to preopened fd 3 and read all of it
+    ;; open rsc/subleqCode.txt relative to preopened fd 3 and read all of it
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 14) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 18) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

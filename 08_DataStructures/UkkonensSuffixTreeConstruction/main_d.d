@@ -181,7 +181,7 @@ void main()
     }
     writeln();
 
-    string piStr = readText("piDigits.txt").strip();
+    string piStr = readText("rsc/piDigits.txt").strip();
     foreach (number; [1000, 10000, 100000])
     {
         auto start = MonoTime.currTime;

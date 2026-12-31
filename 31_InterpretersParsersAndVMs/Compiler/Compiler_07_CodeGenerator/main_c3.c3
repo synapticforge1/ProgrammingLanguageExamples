@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Transliterated from main_py.py (Rosetta Code has no C3 solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_py.py (Rosetta Code has no C3 solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 import std::io;
 import std::io::file;
 import libc;
@@ -311,7 +311,7 @@ fn int load_ast()
 
 fn int main(String[] args)
 {
-	String in_name = args.len > 1 ? args[1] : "input.txt";
+	String in_name = args.len > 1 ? args[1] : "rsc/input.txt";
 	char[]? data = file::load_temp(in_name);
 	if (catch data)
 	{

@@ -15,9 +15,9 @@
   (memory (export "memory") 1)
   ;; Memory layout:
   ;;   0..7 iovec   8..11 result of fd_write / fd_read   12..15 opened fd   16..63 scratch for int->text
-  ;;   512 "input.txt"   528 "Printed "   544 " lines.\n"
+  ;;   512 "rsc/input.txt"   528 "Printed "   544 " lines.\n"
   ;;   8192.. input file contents (up to 8000 bytes)   16384.. output buffer (flushed once at the end)
-  (data (i32.const 512) "input.txt")
+  (data (i32.const 512) "rsc/input.txt")
   (data (i32.const 528) "Printed ")
   (data (i32.const 544) " lines.\n")
 
@@ -78,9 +78,9 @@
     (global.set $slot_len (local.get $n))
     (call $printer_receive))
 
-  ;; read all of input.txt (preopened directory is fd 3) to 8192; returns its length
+  ;; read all of rsc/input.txt (preopened directory is fd 3) to 8192; returns its length
   (func $read_input (result i32) (local $fd i32) (local $total i32) (local $n i32)
-    (if (call $path_open (i32.const 3) (i32.const 0) (i32.const 512) (i32.const 9)
+    (if (call $path_open (i32.const 3) (i32.const 0) (i32.const 512) (i32.const 13)
           (i32.const 0) (i64.const 2) (i64.const 0) (i32.const 0) (i32.const 12))
       (then (return (i32.const 0))))
     (local.set $fd (i32.load (i32.const 12)))

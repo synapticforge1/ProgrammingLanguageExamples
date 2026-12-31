@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ var macroParams = new Dictionary<string, string[]>();
 var macroExpr = new Dictionary<string, string>();
 var output = new StringBuilder();
 
-string infile = args.Length > 0 ? args[0] : "input.txt";
+string infile = args.Length > 0 ? args[0] : "rsc/input.txt";
 Preprocess(File.ReadAllText(infile), 0);
 Console.Out.Write(output.ToString());
 Console.Out.Flush();
@@ -38,7 +38,7 @@ static string? MatchInclude(string line)
     if (i >= line.Length || line[i] != '"') return null;
     int b = ++i;
     if (i >= line.Length || !IsIdentStart(line[i])) return null;
-    while (i < line.Length && (IsWord(line[i]) || line[i] == '.')) i++;
+    while (i < line.Length && (IsWord(line[i]) || line[i] == '.' || line[i] == '/')) i++;
     if (i >= line.Length || line[i] != '"') return null;
     string name = line.Substring(b, i - b);
     i++;

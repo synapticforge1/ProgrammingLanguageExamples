@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read input.txt or argv[1] and to print the address column as %4d. See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read rsc/input.txt or argv[1] and to print the address column as %4d. See ATTRIBUTION.md.
 package main
 
 import (
@@ -385,7 +385,7 @@ func loadAst() *Tree {
 }
 
 func main() {
-    name := "input.txt"
+    name := "rsc/input.txt"
     if len(os.Args) > 1 {
         name = os.Args[1]
     }

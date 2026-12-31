@@ -1,5 +1,5 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (the saved favicon.ico, one unwrapped line instead of 76-column lines). See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (the saved rsc/favicon.ico, one unwrapped line instead of 76-column lines). See ATTRIBUTION.md.
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,7 +53,7 @@ public class Main {
     public static void main(String[] args) throws IOException {
         testBase64();
 
-        try (InputStream is = new java.io.BufferedInputStream(new FileInputStream("favicon.ico"))) {
+        try (InputStream is = new java.io.BufferedInputStream(new FileInputStream("rsc/favicon.ico"))) {
             System.out.println(base64(is));
         }
     }

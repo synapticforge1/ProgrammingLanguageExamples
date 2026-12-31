@@ -280,7 +280,7 @@ struct Gen(Copyable, Movable):
 
 
 def main() raises:
-    var f = open("input.txt", "r")
+    var f = open("rsc/input.txt", "r")
     var text = f.read()
     f.close()
     var lines = text.split("\n")

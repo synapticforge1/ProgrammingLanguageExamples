@@ -11,7 +11,7 @@ use regex::Regex;
 use std::error::Error;
 
 const URL: &str = "https://www.timeanddate.com/worldclock/timezone/utc";
-const SAVED: &str = "utc_page.html";
+const SAVED: &str = "rsc/utc_page.html";
 
 async fn fetch_live() -> Result<String, Box<dyn Error>> {
     let client = reqwest::Client::builder()

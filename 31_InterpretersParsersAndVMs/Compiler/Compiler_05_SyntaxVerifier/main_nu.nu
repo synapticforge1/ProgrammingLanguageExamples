@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 # Transliterated from main_c.c (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Reads the statements from the first argument when given, otherwise input.txt; Nu closures cannot change outer variables, so each function returns the new position and a result record.
+# Reads the statements from the first argument when given, otherwise rsc/input.txt; Nu closures cannot change outer variables, so each function returns the new position and a result record.
 def ch [chars: list, i: int] {
     $chars | get -o $i | default ""
 }
@@ -98,7 +98,7 @@ def parse [source: string] {
 }
 
 def main [file?: string] {
-    let path = ($file | default "input.txt")
+    let path = ($file | default "rsc/input.txt")
     for line in (open --raw $path | lines) {
         if $line != "" { parse $line }
     }

@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, and WASI has no network, so the live
-// site is not used: page N of the search is read from the saved sample page yahoo_results_p<N>.html (WASI file calls, --dir .).
+// site is not used: page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html (WASI file calls, --dir .).
 // Grain has no regular expressions, so the markup is matched with plain string searches.
 module Main
 
@@ -68,7 +68,7 @@ let newYahooSearch = (query, page) => {
     page,
     // the live URL this page would have been fetched from (not used, see above)
     url: "http://search.yahoo.com/search?p=" ++ query ++ "&b=" ++ toString((page - 1) * 10 + 1),
-    content: readTextFile("yahoo_results_p" ++ toString(page) ++ ".html"),
+    content: readTextFile("rsc/yahoo_results_p" ++ toString(page) ++ ".html"),
   }
 }
 

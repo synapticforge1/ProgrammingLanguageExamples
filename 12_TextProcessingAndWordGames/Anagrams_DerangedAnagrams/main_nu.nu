@@ -23,7 +23,7 @@ def find-pair [words: list<string>] {
   []
 }
 
-let words = open unixdict.txt | lines | where { |w| ($w | str length) > 0 }
+let words = open rsc/unixdict.txt | lines | where { |w| ($w | str length) > 0 }
 let pair = find-pair $words
 if ($pair | is-empty) {
   print "No deranged anagrams were found"

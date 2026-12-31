@@ -1,7 +1,7 @@
 ;; Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 ;; Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 ;; Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-;; page N of the search is read from the saved sample page yahoo_results_p<N>.html (opened with WASI path_open
+;; page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html (opened with WASI path_open
 ;; from the preopened directory fd 3, so run with: wasmtime run --dir . main_wasm.wasm).
 ;; The markup is matched with plain byte searches ($find/$match), no regex.
 (module
@@ -18,7 +18,7 @@
   ;; Memory layout:
   ;;   0..7     iovec               8..11  byte count result     12..15 opened fd
   ;;   16..63   scratch for int->text
-  ;;   1024..   needle / label strings (below)   1200..1220 file name buffer
+  ;;   1024..   needle / label strings (below)   1200..1224 file name buffer
   ;;   4096..   output buffer (flushed once at the end)
   ;;   16384..  content of the current page
   (global $out (mut i32) (i32.const 4096))
@@ -37,8 +37,8 @@
   (data (i32.const 1136) "Title: ")                            ;; 7
   (data (i32.const 1144) "Summary: ")                          ;; 9
   (data (i32.const 1156) "URL: ")                              ;; 5
-  (data (i32.const 1168) "yahoo_results_p")                    ;; 15
-  (data (i32.const 1184) ".html")                              ;; 5
+  (data (i32.const 1168) "rsc/yahoo_results_p")                ;; 19
+  (data (i32.const 1188) ".html")                              ;; 5
 
   ;; ---- output helpers ----
   (func $putc (param $c i32)
@@ -77,26 +77,26 @@
     (drop (call $fd_write (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 8)))
     (global.set $out (i32.const 4096)))
 
-  ;; ---- the search object: page number + the content of yahoo_results_p<page>.html ----
+  ;; ---- the search object: page number + the content of rsc/yahoo_results_p<page>.html ----
   ;; (the would-be live URL is http://search.yahoo.com/search?p=<query>&b=<(page-1)*10+1>, not used)
   (func $open_page (param $page i32) (result i32)
     (local $i i32) (local $fd i32) (local $n i32)
     (global.set $page (local.get $page))
-    ;; file name = "yahoo_results_p" + digit + ".html" at 1200
+    ;; file name = "rsc/yahoo_results_p" + digit + ".html" at 1200
     (loop $cp1
       (i32.store8 (i32.add (i32.const 1200) (local.get $i))
         (i32.load8_u (i32.add (i32.const 1168) (local.get $i))))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
-      (br_if $cp1 (i32.lt_u (local.get $i) (i32.const 15))))
-    (i32.store8 (i32.const 1215) (i32.add (i32.const 48) (local.get $page)))
+      (br_if $cp1 (i32.lt_u (local.get $i) (i32.const 19))))
+    (i32.store8 (i32.const 1219) (i32.add (i32.const 48) (local.get $page)))
     (local.set $i (i32.const 0))
     (loop $cp2
-      (i32.store8 (i32.add (i32.const 1216) (local.get $i))
-        (i32.load8_u (i32.add (i32.const 1184) (local.get $i))))
+      (i32.store8 (i32.add (i32.const 1220) (local.get $i))
+        (i32.load8_u (i32.add (i32.const 1188) (local.get $i))))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
       (br_if $cp2 (i32.lt_u (local.get $i) (i32.const 5))))
-    ;; path_open(dirfd 3, no flags, name, 21, no oflags, rights = fd_read, 0, 0, &fd)
-    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 1200) (i32.const 21)
+    ;; path_open(dirfd 3, no flags, name, 25, no oflags, rights = fd_read, 0, 0, &fd)
+    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 1200) (i32.const 25)
                   (i32.const 0) (i64.const 2) (i64.const 0) (i32.const 0) (i32.const 12))
                 (i32.const 0))
       (then (unreachable)))

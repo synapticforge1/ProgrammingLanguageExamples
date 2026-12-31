@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no C++ solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 #include <cstdlib>
 #include <fstream>
@@ -36,7 +36,7 @@ std::optional<std::string> match_include(const std::string &line) {
     if (i >= n || line[i] != '"') return std::nullopt;
     size_t b = ++i;
     if (i >= n || !is_ident_start(line[i])) return std::nullopt;
-    while (i < n && (is_word(line[i]) || line[i] == '.')) i++;
+    while (i < n && (is_word(line[i]) || line[i] == '.' || line[i] == '/')) i++;
     if (i >= n || line[i] != '"') return std::nullopt;
     std::string name = line.substr(b, i - b);
     i++;
@@ -205,7 +205,7 @@ void preprocess(const std::string &source, int depth) {
 }
 
 int main(int argc, char **argv) {
-    std::string infile = argc > 1 ? argv[1] : "input.txt";
+    std::string infile = argc > 1 ? argv[1] : "rsc/input.txt";
     preprocess(read_file(infile), 0);
     std::cout << out;
     return 0;

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no V solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no V solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 module main
 
 import os
@@ -291,7 +291,7 @@ fn (p &Parser) prt_ast(t int, mut out []string) {
 }
 
 fn main() {
-	in_name := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	in_name := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	text := os.read_file(in_name) or {
 		report_error(0, 0, "Can't open ${in_name}")
 		return

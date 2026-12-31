@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code V solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code V solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 import os
 
 // Subleq interpreter, in V.
@@ -41,8 +41,8 @@ fn run_subleq(program []int, input string) string {
 }
 
 fn main() {
-	// subleqCode.txt: the number of words, then the words
-	text := os.read_file('subleqCode.txt') or { panic(err) }
+	// rsc/subleqCode.txt: the number of words, then the words
+	text := os.read_file('rsc/subleqCode.txt') or { panic(err) }
 	program := text.fields()[1..].map(it.int())
 	out := run_subleq(program, '')
 	print(out)

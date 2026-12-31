@@ -1,8 +1,8 @@
 # Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 # Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or input.txt.
+# Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads argv[1] or rsc/input.txt.
 def main [infile?: string] {
-    let path = if $infile == null { "input.txt" } else { $infile }
+    let path = if $infile == null { "rsc/input.txt" } else { $infile }
     mut rest = (open --raw $path)
     mut output = ""
     loop {

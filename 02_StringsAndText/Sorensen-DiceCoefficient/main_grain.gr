@@ -111,7 +111,7 @@ let before = (n1, d1, t1, n2, d2, t2) => {
   if (l != r) l > r else textAfter(t1, t2)
 }
 
-let alltasks = String.split("\n", readTextFile("tasklist_sorenson.txt"))
+let alltasks = String.split("\n", readTextFile("rsc/tasklist_sorenson.txt"))
 let count = Array.length(alltasks)
 let taskbigrams = Array.map(tokenizetext, alltasks)
 let nums = Array.make(count, 0)

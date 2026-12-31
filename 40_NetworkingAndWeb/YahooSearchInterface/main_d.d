@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Adapted from the Rosetta Code D solution (GFDL 1.3), updated for the saved sample page and the folder's output. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site (std.net.curl in the
-// RC solution) is not used: page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// RC solution) is not used: page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 import std.stdio, std.regex, std.algorithm, std.string, std.file, std.array;
 
 struct YahooResult {
@@ -17,7 +17,7 @@ struct YahooSearch {
         this.query = query_;
         this.page = page_;
         this.url = "http://search.yahoo.com/search?p=%s&b=%d".format(query, (page - 1) * 10 + 1);
-        this.content = readText("yahoo_results_p%d.html".format(page));
+        this.content = readText("rsc/yahoo_results_p%d.html".format(page));
     }
 
     @property results() const {

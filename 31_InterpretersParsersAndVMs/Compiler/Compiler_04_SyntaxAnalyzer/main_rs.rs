@@ -3,7 +3,7 @@
 lazy_static = "1.4"
 ---
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Based on the Rosetta Code Rust solution (GFDL 1.3), with its field splitting and printing fixed, adapted to the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+// Based on the Rosetta Code Rust solution (GFDL 1.3), with its field splitting and printing fixed, adapted to the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 
 use std::env;
 use std::fs::File;
@@ -589,8 +589,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Box::new(File::open(&args[1])
             .map_err(|e| format!("Error opening input file '{}': {}", args[1], e))?)
     } else {
-        Box::new(File::open("input.txt")
-            .map_err(|e| format!("Error opening input file 'input.txt': {}", e))?)
+        Box::new(File::open("rsc/input.txt")
+            .map_err(|e| format!("Error opening input file 'rsc/input.txt': {}", e))?)
     };
     let buf_reader = BufReader::new(reader);
 

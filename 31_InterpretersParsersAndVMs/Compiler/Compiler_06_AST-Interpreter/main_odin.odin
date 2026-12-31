@@ -226,7 +226,7 @@ load_ast :: proc() -> ^Tree {
 }
 
 main :: proc() {
-	fn := "input.txt"
+	fn := "rsc/input.txt"
 	if len(os.args) > 1 {
 		fn = os.args[1]
 	}

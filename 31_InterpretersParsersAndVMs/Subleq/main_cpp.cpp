@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -9,7 +9,7 @@ class subleq {
 public:
     void load_and_run( std::string file ) {
         std::ifstream f( file.c_str(), std::ios_base::in );
-        int count; f >> count; // subleqCode.txt starts with the number of words
+        int count; f >> count; // rsc/subleqCode.txt starts with the number of words
         std::istream_iterator<int> i_v, i_f( f );
         std::copy( i_f, i_v, std::back_inserter( memory ) );
         f.close();
@@ -40,6 +40,6 @@ private:
 
 int main() {
     subleq s;
-    s.load_and_run( "subleqCode.txt" );
+    s.load_and_run( "rsc/subleqCode.txt" );
     return 0;
 }

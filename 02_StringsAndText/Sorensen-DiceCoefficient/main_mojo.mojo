@@ -52,7 +52,7 @@ def fmt6(v: Float64) -> String:
 
 
 def main() raises:
-    var f = open("tasklist_sorenson.txt", "r")
+    var f = open("rsc/tasklist_sorenson.txt", "r")
     var data = f.read()
     f.close()
     var alltasks = List[String]()

@@ -8,7 +8,7 @@ const String ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345
 
 fn int main()
 {
-	char[]? data = file::load_temp("favicon.ico");
+	char[]? data = file::load_temp("rsc/favicon.ico");
 	if (catch data) return 1;
 
 	DString out;

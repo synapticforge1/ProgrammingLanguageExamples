@@ -173,7 +173,7 @@ fn load_code(text: &str, code: &mut Vec<u8>, string_pool: &mut Vec<String>) -> u
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let name = if args.len() > 1 { args[1].clone() } else { "input.txt".to_string() };
+    let name = if args.len() > 1 { args[1].clone() } else { "rsc/input.txt".to_string() };
     let text = match fs::read_to_string(&name) {
         Ok(t) => t,
         Err(_) => error(&format!("Can't open {}", name)),

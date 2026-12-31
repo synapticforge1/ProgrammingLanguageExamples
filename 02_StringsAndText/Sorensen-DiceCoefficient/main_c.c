@@ -1,6 +1,6 @@
 // Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-// Changes: reads tasklist_sorenson.txt, counts a one-letter word as one token (as main_py does), and ranks every
+// Changes: reads rsc/tasklist_sorenson.txt, counts a one-letter word as one token (as main_py does), and ranks every
 // task with qsort (value descending, ties by task text descending). Bigrams are bytes, as in the RC code.
 #include <ctype.h>
 #include <stdio.h>
@@ -64,7 +64,7 @@ static int cmp_results(const void * a_, const void * b_) {
 }
 
 int main(void) {
-	FILE * fd = fopen("tasklist_sorenson.txt", "rb");
+	FILE * fd = fopen("rsc/tasklist_sorenson.txt", "rb");
 	if (!fd) return 1;
 	size_t n_lines = 0, cap = 2048;
 	char ** lines = malloc(cap * sizeof *lines);

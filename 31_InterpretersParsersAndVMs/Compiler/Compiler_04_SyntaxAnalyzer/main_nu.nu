@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-# Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+# Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 const TOKEN_NAMES = ["End_of_input" "Op_multiply" "Op_divide" "Op_mod" "Op_add" "Op_subtract" "Op_negate" "Op_not"
     "Op_less" "Op_lessequal" "Op_greater" "Op_greaterequal" "Op_equal" "Op_notequal" "Op_assign" "Op_and" "Op_or"
     "Keyword_if" "Keyword_else" "Keyword_while" "Keyword_print" "Keyword_putc" "LeftParen" "RightParen" "LeftBrace"
@@ -186,7 +186,7 @@ def prt-ast [t] {
 }
 
 def main [file?: string] {
-    let in_name = if $file == null { "input.txt" } else { $file }
+    let in_name = if $file == null { "rsc/input.txt" } else { $file }
     let toks = (open --raw $in_name
         | lines
         | where {|l| ($l | str trim) != "" }

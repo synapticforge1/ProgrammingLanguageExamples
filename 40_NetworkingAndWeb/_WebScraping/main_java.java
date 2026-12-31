@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class Main {
     static final String URL = "https://www.timeanddate.com/worldclock/timezone/utc";
-    static final String SAVED = "utc_page.html";
+    static final String SAVED = "rsc/utc_page.html";
 
     static String fetchLive() throws Exception {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))

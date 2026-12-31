@@ -129,7 +129,7 @@ def parse(source: String) raises:
 
 def main() raises:
     var args = argv()
-    var path = String("input.txt")
+    var path = String("rsc/input.txt")
     if len(args) > 1:
         path = String(args[1])
     var text: String

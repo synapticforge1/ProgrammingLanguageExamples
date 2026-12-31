@@ -8,7 +8,7 @@ import "core:os"
 import "core:strings"
 
 URL :: "https://www.timeanddate.com/worldclock/timezone/utc"
-SAVED :: "utc_page.html"
+SAVED :: "rsc/utc_page.html"
 
 // Run curl and return its stdout, or "" on any failure.
 fetch_live :: proc() -> string {

@@ -245,7 +245,7 @@ fn (mut s State) load_ast() &Tree {
 }
 
 fn main() {
-	fname := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	fname := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	mut s := State{}
 	text := os.read_file(fname) or {
 		s.fail("Can't open ${fname}")

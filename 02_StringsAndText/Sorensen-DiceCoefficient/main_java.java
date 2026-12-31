@@ -1,6 +1,6 @@
 // Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 // Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-// Changes: class Main, reads tasklist_sorenson.txt, ties sort by task text descending, output format.
+// Changes: class Main, reads rsc/tasklist_sorenson.txt, ties sort by task text descending, output format.
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +16,7 @@ public final class Main {
 
 	public static void main(String[] args) throws IOException {
 		PrintStream out = new PrintStream(System.out, false, StandardCharsets.UTF_8);
-		List<String> tasks = Files.readAllLines(Path.of("tasklist_sorenson.txt"), StandardCharsets.UTF_8);
+		List<String> tasks = Files.readAllLines(Path.of("rsc/tasklist_sorenson.txt"), StandardCharsets.UTF_8);
 
 		List<String> tests = List.of(
 			"Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers" );

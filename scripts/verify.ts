@@ -134,7 +134,8 @@ async function run(step: Step, input?: string) {
     ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"),
     EXAMPLE_BUILD_DIR: systemDir(HOST_SYSTEM), EXAMPLE_SYSTEM: HOST_SYSTEM } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
-    for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
+    // DOTNET_CLI_UI_LANGUAGE (VS Code sets it) makes `dotnet fsi` add --preferreduilang to the script's arguments.
+    for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root|dotnet_cli_ui_language)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
   const p = Bun.spawn(cmd, { cwd, stdin: input ? Bun.file(input) : "ignore", stdout: "pipe", stderr: "pipe", env });

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (unmanaged containers, std.Io, StaticStringMap), reading input.txt and truncating division and remainder like C. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (unmanaged containers, std.Io, StaticStringMap), reading rsc/input.txt and truncating division and remainder like C. See ATTRIBUTION.md.
 const std = @import("std");
 
 pub const ASTInterpreterError = error{OutOfMemory};
@@ -143,7 +143,7 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
 
     const args = try init.minimal.args.toSlice(allocator);
-    const file_name: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const file_name: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const input_content = try std.Io.Dir.cwd().readFileAlloc(init.io, file_name, allocator, .unlimited);
 
     var string_pool: std.ArrayList([]const u8) = .empty;

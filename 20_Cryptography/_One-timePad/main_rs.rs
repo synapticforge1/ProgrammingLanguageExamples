@@ -2,7 +2,7 @@
 // Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::fs;
 
-const PAD: &str = "pad.1tp"; // the task's Wikipedia example pad (never changed)
+const PAD: &str = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
 const COPY: &str = "otp_demo.1tp"; // temporary working copy, deleted at the end
 const MESSAGE: &str = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

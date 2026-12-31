@@ -156,7 +156,7 @@ Tree? loadAst() {
 }
 
 void main(List<String> args) {
-  final fn = args.isNotEmpty ? args[0] : 'input.txt';
+  final fn = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   try {
     lines = File(fn).readAsLinesSync();
   } catch (e) {

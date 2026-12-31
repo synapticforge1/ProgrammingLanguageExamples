@@ -32,7 +32,7 @@ let printer = Thread {
 }
 printer.start()
 
-let contents = try String(contentsOfFile: "input.txt", encoding: .utf8)
+let contents = try String(contentsOfFile: "rsc/input.txt", encoding: .utf8)
 contents.enumerateLines { line, _ in lines.send(line) }
 lines.send(nil)
 

@@ -68,7 +68,7 @@ int main(int c, char **v)
     char *words;
     long size;
 
-    FILE *fp = fopen(c < 2 ? "unixdict.txt" : v[1], "rb");
+    FILE *fp = fopen(c < 2 ? "rsc/unixdict.txt" : v[1], "rb");
     if (!fp) return 1;
     fseek(fp, 0, SEEK_END);
     size = ftell(fp);

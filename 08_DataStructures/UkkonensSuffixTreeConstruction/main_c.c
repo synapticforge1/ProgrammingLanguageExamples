@@ -179,9 +179,9 @@ int main(void) {
     }
     printf("\n");
 
-    FILE *f = fopen("piDigits.txt", "rb");
+    FILE *f = fopen("rsc/piDigits.txt", "rb");
     if (f == NULL) {
-        fprintf(stderr, "cannot open piDigits.txt\n");
+        fprintf(stderr, "cannot open rsc/piDigits.txt\n");
         return 1;
     }
     char *piStr = malloc(100100);

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no Swift solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no Swift solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 import Foundation
 
 let tkEOI = 0, tkMul = 1, tkDiv = 2, tkMod = 3, tkAdd = 4, tkSub = 5, tkNegate = 6, tkNot = 7, tkLss = 8,
@@ -222,7 +222,7 @@ func prtAst(_ t: Tree?, _ out: inout String) {
 }
 
 let args = CommandLine.arguments
-let inName = args.count > 1 ? args[1] : "input.txt"
+let inName = args.count > 1 ? args[1] : "rsc/input.txt"
 guard let text = try? String(contentsOfFile: inName, encoding: .utf8) else { reportError(0, 0, "Can't open \(inName)") }
 loadTokens(text)
 var output = ""

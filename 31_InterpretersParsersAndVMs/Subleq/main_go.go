@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 package main
 
 import (
@@ -11,8 +11,8 @@ import (
 )
 
 func main() {
-	// subleqCode.txt: the number of words, then the words
-	text, err := os.ReadFile("subleqCode.txt")
+	// rsc/subleqCode.txt: the number of words, then the words
+	text, err := os.ReadFile("rsc/subleqCode.txt")
 	if err != nil {
 		log.Fatalln("read:", err)
 	}

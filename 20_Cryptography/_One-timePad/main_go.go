@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	padName  = "pad.1tp"      // the task's Wikipedia example pad (never changed)
+	padName  = "rsc/pad.1tp"      // the task's Wikipedia example pad (never changed)
 	copyName = "otp_demo.1tp" // temporary working copy, deleted at the end
 	message  = "SEND MORE MONEY TO THE OLD MILL AT NOON"
 )

@@ -59,7 +59,7 @@ int main()
 {
     lock_queue queue;
     std::promise<size_t> promise;
-    std::thread t1(reader, "input.txt", promise.get_future(), std::ref(queue));
+    std::thread t1(reader, "rsc/input.txt", promise.get_future(), std::ref(queue));
     std::thread t2(printer, std::move(promise), std::ref(queue));
     t1.join(); t2.join();
 }

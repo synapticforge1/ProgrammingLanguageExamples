@@ -41,7 +41,7 @@ static double SorensonDice(string text1, string text2)
     return 2.0 * inter / (bc1.Values.Sum() + bc2.Values.Sum());
 }
 
-var alltasks = File.ReadAllText("tasklist_sorenson.txt", Encoding.UTF8).Split('\n');
+var alltasks = File.ReadAllText("rsc/tasklist_sorenson.txt", Encoding.UTF8).Split('\n');
 var sb = new StringBuilder();
 foreach (var testtext in new[] { "Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers" })
 {

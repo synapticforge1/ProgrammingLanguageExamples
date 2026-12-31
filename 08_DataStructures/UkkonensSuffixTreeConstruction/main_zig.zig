@@ -198,7 +198,7 @@ pub fn main(init: std.process.Init) !void {
     }
     try w.writeAll("\n");
 
-    const piStr = try std.Io.Dir.cwd().readFileAlloc(init.io, "piDigits.txt", gpa, .unlimited);
+    const piStr = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/piDigits.txt", gpa, .unlimited);
     defer gpa.free(piStr);
     const numbers = [_]usize{ 1000, 10000, 100000 };
     for (numbers) |number| {

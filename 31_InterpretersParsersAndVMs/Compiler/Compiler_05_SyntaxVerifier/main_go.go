@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (the Rosetta Code Go solution checks with go/parser and prints a different result format, so it cannot give the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from os.Args[1] when given, otherwise input.txt; bool results replace C's longjmp.
+// Reads the statements from os.Args[1] when given, otherwise rsc/input.txt; bool results replace C's longjmp.
 package main
 
 import (
@@ -128,7 +128,7 @@ func parse(source string) {
 }
 
 func main() {
-	path := "input.txt"
+	path := "rsc/input.txt"
 	if len(os.Args) > 1 {
 		path = os.Args[1]
 	}

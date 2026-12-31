@@ -2,7 +2,7 @@
 // Transliterated from main_ts.ts (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import Foundation
 
-let pad = "pad.1tp" // the task's Wikipedia example pad (never changed)
+let pad = "rsc/pad.1tp" // the task's Wikipedia example pad (never changed)
 let copy = "otp_demo.1tp" // temporary working copy, deleted at the end
 let message = "SEND MORE MONEY TO THE OLD MILL AT NOON"
 

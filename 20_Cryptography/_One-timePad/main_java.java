@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    static final String PAD = "pad.1tp"; // the task's Wikipedia example pad (never changed)
+    static final String PAD = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
     static final String COPY = "otp_demo.1tp"; // temporary working copy, deleted at the end
     static final String MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

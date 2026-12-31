@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (Subleq_c.c), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (Subleq_c.c), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -43,6 +43,6 @@ processFile(char *fileName)
 int
 main()
 {
-	processFile("subleqCode.txt");
+	processFile("rsc/subleqCode.txt");
 	return 0;
 }

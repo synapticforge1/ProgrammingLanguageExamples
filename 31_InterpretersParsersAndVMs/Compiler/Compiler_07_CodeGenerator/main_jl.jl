@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read input.txt or ARGS[1] and to print the listing like the other languages (the show method); the Or and Negate names in ops32 are fixed, the debug exit on long assignments is removed, If reads its two-branch node and no longer duplicates code, and labels are kept as nop entries so nested jump targets cannot be lost. See ATTRIBUTION.md.
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read rsc/input.txt or ARGS[1] and to print the listing like the other languages (the show method); the Or and Negate names in ops32 are fixed, the debug exit on long assignments is removed, If reads its two-branch node and no longer duplicates code, and labels are kept as nop entries so nested jump targets cannot be lost. See ATTRIBUTION.md.
 import Base.show
 
 mutable struct Asm32
@@ -127,6 +127,6 @@ function compiletoasm(io)
     foreach(println, asmarr)
 end
 
-open(length(ARGS) > 0 ? ARGS[1] : "input.txt") do io
+open(length(ARGS) > 0 ? ARGS[1] : "rsc/input.txt") do io
     compiletoasm(io)
 end

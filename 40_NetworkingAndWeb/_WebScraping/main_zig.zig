@@ -4,7 +4,7 @@
 const std = @import("std");
 
 const url = "https://www.timeanddate.com/worldclock/timezone/utc";
-const saved = "utc_page.html";
+const saved = "rsc/utc_page.html";
 const agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 
 fn fetchLive(init: std.process.Init) ?[]u8 {

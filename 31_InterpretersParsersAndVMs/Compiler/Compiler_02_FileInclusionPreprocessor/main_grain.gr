@@ -1,7 +1,7 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan).
-// Reads input.txt through WASI (no argument handling, run with --dir .). Whitespace here means space, tab, LF and CR.
+// Reads rsc/input.txt through WASI (no argument handling, run with --dir .). Whitespace here means space, tab, LF and CR.
 module Main
 
 from "wasi/file" include File
@@ -35,7 +35,7 @@ let readTextFile = path => {
 
 let isSpace = c => c == " " || c == "\t" || c == "\n" || c == "\r"
 
-let text = match (readTextFile("input.txt")) {
+let text = match (readTextFile("rsc/input.txt")) {
   Some(t) => t,
   None => "",
 }

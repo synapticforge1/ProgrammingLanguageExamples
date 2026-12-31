@@ -8,7 +8,7 @@ let isDeranged (w1: string) (w2: string) =
     Seq.forall2 (fun a b -> a <> b) w1 w2
 
 let words =
-    File.ReadAllText("unixdict.txt").Split([| '\n'; '\r'; ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries)
+    File.ReadAllText("rsc/unixdict.txt").Split([| '\n'; '\r'; ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries)
 
 let anagrams = Dictionary<string, List<string>>()
 for word in words do

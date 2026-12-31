@@ -21,7 +21,7 @@ void subleq(List<int> a) {
 }
 
 void main() {
-  // subleqCode.txt: the number of words, then the words
-  final words = File('subleqCode.txt').readAsStringSync().trim().split(RegExp(r'\s+')).skip(1);
+  // rsc/subleqCode.txt: the number of words, then the words
+  final words = File('rsc/subleqCode.txt').readAsStringSync().trim().split(RegExp(r'\s+')).skip(1);
   subleq(words.map(int.parse).toList());
 }

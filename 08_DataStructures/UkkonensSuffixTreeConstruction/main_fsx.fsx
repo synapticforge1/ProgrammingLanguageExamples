@@ -150,7 +150,7 @@ for t in [ "GEEKSFORGEEKS$"; "AAAAAAAAAA$"; "ABCDEFG$"; "ABABABA$"; "ATCGATCGA$"
     getLongestRepeatedSubstring ""
 printfn ""
 
-let piStr = File.ReadAllText("piDigits.txt").Trim()
+let piStr = File.ReadAllText("rsc/piDigits.txt").Trim()
 for number in [ 1000; 10000; 100000 ] do
     let sw = Stopwatch.StartNew()
     buildSuffixTree (piStr.Substring(0, number) + "$") 58

@@ -136,7 +136,7 @@ int loadCode(String text) {
 }
 
 void main(List<String> args) {
-  final String name = args.isNotEmpty ? args[0] : 'input.txt';
+  final String name = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   String text;
   try {
     text = File(name).readAsStringSync();

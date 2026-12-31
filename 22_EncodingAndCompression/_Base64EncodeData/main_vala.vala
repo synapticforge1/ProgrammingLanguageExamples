@@ -3,7 +3,7 @@
 void main() {
     uint8[] data;
     try {
-        FileUtils.get_data("favicon.ico", out data);
+        FileUtils.get_data("rsc/favicon.ico", out data);
     } catch (FileError e) {
         stderr.printf("%s\n", e.message);
         return;

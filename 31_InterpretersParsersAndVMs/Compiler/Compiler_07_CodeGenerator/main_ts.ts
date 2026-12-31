@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given (the file is read whole, since the readline version produced no output from a file).
+// Changed (D59): reads rsc/input.txt when no file is given (the file is read whole, since the readline version produced no output from a file).
 // Changed: a leaf value keeps its spaces ("count is: " was cut at the first space), so the string pool matches the other languages.
 import * as fs from 'fs';
 
@@ -300,7 +300,7 @@ async function loadAst(): Promise<Node | null> {
 }
 
 async function main() {
-    const fileName = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    const fileName = process.argv.length > 2 ? process.argv[2] : "rsc/input.txt";
     try {
         inputLines = fs.readFileSync(fileName, 'utf8').split(/\r?\n/);
     } catch (e) {

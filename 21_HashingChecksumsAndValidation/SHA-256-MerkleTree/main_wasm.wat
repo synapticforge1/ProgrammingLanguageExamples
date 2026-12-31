@@ -1,6 +1,6 @@
 ;; Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
 ;; Transliterated from main_c.c (Rosetta Code has no WebAssembly solution); SHA-256 is written by hand. Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1: opens title.png from the preopened directory (fd 3).
+;; WebAssembly text format using WASI preview 1: opens rsc/title.png from the preopened directory (fd 3).
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -14,13 +14,13 @@
   (memory (export "memory") 1)
   ;; Memory layout:
   ;;   0..7     iovec                    8..11   bytes read / written     12..15  opened fd
-  ;;   64..72   "title.png"              256..511 K constants (64 x i32)  512..767 message schedule W
+  ;;   64..76   "rsc/title.png"          256..511 K constants (64 x i32)  512..767 message schedule W
   ;;   1024..1055 hash state H           1056..1087 initial state IV
   ;;   2048..   output buffer            4096..8191 block digests (32 bytes each, up to 128)
   ;;   8192..9215 current 1024-byte block  12288..12415 padding tail  12544..12607 digest pair
   (global $out (mut i32) (i32.const 2048))
 
-  (data (i32.const 64) "title.png")
+  (data (i32.const 64) "rsc/title.png")
   (data (i32.const 256)
     "\98\2f\8a\42\91\44\37\71\cf\fb\c0\b5\a5\db\b5\e9\5b\c2\56\39\f1\11\f1\59\a4\82\3f\92\d5\5e\1c\ab"
     "\98\aa\07\d8\01\5b\83\12\be\85\31\24\c3\7d\0c\55\74\5d\be\72\fe\b1\de\80\a7\06\dc\9b\74\f1\9b\c1"
@@ -200,8 +200,8 @@
   (func (export "_start")
     (local $fd i32) (local $count i32) (local $filled i32) (local $n i32)
     (local $i i32) (local $j i32)
-    ;; open title.png in the preopened directory (fd 3), read-only
-    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 64) (i32.const 9)
+    ;; open rsc/title.png in the preopened directory (fd 3), read-only
+    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 64) (i32.const 13)
                   (i32.const 0) (i64.const 2) (i64.const 0) (i32.const 0) (i32.const 12))
                 (i32.const 0))
       (then (return)))

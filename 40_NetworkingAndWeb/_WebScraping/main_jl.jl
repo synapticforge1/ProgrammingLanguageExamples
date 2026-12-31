@@ -4,7 +4,7 @@
 using Downloads
 
 const URL = "https://www.timeanddate.com/worldclock/timezone/utc"
-const SAVED = "utc_page.html"
+const SAVED = "rsc/utc_page.html"
 
 function main()
     offline = get(ENV, "RC_OFFLINE", "") == "1" || "--offline" in ARGS

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to read input.txt when no file is given, to print the task's output columns, and to use std's LazyLock instead of the once_cell crate. See ATTRIBUTION.md.
+// Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given, to print the task's output columns, and to use std's LazyLock instead of the once_cell crate. See ATTRIBUTION.md.
 // Changed (D17): the file held the delta_bearing placeholder; it is replaced by the Rosetta Code solution.
 use std::sync::LazyLock as Lazy;
 use std::collections::HashMap;
@@ -672,7 +672,7 @@ fn run_lexer(input: String) -> Result<String> {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let in_path = args.get(1).map_or("input.txt", |s| s.as_str());
+    let in_path = args.get(1).map_or("rsc/input.txt", |s| s.as_str());
     let out_path = args.get(2).map_or("stdout", |s| s.as_str());
 
     if let Err(e) = with_io(in_path, out_path, run_lexer) {

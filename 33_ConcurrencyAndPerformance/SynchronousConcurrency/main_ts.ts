@@ -24,7 +24,7 @@ const printed = new Promise<number>((resolve) => {
   printer.onmessage = (e: MessageEvent) => resolve(e.data);
 });
 
-const lines = readFileSync("input.txt", "utf8").split("\n");
+const lines = readFileSync("rsc/input.txt", "utf8").split("\n");
 if (lines[lines.length - 1] === "") lines.pop();
 for (const line of lines) printer.postMessage(line);
 printer.postMessage(null);

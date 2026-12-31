@@ -189,7 +189,7 @@ load_code :: proc(text: string) -> int {
 }
 
 main :: proc() {
-	name := os.args[1] if len(os.args) > 1 else "input.txt"
+	name := os.args[1] if len(os.args) > 1 else "rsc/input.txt"
 	data, err := os.read_entire_file_from_path(name, context.allocator)
 	if err != nil {
 		fail(fmt.tprintf("Can't open %s", name))

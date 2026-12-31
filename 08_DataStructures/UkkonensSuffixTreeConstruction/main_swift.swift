@@ -166,7 +166,7 @@ for t in tests {
 }
 print("")
 
-let piStr = try! String(contentsOfFile: "piDigits.txt", encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+let piStr = try! String(contentsOfFile: "rsc/piDigits.txt", encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
 for number in [1000, 10000, 100000] {
     let start = Date()
     buildSuffixTree(String(piStr.prefix(number)) + "$", 58)

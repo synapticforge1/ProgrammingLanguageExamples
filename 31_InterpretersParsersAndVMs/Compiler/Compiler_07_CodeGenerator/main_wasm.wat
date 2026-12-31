@@ -1,6 +1,6 @@
 ;; Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads the file named by argv[1], otherwise input.txt, from the preopened directory "." (wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm). AST text up to 64 KB, 1024 nodes.
+;; WebAssembly text format using WASI preview 1. Reads the file named by argv[1], otherwise rsc/input.txt, from the preopened directory "." (wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm). AST text up to 64 KB, 1024 nodes.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -18,7 +18,7 @@
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd   16 argc   20 argbuf size
   ;;   40 globals count   44 strings count   64..95 digit scratch
-  ;;   256 "input.txt" (9)   320 "Datasize: " (10)   336 " Strings: " (10)   352 "push  " (6)
+  ;;   256 "rsc/input.txt" (13)   320 "Datasize: " (10)   336 " Strings: " (10)   352 "push  " (6)
   ;;   368 "jmp    (" (8)   384 "jz     (" (8)
   ;;   1024 argv pointers   1536 argv text
   ;;   2048 node names (16 bytes each, NUL ended)   2560 opcode names (8 bytes each)
@@ -28,7 +28,7 @@
   ;;   30720 global name pointers   31744 global name lengths
   ;;   32768..65535 output buffer   65536..131071 the AST text
   (memory (export "memory") 2)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 320) "Datasize: ")
   (data (i32.const 336) " Strings: ")
   (data (i32.const 352) "push  ")
@@ -464,9 +464,9 @@
 
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $path i32) (local $plen i32) (local $root i32)
-    ;; path = argv[1] when given, otherwise "input.txt"
+    ;; path = argv[1] when given, otherwise "rsc/input.txt"
     (local.set $path (i32.const 256))
-    (local.set $plen (i32.const 9))
+    (local.set $plen (i32.const 13))
     (drop (call $args_sizes_get (i32.const 16) (i32.const 20)))
     (if (i32.gt_u (i32.load (i32.const 16)) (i32.const 1))
       (then

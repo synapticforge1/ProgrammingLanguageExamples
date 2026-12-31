@@ -10,7 +10,7 @@
 # Mojo's standard library has no regular expressions, so the three fields of each result are cut out with
 # String.find (same markers as the Python pattern). Yahoo! now answers scripts with 403/bot checks and no longer
 # uses this markup, so the live site is not used: page N of the search is read from the saved sample page
-# yahoo_results_p<N>.html.
+# rsc/yahoo_results_p<N>.html.
 
 
 def fix(x: String) -> String:
@@ -47,7 +47,7 @@ struct YahooSearch(Copyable):
         self.query = query
         self.page = page
         # the live URL would be http://search.yahoo.com/search?p=<query>&b=<(page-1)*10+1> (not used, see above)
-        with open("yahoo_results_p" + String(page) + ".html", "r") as f:
+        with open("rsc/yahoo_results_p" + String(page) + ".html", "r") as f:
             self.content = f.read()
 
     def getresults(self) -> List[YahooResult]:

@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 struct ASTnode
     nodetype::Int
     left::Union{Nothing, ASTnode}
@@ -219,4 +219,4 @@ function syntaxanalyzer(inputfile)
     prtASTnode(parse())
 end
 
-syntaxanalyzer(open(length(ARGS) > 0 ? ARGS[1] : "input.txt"))
+syntaxanalyzer(open(length(ARGS) > 0 ? ARGS[1] : "rsc/input.txt"))

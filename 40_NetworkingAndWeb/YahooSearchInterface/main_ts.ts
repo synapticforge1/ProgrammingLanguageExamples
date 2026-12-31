@@ -1,7 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-// page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+// page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 function fix(x: string): string {
   return x.replace(/<[^<]*?>/g, "").replaceAll("&amp;", "&");
 }
@@ -17,7 +17,7 @@ class YahooSearch {
   constructor(public query: string, public page = 1) {
     // the live URL this page would have been fetched from (not used, see above)
     this.url = `http://search.yahoo.com/search?p=${query}&b=${(page - 1) * 10 + 1}`;
-    this.content = Deno.readTextFileSync(`yahoo_results_p${page}.html`);
+    this.content = Deno.readTextFileSync(`rsc/yahoo_results_p${page}.html`);
   }
 
   get searchResults(): YahooResult[] {

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Transliterated from main_py.py (Rosetta Code has no Odin solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_py.py (Rosetta Code has no Odin solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 package main
 
 import "core:fmt"
@@ -249,7 +249,7 @@ load_ast :: proc() -> int {
 }
 
 main :: proc() {
-	in_name := len(os.args) > 1 ? os.args[1] : "input.txt"
+	in_name := len(os.args) > 1 ? os.args[1] : "rsc/input.txt"
 	data, err := os.read_entire_file_from_path(in_name, context.allocator)
 	if err != nil {
 		fail("Can't open input")

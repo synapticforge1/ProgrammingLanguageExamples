@@ -29,12 +29,12 @@ subleq :: proc(code: []int) {
 }
 
 main :: proc() {
-	data, err := os.read_entire_file_from_path("subleqCode.txt", context.allocator)
+	data, err := os.read_entire_file_from_path("rsc/subleqCode.txt", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read subleqCode.txt")
+		fmt.eprintln("cannot read rsc/subleqCode.txt")
 		os.exit(1)
 	}
-	// subleqCode.txt: the number of words, then the words
+	// rsc/subleqCode.txt: the number of words, then the words
 	words := strings.fields(string(data))
 	code := make([]int, len(words) - 1)
 	for i in 1 ..< len(words) {

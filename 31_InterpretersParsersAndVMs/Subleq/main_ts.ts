@@ -1,8 +1,8 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed: the program is read from subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
-// subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
-const memory: number[] = Deno.readTextFileSync("subleqCode.txt").trim().split(/\s+/).slice(1).map(Number);
+// Changed: the program is read from rsc/subleqCode.txt (shared by all languages) instead of being embedded; the output is the same.
+// rsc/subleqCode.txt: the number of words, then the words (the task's "Hello, world!" machine code)
+const memory: number[] = Deno.readTextFileSync("rsc/subleqCode.txt").trim().split(/\s+/).slice(1).map(Number);
 
 function subleq(a: number[]) {
   let i = 0;

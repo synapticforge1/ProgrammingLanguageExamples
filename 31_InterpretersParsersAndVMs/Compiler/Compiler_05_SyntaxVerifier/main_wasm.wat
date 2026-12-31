@@ -1,6 +1,6 @@
 ;; Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 ;; Transliterated from main_c.c (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; ;; WebAssembly text format using WASI preview 1. Reads the file named by argv[1], otherwise input.txt, from the preopened directory "." (wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm); a result flag replaces C's longjmp.
+;; ;; WebAssembly text format using WASI preview 1. Reads the file named by argv[1], otherwise rsc/input.txt, from the preopened directory "." (wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm); a result flag replaces C's longjmp.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -17,7 +17,7 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd   16 argc   20 argv buffer size
-  ;;   256 "input.txt" (9)   272 "false  " (7)   288 " true  " (7)
+  ;;   256 "rsc/input.txt" (13)   272 "false  " (7)   288 " true  " (7)
   ;;   304 "missing close paren" (19)   336 "expected a primary, found an operator" (37)
   ;;   384 "expected a primary" (18)   416 "non-associative" (15)
   ;;   448 "unexpected character following valid parse" (42)
@@ -26,7 +26,7 @@
   ;;   4096..16383 output buffer
   ;;   65536..131071 the file text (a page and a bit of room)
   (memory (export "memory") 2)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 272) "false  ")
   (data (i32.const 288) " true  ")
   (data (i32.const 304) "missing close paren")
@@ -249,9 +249,9 @@
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $p i32) (local $end i32) (local $ls i32)
     (local $path i32) (local $plen i32) (local $le i32)
-    ;; path = argv[1] when given, otherwise "input.txt"
+    ;; path = argv[1] when given, otherwise "rsc/input.txt"
     (local.set $path (i32.const 256))
-    (local.set $plen (i32.const 9))
+    (local.set $plen (i32.const 13))
     (drop (call $args_sizes_get (i32.const 16) (i32.const 20)))
     (if (i32.gt_u (i32.load (i32.const 16)) (i32.const 1))
       (then

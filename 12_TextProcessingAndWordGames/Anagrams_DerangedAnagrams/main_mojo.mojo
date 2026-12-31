@@ -30,7 +30,7 @@ def is_deranged(a: String, b: String) -> Bool:
 
 def main() raises:
     var words: List[String] = []
-    with open("unixdict.txt", "r") as f:
+    with open("rsc/unixdict.txt", "r") as f:
         for line in f.read().split("\n"):
             var w = String(line.strip())
             if w.byte_length() > 0:

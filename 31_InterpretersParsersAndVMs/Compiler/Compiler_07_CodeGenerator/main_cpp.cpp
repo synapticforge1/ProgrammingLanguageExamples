@@ -214,7 +214,7 @@ static std::unique_ptr<Node> load_ast() {
 }
 
 int main(int argc, char *argv[]) {
-    const char *fn = argc > 1 ? argv[1] : "input.txt";
+    const char *fn = argc > 1 ? argv[1] : "rsc/input.txt";
     input_file.open(fn);
     if (!input_file) error(std::string("Can't open ") + fn);
     auto n = load_ast();

@@ -149,7 +149,7 @@ let rec loadAst () : Tree option =
                 Some { NodeType = nodeType; Left = left; Right = right; Value = 0 }
 
 let args = fsi.CommandLineArgs
-let fn = if args.Length > 1 then args.[1] else "input.txt"
+let fn = if args.Length > 1 then args.[1] else "rsc/input.txt"
 if not (File.Exists fn) then error ("Can't open " + fn)
 lines <- File.ReadAllLines fn
 interp (loadAst ()) |> ignore

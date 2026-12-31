@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to read input.txt when no file is given (the built-in test cases are dropped) and to print the task's output columns. See ATTRIBUTION.md.
-// Input: command line argument of file to process, otherwise input.txt (the original
+// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given (the built-in test cases are dropped) and to print the task's output columns. See ATTRIBUTION.md.
+// Input: command line argument of file to process, otherwise rsc/input.txt (the original
 // console input and its fixed test cases are dropped).
 
 // Code based on the Java version found here:
@@ -322,11 +322,11 @@ class Lexer(private val s: String) {
 } // Lexer
 
 
-// Main function to read the source (a file named on the command line, otherwise input.txt)
+// Main function to read the source (a file named on the command line, otherwise rsc/input.txt)
 // and print its tokens.
 fun main(args: Array<String>) {
     try {
-        val name = if (args.size > 0 && args[0].isNotEmpty()) args[0] else "input.txt"
+        val name = if (args.size > 0 && args[0].isNotEmpty()) args[0] else "rsc/input.txt"
         Lexer(java.io.File(name).readText()).printTokens()
     } catch(e: Throwable) {
         println(e.message)

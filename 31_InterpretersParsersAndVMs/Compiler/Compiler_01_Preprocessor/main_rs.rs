@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 use std::collections::HashMap;
 use std::fs;
@@ -51,7 +51,7 @@ fn match_include(line: &str) -> Option<&str> {
     if i >= b.len() || !is_ident_start(b[i]) {
         return None;
     }
-    while i < b.len() && (is_word(b[i]) || b[i] == b'.') {
+    while i < b.len() && (is_word(b[i]) || b[i] == b'.' || b[i] == b'/') {
         i += 1;
     }
     if i >= b.len() || b[i] != b'"' {
@@ -227,7 +227,7 @@ fn preprocess(st: &mut State, source: &str, depth: i32) {
 }
 
 fn main() {
-    let infile = std::env::args().nth(1).unwrap_or_else(|| "input.txt".to_string());
+    let infile = std::env::args().nth(1).unwrap_or_else(|| "rsc/input.txt".to_string());
     let text = fs::read_to_string(&infile).unwrap_or_else(|e| fail(&e.to_string()));
     let mut st = State::default();
     preprocess(&mut st, &text, 0);

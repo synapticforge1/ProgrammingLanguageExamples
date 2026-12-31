@@ -2,7 +2,7 @@
 # Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (the page's code has a syntax error, fixed here). See ATTRIBUTION.md.
 using SHA
 
-function merkletree(filename="title.png", blocksize=1024)
+function merkletree(filename="rsc/title.png", blocksize=1024)
     bytes = read(filename)
     len = length(bytes)
     hsh = [sha256(view(bytes, i:min(i+blocksize-1, len))) for i in 1:blocksize:len]

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given (the tests moved from the program to input.txt).
+// Changed (D59): reads rsc/input.txt when no file is given (the tests moved from the program to rsc/input.txt).
 
 /*
 # Makefile
@@ -75,7 +75,7 @@ parse(char *source)
 int
 main(int argc, char *argv[])
   {
-  FILE *in = fopen( argc > 1 ? argv[1] : "input.txt", "r" );
+  FILE *in = fopen( argc > 1 ? argv[1] : "rsc/input.txt", "r" );
   char line[1024];
   if( ! in ) return 1;
   while( fgets(line, sizeof line, in) )

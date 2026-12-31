@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code C# solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code C# solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -7,8 +7,8 @@ using System.Linq;
 namespace Subleq {
     class Program {
         static void Main(string[] args) {
-            // subleqCode.txt: the number of words, then the words
-            int[] mem = File.ReadAllText("subleqCode.txt")
+            // rsc/subleqCode.txt: the number of words, then the words
+            int[] mem = File.ReadAllText("rsc/subleqCode.txt")
                 .Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
                 .Skip(1).Select(int.Parse).ToArray();
 

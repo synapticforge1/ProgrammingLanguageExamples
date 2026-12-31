@@ -169,7 +169,7 @@ let gettok () =
     result.Value
 
 let argv = fsi.CommandLineArgs
-let inName = if argv.Length > 1 then argv.[1] else "input.txt"
+let inName = if argv.Length > 1 then argv.[1] else "rsc/input.txt"
 src <- File.ReadAllText inName
 let mutable fin = false
 while not fin do

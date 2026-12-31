@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read input.txt instead of an embedded AST. See ATTRIBUTION.md.
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read rsc/input.txt instead of an embedded AST. See ATTRIBUTION.md.
 struct Anode
     node_type::String
     left::Union{Nothing, Anode}
@@ -67,6 +67,6 @@ function interp(x)
     end
 end
 
-const lio = open(isempty(ARGS) ? "input.txt" : ARGS[1])
+const lio = open(isempty(ARGS) ? "rsc/input.txt" : ARGS[1])
 
 interp(load_ast(lio))

@@ -99,7 +99,7 @@ List<int>? sha256MerkleTree(List<int> data, int blockSize) {
 }
 
 void main(List<String> args) {
-  final filename = args.isNotEmpty ? args[0] : 'title.png';
+  final filename = args.isNotEmpty ? args[0] : 'rsc/title.png';
   final digest = sha256MerkleTree(File(filename).readAsBytesSync(), 1024);
   if (digest != null) {
     print(digest.map((b) => b.toRadixString(16).padLeft(2, '0')).join());

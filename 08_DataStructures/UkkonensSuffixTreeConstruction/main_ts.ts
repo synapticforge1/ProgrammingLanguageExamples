@@ -1,6 +1,6 @@
 // Rosetta Code: Ukkonen’s suffix tree construction - https://rosettacode.org/wiki/Ukkonen%E2%80%99s_suffix_tree_construction
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D5): fixes so it runs and gives the Rosetta Code results: leaf ends are shared boxes, children start as null, the traversal result is kept in module variables, and the pi digits come from piDigits.txt; timings go to stderr.
+// Changed (D5): fixes so it runs and gives the Rosetta Code results: leaf ends are shared boxes, children start as null, the traversal result is kept in module variables, and the pi digits come from rsc/piDigits.txt; timings go to stderr.
 let maxChar = 128;
 
 class Node {
@@ -180,7 +180,7 @@ for (const test of tests) {
     getLongestRepeatedSubstring("");
 }
 console.log();
-const piStr = Deno.readTextFileSync("piDigits.txt").trim();
+const piStr = Deno.readTextFileSync("rsc/piDigits.txt").trim();
 const numbers = [1e3, 1e4, 1e5];
 maxChar = 58;
 for (const number of numbers) {

@@ -244,7 +244,7 @@ fn main() -> std::io::Result<()> {
 
     let limits = [1_000, 10_000, 100_000];
 
-    let mut file = File::open("piDigits.txt")?;
+    let mut file = File::open("rsc/piDigits.txt")?;
     let mut contents = String::new();
     file.read_to_string(&mut contents)?;
 

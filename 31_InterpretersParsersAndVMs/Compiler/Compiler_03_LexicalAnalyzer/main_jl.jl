@@ -1,5 +1,5 @@
 # Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read input.txt when no file is given (the built-in test text is dropped) and to print the task's output columns. See ATTRIBUTION.md.
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given (the built-in test text is dropped) and to print the task's output columns. See ATTRIBUTION.md.
 struct Tokenized
     startline::Int
     startcol::Int
@@ -126,8 +126,8 @@ function tokenize(txt)
     tokens
 end
 
-# a file named on the command line, otherwise input.txt
-const sourcetxt = read(isempty(ARGS) ? "input.txt" : ARGS[1], String)
+# a file named on the command line, otherwise rsc/input.txt
+const sourcetxt = read(isempty(ARGS) ? "rsc/input.txt" : ARGS[1], String)
 
 for tok in tokenize(sourcetxt)
     println(lpad(tok.startline, 5), "  ", lpad(tok.startcol, 5), " ", rpad(tok.name, 14), tok.value != nothing ? " " * string(tok.value) : "")

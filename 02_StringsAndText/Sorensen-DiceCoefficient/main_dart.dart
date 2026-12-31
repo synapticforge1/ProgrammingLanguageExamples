@@ -36,7 +36,7 @@ double sorensonDice(String text1, String text2) {
 }
 
 void main() {
-  final alltasks = File('tasklist_sorenson.txt').readAsStringSync(encoding: utf8).split('\n');
+  final alltasks = File('rsc/tasklist_sorenson.txt').readAsStringSync(encoding: utf8).split('\n');
   final out = StringBuffer();
   for (final testtext in ['Primordial primes', 'Sunkist-Giuliani formula', 'Sieve of Euripides', 'Chowder numbers']) {
     final taskvalues = [for (final t in alltasks) (sorensonDice(testtext, t), t)];

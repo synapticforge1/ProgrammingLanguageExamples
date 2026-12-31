@@ -43,7 +43,7 @@ ubyte[] sha256MerkleTree(const(ubyte)[] data)
 
 void main(string[] args)
 {
-    string filename = args.length > 1 ? args[1] : "title.png";
+    string filename = args.length > 1 ? args[1] : "rsc/title.png";
     auto data = cast(const(ubyte)[]) read(filename);
     auto digest = sha256MerkleTree(data);
     if (digest !is null)

@@ -23,7 +23,7 @@ func deranged(a, b string) bool {
 
 func main() {
 	/* read the whole thing in. how big can it be? */
-	buf, _ := os.ReadFile("unixdict.txt")
+	buf, _ := os.ReadFile("rsc/unixdict.txt")
 	words := strings.Split(string(buf), "\n")
 
 	m := make(map[string][]string)

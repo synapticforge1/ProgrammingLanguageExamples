@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; bool results replace C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; bool results replace C's longjmp.
 import std::io;
 import std::io::file;
 
@@ -130,7 +130,7 @@ fn void parse(String source)
 
 fn void main(String[] args)
 {
-	String path = args.len > 1 ? args[1] : "input.txt";
+	String path = args.len > 1 ? args[1] : "rsc/input.txt";
 	char[] data = file::load_temp(path)!!;
 	String text = (String)data;
 	foreach (raw : text.tsplit("\n"))

@@ -15,7 +15,7 @@ fn deranged(a string, b string) bool {
 }
 
 fn main() {
-	words := os.read_lines('unixdict.txt')!
+	words := os.read_lines('rsc/unixdict.txt')!
 
 	mut m := map[string][]string{}
 	mut best_len, mut w1, mut w2 := 0, '', ''

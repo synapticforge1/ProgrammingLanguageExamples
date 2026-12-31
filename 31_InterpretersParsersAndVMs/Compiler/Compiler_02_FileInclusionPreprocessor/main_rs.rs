@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan, no regex crate). Reads argv[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan, no regex crate). Reads argv[1] or rsc/input.txt.
 use std::env;
 use std::fs;
 use std::io::{self, Write};
@@ -30,7 +30,7 @@ fn find_include(text: &str, pos: usize) -> Option<(usize, usize)> {
 }
 
 fn main() {
-    let infile = env::args().nth(1).unwrap_or_else(|| "input.txt".to_string());
+    let infile = env::args().nth(1).unwrap_or_else(|| "rsc/input.txt".to_string());
     let input = fs::read_to_string(&infile).expect("Error opening input file");
     let mut output = String::new();
     let mut pos = 0;

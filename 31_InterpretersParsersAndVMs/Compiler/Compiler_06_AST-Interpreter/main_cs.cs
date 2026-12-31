@@ -169,7 +169,7 @@ Tree? LoadAst()
     return MakeNode(nodeType, left, right);
 }
 
-string fn = args.Length > 0 ? args[0] : "input.txt";
+string fn = args.Length > 0 ? args[0] : "rsc/input.txt";
 try
 {
     lines = File.ReadAllLines(fn);

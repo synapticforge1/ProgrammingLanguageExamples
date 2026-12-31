@@ -43,7 +43,7 @@ def dfs [kids: list, elen: list, size: int, n: int, lh: int, best: record] {
 }
 
 let tests = ["GEEKSFORGEEKS$" "AAAAAAAAAA$" "ABCDEFG$" "ABABABA$" "ATCGATCGA$" "banana$" "abcpqrabpqpq$" "pqrpqpqabab$"]
-let pi = (open --raw piDigits.txt | str trim)
+let pi = (open --raw rsc/piDigits.txt | str trim)
 let cases = (
   ($tests | each {|t| {label: $t, text: $t, alphabet: 128, pi: false}}) ++
   ([1000 10000 100000] | each {|n| {label: $"first ($n) d.p. of Pi", text: $"($pi | str substring 0..<$n)$", alphabet: 58, pi: true}})

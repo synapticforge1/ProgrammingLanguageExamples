@@ -12,7 +12,7 @@ import (
 )
 
 const url = "https://www.timeanddate.com/worldclock/timezone/utc"
-const saved = "utc_page.html"
+const saved = "rsc/utc_page.html"
 
 func fetchLive() (string, error) {
 	client := &http.Client{Timeout: 15 * time.Second}

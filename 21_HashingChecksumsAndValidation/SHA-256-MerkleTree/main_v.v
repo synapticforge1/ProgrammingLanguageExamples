@@ -33,7 +33,7 @@ fn sha256_merkle_tree(data []u8, block_size int) []u8 {
 }
 
 fn main() {
-	filename := if os.args.len > 1 { os.args[1] } else { 'title.png' }
+	filename := if os.args.len > 1 { os.args[1] } else { 'rsc/title.png' }
 	data := os.read_bytes(filename) or {
 		eprintln('cannot read ${filename}')
 		exit(1)

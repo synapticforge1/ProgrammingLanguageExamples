@@ -7,7 +7,7 @@ import urllib.request
 import socket
 
 URL = 'https://www.timeanddate.com/worldclock/timezone/utc'
-SAVED = 'utc_page.html'
+SAVED = 'rsc/utc_page.html'
 
 if __name__ == "__main__":
     offline = os.environ.get('RC_OFFLINE') == '1' or '--offline' in sys.argv[1:]

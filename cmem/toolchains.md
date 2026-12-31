@@ -73,9 +73,11 @@ Machine facts (install locations, environment names) are in `local/environment.m
   overrides). The .NET 11 SDK (scoop dotnet-sdk) was removed 2026-12-11; its `dotnet11` shim is broken. Plain `dotnet`
   (Program Files) has runtimes only, no SDK.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
+  From V 0.5.3 `int` is 64 bits wide: write `int(i32(x))` to read a 32-bit value that can be negative.
 - Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   `a..<b` counts downward when b < a; print with `print`.
 - Vala: GLib only (no libgee in conda-forge); `void main()`, `print("%s\n", ...)`.
+  Write control characters as `"\x04"`, not `"\u0004"`: clang (Mac) rejects the latter in the generated C.
 - Swift: Linux Foundation only (no Darwin, no UIKit). Swift has never worked fully on native Windows here.
 
 ## Zig 0.17 stdout (the old `std.fs.File.stdout()` is gone; `std.debug.print` goes to stderr)

@@ -2,7 +2,7 @@
 // Transliterated from main_ts.ts (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import 'dart:io';
 
-const pad = 'pad.1tp'; // the task's Wikipedia example pad (never changed)
+const pad = 'rsc/pad.1tp'; // the task's Wikipedia example pad (never changed)
 const copy = 'otp_demo.1tp'; // temporary working copy, deleted at the end
 const message = 'SEND MORE MONEY TO THE OLD MILL AT NOON';
 

@@ -23,7 +23,7 @@ fun main() {
         }
     }
 
-    File("input.txt").forEachLine { line -> queue.put(line) }
+    File("rsc/input.txt").forEachLine { line -> queue.put(line) }
     queue.put(EOT)
 
     val count = queue.take().toInt()

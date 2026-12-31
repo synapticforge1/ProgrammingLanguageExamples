@@ -1,0 +1,6 @@
+# main program
+x = 1
+include("rsc/defs.txt")
+y = x + 1
+include("rsc/more.txt")
+z = y + 1

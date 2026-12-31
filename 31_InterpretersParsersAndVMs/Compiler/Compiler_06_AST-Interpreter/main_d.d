@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read input.txt. See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read rsc/input.txt. See ATTRIBUTION.md.
 import std.stdio : write, writeln, File, readln;
 
 // NodeType.
@@ -289,7 +289,7 @@ void main(string[] args)
     if (args.length > 1)
         input = File(args[1], "r");
     else
-        input = File("input.txt", "r");
+        input = File("rsc/input.txt", "r");
 
     Tree* x = loadAst();
     interp(x);

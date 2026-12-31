@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import 'dart:io';
 
@@ -39,7 +39,7 @@ String? matchInclude(String line) {
   i++;
   int b = i;
   if (i >= line.length || !isIdentStart(line[i])) return null;
-  while (i < line.length && (isWord(line[i]) || line[i] == '.')) {
+  while (i < line.length && (isWord(line[i]) || line[i] == '.' || line[i] == '/')) {
     i++;
   }
   if (i >= line.length || line[i] != '"') return null;
@@ -183,7 +183,7 @@ void preprocess(String source, int depth) {
 }
 
 void main(List<String> args) {
-  String infile = args.isNotEmpty ? args[0] : 'input.txt';
+  String infile = args.isNotEmpty ? args[0] : 'rsc/input.txt';
   preprocess(File(infile).readAsStringSync(), 0);
   stdout.write(out.toString());
 }

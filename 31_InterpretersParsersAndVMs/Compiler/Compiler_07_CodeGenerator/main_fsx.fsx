@@ -155,7 +155,7 @@ let listCode () =
 
 let fileName =
     let a = fsi.CommandLineArgs
-    if a.Length > 1 then a.[1] else "input.txt"
+    if a.Length > 1 then a.[1] else "rsc/input.txt"
 
 if not (File.Exists fileName) then fail ("Can't open " + fileName)
 let inputLines = File.ReadAllLines fileName

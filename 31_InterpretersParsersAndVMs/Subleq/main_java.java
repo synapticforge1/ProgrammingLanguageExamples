@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code Java solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -8,8 +8,8 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) throws Exception {
-        // subleqCode.txt: the number of words, then the words
-        int[] mem = Arrays.stream(Files.readString(Path.of("subleqCode.txt")).trim().split("\\s+"))
+        // rsc/subleqCode.txt: the number of words, then the words
+        int[] mem = Arrays.stream(Files.readString(Path.of("rsc/subleqCode.txt")).trim().split("\\s+"))
             .skip(1).mapToInt(Integer::parseInt).toArray();
 
         Scanner input = new Scanner(System.in);

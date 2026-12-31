@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the task's output columns (no heading). See ATTRIBUTION.md.
+// Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the task's output columns (no heading). See ATTRIBUTION.md.
 #include <charconv>      // std::from_chars
 #include <fstream>       // file_to_string, string_to_file
 #include <functional>    // std::invoke
@@ -371,7 +371,7 @@ const map<string, TokenName> Lexer::keywords =
 
 int main (int argc, char* argv[])
 {
-    string in  = (argc > 1) ? argv[1] : "input.txt";
+    string in  = (argc > 1) ? argv[1] : "rsc/input.txt";
     string out = (argc > 2) ? argv[2] : "stdout";
 
     with_IO(in, out, [](string input)

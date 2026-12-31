@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-const string Pad = "pad.1tp"; // the task's Wikipedia example pad (never changed)
+const string Pad = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
 const string Copy = "otp_demo.1tp"; // temporary working copy, deleted at the end
 const string Message = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

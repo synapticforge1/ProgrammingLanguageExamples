@@ -131,7 +131,7 @@ def next_token(src: String, b: List[UInt8], i: Int) -> Token:
                 j += 1
             if at(b, j) == 34:
                 var e = ident_end(b, j + 1)
-                while at(b, e) == 46 or is_word(at(b, e)):
+                while at(b, e) == 46 or at(b, e) == 47 or is_word(at(b, e)):
                     e += 1
                 if e > j + 1 and at(b, e) == 34:
                     var k = e + 1
@@ -313,7 +313,7 @@ def preprocess(
 
 
 def main() raises:
-    var path = "input.txt"
+    var path = "rsc/input.txt"
     var debug = False
     var outpath = String()
     var have_in = False

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given.
+// Changed (D59): reads rsc/input.txt when no file is given.
 // Changed: the file was a skeleton whose functions were empty placeholders (it printed nothing). The same
 // functions are now filled in, following main_py.py's token rules; Token, the TOKEN_* names and the function
 // names are kept, and the constants and macros tables are passed as one Env instead of two char**.
@@ -88,7 +88,7 @@ static int match_include(const char *s, char **filename) {
     i++;
     if (!is_ident_start((unsigned char)s[i])) return 0;
     int b = i;
-    while (is_word((unsigned char)s[i]) || s[i] == '.') i++;
+    while (is_word((unsigned char)s[i]) || s[i] == '.' || s[i] == '/') i++;
     n = i - b;
     if (s[i] != '"') return 0;
     *filename = dup_n(s + b, n);
@@ -361,7 +361,7 @@ void preprocess(const char *source, const char *filename, FILE *stream, int debu
 }
 
 int main(int argc, char *argv[]) {
-    const char *infile = "input.txt";
+    const char *infile = "rsc/input.txt";
     FILE *outfile = stdout;
     int debug = 0;
 

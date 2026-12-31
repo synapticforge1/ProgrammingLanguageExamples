@@ -45,7 +45,7 @@ type taskValue struct {
 }
 
 func main() {
-	data, err := os.ReadFile("tasklist_sorenson.txt")
+	data, err := os.ReadFile("rsc/tasklist_sorenson.txt")
 	if err != nil {
 		panic(err)
 	}

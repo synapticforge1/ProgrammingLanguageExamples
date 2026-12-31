@@ -187,9 +187,9 @@ main :: proc() {
 	}
 	fmt.println()
 
-	data, err := os.read_entire_file_from_path("piDigits.txt", context.allocator)
+	data, err := os.read_entire_file_from_path("rsc/piDigits.txt", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read piDigits.txt")
+		fmt.eprintln("cannot read rsc/piDigits.txt")
 		os.exit(1)
 	}
 	pi_str := string(data)

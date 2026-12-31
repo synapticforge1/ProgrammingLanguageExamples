@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no Go solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 package main
 
@@ -56,7 +56,7 @@ func matchInclude(line string) string {
 	if i >= len(line) || !isIdentStart(line[i]) {
 		return ""
 	}
-	for i < len(line) && (isWord(line[i]) || line[i] == '.') {
+	for i < len(line) && (isWord(line[i]) || line[i] == '.' || line[i] == '/') {
 		i++
 	}
 	if i >= len(line) || line[i] != '"' {
@@ -243,7 +243,7 @@ func preprocess(source string, depth int) {
 }
 
 func main() {
-	infile := "input.txt"
+	infile := "rsc/input.txt"
 	if len(os.Args) > 1 {
 		infile = os.Args[1]
 	}

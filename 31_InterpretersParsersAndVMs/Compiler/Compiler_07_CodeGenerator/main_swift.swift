@@ -198,7 +198,7 @@ func loadAst() -> Node? {
     return Node(type, left: left, right: right)
 }
 
-let fileName = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let fileName = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 guard let text = try? String(contentsOfFile: fileName, encoding: .utf8) else {
     fail("Can't open \(fileName)")
 }

@@ -23,9 +23,9 @@ string sort_letters(string s) {
 void main() {
     string text;
     try {
-        FileUtils.get_contents("unixdict.txt", out text);
+        FileUtils.get_contents("rsc/unixdict.txt", out text);
     } catch (FileError e) {
-        print("Error: could not read unixdict.txt\n");
+        print("Error: could not read rsc/unixdict.txt\n");
         return;
     }
 

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no Go solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads os.Args[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes. Reads os.Args[1] or rsc/input.txt.
 package main
 
 import (
@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	infile := "input.txt"
+	infile := "rsc/input.txt"
 	if len(os.Args) > 1 {
 		infile = os.Args[1]
 	}

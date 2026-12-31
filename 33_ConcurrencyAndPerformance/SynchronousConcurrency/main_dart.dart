@@ -28,7 +28,7 @@ Future<void> main() async {
   await replies.moveNext();
   final toPrinter = replies.current as SendPort;
 
-  for (final line in File('input.txt').readAsLinesSync()) {
+  for (final line in File('rsc/input.txt').readAsLinesSync()) {
     toPrinter.send(line);
   }
   toPrinter.send(null);

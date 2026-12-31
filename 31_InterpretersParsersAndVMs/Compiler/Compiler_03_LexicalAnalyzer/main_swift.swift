@@ -191,7 +191,7 @@ func padRight(_ s: String, _ w: Int) -> String {
     return s + String(repeating: " ", count: max(0, w - s.count))
 }
 
-let name = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let name = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 src = [UInt8](try! Data(contentsOf: URL(fileURLWithPath: name)))
 while true {
     let t = gettok()

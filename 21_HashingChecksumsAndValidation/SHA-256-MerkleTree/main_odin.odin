@@ -10,7 +10,7 @@ BLOCK_SIZE :: 1024
 DIGEST_LENGTH :: 32
 
 main :: proc() {
-	filename := len(os.args) > 1 ? os.args[1] : "title.png"
+	filename := len(os.args) > 1 ? os.args[1] : "rsc/title.png"
 	data, err := os.read_entire_file_from_path(filename, context.allocator)
 	if err != nil {
 		fmt.eprintln("cannot read", filename)

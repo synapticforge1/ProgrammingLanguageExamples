@@ -38,7 +38,7 @@ fun sha256MerkleTree(bytes: ByteArray, blockSize: Int): ByteArray? {
 }
 
 fun main(args: Array<String>) {
-    val filename = if (args.isNotEmpty()) args[0] else "title.png"
+    val filename = if (args.isNotEmpty()) args[0] else "rsc/title.png"
     val digest = sha256MerkleTree(File(filename).readBytes(), 1024)
     if (digest != null) println(digest.joinToString("") { "%02x".format(it) })
 }

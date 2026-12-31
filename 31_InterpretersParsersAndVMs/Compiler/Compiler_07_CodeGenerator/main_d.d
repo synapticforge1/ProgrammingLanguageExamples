@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the address column as %4s. See ATTRIBUTION.md.
+// Based on the Rosetta Code D solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the address column as %4s. See ATTRIBUTION.md.
 import core.stdc.stdlib : exit;
 
 enum Node {
@@ -341,7 +341,7 @@ void init_io(File* fp, File std, in char[] mode, string fn) @safe
 
 int main(string[] args) {
     auto argc = args.length;
-    init_io(&source_fp, io.stdin, "r", argc > 1 ? args[1] : "input.txt");
+    init_io(&source_fp, io.stdin, "r", argc > 1 ? args[1] : "rsc/input.txt");
     init_io(&dest_fp, io.stdout, "wb", argc > 2 ? args[2] : "");
 
     code_gen(load_ast());

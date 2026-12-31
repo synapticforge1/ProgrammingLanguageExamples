@@ -4,7 +4,7 @@ import std.algorithm, std.concurrency, std.stdio;
 
 void main() {
     auto printer = spawn(&printTask, thisTid);
-    auto f = File("input.txt","r");
+    auto f = File("rsc/input.txt","r");
     foreach (string line; lines(f))
         send(printer, line);
     send(printer, true);    //EOF

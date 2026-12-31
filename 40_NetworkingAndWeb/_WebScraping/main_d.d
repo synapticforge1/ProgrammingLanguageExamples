@@ -3,7 +3,7 @@
 import std.stdio, std.string, std.algorithm, std.file, std.process, std.regex, std.conv, std.array;
 
 enum url = "https://www.timeanddate.com/worldclock/timezone/utc";
-enum saved = "utc_page.html";
+enum saved = "rsc/utc_page.html";
 
 int main(string[] args) {
     bool offline = environment.get("RC_OFFLINE") == "1" || args[1 .. $].canFind("--offline");

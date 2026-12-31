@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to read input.txt and to split a line at its first blank (the original cut it at column 15, which fails on short values). See ATTRIBUTION.md.
+// Based on the Rosetta Code Kotlin solution (GFDL 1.3), adapted to read rsc/input.txt and to split a line at its first blank (the original cut it at column 15, which fails on short values). See ATTRIBUTION.md.
 import java.io.File
 import java.util.*
 
@@ -119,7 +119,7 @@ internal object Interpreter {
     fun main(args: Array<String>) {
         run {
             try {
-                s = Scanner(File(if (args.isNotEmpty()) args[0] else "input.txt"))
+                s = Scanner(File(if (args.isNotEmpty()) args[0] else "rsc/input.txt"))
                 val n = loadAst()
                 interpret(n)
             } catch (e: Exception) {

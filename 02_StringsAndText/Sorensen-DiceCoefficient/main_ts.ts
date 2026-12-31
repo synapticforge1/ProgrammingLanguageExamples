@@ -23,7 +23,7 @@ function sorensonDice(text1: string, text2: string): number {
   return 2 * inter / total;
 }
 
-const alltasks = readFileSync("tasklist_sorenson.txt", "utf8").split("\n");
+const alltasks = readFileSync("rsc/tasklist_sorenson.txt", "utf8").split("\n");
 const lines: string[] = [];
 for (const testtext of ["Primordial primes", "Sunkist-Giuliani formula", "Sieve of Euripides", "Chowder numbers"]) {
   const taskvalues: [number, string][] = alltasks.map((t) => [sorensonDice(testtext, t), t]);

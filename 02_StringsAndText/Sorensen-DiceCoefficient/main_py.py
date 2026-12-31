@@ -27,7 +27,7 @@ def sorenson_dice(text1, text2):
     return 2 * len(bc1 & bc2) / (len(bc1) + len(bc2))
 
 
-with open('tasklist_sorenson.txt', 'r', encoding='utf-8') as fd:
+with open('rsc/tasklist_sorenson.txt', 'r', encoding='utf-8') as fd:
     alltasks = fd.read().split('\n')
 
 for testtext in ['Primordial primes', 'Sunkist-Giuliani formula',

@@ -1,6 +1,6 @@
 ;; Rosetta Code: Sørensen–Dice coefficient - https://rosettacode.org/wiki/Sorensen%E2%80%93Dice_coefficient
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads tasklist_sorenson.txt from the preopened directory ".":
+;; WebAssembly text format using WASI preview 1. Reads rsc/tasklist_sorenson.txt from the preopened directory ".":
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 ;; Tokens are (address, length) slices of a lowercased copy of the file (bigrams are two UTF-8 code points; ASCII
 ;; lowercasing). The multiset intersection marks each matched token of the task as used. Values are kept as the
@@ -17,7 +17,7 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "tasklist_sorenson.txt" (21)
+  ;;   256 "rsc/tasklist_sorenson.txt" (25)
   ;;   512 "Primordial primes" (17)  544 "Sunkist-Giuliani formula" (24)  576 "Sieve of Euripides" (18)
   ;;   608 "Chowder numbers" (15)    640 table of (address, length) pairs for those four   700 ":\n"
   ;;   4096..16383 output buffer
@@ -26,7 +26,7 @@
   ;;   42000..50191 numerators (2*|A n B|)   50192..58383 denominators (|A| + |B|)   58400.. lowercase test phrase
   ;;   65536..  the file text (36712 bytes)   131072..  its lowercase copy
   (memory (export "memory") 4)
-  (data (i32.const 256) "tasklist_sorenson.txt")
+  (data (i32.const 256) "rsc/tasklist_sorenson.txt")
   (data (i32.const 512) "Primordial primes")
   (data (i32.const 544) "Sunkist-Giuliani formula")
   (data (i32.const 576) "Sieve of Euripides")
@@ -220,9 +220,9 @@
     (local $fd i32) (local $n i32) (local $p i32) (local $end i32) (local $s i32) (local $count i32)
     (local $t i32) (local $tp i32) (local $tl i32) (local $nt i32) (local $k i32) (local $nk i32)
     (local $r i32) (local $best i32) (local $ls i32) (local $ll i32)
-    ;; read tasklist_sorenson.txt through the preopened directory (fd 3)
+    ;; read rsc/tasklist_sorenson.txt through the preopened directory (fd 3)
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 21) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 25) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

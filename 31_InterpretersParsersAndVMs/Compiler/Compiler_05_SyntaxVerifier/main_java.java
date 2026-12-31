@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (the Rosetta Code Java solution is a token-based checker that prints a different result format, so it cannot give the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from args[0] when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from args[0] when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -80,7 +80,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws Exception {
-        String path = args.length > 0 ? args[0] : "input.txt";
+        String path = args.length > 0 ? args[0] : "rsc/input.txt";
         for (String line : Files.readString(Path.of(path)).split("\n")) {
             if (line.endsWith("\r")) line = line.substring(0, line.length() - 1);
             if (!line.isEmpty()) parse(line);

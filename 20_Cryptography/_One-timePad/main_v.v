@@ -2,7 +2,7 @@
 // Based on the Rosetta Code V (Vlang) solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 import os
 
-const pad_name = 'pad.1tp' // the task's Wikipedia example pad (never changed)
+const pad_name = 'rsc/pad.1tp' // the task's Wikipedia example pad (never changed)
 const copy_name = 'otp_demo.1tp' // temporary working copy, deleted at the end
 const message = 'SEND MORE MONEY TO THE OLD MILL AT NOON'
 

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given. It never ran (it used require and called fetch_var_offset and fetch_string_offset, which did not exist, divided as floats and returned booleans); it now reads the file in one go, defines them, truncates division toward zero and returns 0 or 1 for comparisons and logic.
+// Changed (D59): reads rsc/input.txt when no file is given. It never ran (it used require and called fetch_var_offset and fetch_string_offset, which did not exist, divided as floats and returned booleans); it now reads the file in one go, defines them, truncates division toward zero and returns 0 or 1 for comparisons and logic.
 import * as fs from 'fs';
 
 type NodeType = 
@@ -201,7 +201,7 @@ function load_ast(): Tree | null {
 
 function main() {
     const args = process.argv.slice(2);
-    init_in(args.length > 0 ? args[0] : "input.txt");
+    init_in(args.length > 0 ? args[0] : "rsc/input.txt");
 
     const x = load_ast();
     interp(x!);

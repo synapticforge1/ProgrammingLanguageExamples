@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Transliterated from main_py.py (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads argv[1] or input.txt.
+// Syntax: include("file") with whitespace on both sides; one pass, no nested includes (hand-written scan). Reads argv[1] or rsc/input.txt.
 import std::io;
 import std::io::file;
 
@@ -11,7 +11,7 @@ fn bool is_space(char c)
 
 fn void main(String[] args)
 {
-	String infile = args.len > 1 ? args[1] : "input.txt";
+	String infile = args.len > 1 ? args[1] : "rsc/input.txt";
 	char[]? data = file::load_temp(infile);
 	if (catch data)
 	{

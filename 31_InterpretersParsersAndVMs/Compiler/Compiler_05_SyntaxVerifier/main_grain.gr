@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from argv[1] when given, otherwise input.txt, through WASI (run with --dir .); a result flag replaces C's longjmp.
+// Reads the statements from argv[1] when given, otherwise rsc/input.txt, through WASI (run with --dir .); a result flag replaces C's longjmp.
 module Main
 
 from "wasi/file" include File
@@ -158,8 +158,8 @@ let parse = source => {
 }
 
 let path = match (Process.argv()) {
-  Ok(a) => if (Array.length(a) > 1) Array.get(1, a) else "input.txt",
-  Err(_) => "input.txt",
+  Ok(a) => if (Array.length(a) > 1) Array.get(1, a) else "rsc/input.txt",
+  Err(_) => "rsc/input.txt",
 }
 
 Array.forEach(raw => {

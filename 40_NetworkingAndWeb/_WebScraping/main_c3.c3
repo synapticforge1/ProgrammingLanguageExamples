@@ -9,7 +9,7 @@ import std::os::env;
 faultdef NOT_FOUND;
 
 const String URL = "https://www.timeanddate.com/worldclock/timezone/utc";
-const String SAVED = "utc_page.html";
+const String SAVED = "rsc/utc_page.html";
 
 // Text between the '>' that ends the tag starting at `tag` and the next '<'.
 fn String? element_text(String page, String tag)

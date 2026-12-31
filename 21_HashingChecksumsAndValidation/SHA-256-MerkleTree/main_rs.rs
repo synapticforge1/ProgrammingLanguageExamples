@@ -33,11 +33,11 @@ fn main() -> io::Result<()> {
             Box::new(File::open(path)?)
         } else {
             // If the file doesn't exist or it's just the script path, use default
-            Box::new(File::open("title.png")?)
+            Box::new(File::open("rsc/title.png")?)
         }
     } else {
-        // No arguments provided: the task's title.png
-        Box::new(File::open("title.png")?)
+        // No arguments provided: the task's rsc/title.png
+        Box::new(File::open("rsc/title.png")?)
     };
 
     let mut stack: Vec<(u32, Vec<u8>)> = Vec::new();

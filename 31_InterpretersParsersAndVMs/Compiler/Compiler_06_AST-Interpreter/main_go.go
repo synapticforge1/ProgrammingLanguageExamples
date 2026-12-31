@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
-// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read input.txt. See ATTRIBUTION.md.
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read rsc/input.txt. See ATTRIBUTION.md.
 package main
 
 import (
@@ -289,7 +289,7 @@ func loadAst() *Tree {
 }
 
 func main() {
-    name := "input.txt"
+    name := "rsc/input.txt"
     if len(os.Args) > 1 {
         name = os.Args[1]
     }

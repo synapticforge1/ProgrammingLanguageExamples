@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3) saved earlier in this collection (Compiler_LexicalAnalyzer_zig.zig), updated for Zig 0.17 (ArrayList, file, args and stdout APIs) and for the input.txt default. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3) saved earlier in this collection (Compiler_LexicalAnalyzer_zig.zig), updated for Zig 0.17 (ArrayList, file, args and stdout APIs) and for the rsc/input.txt default. See ATTRIBUTION.md.
 const std = @import("std");
 
 pub const TokenType = enum {
@@ -361,9 +361,9 @@ pub fn lex(allocator: std.mem.Allocator, content: []const u8) !std.ArrayList(Tok
 pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
 
-    // A file named on the command line, otherwise input.txt (the task also allows standard input).
+    // A file named on the command line, otherwise rsc/input.txt (the task also allows standard input).
     const args = try init.minimal.args.toSlice(allocator);
-    const file_name: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const file_name: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const input_content = try std.Io.Dir.cwd().readFileAlloc(init.io, file_name, allocator, .unlimited);
 
     const tokens = try lex(allocator, input_content);

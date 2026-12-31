@@ -1,5 +1,5 @@
 // Rosetta Code: Subleq - https://rosettacode.org/wiki/Subleq
-// Based on the Rosetta Code Swift solution (GFDL 1.3), adapted to the shared test data (subleqCode.txt). See ATTRIBUTION.md.
+// Based on the Rosetta Code Swift solution (GFDL 1.3), adapted to the shared test data (rsc/subleqCode.txt). See ATTRIBUTION.md.
 import Foundation
 
 func subleq(_ inst: inout [Int]) {
@@ -23,8 +23,8 @@ func subleq(_ inst: inout [Int]) {
   }
 }
 
-// subleqCode.txt: the number of words, then the words
-let text = try! String(contentsOfFile: "subleqCode.txt", encoding: .utf8)
+// rsc/subleqCode.txt: the number of words, then the words
+let text = try! String(contentsOfFile: "rsc/subleqCode.txt", encoding: .utf8)
 var prog = text.split(whereSeparator: { $0.isWhitespace }).dropFirst().map { Int($0)! }
 
 subleq(&prog)

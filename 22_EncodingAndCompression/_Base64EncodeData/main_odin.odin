@@ -8,9 +8,9 @@ import "core:os"
 ALPHA := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 main :: proc() {
-	data, err := os.read_entire_file_from_path("favicon.ico", context.allocator)
+	data, err := os.read_entire_file_from_path("rsc/favicon.ico", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read favicon.ico")
+		fmt.eprintln("cannot read rsc/favicon.ico")
 		return
 	}
 	out := make([dynamic]u8)

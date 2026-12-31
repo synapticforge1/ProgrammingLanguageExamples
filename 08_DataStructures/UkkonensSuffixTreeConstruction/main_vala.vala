@@ -170,7 +170,7 @@ void main () {
 
     string contents;
     try {
-        FileUtils.get_contents ("piDigits.txt", out contents);
+        FileUtils.get_contents ("rsc/piDigits.txt", out contents);
     } catch (FileError e) {
         stderr.printf ("%s\n", e.message);
         return;

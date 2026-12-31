@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 # Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-# Changed from the RC code: reads input.txt when no input file is given (D59), instead of stdin.
+# Changed from the RC code: reads rsc/input.txt when no input file is given (D59), instead of stdin.
 # Changed from the RC code: the macro text is no longer prefixed with a space, which put an extra space before every expanded macro (the RC page shows "area = 6 * 5;").
 """ Rosetta Code task Compiler/Preprocessor task """
 
@@ -133,7 +133,7 @@ function runwithopts(func, minargs = 0, maxargs = 3)
             outfile = arg
         end
     end
-    isempty(infile) && (infile = "input.txt")
+    isempty(infile) && (infile = "rsc/input.txt")
     ioin = open(infile, "r")
     ioout = isempty(outfile) ? stdout : open(outfile, "w")
 

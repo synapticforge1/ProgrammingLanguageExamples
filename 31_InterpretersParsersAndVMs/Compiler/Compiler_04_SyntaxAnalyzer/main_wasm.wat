@@ -1,5 +1,5 @@
 ;; Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-;; Transliterated from main_go.go (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. Reads argv[1] or input.txt through WASI. See ATTRIBUTION.md.
+;; Transliterated from main_go.go (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. Reads argv[1] or rsc/input.txt through WASI. See ATTRIBUTION.md.
 ;; WebAssembly text format using WASI preview 1 (wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm); nodes and tokens live in arrays in linear memory.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -17,7 +17,7 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd   16 argc   20 argv buffer size
-  ;;   64..87 start/end of the three fields of a line   256 "input.txt" (9)
+  ;;   64..87 start/end of the three fields of a line   256 "rsc/input.txt" (13)
   ;;   512..1007 token names, 16 bytes each (NUL ended)   1024..1423 node names, 16 bytes each
   ;;   1536 precedence + 1 per token (0: not an operator)   1600 node type made for each binary operator token
   ;;   4096..16383 output buffer   8192 argv pointers   8704 argv text
@@ -25,7 +25,7 @@
   ;;   32768..65535 nodes (32 bytes: type, left, right, value ptr, value len; a child is an index, -1 is null)
   ;;   65536.. the file text
   (memory (export "memory") 4)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 512) "End_of_input\00")
   (data (i32.const 528) "Op_multiply\00")
   (data (i32.const 544) "Op_divide\00")
@@ -438,9 +438,9 @@
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $p i32) (local $end i32) (local $ls i32)
     (local $path i32) (local $plen i32)
-    ;; path = argv[1] when given, otherwise "input.txt"
+    ;; path = argv[1] when given, otherwise "rsc/input.txt"
     (local.set $path (i32.const 256))
-    (local.set $plen (i32.const 9))
+    (local.set $plen (i32.const 13))
     (drop (call $args_sizes_get (i32.const 16) (i32.const 20)))
     (if (i32.gt_u (i32.load (i32.const 16)) (i32.const 1))
       (then

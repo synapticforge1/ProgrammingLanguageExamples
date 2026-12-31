@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (the Rosetta Code Rust solution checks with regular expressions and prints a different result format, so it cannot give the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; Result replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; Result replaces C's longjmp.
 use std::env;
 use std::fs;
 
@@ -116,7 +116,7 @@ fn parse(source: &str) {
 }
 
 fn main() {
-    let path = env::args().nth(1).unwrap_or_else(|| "input.txt".to_string());
+    let path = env::args().nth(1).unwrap_or_else(|| "rsc/input.txt".to_string());
     let text = fs::read_to_string(path).expect("cannot read the input file");
     for line in text.split('\n') {
         let line = line.trim_end_matches('\r');

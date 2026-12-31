@@ -20,8 +20,8 @@
   (global $starts i32 (i32.const 393216))
   (global $lens i32 (i32.const 524288))
   ;; The dictionary is read through the WASI preopened directory (fd 3 = ".", granted by wasmtime --dir .)
-  (data (i32.const 2048) "\75\6e\69\78\64\69\63\74\2e\74\78\74") ;; "unixdict.txt"
-  (data (i32.const 2064) "\45\72\72\6f\72\3a\20\43\6f\75\6c\64\20\6e\6f\74\20\66\69\6e\64\20\74\68\65\20\66\69\6c\65\20\61\74\20\75\6e\69\78\64\69\63\74\2e\74\78\74\0a") ;; "Error: Could not find the file at unixdict.txt\n"
+  (data (i32.const 2048) "\72\73\63\2f\75\6e\69\78\64\69\63\74\2e\74\78\74") ;; "rsc/unixdict.txt"
+  (data (i32.const 2064) "\45\72\72\6f\72\3a\20\43\6f\75\6c\64\20\6e\6f\74\20\66\69\6e\64\20\74\68\65\20\66\69\6c\65\20\61\74\20\72\73\63\2f\75\6e\69\78\64\69\63\74\2e\74\78\74\0a") ;; "Error: Could not find the file at rsc/unixdict.txt\n"
 
   ;; ---- output helpers ----
   (func $putc (param $c i32)
@@ -45,7 +45,7 @@
 
   ;; read whole file into memory at 65536; returns byte count or -1 on error
   (func $read_file (result i32) (local $fd i32) (local $total i32) (local $n i32)
-    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 2048) (i32.const 12)
+    (if (i32.ne (call $path_open (i32.const 3) (i32.const 0) (i32.const 2048) (i32.const 16)
                   (i32.const 0) (i64.const 2) (i64.const 0) (i32.const 0) (i32.const 12))
                 (i32.const 0))
       (then (return (i32.const -1))))
@@ -109,7 +109,7 @@
     (local.set $size (call $read_file))
     (if (i32.lt_s (local.get $size) (i32.const 0))
       (then
-        (call $put_str (i32.const 2064) (i32.const 47))
+        (call $put_str (i32.const 2064) (i32.const 51))
         (call $flush)
         (return)))
     (local.set $size (i32.add (local.get $size) (i32.const 65536)))   ;; end address

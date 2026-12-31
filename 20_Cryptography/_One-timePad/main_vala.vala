@@ -1,6 +1,6 @@
 // Rosetta Code: One-time pad - https://rosettacode.org/wiki/One-time_pad
 // Transliterated from main_c.c (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-const string PAD = "pad.1tp";          // the task's Wikipedia example pad (never changed)
+const string PAD = "rsc/pad.1tp";          // the task's Wikipedia example pad (never changed)
 const string COPY = "otp_demo.1tp";    // temporary working copy, deleted at the end
 const string MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

@@ -21,7 +21,7 @@ func main() {
         count <- c
     }()
 
-    f, err := os.Open("input.txt")
+    f, err := os.Open("rsc/input.txt")
     if err != nil {
         log.Fatal(err)
     }

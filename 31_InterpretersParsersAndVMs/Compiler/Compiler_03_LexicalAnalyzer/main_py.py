@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D59): reads input.txt when no file is given; the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
+# Changed (D59): reads rsc/input.txt when no file is given; the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
 from __future__ import print_function
 import sys
 
@@ -161,7 +161,7 @@ def gettok():
     else: return ident_or_int(err_line, err_col)
 
 #*** main driver
-input_file = open("input.txt", "r", 4096)
+input_file = open("rsc/input.txt", "r", 4096)
 if len(sys.argv) > 1:
     try:
         input_file = open(sys.argv[1], "r", 4096)

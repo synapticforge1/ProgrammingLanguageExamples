@@ -10,7 +10,7 @@ pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const gpa = init.gpa;
 
-    const data = try std.Io.Dir.cwd().readFileAlloc(io, "title.png", gpa, .limited(1 << 26));
+    const data = try std.Io.Dir.cwd().readFileAlloc(io, "rsc/title.png", gpa, .limited(1 << 26));
     defer gpa.free(data);
 
     var digests: std.ArrayList(Digest) = .empty;

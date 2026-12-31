@@ -1,6 +1,0 @@
-# main program
-x = 1
-include("defs.txt")
-y = x + 1
-include("more.txt")
-z = y + 1

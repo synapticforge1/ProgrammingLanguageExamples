@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no D solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 import std.array : replicate, split;
 import std.ascii : isAlpha, isAlphaNum, isDigit, isWhite;
 import std.file : readText;
@@ -101,7 +101,7 @@ void parse(string source)
 
 void main(string[] args)
 {
-    string path = args.length > 1 ? args[1] : "input.txt";
+    string path = args.length > 1 ? args[1] : "rsc/input.txt";
     foreach (raw; readText(path).split('\n'))
     {
         string line = (raw.length > 0 && raw[$ - 1] == '\r') ? raw[0 .. $ - 1] : raw;

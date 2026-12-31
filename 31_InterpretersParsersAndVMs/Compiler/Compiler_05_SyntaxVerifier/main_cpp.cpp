@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no C++ solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from argv[1] when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from argv[1] when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -67,7 +67,7 @@ static void parse(const std::string& source) {
 }
 
 int main(int argc, char* argv[]) {
-    std::ifstream in(argc > 1 ? argv[1] : "input.txt");
+    std::ifstream in(argc > 1 ? argv[1] : "rsc/input.txt");
     std::string line;
     while (std::getline(in, line)) {
         while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();

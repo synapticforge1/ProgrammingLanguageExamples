@@ -166,7 +166,7 @@ fun main() {
     }
     println()
 
-    val piStr = File("piDigits.txt").readText().trim()
+    val piStr = File("rsc/piDigits.txt").readText().trim()
     for (number in listOf(1000, 10000, 100000)) {
         val start = System.nanoTime()
         buildSuffixTree(piStr.substring(0, number) + "$", 58)

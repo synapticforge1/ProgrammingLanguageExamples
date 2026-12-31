@@ -1,6 +1,6 @@
 ;; Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads input.txt from the preopened directory "." (no command-line argument is read):
+;; WebAssembly text format using WASI preview 1. Reads rsc/input.txt from the preopened directory "." (no command-line argument is read):
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -16,14 +16,14 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "input.txt" (9)
+  ;;   256 "rsc/input.txt" (13)
   ;;   320, 384, ... (64 bytes apart) the error messages
   ;;   1024.. the keywords "if" "else" "while" "print" "putc" (16 bytes apart)
   ;;   2048.. the 31 token names, 16 bytes each, zero padded
   ;;   4096..65535 output buffer
   ;;   65536..  the file text (10 pages hold up to 589824 bytes)
   (memory (export "memory") 10)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 320) "empty character constant")
   (data (i32.const 384) "unknown escape sequence")
   (data (i32.const 448) "multi-character constant")
@@ -361,9 +361,9 @@
 
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $p i32) (local $c i32)
-    ;; open ./input.txt relative to preopened fd 3 and read all of it
+    ;; open rsc/input.txt relative to preopened fd 3 and read all of it
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 9) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 13) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

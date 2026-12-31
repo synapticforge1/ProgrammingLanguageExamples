@@ -1,7 +1,7 @@
 # Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 # Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
-# page N of the search is read from the saved sample page yahoo_results_p<N>.html.
+# page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 def fix [x: string] {
     $x | str replace --all --regex '<[^<]*?>' '' | str replace --all '&amp;' '&'
 }
@@ -12,7 +12,7 @@ def yahoo-search [query: string, page: int = 1] {
         query: $query
         page: $page
         url: $"http://search.yahoo.com/search?p=($query)&b=(($page - 1) * 10 + 1)"
-        content: (open --raw $"yahoo_results_p($page).html")
+        content: (open --raw $"rsc/yahoo_results_p($page).html")
     }
 }
 

@@ -3,5 +3,5 @@
 open System
 open System.IO
 
-let input = File.ReadAllBytes "favicon.ico"
+let input = File.ReadAllBytes "rsc/favicon.ico"
 printfn "%s" (Convert.ToBase64String input)

@@ -36,9 +36,9 @@ let readTextFile = path => {
   }
 }
 
-// subleqCode.txt: the number of words, then the words
+// rsc/subleqCode.txt: the number of words, then the words
 let words = List.filter(w => String.length(w) > 0,
-  Array.toList(String.split(" ", String.replaceAll("\n", " ", readTextFile("subleqCode.txt")))))
+  Array.toList(String.split(" ", String.replaceAll("\n", " ", readTextFile("rsc/subleqCode.txt")))))
 let a = Array.fromList(List.map(w => match (Number.parseInt(w, 10)) {
   Ok(n) => n,
   Err(_) => 0,

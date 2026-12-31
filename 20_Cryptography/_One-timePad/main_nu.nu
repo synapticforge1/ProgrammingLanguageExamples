@@ -1,6 +1,6 @@
 # Rosetta Code: One-time pad - https://rosettacode.org/wiki/One-time_pad
 # Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-const PAD = "pad.1tp"          # the task's Wikipedia example pad (never changed)
+const PAD = "rsc/pad.1tp"          # the task's Wikipedia example pad (never changed)
 const COPY = "otp_demo.1tp"     # temporary working copy, deleted at the end
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON"

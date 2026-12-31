@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given.
+// Changed (D59): reads rsc/input.txt when no file is given; an include name may hold "/" (rsc/Header.h, 2026-12-31).
 // Changed: tokenize took the matched text of the first defined group as the token kind, so no token was recognized; it now takes that group's name.
 import * as fs from 'fs';
 import * as readline from 'readline';
@@ -25,7 +25,7 @@ interface Token {
     end: number;
 }
 
-const FILENAME_PATTERN = /[_a-zA-Z][_a-zA-Z0-9\.]*/;
+const FILENAME_PATTERN = /[_a-zA-Z][_a-zA-Z0-9\.\/]*/;
 const IDENT_PATTERN = /[_a-zA-Z][_a-zA-Z0-9]*/;
 const PARAMS_PATTERN = /[_a-zA-Z0-9\., \t]*?/;
 
@@ -279,7 +279,7 @@ function _lstrip_one(s: string): string {
 
 async function main() {
     const args = process.argv.slice(2);
-    const infile = args[0] || 'input.txt';
+    const infile = args[0] || 'rsc/input.txt';
     const outfile = args[1] || '-';
     const debug = args.includes('--debug') || args.includes('-d');
 

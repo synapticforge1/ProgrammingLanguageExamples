@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first script argument when given, otherwise input.txt; an exception replaces C's longjmp.
+// Reads the statements from the first script argument when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 open System
 open System.IO
 
@@ -83,7 +83,7 @@ let parse (source: string) : unit =
     with Failed -> ()
 
 let args = fsi.CommandLineArgs |> Array.skip 1
-let path = if args.Length > 0 then args.[0] else "input.txt"
+let path = if args.Length > 0 then args.[0] else "rsc/input.txt"
 for raw in File.ReadAllText(path).Split('\n') do
     let line = raw.TrimEnd('\r')
     if line.Length > 0 then parse line

@@ -8,8 +8,8 @@ func deranged(_ a: [UInt8], _ b: [UInt8]) -> Bool {
     return true
 }
 
-guard let text = try? String(contentsOfFile: "unixdict.txt", encoding: .utf8) else {
-    print("Error: could not read unixdict.txt")
+guard let text = try? String(contentsOfFile: "rsc/unixdict.txt", encoding: .utf8) else {
+    print("Error: could not read rsc/unixdict.txt")
     exit(0)
 }
 let words = text.components(separatedBy: "\n")

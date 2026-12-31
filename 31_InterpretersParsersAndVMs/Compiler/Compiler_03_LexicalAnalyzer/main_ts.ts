@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given; the whole file is read at once (the readline loop lost the line and column count across lines and comments); the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
+// Changed (D59): reads rsc/input.txt when no file is given; the whole file is read at once (the readline loop lost the line and column count across lines and comments); the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
 import * as fs from 'node:fs';
 
 // following two must remain in the same order
@@ -197,7 +197,7 @@ function gettok(): [TokenType, number, number] | [TokenType, number, number, num
 
 // main driver
 function main() {
-    const name = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    const name = process.argv.length > 2 ? process.argv[2] : "rsc/input.txt";
     try {
         src = fs.readFileSync(name, "utf8");
     } catch (e) {

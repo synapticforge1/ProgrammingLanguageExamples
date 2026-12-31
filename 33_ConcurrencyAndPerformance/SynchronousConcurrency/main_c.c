@@ -38,7 +38,7 @@ int main(void) {
     pthread_create(&printer, NULL, printer_entry, NULL);
 
     /* The reader (main thread) reads every line of the file and passes it on. */
-    FILE *input = fopen("input.txt", "r");
+    FILE *input = fopen("rsc/input.txt", "r");
     if (input == NULL) { perror("fopen"); return 1; }
     char buf[4096];
     while (fgets(buf, sizeof buf, input) != NULL) {

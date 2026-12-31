@@ -1,5 +1,5 @@
 ;; Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
-;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution); reads argv[1] or input.txt through WASI. Task text: GFDL 1.3. See ATTRIBUTION.md.
+;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution); reads argv[1] or rsc/input.txt through WASI. Task text: GFDL 1.3. See ATTRIBUTION.md.
 ;; WebAssembly text format using WASI preview 1: wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm [file]
 (module
   (import "wasi_snapshot_preview1" "fd_write" (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -13,14 +13,14 @@
 
   ;; Memory layout:
   ;;   0..7 iovec  8 nread  12 opened fd  16 argc  20 argv buffer size
-  ;;   256 "input.txt"   300 "Can't open "   340 "Unknown instruction\n"
+  ;;   256 "rsc/input.txt"   300 "Can't open "   340 "Unknown instruction\n"
   ;;   512 argv pointers  576 argv buffer
   ;;   1024 mnemonic table: 24 names, each NUL padded to 8 bytes, in opcode order
   ;;   2048 string pool table: (pointer, length) pairs, 8 bytes each
   ;;   4096..16383 output buffer   16384..32767 stack (i32)   32768..65535 code bytes
   ;;   65536..131071 decoded string constants   131072.. the input text (8 pages = 524288 bytes in all)
   (memory (export "memory") 8)
-  (data (i32.const 256) "input.txt")
+  (data (i32.const 256) "rsc/input.txt")
   (data (i32.const 300) "Can't open ")
   (data (i32.const 340) "Unknown instruction\0a")
   (data (i32.const 1024)
@@ -225,9 +225,9 @@
     (local $fd i32) (local $n i32) (local $name i32) (local $nlen i32) (local $i i32)
     (local $data_size i32) (local $n_strings i32) (local $ls i32) (local $le i32) (local $next i32)
     (local $c i32) (local $start i32) (local $offset i32) (local $op i32) (local $ws i32) (local $tlen i32)
-    ;; the file name: argv[1] or input.txt
+    ;; the file name: argv[1] or rsc/input.txt
     (local.set $name (i32.const 256))
-    (local.set $nlen (i32.const 9))
+    (local.set $nlen (i32.const 13))
     (drop (call $args_sizes_get (i32.const 16) (i32.const 20)))
     (if (i32.ge_u (i32.load (i32.const 16)) (i32.const 2))
       (then

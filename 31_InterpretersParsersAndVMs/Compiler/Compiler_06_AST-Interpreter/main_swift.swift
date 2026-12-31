@@ -176,7 +176,7 @@ func loadAst() -> Tree? {
     return Tree(nodeType, left, right, 0)
 }
 
-let fn = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let fn = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 guard let data = FileManager.default.contents(atPath: fn) else { error("Can't open \(fn)") }
 lines = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: false)
 _ = interp(loadAst())

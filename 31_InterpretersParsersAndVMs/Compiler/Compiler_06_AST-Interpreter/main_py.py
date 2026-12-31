@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D59): reads input.txt when no file is given; it also reads the opened file (it read stdin), and divides and takes remainders like C (truncating toward zero; it used / and %, which give floats and floor results).
+# Changed (D59): reads rsc/input.txt when no file is given; it also reads the opened file (it read stdin), and divides and takes remainders like C (truncating toward zero; it used / and %, which give floats and floor results).
 import sys
 import os
 import re
@@ -217,7 +217,7 @@ def load_ast():
     return make_node(node_type, left, right)
 
 if __name__ == "__main__":
-    init_in(sys.argv[1] if len(sys.argv) > 1 else "input.txt")
+    init_in(sys.argv[1] if len(sys.argv) > 1 else "rsc/input.txt")
     x = load_ast()
     interp(x)
 

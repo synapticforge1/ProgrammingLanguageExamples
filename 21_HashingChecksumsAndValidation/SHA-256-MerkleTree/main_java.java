@@ -6,7 +6,7 @@ import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
-        String filename = args.length > 0 ? args[0] : "title.png";
+        String filename = args.length > 0 ? args[0] : "rsc/title.png";
         try (InputStream in = new BufferedInputStream(new FileInputStream(filename))) {
             byte[] digest = sha256MerkleTree(in, 1024);
             if (digest != null)

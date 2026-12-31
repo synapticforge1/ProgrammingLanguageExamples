@@ -12,7 +12,7 @@ import (
 
 func main() {
     const blockSize = 1024
-    f, err := os.Open("title.png")
+    f, err := os.Open("rsc/title.png")
     if err != nil {
         log.Fatal(err)
     }

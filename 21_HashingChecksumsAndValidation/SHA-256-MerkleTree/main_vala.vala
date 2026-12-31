@@ -11,7 +11,7 @@ void sha256_into (uint8[] input, size_t length, uint8[] output, size_t out_offse
 }
 
 void main (string[] args) {
-	string filename = args.length > 1 ? args[1] : "title.png";
+	string filename = args.length > 1 ? args[1] : "rsc/title.png";
 	uint8[] data;
 	try {
 		FileUtils.get_data (filename, out data);

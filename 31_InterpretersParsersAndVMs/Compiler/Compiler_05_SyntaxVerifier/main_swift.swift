@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 // Transliterated from main_c.c (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the statements from the first argument when given, otherwise input.txt; a thrown error replaces C's longjmp.
+// Reads the statements from the first argument when given, otherwise rsc/input.txt; a thrown error replaces C's longjmp.
 import Foundation
 
 struct Failed: Error {}
@@ -78,7 +78,7 @@ func parse(_ source: String) {
     }
 }
 
-let path = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "input.txt"
+let path = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "rsc/input.txt"
 let text = try! String(contentsOfFile: path, encoding: .utf8)
 for raw in text.split(separator: "\n", omittingEmptySubsequences: true) {
     var line = String(raw)

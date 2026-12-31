@@ -239,7 +239,7 @@ Array.forEach(t => {
 }, tests)
 print("")
 
-let piBytes = readFileBytes("piDigits.txt")
+let piBytes = readFileBytes("rsc/piDigits.txt")
 Array.forEach(number => {
   let t0 = nowMicros()
   buildSuffixTree(Bytes.concat(Bytes.slice(0, number, piBytes), Bytes.fromString("$")), 58)

@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D59): reads input.txt when no file is given. Also: loadCode reads the whole file (readline question() returned nothing on a file, so it printed "empty line") and splits on any whitespace.
+// Changed (D59): reads rsc/input.txt when no file is given. Also: loadCode reads the whole file (readline question() returned nothing on a file, so it printed "empty line") and splits on any whitespace.
 import * as fs from 'fs';
 
 enum Opcode {
@@ -175,7 +175,7 @@ function loadCode(): number {
 }
 
 function main() {
-    const name = process.argv.length > 2 ? process.argv[2] : "input.txt";
+    const name = process.argv.length > 2 ? process.argv[2] : "rsc/input.txt";
     try {
         inputText = fs.readFileSync(name, 'utf8');
     } catch (e) {

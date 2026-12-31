@@ -2,7 +2,7 @@
 // Transliterated from main_c.c (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const std = @import("std");
 
-const PAD = "pad.1tp"; // the task's Wikipedia example pad (never changed)
+const PAD = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
 const COPY = "otp_demo.1tp"; // temporary working copy, deleted at the end
 const MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
 

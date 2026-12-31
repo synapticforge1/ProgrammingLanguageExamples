@@ -1,6 +1,6 @@
 ;; Rosetta Code: One-time pad - https://rosettacode.org/wiki/One-time_pad
 ;; Transliterated from main_c.c (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads pad.1tp, writes and deletes the temporary copy through path_open /
+;; WebAssembly text format using WASI preview 1. Reads rsc/pad.1tp, writes and deletes the temporary copy through path_open /
 ;; path_unlink_file on the preopened directory (fd 3), so run it with the folder preopened: wasmtime run --dir . main_wasm.wat
 (module
   (import "wasi_snapshot_preview1" "fd_write" (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -16,7 +16,7 @@
   ;;   256.. text pieces (NUL-terminated); 512 the message
   ;;   4096..8191 file buffer          12288 plaintext, 12544 key, 12800 ciphertext, 13056 decrypted
   ;;   16384.. output buffer
-  (data (i32.const 256) "pad.1tp\00")                          ;; PAD, 7 bytes
+  (data (i32.const 256) "rsc/pad.1tp\00")                          ;; PAD, 11 bytes
   (data (i32.const 272) "otp_demo.1tp\00")                     ;; COPY, 12 bytes
   (data (i32.const 288) "Pad copy \00")
   (data (i32.const 304) ": \00")
@@ -164,7 +164,7 @@
     (local $start i32) (local $idx i32) (local $found i32) (local $plen i32) (local $c i32)
 
     ;; copy the pad to the temporary file
-    (local.set $n (call $read_file (i32.const 256) (i32.const 7) (i32.const 4096)))
+    (local.set $n (call $read_file (i32.const 256) (i32.const 11) (i32.const 4096)))
     (call $write_file (i32.const 272) (i32.const 12) (i32.const 4096) (local.get $n))
     (local.set $n (call $read_file (i32.const 272) (i32.const 12) (i32.const 4096)))
 

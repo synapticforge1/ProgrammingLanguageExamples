@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/code generator - https://rosettacode.org/wiki/Compiler/code_generator
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io, unmanaged ArrayList, StaticStringMap, new args and file APIs) and the shared test data (reads input.txt when no file is given; address column %4d). See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io, unmanaged ArrayList, StaticStringMap, new args and file APIs) and the shared test data (reads rsc/input.txt when no file is given; address column %4d). See ATTRIBUTION.md.
 const std = @import("std");
 
 pub const CodeGeneratorError = error{OutOfMemory};
@@ -329,7 +329,7 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
 
     const args = try init.minimal.args.toSlice(allocator);
-    const file_name: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const file_name: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const input_content = try std.Io.Dir.cwd().readFileAlloc(init.io, file_name, allocator, .unlimited);
 
     var string_pool: std.ArrayList([]const u8) = .empty;

@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Transliterated from main_go.go (Rosetta Code has no Vala solution). Task text: GFDL 1.3. Reads input.txt when no file is given. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no Vala solution). Task text: GFDL 1.3. Reads rsc/input.txt when no file is given. See ATTRIBUTION.md.
 const int tkEOI = 0;
 const int tkSub = 5;
 const int tkAdd = 4;
@@ -275,7 +275,7 @@ void prt_ast(Tree? t, StringBuilder o) {
 }
 
 int main(string[] args) {
-    string in_name = args.length > 1 ? args[1] : "input.txt";
+    string in_name = args.length > 1 ? args[1] : "rsc/input.txt";
     string text;
     try {
         FileUtils.get_contents(in_name, out text);

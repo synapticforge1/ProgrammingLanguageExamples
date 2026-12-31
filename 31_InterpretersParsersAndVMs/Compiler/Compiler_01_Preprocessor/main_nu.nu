@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 # Transliterated from main_py.py (Rosetta Code has no Nushell solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+# Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 # the debug flag and the output-file argument are left out (output goes to stdout).
 const MAX_INCLUDE_DEPTH = 5
 
@@ -65,7 +65,7 @@ def preprocess [source: string, depth: int, state: record]: nothing -> record {
     let ends_with_newline = ($source | str ends-with "\n")
     mut n = 0
     for line in $all {
-        let inc = ($line | parse --regex '^#include[ \t]+"([_a-zA-Z][_a-zA-Z0-9.]*)"[ \t]*$')
+        let inc = ($line | parse --regex '^#include[ \t]+"([_a-zA-Z][_a-zA-Z0-9./]*)"[ \t]*$')
         let def = ($line | parse --regex '^#define[ \t]+([_a-zA-Z][_a-zA-Z0-9]*)(\(([_a-zA-Z0-9., \t]*)\))? +(.*)$')
         if ($inc | is-not-empty) {
             if $depth + 1 > $MAX_INCLUDE_DEPTH { fail "maximum include depth reached" }
@@ -89,7 +89,7 @@ def preprocess [source: string, depth: int, state: record]: nothing -> record {
     $st
 }
 
-def main [infile = "input.txt"] {
+def main [infile = "rsc/input.txt"] {
     let st = (preprocess (open --raw $infile) 0 { consts: {}, macros: {}, out: "" })
     print -n $st.out
 }

@@ -17,7 +17,7 @@ let consoleWriter (input: BlockingCollection<string>) (output: BlockingCollectio
 
 // The reader unit: sends every line of the file, then reports the count the printer sends back.
 let fileReader (input: BlockingCollection<int>) (output: BlockingCollection<string>) =
-    use file = new StreamReader("input.txt")
+    use file = new StreamReader("rsc/input.txt")
     let mutable line = file.ReadLine()
     while not (isNull line) do
         output.Add line

@@ -145,7 +145,7 @@ fun loadCode(text: String): Int {
 }
 
 fun main(args: Array<String>) {
-    val name = if (args.isNotEmpty()) args[0] else "input.txt"
+    val name = if (args.isNotEmpty()) args[0] else "rsc/input.txt"
     val f = File(name)
     if (!f.exists()) error("Can't open $name")
     val dataSize = loadCode(f.readText())

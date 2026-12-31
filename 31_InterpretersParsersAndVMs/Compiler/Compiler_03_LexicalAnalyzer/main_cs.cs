@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
-// Based on the Rosetta Code C# solution (GFDL 1.3), adapted to read input.txt when no file is given and to print the task's output columns. See ATTRIBUTION.md.
+// Based on the Rosetta Code C# solution (GFDL 1.3), adapted to read rsc/input.txt when no file is given and to print the task's output columns. See ATTRIBUTION.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -320,8 +320,8 @@ namespace Rosetta {
         }
 
         static void Main (string[] args) {
-            // if we passed in a filename, read code from that, else read input.txt
-            string path = args.Length > 0 ? args[0] : "input.txt";
+            // if we passed in a filename, read code from that, else read rsc/input.txt
+            string path = args.Length > 0 ? args[0] : "rsc/input.txt";
             StreamReader inputFile = new StreamReader(path);
 
             string code = inputFile.ReadToEnd();

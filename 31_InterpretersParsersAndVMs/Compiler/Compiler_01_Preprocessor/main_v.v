@@ -1,6 +1,6 @@
 // Rosetta Code: Compiler/Preprocessor - https://rosettacode.org/wiki/Compiler/Preprocessor
 // Transliterated from main_py.py (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Reads the file named by the first argument, else input.txt (D59). Line by line, with the same token rules as main_py.py;
+// Reads the file named by the first argument, else rsc/input.txt (D59). Line by line, with the same token rules as main_py.py;
 // the debug flag and the output-file argument are left out (output goes to stdout).
 import os
 
@@ -61,7 +61,7 @@ fn match_include(line string) ?string {
 	if i >= line.len || !is_ident_start(line[i]) {
 		return none
 	}
-	for i < line.len && (is_word(line[i]) || line[i] == `.`) {
+	for i < line.len && (is_word(line[i]) || line[i] == `.` || line[i] == `/`) {
 		i++
 	}
 	if i >= line.len || line[i] != `"` {
@@ -251,7 +251,7 @@ fn preprocess(mut st State, source string, depth int) {
 }
 
 fn main() {
-	infile := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	infile := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	source := os.read_file(infile) or {
 		fail('cannot read ${infile}')
 		''

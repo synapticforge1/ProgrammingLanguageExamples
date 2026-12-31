@@ -99,7 +99,7 @@ uint8_t* sha256_merkle_tree(FILE* in, size_t block_size) {
 }
 
 int main(int argc, char** argv) {
-    const char* filename = argc > 1 ? argv[1] : "title.png";
+    const char* filename = argc > 1 ? argv[1] : "rsc/title.png";
     FILE* in = fopen(filename, "rb");
     if (in) {
         uint8_t* digest = sha256_merkle_tree(in, 1024);

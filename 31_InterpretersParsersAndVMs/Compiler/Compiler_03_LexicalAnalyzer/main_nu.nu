@@ -21,7 +21,7 @@ def fmt [line: int, col: int, name: string, value: string] {
 }
 
 def main [file?: string] {
-    let name = if $file == null { "input.txt" } else { $file }
+    let name = if $file == null { "rsc/input.txt" } else { $file }
     let chars = (open --raw $name | split chars)
     let n = ($chars | length)
     # three empty strings at the end stand for "end of input"

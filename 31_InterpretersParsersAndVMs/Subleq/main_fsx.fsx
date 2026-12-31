@@ -18,6 +18,6 @@ let subleq (mem: int[]) =
             mem.[b] <- mem.[b] - mem.[a]
             if mem.[b] <= 0 then ip <- mem.[ip + 2] else ip <- ip + 3
 
-// subleqCode.txt: the number of words, then the words
-let words = File.ReadAllText("subleqCode.txt").Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries)
+// rsc/subleqCode.txt: the number of words, then the words
+let words = File.ReadAllText("rsc/subleqCode.txt").Split([| ' '; '\t'; '\r'; '\n' |], StringSplitOptions.RemoveEmptyEntries)
 subleq (words |> Array.skip 1 |> Array.map int)

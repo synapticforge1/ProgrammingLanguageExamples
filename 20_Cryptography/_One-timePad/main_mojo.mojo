@@ -9,7 +9,7 @@
 # /// end-conda-script
 from std.os import remove
 
-comptime PAD = "pad.1tp"          # the task's Wikipedia example pad (never changed)
+comptime PAD = "rsc/pad.1tp"          # the task's Wikipedia example pad (never changed)
 comptime COPY = "otp_demo.1tp"    # temporary working copy, deleted at the end
 comptime MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON"
 

@@ -320,7 +320,7 @@ fn (mut l Lexer) gettok() Tok {
 }
 
 fn main() {
-	name := if os.args.len > 1 { os.args[1] } else { 'input.txt' }
+	name := if os.args.len > 1 { os.args[1] } else { 'rsc/input.txt' }
 	mut l := Lexer{
 		src: os.read_bytes(name) or { panic(err) }
 	}

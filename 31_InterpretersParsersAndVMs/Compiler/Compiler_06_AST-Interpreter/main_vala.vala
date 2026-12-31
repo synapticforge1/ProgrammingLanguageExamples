@@ -191,7 +191,7 @@ void main (string[] args) {
     string_pool = new string[0];
     global_names = new string[0];
     global_values = new int[0];
-    string fn = args.length > 1 ? args[1] : "input.txt";
+    string fn = args.length > 1 ? args[1] : "rsc/input.txt";
     string text;
     try {
         FileUtils.get_contents (fn, out text);

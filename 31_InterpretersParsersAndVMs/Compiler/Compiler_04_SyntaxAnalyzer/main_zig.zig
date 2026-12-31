@@ -1,5 +1,5 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io, StaticStringMap, new args and file APIs) and the shared test data (reads input.txt when no file is given). See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io, StaticStringMap, new args and file APIs) and the shared test data (reads rsc/input.txt when no file is given). See ATTRIBUTION.md.
 const std = @import("std");
 
 pub const NodeValue = union(enum) {
@@ -235,9 +235,9 @@ pub fn parse(allocator: std.mem.Allocator, str: []const u8) !?*Tree {
 pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
 
-    // We accept a file name argument; with none, read input.txt.
+    // We accept a file name argument; with none, read rsc/input.txt.
     const args = try init.minimal.args.toSlice(allocator);
-    const fname: []const u8 = if (args.len > 1) args[1] else "input.txt";
+    const fname: []const u8 = if (args.len > 1) args[1] else "rsc/input.txt";
     const input_content = try std.Io.Dir.cwd().readFileAlloc(init.io, fname, allocator, .unlimited);
 
     const result: ?*Tree = try parse(allocator, input_content);

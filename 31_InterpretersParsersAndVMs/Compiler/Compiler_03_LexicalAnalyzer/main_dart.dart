@@ -181,7 +181,7 @@ Tok gettok() {
 }
 
 void main(List<String> args) {
-  src = File(args.isNotEmpty ? args[0] : 'input.txt').readAsStringSync();
+  src = File(args.isNotEmpty ? args[0] : 'rsc/input.txt').readAsStringSync();
   while (true) {
     final t = gettok();
     var out = '${t.line.toString().padLeft(5)}  ${t.col.toString().padLeft(5)} ${allSyms[t.tok].padRight(14)}';

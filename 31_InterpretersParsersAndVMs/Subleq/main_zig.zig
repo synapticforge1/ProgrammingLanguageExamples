@@ -8,8 +8,8 @@ pub fn main(init: std.process.Init) !void {
     const w = &fw.interface;
     const gpa = init.gpa;
 
-    // subleqCode.txt: the number of words, then the words
-    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "subleqCode.txt", gpa, .unlimited);
+    // rsc/subleqCode.txt: the number of words, then the words
+    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/subleqCode.txt", gpa, .unlimited);
     defer gpa.free(text);
     var a: std.ArrayList(i32) = .empty;
     defer a.deinit(gpa);

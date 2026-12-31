@@ -1,6 +1,6 @@
 # Rosetta Code: Compiler/Verifying syntax - https://rosettacode.org/wiki/Compiler/Verifying_syntax
 # Transliterated from main_c.c (the Rosetta Code Julia solution hands the text to Julia's own parser and prints a different result format, so it cannot give the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Reads the statements from ARGS[1] when given, otherwise input.txt; an exception replaces C's longjmp.
+# Reads the statements from ARGS[1] when given, otherwise rsc/input.txt; an exception replaces C's longjmp.
 struct Failed <: Exception end
 
 mutable struct State
@@ -94,7 +94,7 @@ function parse(source)
     end
 end
 
-path = isempty(ARGS) ? "input.txt" : ARGS[1]
+path = isempty(ARGS) ? "rsc/input.txt" : ARGS[1]
 for raw in split(read(path, String), "\n")
     line = rstrip(raw, '\r')
     isempty(line) || parse(String(line))

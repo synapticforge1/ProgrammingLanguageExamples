@@ -2,7 +2,7 @@
 # Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def main [--offline] {
     let url = "https://www.timeanddate.com/worldclock/timezone/utc"
-    let saved = "utc_page.html"
+    let saved = "rsc/utc_page.html"
     let off = $offline or (($env.RC_OFFLINE? | default "") == "1")
     mut page = ""
     if not $off {
