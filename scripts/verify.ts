@@ -27,6 +27,15 @@ const fill = (a: string[]) => a.map(s => s.replaceAll("{build}", BUILD));
 const TIMEOUT = Number(process.env.VERIFY_TIMEOUT ?? EXC.timeout ?? 90) * 1000;
 const isWin = process.platform === "win32";
 const exe = (n: string) => join(BUILD, n + (isWin ? ".exe" : ""));
+// D85: the system each language runs on, named as in the workspace's platform list (win-x64, mac-arm64, linux-x64, ...).
+// On Windows, Swift, Vala and Mojo run in WSL, so theirs is linux-<arch>. Each system has its own folder in the build
+// dir; programs get its path as EXAMPLE_BUILD_DIR and its name as EXAMPLE_SYSTEM.
+const ARCH = process.arch === "arm64" ? "arm64" : "x64";
+const HOST_SYSTEM = `${isWin ? "win" : process.platform === "darwin" ? "mac" : "linux"}-${ARCH}`;
+const WSL_SYSTEM = `linux-${ARCH}`;
+const inWsl = (lang: string) => isWin && ["swift", "vala", "mojo"].includes(lang);
+const systemOf = (lang: string) => inWsl(lang) ? WSL_SYSTEM : HOST_SYSTEM;
+const systemDir = (system: string) => join(BUILD, system);
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
 
 type Step = string[];
@@ -38,7 +47,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   cpp:   f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c++23", "--", f, "-lc++"]],
   dart:  f => [["dart", "run", f]],
   go:    f => [["go", "run", f]],
-  tinygo: f => [["tinygo", "build", "-o", exe("tinygo"), f], [exe("tinygo")]],
+  // D85: TinyGo's own macOS library has no dlopen, so in a folder with a C library the Mac's loader resolves it at start.
+  tinygo: f => [["tinygo", "build", ...(EXC.library && HOST_SYSTEM.startsWith("mac-") ? ['-ldflags=-extldflags "-undefined dynamic_lookup"'] : []),
+                 "-o", exe("tinygo"), f], [exe("tinygo")]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
   // D68: a folder with pyScript runs the file with `pixi run --script`, which reads its PEP 723 block (PyPI packages,
@@ -80,10 +91,10 @@ function grainSteps(f: string): Step[] {
   return [["@cwd=" + dir, "grain", "compile", "--release", src, "-o", join(dir, "grain.wasm")], ["wasmtime", "run", "--dir", ".", join(dir, "grain.wasm")]];
 }
 
-/** A command run by bash inside WSL Ubuntu, in the example folder, with RC_OFFLINE=1. */
+/** A command run by bash inside WSL Ubuntu, in the example folder, with the variables run() sets elsewhere. */
 function wsl(cmd: string): Step {
   return ["wsl.exe", "-d", "Ubuntu", "-e", "bash", "-lc",
-    `export RC_OFFLINE=1 EXAMPLE_BUILD_DIR='${wslPath(BUILD)}'; cd '${wslPath(folder)}' && ${cmd}`];
+    `export RC_OFFLINE=1 EXAMPLE_BUILD_DIR='${wslPath(systemDir(WSL_SYSTEM))}' EXAMPLE_SYSTEM=${WSL_SYSTEM}; cd '${wslPath(folder)}' && ${cmd}`];
 }
 
 // Python: PEP 723 inline "dependencies" become pixi --spec entries (conda-forge names usually match PyPI names).
@@ -120,7 +131,8 @@ async function run(step: Step, input?: string) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
-    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"), EXAMPLE_BUILD_DIR: BUILD } as Record<string, string | undefined>;
+    ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"),
+    EXAMPLE_BUILD_DIR: systemDir(HOST_SYSTEM), EXAMPLE_SYSTEM: HOST_SYSTEM } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
@@ -144,9 +156,19 @@ const expectedFor = (lang: string) => {
   return EXC.perLang ? (existsSync(f) ? norm(readFileSync(f, "utf8")) : null) : shared;
 };
 const folderFiles = new Set(readdirSync(folder));
+// D85: the systems this run's languages use, each with its folder in the build dir.
+const systems = new Set(Object.keys(LANG_FILES).filter(l => only.length ? only.includes(l) : langFile(folderFiles, l) && !EXC.exempt?.[l]).map(systemOf));
+systems.add(HOST_SYSTEM);
+for (const s of systems) mkdirSync(systemDir(s), { recursive: true });
+/** Build the folder's C library for one system: <name>.dll on Windows, lib<name>.so elsewhere (dlopen on a Mac takes .so too). */
+function libraryStep(lib: { source: string; name: string }, system: string): Step {
+  const out = join(systemDir(system), system.startsWith("win-") ? lib.name + ".dll" : `lib${lib.name}.so`);
+  const cross = system === HOST_SYSTEM ? [] : ["-target", (ARCH === "arm64" ? "aarch64" : "x86_64") + "-linux-gnu"];
+  return ["zig", "cc", ...cross, "-shared", ...(system.startsWith("win-") ? [] : ["-fPIC"]), "-O2", lib.source, "-o", out];
+}
 // D45: build what the folder's programs need (a C library, a host) before any language runs.
-for (const step of EXC.prebuild ?? []) {
-  const r = await run(fill(step));
+for (const step of [...(EXC.prebuild ?? []).map(fill), ...(EXC.library ? [...systems].map(s => libraryStep(EXC.library!, s)) : [])]) {
+  const r = await run(step);
   if (r.code !== 0) { console.error(`prebuild failed: ${step.join(" ")}\n${r.out}${r.err}`); process.exit(1); }
 }
 for (const lang of Object.keys(LANG_FILES)) {
@@ -166,7 +188,7 @@ for (const lang of Object.keys(LANG_FILES)) {
   if (EXC.args) {
     const s = steps[steps.length - 1];
     // Mojo: pixi run --script would read flags like -c as its own; "--" hands the rest to the script.
-    if (isWin && ["swift", "vala", "mojo"].includes(lang)) s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
+    if (inWsl(lang)) s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
     else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu", "mojo"].includes(lang) ? ["--"] : []), ...EXC.args);
   }
   for (const [i, step] of steps.entries()) {
@@ -180,8 +202,8 @@ for (const lang of Object.keys(LANG_FILES)) {
     : { status: expectedFor(lang) === null ? (EXC.noExpected ? "pass" : "no-expected") : norm(out) === expectedFor(lang) ? "pass" : "MISMATCH",
         output: out.length > 4000 ? out.slice(0, 4000) + "\n...[truncated]" : out };
 }
-console.log(`${basename(folder)} => ${Object.entries(results).map(([l, r]) => `${l}:${r.status}`).join(" ")}`);
-writeFileSync(join(BUILD, "result.json"), JSON.stringify({ folder: basename(folder), results }, null, 2));
+console.log(`${basename(folder)} [${[...systems].join(", ")}] => ${Object.entries(results).map(([l, r]) => `${l}:${r.status}`).join(" ")}`);
+writeFileSync(join(BUILD, "result.json"), JSON.stringify({ folder: basename(folder), system: HOST_SYSTEM, results }, null, 2));
 if (process.env.VERIFY_SHOW !== "0")
   for (const [l, r] of Object.entries(results)) if (r.status !== "missing")
     console.log(`\n----- ${l} [${r.status}] -----\n${(r.output ?? "").trimEnd()}${r.error ? "\n[stderr]\n" + r.error.trimEnd() : ""}`);

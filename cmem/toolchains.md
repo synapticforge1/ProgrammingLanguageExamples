@@ -32,6 +32,19 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block); on a Mac, the same with `pixi` on PATH |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
+## Systems and native libraries (D85)
+
+- verify finds the system each language runs on and prints it: `win-x64`, `win-arm64`, `mac-x64`, `mac-arm64`,
+  `linux-x64`, `linux-arm64`. On Windows, Swift, Vala and Mojo run in WSL, so theirs is `linux-*`.
+- Each system has its own folder in the build dir. Programs get its path as EXAMPLE_BUILD_DIR and its name as
+  EXAMPLE_SYSTEM. A `library` entry in `scripts/lib/exceptions.ts` is built into it from one C source:
+  `<name>.dll` on Windows, `lib<name>.so` elsewhere (dlopen on a Mac accepts .so).
+- No shared `system` module: use the language's built-in check, or compile-time selection inside the one `main_` file
+  when an API exists on one system only (Go: `#ifdef` in the cgo comment, which needs a C compiler; C3: `@feat(WIN32)`).
+- TinyGo's own macOS SDK has no `dlfcn.h` or `dlopen`: declare the functions in the cgo comment; verify links with
+  `-undefined dynamic_lookup` (Mac, `library` folders only). Its `static` cgo functions returning a pointer were defined twice
+  there (0.45), so those two are not static.
+
 ## Language notes
 
 - Git: the repository sits on the exFAT drive, where git's default geometric repack fails after commits

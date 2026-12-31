@@ -22,8 +22,10 @@ const EXT: Record<string, string> = { ".c": "c", ".cpp": "cpp", ".cc": "cpp", ".
   ".c3": "c3", ".odin": "odin", ".d": "d", ".fsx": "fsx", ".gr": "grain" };
 const JUNK = new Set([".exe", ".pdb", ".jar", ".ilk", ".obj", ".o"]);
 const KEEP = new Set(["ATTRIBUTION.md", "PROVENANCE.md", "expected_output.txt"]);
-// D45: a source file that a prebuild step in scripts/lib/exceptions.ts names (a C library, a host) is kept.
-for (const step of EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")]?.prebuild ?? []) for (const a of step) KEEP.add(a);
+// D45, D85: a source file that a prebuild step or library in scripts/lib/exceptions.ts names (a host, a C library) is kept.
+const exc = EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")];
+for (const step of exc?.prebuild ?? []) for (const a of step) KEEP.add(a);
+if (exc?.library) KEEP.add(exc.library.source);
 
 const del: string[] = [], kept: string[] = [];
 // A source file that a main_ file names (e.g. main_ts.ts starting worker.ts) is part of that program: keep it.

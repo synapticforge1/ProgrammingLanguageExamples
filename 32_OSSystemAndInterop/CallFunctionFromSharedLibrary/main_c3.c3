@@ -4,9 +4,17 @@ module main;
 import std::io;
 import std::os::env;
 
-// LoadLibraryA / GetProcAddress are in kernel32 (this program loads the Windows DLL).
-extern fn void* loadlib(ZString name) @cname("LoadLibraryA");
-extern fn void* getproc(void* lib, ZString name) @cname("GetProcAddress");
+// Windows: LoadLibraryA / GetProcAddress from kernel32. Elsewhere: dlopen / dlsym (D85).
+extern fn void* load_library(ZString name) @cname("LoadLibraryA") @feat(WIN32);
+extern fn void* getproc(void* lib, ZString name) @cname("GetProcAddress") @feat(WIN32);
+extern fn void* dlopen(ZString name, CInt mode) @feat(!WIN32);
+extern fn void* getproc(void* lib, ZString name) @cname("dlsym") @feat(!WIN32);
+
+const String LIB_NAME @feat(WIN32) = "fakeimglib.dll";
+const String LIB_NAME @feat(!WIN32) = "libfakeimglib.so";
+
+fn void* loadlib(ZString name) @feat(WIN32) => load_library(name);
+fn void* loadlib(ZString name) @feat(!WIN32) => dlopen(name, 1); // RTLD_LAZY
 
 alias OpenImageFn = fn int(ZString);
 
@@ -24,7 +32,7 @@ fn int main()
 	String dir = ".";
 	String? e = env::tget_var("EXAMPLE_BUILD_DIR");
 	if (try e) dir = e;
-	String path = string::tformat("%s/fakeimglib.dll", dir);
+	String path = string::tformat("%s/%s", dir, LIB_NAME);
 
 	int imghandle;
 	void* lib = loadlib(path.zstr_tcopy());

@@ -4,13 +4,16 @@
 // exempt: languages not run for that folder, with the reason; verify reports them as "exempt", which counts as passing.
 // noExpected: why the folder has no expected_output.txt; without it such a folder fails as "no-expected" (D29).
 // prebuild: commands verify runs once in the example folder before any language (D45), e.g. zig cc building a C
-//   library or host from a source file in the folder. "{build}" becomes the folder's build dir. Every program gets
-//   EXAMPLE_BUILD_DIR, that dir (a /mnt/ path for Swift and Vala in WSL), to find what was built. cleanup.ts keeps
-//   the source files a prebuild names.
+//   library or host from a source file in the folder. "{build}" becomes the folder's build dir. cleanup.ts keeps the source
+//   files a prebuild names.
+// library: a C source in the folder that verify builds as a shared library once per system the languages run on (D85),
+//   into <build dir>/<system>/: <name>.dll on Windows, lib<name>.so elsewhere. Every program gets that system's folder
+//   as EXAMPLE_BUILD_DIR (a /mnt/ path in WSL) and the system's name (e.g. mac-arm64) as EXAMPLE_SYSTEM.
 // host: a command prefix for each language's last (run) step, e.g. ["{build}/host.exe"] (D37, D45).
 // Keys are folder paths relative to the repository, with forward slashes.
 export type Exception = {
   timeout?: number; exempt?: Record<string, string>; noExpected?: string; prebuild?: string[][]; host?: string[];
+  library?: { source: string; name: string }; // D85
   args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
   pyScript?: boolean; // D68: run main_py with `pixi run --script` (its PEP 723 block: PyPI packages, requires-python)
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
@@ -51,12 +54,9 @@ export const EXCEPTIONS: Record<string, Exception> = {
   // D25: V (built without -prod) takes about 93 s for about 8.3 million double SHA-256s; the owner chose a longer timeout.
   "21_HashingChecksumsAndValidation/miniMiner": { timeout: 240 },
   // D38: WASI cannot load native libraries; Nu has no FFI.
-  // D45: the C library is built once per verify run, as a DLL for Windows and a .so for Swift and Vala in WSL.
+  // D45, D85: the C library is built once per verify run for each system the languages run on.
   "32_OSSystemAndInterop/CallFunctionFromSharedLibrary": {
-    prebuild: [
-      ["zig", "cc", "-shared", "-O2", "fakeimglib.c", "-o", "{build}/fakeimglib.dll"],
-      ["zig", "cc", "-target", "x86_64-linux-gnu", "-shared", "-fPIC", "-O2", "fakeimglib.c", "-o", "{build}/libfakeimglib.so"],
-    ],
+    library: { source: "fakeimglib.c", name: "fakeimglib" },
     exempt: {
       wasm: "WASI cannot load a native shared library (D38)",
       grain: "WASI cannot load a native shared library (D38)",
