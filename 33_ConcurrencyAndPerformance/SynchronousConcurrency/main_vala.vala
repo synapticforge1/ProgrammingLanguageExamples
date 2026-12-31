@@ -1,5 +1,6 @@
 // Rosetta Code: Synchronous concurrency - https://rosettacode.org/wiki/Synchronous_concurrency
 // Written for this collection from the task description (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Note (Mac): clang rejects "\u0004" in the C code valac generates, so the character is written "\x04".
 const string EOT = "\x04";  // end of transmission
 
 void main() {

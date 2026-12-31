@@ -1,5 +1,5 @@
 // Rosetta Code: Function composition - https://rosettacode.org/wiki/Function_composition
-// Transliterated from main_c.c (Rosetta Code has no Vala solution); the C library's math functions are loaded from libm.so.6 by dlopen because verify's valac line has no -lm. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c (Rosetta Code has no Vala solution); the C library's math functions are loaded from libm.so.6 by dlopen because valac does not link libm by itself. Task text: GFDL 1.3. See ATTRIBUTION.md.
 [CCode (cname = "dlopen", cheader_filename = "dlfcn.h")]
 extern void* dlopen (string? name, int flags);
 [CCode (cname = "dlsym", cheader_filename = "dlfcn.h")]
@@ -23,7 +23,7 @@ string shortest (double x) {
 }
 
 void main () {
-    void* m = dlopen ("libm.so.6", 2) ?? dlopen (null, 2); // null: a Mac has no libm.so.6, its libm is already loaded
+    void* m = dlopen ("libm.so.6", 2) ?? dlopen (null, 2); // Note (Mac): it has no libm.so.6, but its libm is always loaded and null finds it
     LibmFn c_sin = (LibmFn) dlsym (m, "sin");
     LibmFn c_asin = (LibmFn) dlsym (m, "asin");
     LibmFn c_cos = (LibmFn) dlsym (m, "cos");

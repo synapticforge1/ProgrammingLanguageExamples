@@ -57,6 +57,14 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
 - A cargo-script frontmatter (`---` ... `---`) comes first in `main_rs.rs`, the header right after it.
 - A leading runner line such as `#!rsxtk csrun` stays first; `scripts/verify.ts` skips it.
 
+## Notes for the reader (D87, owner 2026-12-31)
+
+- When a program works around a quirk of a system, a CPU or a toolchain version, a comment at that spot tells the reader:
+  `Note (<system, CPU or version>): <what happens and what the code does instead>`, for example
+  `// Note (ARM, RISC-V): integer division by zero gives a value and never traps, so raise the signal x64 would.`
+- Only for quirks a reader could trip over, and only facts that were checked. A fix for a new system or version adds its note
+  in the same change; the general lesson also goes in toolchains.md.
+
 ## Licences and provenance (H49, owner 2026-12-18)
 
 - Everything committed says whose it is: a clone redistributes it. Examples are GFDL 1.3 (`LICENSE`); `scripts/`

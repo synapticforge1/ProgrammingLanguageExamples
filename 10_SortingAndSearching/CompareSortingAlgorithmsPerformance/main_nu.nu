@@ -76,6 +76,7 @@ def radix-sort [list: list<int>] {
       $count = ($count | update $i (($count | get $i) + ($count | get ($i - 1))))
     }
     mut output = ($a | each { 0 })
+    # Note (Nu 0.118 and later): ranges only count up; one like 4..0 is empty, so an ascending range is reversed.
     for i in (0..(($a | length) - 1) | reverse) {
       let t = ((($a | get $i) // $e) mod 10)
       let pos = (($count | get $t) - 1)

@@ -19,7 +19,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
-| v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; on arm64 with `-cflags -ffp-contract=off`, or fused multiply-add changes the last digits |
+| v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off`, or fused multiply-add changes the last digits |
 | ts | Deno 2.9 | `deno run -A` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
@@ -35,7 +35,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 ## Systems and native libraries (D85)
 
 - verify finds the system each language runs on and prints it: `win-x64`, `win-arm64`, `mac-x64`, `mac-arm64`,
-  `linux-x64`, `linux-arm64`. On Windows, Swift, Vala and Mojo run in WSL, so theirs is `linux-*`.
+  `linux-x64`, `linux-arm64`, `linux-riscv64`. On Windows, Swift, Vala and Mojo run in WSL, so theirs is `linux-*`.
 - Each system has its own folder in the build dir. Programs get its path as EXAMPLE_BUILD_DIR and its name as
   EXAMPLE_SYSTEM. A `library` entry in `scripts/lib/exceptions.ts` is built into it from one C source:
   `<name>.dll` on Windows, `lib<name>.so` elsewhere (dlopen on a Mac accepts .so).
@@ -64,7 +64,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
   32-bit ops are operator forms (`Uint32.(+)(a, b)`, `Uint32.(&)`, `Uint32.(>>>)`; no `Uint32.add`). Uint32 and
   Number values are heap-boxed: for millions of hashes use `runtime/unsafe` WasmI32 and Memory (21 ParallelBruteForce,
   miniMiner), and say why in the header.
+  It has a big integer: `from "bigint" include BigInt`, literals like `10t` (01 Pi).
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
+- Integer division by zero traps on x64 only: ARM gives 0 and RISC-V gives -1 (C, C++; 01 DetectDivisionByZero).
 - Java: `public class Main` with `public static void main(String[] args)`.
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.

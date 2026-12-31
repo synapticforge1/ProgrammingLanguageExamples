@@ -30,7 +30,8 @@ const exe = (n: string) => join(BUILD, n + (isWin ? ".exe" : ""));
 // D85: the system each language runs on, named as in the workspace's platform list (win-x64, mac-arm64, linux-x64, ...).
 // On Windows, Swift, Vala and Mojo run in WSL, so theirs is linux-<arch>. Each system has its own folder in the build
 // dir; programs get its path as EXAMPLE_BUILD_DIR and its name as EXAMPLE_SYSTEM.
-const ARCH = process.arch === "arm64" ? "arm64" : "x64";
+const ARCH: string = process.arch; // x64, arm64 or riscv64
+const ZIG_ARCH: Record<string, string> = { x64: "x86_64", arm64: "aarch64", riscv64: "riscv64" };
 const HOST_SYSTEM = `${isWin ? "win" : process.platform === "darwin" ? "mac" : "linux"}-${ARCH}`;
 const WSL_SYSTEM = `linux-${ARCH}`;
 const inWsl = (lang: string) => isWin && ["swift", "vala", "mojo"].includes(lang);
@@ -63,8 +64,8 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
-  // On arm64 the C compiler may fuse a * b + c into one rounding step, which changes V's last digits; x64 does not.
-  v:     f => [["v", ...(ARCH === "arm64" ? ["-cflags", "-ffp-contract=off"] : []), "-o", exe("v"), f], [exe("v")]],
+  // Off x64 the C compiler may fuse a * b + c into one rounding step, which changes V's last digits; x64 does not by default.
+  v:     f => [["v", ...(ARCH !== "x64" ? ["-cflags", "-ffp-contract=off"] : []), "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
@@ -128,6 +129,14 @@ function rustSteps(f: string): Step[] {
           [join(tgt, "release", "example" + (isWin ? ".exe" : ""))]];
 }
 
+/** End a process and everything it started: `c3c compile-run` and others leave their program running with the pipe open. */
+function killTree(pid: number) {
+  if (isWin) { Bun.spawnSync(["taskkill", "/PID", String(pid), "/T", "/F"]); return; }
+  const kids = Bun.spawnSync(["pgrep", "-P", String(pid)]).stdout.toString().split("\n").filter(Boolean).map(Number);
+  try { process.kill(pid, "SIGKILL"); } catch { /* already gone */ }
+  kids.forEach(killTree);
+}
+
 async function run(step: Step, input?: string) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
@@ -141,7 +150,7 @@ async function run(step: Step, input?: string) {
   }
   const p = Bun.spawn(cmd, { cwd, stdin: input ? Bun.file(input) : "ignore", stdout: "pipe", stderr: "pipe", env });
   let timedOut = false; // a crash also ends with a signal, so only the timer decides
-  const timer = setTimeout(() => { timedOut = true; p.kill(); }, TIMEOUT);
+  const timer = setTimeout(() => { timedOut = true; killTree(p.pid); }, TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
   const code = await p.exited; clearTimeout(timer);
   return { code, out, err: p.signalCode && !timedOut ? `${err}\nended by ${p.signalCode}` : err, timedOut };
@@ -166,7 +175,7 @@ for (const s of systems) mkdirSync(systemDir(s), { recursive: true });
 /** Build the folder's C library for one system: <name>.dll on Windows, lib<name>.so elsewhere (dlopen on a Mac takes .so too). */
 function libraryStep(lib: { source: string; name: string }, system: string): Step {
   const out = join(systemDir(system), system.startsWith("win-") ? lib.name + ".dll" : `lib${lib.name}.so`);
-  const cross = system === HOST_SYSTEM ? [] : ["-target", (ARCH === "arm64" ? "aarch64" : "x86_64") + "-linux-gnu"];
+  const cross = system === HOST_SYSTEM ? [] : ["-target", (ZIG_ARCH[ARCH] ?? ARCH) + "-linux-gnu"];
   return ["zig", "cc", ...cross, "-shared", ...(system.startsWith("win-") ? [] : ["-fPIC"]), "-O2", lib.source, "-o", out];
 }
 // D45: build what the folder's programs need (a C library, a host) before any language runs.

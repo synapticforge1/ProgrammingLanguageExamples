@@ -7,6 +7,7 @@ fn cleanup() {
 
 fn main() {
 	problem := true
+	// Note (V 0.5.3): a bug runs at_exit handlers twice after exit(0), so the cleanup line prints twice.
 	at_exit(cleanup) or {}
 	println('The program is running')
 	if problem {

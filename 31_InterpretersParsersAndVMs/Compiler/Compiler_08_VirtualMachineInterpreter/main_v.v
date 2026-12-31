@@ -60,7 +60,8 @@ fn (mut vm Vm) emit_word(x int) {
 
 fn (vm &Vm) bytes_to_int(pc int) int {
 	v := u32(vm.code[pc]) | (u32(vm.code[pc + 1]) << 8) | (u32(vm.code[pc + 2]) << 16) | (u32(vm.code[pc + 3]) << 24)
-	return int(i32(v)) // i32 first: int is 64 bits wide from V 0.5.3, and jump offsets can be negative
+	// Note (V 0.5.3 and later): int is 64 bits wide, so i32 comes first: jump offsets can be negative.
+	return int(i32(v))
 }
 
 fn b2i(b bool) int {

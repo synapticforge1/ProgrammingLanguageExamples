@@ -23,6 +23,7 @@ def mul-small-add [x: list<int>, m: int, a: int] {
 def div-small [x: list<int>, m: int] {
     mut q = $x
     mut rem = 0
+    # Note (Nu 0.118 and later): ranges only count up; one like 4..0 is empty, so an ascending range is reversed.
     for i in (0..4 | reverse) {
         let t = $rem * $BASE + ($x | get $i)
         $q = ($q | update $i ($t // $m))

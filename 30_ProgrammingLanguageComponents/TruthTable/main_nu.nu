@@ -52,7 +52,8 @@ def eval_postfix [post: list<string>, vals: record] {
     $stack | last
 }
 
-# all of stdin is read first (the external findstr (cat off Windows) inherits this process's stdin), then taken one line per prompt
+# Note (Nu): its own `input` waits for a console when stdin is a pipe, so findstr (Windows) or cat reads all of stdin first;
+# the lines are then taken one per prompt.
 let input_lines = ((if $nu.os-info.name == "windows" { ^findstr "^" } else { ^cat }) | lines | each {|l| $l | str trim })
 mut next = 0
 loop {

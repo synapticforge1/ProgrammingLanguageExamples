@@ -26,6 +26,7 @@ Give a sub-agent this file, `working-rules.md` and `toolchains.md`, plus its fol
 ## Never
 
 - Fake a pass, for example by printing hard-coded output instead of computing it.
+- Work around a quirk of a system, CPU or toolchain version without a `Note (...)` comment there (working-rules.md, D87).
 - Label a user-owned file "Based on" or "Transliterated"; its origin is unknown.
 - Edit ATTRIBUTION.md, touch another folder, or commit.
 

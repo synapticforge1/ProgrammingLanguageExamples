@@ -11,7 +11,7 @@ static void *loadLib(const char *path) { return (void *)LoadLibraryA(path); }
 static void *findSym(void *lib, const char *name) { return (void *)GetProcAddress((HMODULE)lib, name); }
 static void closeLib(void *lib) { FreeLibrary((HMODULE)lib); }
 #else
-// Declared here because TinyGo's own macOS headers have no dlfcn.h; 1 is RTLD_LAZY. loadLib and findSym are not
+// Note (TinyGo 0.45, Mac): declared here because TinyGo's own macOS headers have no dlfcn.h; 1 is RTLD_LAZY. loadLib and findSym are not
 // static because TinyGo 0.45 then defines them twice. A Mac build needs -ldflags='-extldflags "-undefined dynamic_lookup"'.
 void *dlopen(const char *path, int mode);
 void *dlsym(void *lib, const char *name);

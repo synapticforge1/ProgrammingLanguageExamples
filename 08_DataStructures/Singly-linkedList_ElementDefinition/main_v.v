@@ -18,6 +18,7 @@ fn (n Node[T]) str() string {
 }
 
 fn main() {
+	// Note (V 0.5.3): the compiler rejects ?&Node[int]{...} here, so a plain &Node[int]{...} is given for the ?&Node field.
 	mut n := Node[int]{1, &Node[int]{2, &Node[int]{3, none}}}
 	println(n.str())
 	mut second := n.next or { return }

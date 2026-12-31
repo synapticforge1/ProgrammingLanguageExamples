@@ -13,6 +13,7 @@ def sha1 [message: string] {
         (0..<$n | each { |i| $raw | bytes at $i..$i | into int })
         | append 0x80
         | append (0..<($total - $n - 9) | each { 0 })
+        # Note (Nu 0.118 and later): ranges only count up; one like 4..0 is empty, so an ascending range is reversed.
         | append (0..7 | reverse | each { |i| ($bits // (256 ** $i)) mod 256 })
     )
     mut st = [0x67452301 0xefcdab89 0x98badcfe 0x10325476 0xc3d2e1f0]

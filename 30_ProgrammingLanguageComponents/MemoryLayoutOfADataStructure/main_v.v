@@ -24,6 +24,7 @@ struct MixedPacked {
 }
 
 fn main() {
+	// Note (V 0.5.3 and later): int is 64 bits wide (it was 32), so the struct is larger than in older versions.
 	println('sizeof(bool) = ${sizeof(bool)}, sizeof(i64) = ${sizeof(i64)}, sizeof(int) = ${sizeof(int)}, sizeof(f32) = ${sizeof(f32)}')
 	println('sizeof(Mixed) = ${sizeof(Mixed)} (fields sum to ${sizeof(bool) + sizeof(i64) + sizeof(int) + sizeof(f32)}; the rest is alignment padding)')
 	println('sizeof(MixedPacked) = ${sizeof(MixedPacked)} with @[packed]')

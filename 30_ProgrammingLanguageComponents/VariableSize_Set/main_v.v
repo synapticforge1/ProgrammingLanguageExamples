@@ -13,7 +13,8 @@ struct ComplexF {
 
 fn main() {
     b := true
-    i := 5   // default type is int (64 bits since V 0.5.3)
+    // Note (V 0.5.3 and later): int is 64 bits wide (it was 32), and a string, which holds two ints, takes 24 bytes (it was 16).
+    i := 5   // default type is int
     r := '5'
     f := 5.0  // default type is float64
     c := Complex{0, 5.0}

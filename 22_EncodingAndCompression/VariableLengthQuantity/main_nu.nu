@@ -27,6 +27,7 @@ def from-seq [seq: list<int>] {
 
 # Printing for the shared output: octets as groups of eight bits joined by '_'.
 def octet-bits [b: int] {
+    # Note (Nu 0.118 and later): ranges only count up; one like 4..0 is empty, so an ascending range is reversed.
     (0..7 | reverse | each {|k| if (($b bit-shr $k) bit-and 1) == 1 { '1' } else { '0' } }) | str join
 }
 
