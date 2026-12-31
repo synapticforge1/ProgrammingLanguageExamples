@@ -151,8 +151,8 @@ def shlex [s: string] {
 
 def start-interactive [] {
     print "--- SimDB Interactive Mode (Type 'exit' to quit) ---"
-    # all of stdin is read first (the external findstr inherits this process's stdin), then taken one line per prompt
-    let input_lines = (^findstr "^" | lines)
+    # all of stdin is read first (the external findstr (cat off Windows) inherits this process's stdin), then taken one line per prompt
+    let input_lines = ((if $nu.os-info.name == "windows" { ^findstr "^" } else { ^cat }) | lines)
     mut next = 0
     loop {
         print -n "\nsimdb> "

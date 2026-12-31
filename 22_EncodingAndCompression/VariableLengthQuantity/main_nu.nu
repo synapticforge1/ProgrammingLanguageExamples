@@ -27,13 +27,13 @@ def from-seq [seq: list<int>] {
 
 # Printing for the shared output: octets as groups of eight bits joined by '_'.
 def octet-bits [b: int] {
-    (7..0 | each {|k| if (($b bit-shr $k) bit-and 1) == 1 { '1' } else { '0' } }) | str join
+    (0..7 | reverse | each {|k| if (($b bit-shr $k) bit-and 1) == 1 { '1' } else { '0' } }) | str join
 }
 
 def bin-string [x: int] {
     mut n = 1
     while $n < 8 and (($x bit-shr (8 * $n)) != 0) { $n = $n + 1 }
-    (($n - 1)..0 | each {|i| octet-bits (($x bit-shr (8 * $i)) bit-and 255) }) | str join '_'
+    (0..($n - 1) | reverse | each {|i| octet-bits (($x bit-shr (8 * $i)) bit-and 255) }) | str join '_'
 }
 
 # Most significant group first, continuation flag set on all but the first octet.

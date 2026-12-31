@@ -52,8 +52,8 @@ def eval_postfix [post: list<string>, vals: record] {
     $stack | last
 }
 
-# all of stdin is read first (the external findstr inherits this process's stdin), then taken one line per prompt
-let input_lines = (^findstr "^" | lines | each {|l| $l | str trim })
+# all of stdin is read first (the external findstr (cat off Windows) inherits this process's stdin), then taken one line per prompt
+let input_lines = ((if $nu.os-info.name == "windows" { ^findstr "^" } else { ^cat }) | lines | each {|l| $l | str trim })
 mut next = 0
 loop {
     print -n "\nBoolean expression: "

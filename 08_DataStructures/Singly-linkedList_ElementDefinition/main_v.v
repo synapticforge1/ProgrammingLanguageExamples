@@ -18,7 +18,7 @@ fn (n Node[T]) str() string {
 }
 
 fn main() {
-	mut n := Node[int]{1, ?&Node[int]{2, ?&Node[int]{3, none}}}
+	mut n := Node[int]{1, &Node[int]{2, &Node[int]{3, none}}}
 	println(n.str())
 	mut second := n.next or { return }
 	second.data = 20 // the data member is mutable

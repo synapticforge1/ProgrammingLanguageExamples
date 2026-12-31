@@ -14,7 +14,7 @@ remove-work
 mkdir work_nu
 cp rsc/data.csv work_nu/test_in.csv
 
-open 'work_nu/test_in.csv' | upsert SUM {|row| $row | values | math sum } | save work_nu/test_out.csv
+open 'work_nu/test_in.csv' | upsert SUM {|row| $row | values | into int | math sum } | save work_nu/test_out.csv
 
 open --raw work_nu/test_out.csv | str trim | print
 remove-work

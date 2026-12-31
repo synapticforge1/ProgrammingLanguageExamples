@@ -63,7 +63,8 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
-  v:     f => [["v", "-o", exe("v"), f], [exe("v")]],
+  // On arm64 the C compiler may fuse a * b + c into one rounding step, which changes V's last digits; x64 does not.
+  v:     f => [["v", ...(ARCH === "arm64" ? ["-cflags", "-ffp-contract=off"] : []), "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],

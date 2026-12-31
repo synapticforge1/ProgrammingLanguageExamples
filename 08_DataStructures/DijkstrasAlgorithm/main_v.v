@@ -6,7 +6,7 @@ struct Edge {
     cost int
 }
 
-const   graph := [
+const graph = [
         Edge{"a", "b", 7},
         Edge{"a", "c", 9},
         Edge{"a", "f", 14},

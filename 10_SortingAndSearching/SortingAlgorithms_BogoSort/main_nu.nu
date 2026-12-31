@@ -15,7 +15,7 @@ def bogosort [list: list<int>] {
     mut state = 12345
     mut count = 0
     while not (is-sorted $a) {
-        for i in ($a | length | $in - 1)..1 {
+        for i in (1..(($a | length) - 1) | reverse) {
             $state = (($state * 1664525 + 1013904223) mod 4294967296)
             let j = (($state bit-shr 16) mod ($i + 1))
             let t = ($a | get $i)

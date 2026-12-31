@@ -18,7 +18,7 @@ def remove-work [] {
 # n as big-endian bytes, `count` of them
 def be-bytes [n: int, count: int] {
     mut b = 0x[]
-    for k in ($count - 1)..0 {
+    for k in (0..($count - 1) | reverse) {
         let byte = (($n bit-shr (8 * $k)) bit-and 255)
         $b = (bytes build $b ($byte | into binary --compact))
     }

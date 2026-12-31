@@ -6,7 +6,7 @@ let printable = ("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
 def minstd-shuffle [s: string] {
     mut chars = ($s | split chars)
     mut state = 1
-    for i in (($chars | length) - 1)..1 {
+    for i in (1..(($chars | length) - 1) | reverse) {
         $state = (($state * 48271) mod 2147483647)
         let j = ($state mod ($i + 1))
         let t = ($chars | get $i)

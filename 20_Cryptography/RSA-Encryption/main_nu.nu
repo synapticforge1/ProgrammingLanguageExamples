@@ -23,7 +23,7 @@ def mul-small-add [x: list<int>, m: int, a: int] {
 def div-small [x: list<int>, m: int] {
     mut q = $x
     mut rem = 0
-    for i in 4..0 {
+    for i in (0..4 | reverse) {
         let t = $rem * $BASE + ($x | get $i)
         $q = ($q | update $i ($t // $m))
         $rem = ($t mod $m)
@@ -34,7 +34,7 @@ def div-small [x: list<int>, m: int] {
 def is-zero [x: list<int>] { $x | all {|v| $v == 0 } }
 
 def cmp-big [a: list<int>, b: list<int>] {
-    for i in 4..0 {
+    for i in (0..4 | reverse) {
         let x = ($a | get $i)
         let y = ($b | get $i)
         if $x != $y { return (if $x < $y { -1 } else { 1 }) }
@@ -71,7 +71,7 @@ def add-mod [a: list<int>, b: list<int>, n: list<int>] {
 
 def mul-mod [a: list<int>, b: list<int>, n: list<int>] {
     mut r = (zero)
-    for i in 143..0 {
+    for i in (0..143 | reverse) {
         $r = (add-mod $r $r $n)
         let limb = ($b | get ($i // 32))
         if (($limb // (2 ** ($i mod 32))) mod 2) == 1 { $r = (add-mod $r $a $n) }
