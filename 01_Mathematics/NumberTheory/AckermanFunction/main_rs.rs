@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Ackermann function - https://rosettacode.org/wiki/Ackermann_function
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn ack(m: i32, n: i32) -> i32 {
     if m == 0 {
         n + 1

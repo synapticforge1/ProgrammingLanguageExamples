@@ -3,8 +3,18 @@
 #     "numpy>=2.4.0",
 # ]
 # ///
-
+# Rosetta Code: QR decomposition - https://rosettacode.org/wiki/QR_decomposition
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): matrices print row by row as [a b c], each value rounded to 6 decimals and shown in Python repr form
+# (-0.0 shown as 0.0), so every language prints the same text; numpy only computes.
 import numpy as np # type: ignore
+
+def fmt(x):
+    return repr(round(float(x), 6) + 0.0)
+
+def show(m):
+    for row in m:
+        print("[" + " ".join(fmt(v) for v in row) + "]")
 
 def qr(A):
     m, n = A.shape
@@ -31,8 +41,10 @@ a = np.array(((
 )))
 
 q, r = qr(a)
-print('q:\n', q.round(6))
-print('r:\n', r.round(6))
+print('q:')
+show(q)
+print('r:')
+show(r)
 
 # task 2: use qr decomp for polynomial regression example
 def polyfit(x, y, n):
@@ -47,4 +59,5 @@ if __name__=="__main__":
     x = np.array((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
     y = np.array((1, 6, 17, 34, 57, 86, 121, 162, 209, 262, 321))
 
-    print('\npolyfit:\n', polyfit(x, y, 2))
+    print('\npolyfit:')
+    show([polyfit(x, y, 2)])

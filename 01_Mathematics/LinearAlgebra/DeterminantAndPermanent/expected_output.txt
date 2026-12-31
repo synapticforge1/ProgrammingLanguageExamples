@@ -1,0 +1,16 @@
+m1 -> 
+  determinant = 1.0
+  permanent   = 1.0
+
+m2 -> 
+  determinant = -2.0
+  permanent   = 10.0
+
+m3 -> 
+  determinant = -360.0
+  permanent   = 900.0
+
+m4 -> 
+  determinant = 0.0
+  permanent   = 29556.0
+

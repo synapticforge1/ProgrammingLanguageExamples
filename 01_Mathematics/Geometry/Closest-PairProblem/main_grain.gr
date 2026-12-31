@@ -1,0 +1,180 @@
+// Rosetta Code: Closest-pair problem - https://rosettacode.org/wiki/Closest-pair_problem
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grid algorithm of the Rosetta Code Go solution, with Grain's Map as the dict. The points come from the shared minstd
+// generator (state starts at 1, state = state * 48271 mod 2147483647; a coordinate is (state mod 100000000) / 1e6,
+// x then y). Fixed decimals are printed from the value times 1e6 (coordinates) or 1e10 (distance) as an integer.
+module Main
+
+from "array" include Array
+from "map" include Map
+from "number" include Number
+from "string" include String
+from "float64" include Float64
+
+// Float64 arithmetic, kept in small functions so the Float64 operators do not replace the Number ones.
+let fmul = (a: Float64, b: Float64) => {
+  use Float64.{ (*) }
+  a * b
+}
+let fadd = (a: Float64, b: Float64) => {
+  use Float64.{ (+) }
+  a + b
+}
+let fsub = (a: Float64, b: Float64) => {
+  use Float64.{ (-) }
+  a - b
+}
+let fdiv = (a: Float64, b: Float64) => {
+  use Float64.{ (/) }
+  a / b
+}
+let flt = (a: Float64, b: Float64) => {
+  use Float64.{ (<) }
+  a < b
+}
+let toF = n => Float64.fromNumber(n)
+let ftrunc = (x: Float64) => Number.trunc(Float64.toNumber(x))
+
+let dist = (x1, y1, x2, y2) => {
+  let dx = fsub(x2, x1)
+  let dy = fsub(y2, y1)
+  Float64.sqrt(fadd(fmul(dx, dx), fmul(dy, dy)))
+}
+
+let count = (m, k) => match (Map.get(k, m)) {
+  Some(c) => c,
+  None => 0,
+}
+
+let head = (m, k) => match (Map.get(k, m)) {
+  Some(c) => c,
+  None => -1,
+}
+
+// returns [x1, y1, x2, y2] as Float64 values, or an empty array
+let closestPair = (px, py) => {
+  let scale = 100.0d
+  let total = Array.length(px)
+  let mut xs = Array.init(total, i => px[i])
+  let mut ys = Array.init(total, i => py[i])
+  let mut keys = Array.make(total, 0)
+  let mut n = total
+  let mut dxi = 0.0d
+  let mut j = 1
+  let mut go = true
+  while (go) {
+    let rp = j % n
+    let xi = xs[rp]
+    let yi = ys[rp]
+    dxi = fmul(2.0d, scale)
+    for (let mut p = 0; p < n; p += 1) {
+      if (p != rp) {
+        let dq = dist(xi, yi, xs[p], ys[p])
+        if (flt(dq, dxi)) {
+          dxi = dq
+        }
+      }
+    }
+    let invB = fdiv(3.0d, dxi)
+    let mx = ftrunc(fmul(scale, invB)) + 1
+    let hm = Map.make()
+    for (let mut ip = 0; ip < n; ip += 1) {
+      let key = ftrunc(fmul(xs[ip], invB)) * mx + ftrunc(fmul(ys[ip], invB))
+      keys[ip] = key
+      Map.set(key, count(hm, key) + 1, hm)
+    }
+    let s2x = Array.make(n, 0.0d)
+    let s2y = Array.make(n, 0.0d)
+    let s2k = Array.make(n, 0)
+    let mut n2 = 0
+    let nx = [> 0 - mx - 1, 0 - mx, 0 - mx + 1, -1, 0, 1, mx - 1, mx, mx + 1]
+    for (let mut i = 0; i < n; i += 1) {
+      let mut nn = 0
+      let mut k = 0
+      while (k < 9 && nn <= 1) {
+        nn += count(hm, keys[i] + nx[k])
+        if (nn > 1) {
+          s2x[n2] = xs[i]
+          s2y[n2] = ys[i]
+          s2k[n2] = keys[i]
+          n2 += 1
+        }
+        k += 1
+      }
+    }
+    if (n2 == 0) {
+      go = false
+    } else {
+      xs = s2x
+      ys = s2y
+      keys = s2k
+      n = n2
+      j += 1
+    }
+  }
+  let invB2 = fdiv(1.0d, dxi)
+  let mx2 = ftrunc(fmul(scale, invB2)) + 1
+  let hm2 = Map.make()
+  let next = Array.make(n, -1)
+  for (let mut i = n - 1; i >= 0; i -= 1) {
+    let key = ftrunc(fmul(xs[i], invB2)) * mx2 + ftrunc(fmul(ys[i], invB2))
+    keys[i] = key
+    next[i] = head(hm2, key)
+    Map.set(key, i, hm2)
+  }
+  let mut minimum = fmul(scale, 2.0d)
+  let mut result = [> ]
+  let nx2 = [> 0 - mx2 - 1, 0 - mx2, 0 - mx2 + 1, -1, 0, 1, mx2 - 1, mx2, mx2 + 1]
+  for (let mut ip = 0; ip < n; ip += 1) {
+    for (let mut k = 0; k < 9; k += 1) {
+      let mut iq = head(hm2, keys[ip] + nx2[k])
+      while (iq >= 0) {
+        if (ip != iq) {
+          let d1 = dist(xs[ip], ys[ip], xs[iq], ys[iq])
+          if (flt(d1, minimum)) {
+            minimum = d1
+            result = [> xs[ip], ys[ip], xs[iq], ys[iq]]
+          }
+        }
+        iq = next[iq]
+      }
+    }
+  }
+  result
+}
+
+// value * scale rounded to an integer, printed with `digits` decimals
+let fixed = (v, scale, digits) => {
+  let k = ftrunc(fadd(fmul(v, scale), 0.5d))
+  let mut unit = 1
+  for (let mut i = 0; i < digits; i += 1) {
+    unit = unit * 10
+  }
+  let mut frac = toString(k % unit)
+  while (String.length(frac) < digits) {
+    frac = "0" ++ frac
+  }
+  toString(Number.trunc(k / unit)) ++ "." ++ frac
+}
+
+let mut state = 1
+let coord = () => {
+  state = state * 48271 % 2147483647
+  fdiv(toF(state % 100000000), 1000000.0d)
+}
+
+let n = 20000
+let px = Array.make(n, 0.0d)
+let py = Array.make(n, 0.0d)
+for (let mut i = 0; i < n; i += 1) {
+  let x = coord()
+  let y = coord()
+  px[i] = x
+  py[i] = y
+}
+let r = closestPair(px, py)
+if (Array.length(r) == 4) {
+  print("Point 1: {X: " ++ fixed(r[0], 1000000.0d, 6) ++ ", Y: " ++ fixed(r[1], 1000000.0d, 6) ++ "}")
+  print("Point 2: {X: " ++ fixed(r[2], 1000000.0d, 6) ++ ", Y: " ++ fixed(r[3], 1000000.0d, 6) ++ "}")
+  print("Distance: " ++ fixed(dist(r[0], r[1], r[2], r[3]), 10000000000.0d, 10))
+}

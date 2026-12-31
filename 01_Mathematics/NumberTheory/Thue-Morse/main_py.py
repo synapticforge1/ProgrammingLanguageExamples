@@ -1,3 +1,5 @@
+# Rosetta Code: Thue-Morse - https://rosettacode.org/wiki/Thue-Morse
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 m='0'
 print(m)
 for i in range(0,6):

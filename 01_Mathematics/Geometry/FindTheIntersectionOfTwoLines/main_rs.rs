@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Find the intersection of two lines - https://rosettacode.org/wiki/Find_the_intersection_of_two_lines
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn line_intersect(
     ax1: f64,
     ay1: f64,

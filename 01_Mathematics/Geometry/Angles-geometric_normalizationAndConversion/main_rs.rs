@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Angles (geometric), normalization and conversion - https://rosettacode.org/wiki/Angles_(geometric),_normalization_and_conversion
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the task's twelfth angle 399 is added, and each value is printed the way Python prints round(x, 4) (fmt: the shortest form, a decimal point on whole numbers) instead of {:.4} with trailing zeros.
 use std::f64::consts::PI;
 
 fn normalize(mut angle: f64, n: f64) -> f64 {
@@ -32,6 +35,13 @@ fn rad_to_grad(angle: f64) -> f64 { angle * 200.0 / PI }
 fn rad_to_mil(angle: f64) -> f64 { angle * 3200.0 / PI }
 fn identity(angle: f64) -> f64 { angle }
 
+// Python's repr(round(x, 4)): {:.4} rounds the exact value half to even, then the trailing zeros go (one digit stays after the point)
+fn fmt(x: f64) -> String {
+    let s = format!("{:.4}", x);
+    let t = s.trim_end_matches('0');
+    if t.ends_with('.') { format!("{}0", t) } else { t.to_string() }
+}
+
 fn print_angles(angles: &[f64]) {
     let names = ["Degrees", "Gradians", "Mils", "Radians"];
     let normal: [fn(f64) -> f64; 4] = [normalize_deg, normalize_grad, normalize_mil, normalize_rad];
@@ -51,20 +61,20 @@ fn print_angles(angles: &[f64]) {
         for i in 0..4 {
             let n_angle = normal[i](angle);
             println!(
-                "{:<16.4}{:<16.4}{:<16}{:<16.4}{:<16.4}{:<16.4}{:<16.4}",
-                angle,
-                n_angle,
+                "{:<16}{:<16}{:<16}{:<16}{:<16}{:<16}{:<16}",
+                fmt(angle),
+                fmt(n_angle),
                 names[i],
-                convert[i][0](n_angle),
-                convert[i][1](n_angle),
-                convert[i][2](n_angle),
-                convert[i][3](n_angle)
+                fmt(convert[i][0](n_angle)),
+                fmt(convert[i][1](n_angle)),
+                fmt(convert[i][2](n_angle)),
+                fmt(convert[i][3](n_angle))
             );
         }
     }
 }
 
 fn main() {
-    let angles = vec![-2.0, -1.0, 0.0, 1.0, 2.0, 6.2831853, 16.0, 57.2957795, 359.0, 6399.0, 1_000_000.0];
+    let angles = vec![-2.0, -1.0, 0.0, 1.0, 2.0, 6.2831853, 16.0, 57.2957795, 359.0, 399.0, 6399.0, 1_000_000.0];
     print_angles(&angles);
 }

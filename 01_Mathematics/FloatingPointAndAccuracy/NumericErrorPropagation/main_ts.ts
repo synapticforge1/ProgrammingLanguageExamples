@@ -1,3 +1,6 @@
+// Rosetta Code: Numeric error propagation - https://rosettacode.org/wiki/Numeric_error_propagation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): value and delta are rounded to 14 significant digits (toPrecision; the values here are never exact ties), because the last digits depend on the platform math library.
 class I {
     constructor(public value: number = 0.0, public delta: number = 0.0) {
         this.delta = Math.abs(delta);
@@ -5,6 +8,7 @@ class I {
 
     private formatNum(n: number): string {
         // Ensures integers show as 100.0 to match Python repr
+        n = Number(n.toPrecision(14));
         return Number.isInteger(n) ? n.toFixed(1) : n.toString();
     }
 

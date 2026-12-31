@@ -1,3 +1,5 @@
+# Rosetta Code: Vector products - https://rosettacode.org/wiki/Vector_products
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def crossp(a, b):
     '''Cross product of two 3D vectors'''
     assert len(a) == len(b) == 3, 'For 3D vectors only'

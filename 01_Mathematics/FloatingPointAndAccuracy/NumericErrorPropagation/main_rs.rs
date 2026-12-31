@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Numeric error propagation - https://rosettacode.org/wiki/Numeric_error_propagation
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): value and delta are rounded to 14 significant digits before printing (ties to even), because the last digits depend on the platform math library.
 use std::fmt;
 
 #[allow(dead_code)]
@@ -33,15 +36,17 @@ impl I {
 impl fmt::Display for I {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // Formats to match Python's float repr (100.0 instead of 100)
-        let v_str = if self.value.fract() == 0.0 {
-            format!("{:.1}", self.value)
+        let value: f64 = format!("{:.13e}", self.value).parse().unwrap();
+        let delta: f64 = format!("{:.13e}", self.delta).parse().unwrap();
+        let v_str = if value.fract() == 0.0 {
+            format!("{:.1}", value)
         } else {
-            self.value.to_string()
+            value.to_string()
         };
-        let d_str = if self.delta.fract() == 0.0 {
-            format!("{:.1}", self.delta)
+        let d_str = if delta.fract() == 0.0 {
+            format!("{:.1}", delta)
         } else {
-            self.delta.to_string()
+            delta.to_string()
         };
         write!(f, "I(value={}, delta={})", v_str, d_str)
     }

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Suffixation of decimal numbers - https://rosettacode.org/wiki/Suffixation_of_decimal_numbers
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the test lines print as main_py does (arguments as given, None for an omitted digits, no base unless given), so every language prints the same text.
 fn suffize(num: &str, digits: Option<usize>, base: u32) -> String {
     let suffixes = [
         "", "K", "M", "G", "T", "P", "E", "Z", "Y", "X", "W", "V", "U", "googol",
@@ -51,22 +54,32 @@ fn suffize(num: &str, digits: Option<usize>, base: u32) -> String {
 }
 
 fn main() {
-    // Test cases: (Input string, Optional digits, Base)
-    let tests: [(&str, Option<usize>, u32); 10] = [
-        ("87,654,321", None, 10),
-        ("-998,877,665,544,332,211,000", Some(3), 10),
-        ("+112,233", Some(0), 10),
-        ("16,777,216", Some(1), 10),
-        ("456,789,100,000,000", Some(2), 10),
-        ("456,789,100,000,000", Some(2), 10),
-        ("456,789,100,000,000", Some(5), 2),
-        ("456,789,100,000.000e+00", Some(0), 10),
-        ("+16777216", None, 2),
-        ("1.2e101", None, 10),
+    // Test cases: (input string, optional digits, optional base)
+    let tests: [(&str, Option<usize>, Option<u32>); 10] = [
+        ("87,654,321", None, None),
+        ("-998,877,665,544,332,211,000", Some(3), None),
+        ("+112,233", Some(0), None),
+        ("16,777,216", Some(1), None),
+        ("456,789,100,000,000", Some(2), None),
+        ("456,789,100,000,000", Some(2), Some(10)),
+        ("456,789,100,000,000", Some(5), Some(2)),
+        ("456,789,100,000.000e+00", Some(0), Some(10)),
+        ("+16777216", None, Some(2)),
+        ("1.2e101", None, None),
     ];
 
     for (num_str, digits, base) in tests {
-        let result = suffize(num_str, digits, base);
-        println!("{} {:?} {} : {}", num_str, digits, base, result);
+        let mut label = num_str.to_string();
+        if digits.is_some() || base.is_some() {
+            match digits {
+                Some(d) => label += &format!(" {}", d),
+                None => label += " None",
+            }
+        }
+        if let Some(b) = base {
+            label += &format!(" {}", b);
+        }
+        let result = suffize(num_str, digits, base.unwrap_or(10));
+        println!("{} : {}", label, result);
     }
 }

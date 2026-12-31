@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Identity matrix - https://rosettacode.org/wiki/Identity_matrix
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the first printed line is now "Identity_Matrix_n5:" (as main_py.py prints it) instead of "identity_matrix: n5".
 fn identity_matrix(n: usize) -> Vec<Vec<i32>> {
     let eq = |x: usize, y: usize| if x == y { 1 } else { 0 };
 
@@ -17,7 +20,7 @@ fn main() {
     let n = 5;
     let matrix = identity_matrix(n);
 
-    println!("\nidentity_matrix: n{}", n);
+    println!("\nIdentity_Matrix_n{}: ", n);
 
     // Formatting the output to match your TypeScript log
     let formatted_rows: Vec<String> = matrix

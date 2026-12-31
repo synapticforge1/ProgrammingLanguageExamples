@@ -1,3 +1,6 @@
+# Rosetta Code: Angles (geometric), normalization and conversion - https://rosettacode.org/wiki/Angles_(geometric),_normalization_and_conversion
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: the task's twelfth angle 399 is added (it was missing), the angles are floats so every number prints with a decimal point ("-2.0", not "-2"), and the table row is built from three f-strings instead of backslash continuations, which put 18 stray spaces inside the row.
 import math
 
 def normalize(angle, n): 
@@ -38,9 +41,9 @@ def print_angles(*angles):
     for angle in angles:
         for i in range(4):
             n_angle = normal[i](angle)
-            print(f"{rnd(angle):<16}{rnd(n_angle):<16}{names[i]:<16}{rnd(convert[i][0](n_angle)):<16}\
-                  {rnd(convert[i][1](n_angle)):<16}{rnd(convert[i][2](n_angle)):<16}\
-                  {rnd(convert[i][3](n_angle)):<16}")
+            print(f"{rnd(angle):<16}{rnd(n_angle):<16}{names[i]:<16}{rnd(convert[i][0](n_angle)):<16}"
+                  f"{rnd(convert[i][1](n_angle)):<16}{rnd(convert[i][2](n_angle)):<16}"
+                  f"{rnd(convert[i][3](n_angle)):<16}")
 
 if __name__ == "__main__": 
-    print_angles(-2, -1, 0, 1, 2, 6.2831853, 16, 57.2957795, 359, 6399, 1_000_000)
+    print_angles(-2.0, -1.0, 0.0, 1.0, 2.0, 6.2831853, 16.0, 57.2957795, 359.0, 399.0, 6399.0, 1_000_000.0)

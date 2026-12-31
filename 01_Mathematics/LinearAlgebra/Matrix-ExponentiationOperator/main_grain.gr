@@ -1,0 +1,55 @@
+// Rosetta Code: Matrix-exponentiation operator - https://rosettacode.org/wiki/Matrix-exponentiation_operator
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+let matrixMul = (m1, m2) => {
+  let cols = List.length(match (m2) { [first, ...rest] => first, [] => [] })
+  List.map(row => {
+    List.init(cols, c => {
+      let mut sum = 0
+      List.forEachi((cell, k) => {
+        sum += cell * match (List.nth(c, match (List.nth(k, m2)) { Some(r) => r, None => [] })) { Some(y) => y, None => 0 }
+      }, row)
+      sum
+    })
+  }, m1)
+}
+
+let identity = size => {
+  List.init(size, i => List.init(size, j => if (i == j) 1 else 0))
+}
+
+let matrixExp = (m, pow) => {
+  let mut accumulator = identity(List.length(m))
+  for (let mut i = 0; i < pow; i += 1) {
+    accumulator = matrixMul(accumulator, m)
+  }
+  accumulator
+}
+
+let pad5 = cell => {
+  let mut s = toString(cell)
+  while (String.length(s) < 5) {
+    s = " " ++ s
+  }
+  s
+}
+
+let printTable = data => {
+  List.forEach(row => {
+    let mut line = ""
+    List.forEachi((cell, j) => {
+      line = if (j == 0) pad5(cell) else line ++ " " ++ pad5(cell)
+    }, row)
+    print(line)
+  }, data)
+}
+
+let m = [[3, 2], [2, 1]]
+for (let mut i = 0; i <= 10; i += 1) {
+  print("\n" ++ toString(i) ++ ":")
+  printTable(matrixExp(m, i))
+}

@@ -1,7 +1,19 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Roots of a quadratic function - https://rosettacode.org/wiki/Roots_of_a_quadratic_function
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): whole numbers print with ".0", 1e-9 prints as 1e-09, and a negative imaginary part prints as "+ -0.5i" instead of "- 0.5i". Changed (D74): each number prints rounded to 14 significant digits (num), because the last digits depend on which form of the formula a language uses.
 use std::fmt;
+
+// 14 significant digits (D74) in the shortest form, written like Python's repr (two exponent digits)
+fn num(x: f64) -> String {
+    let s = format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap());
+    match s.split_once("e-") {
+        Some((m, e)) if e.len() == 1 => format!("{}e-0{}", m, e),
+        _ => s,
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Complex {
@@ -18,13 +30,11 @@ impl Complex {
 impl fmt::Display for Complex {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.i == 0.0 {
-            write!(f, "{}", self.r)
+            write!(f, "{}", num(self.r))
         } else if self.r == 0.0 {
-            write!(f, "{}i", self.i)
+            write!(f, "{}i", num(self.i))
         } else {
-            // Handling the sign for the imaginary part for cleaner output
-            let sign = if self.i < 0.0 { "-" } else { "+" };
-            write!(f, "{} {} {}i", self.r, sign, self.i.abs())
+            write!(f, "{} + {}i", num(self.r), num(self.i))
         }
     }
 }
@@ -37,7 +47,7 @@ enum RootType {
 impl fmt::Display for RootType {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RootType::Real(val) => write!(f, "{}", val),
+            RootType::Real(val) => write!(f, "{}", num(*val)),
             RootType::Complex(val) => write!(f, "{}", val),
         }
     }
@@ -111,7 +121,7 @@ impl Equation {
 
 impl fmt::Display for Equation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Equation({}, {}, {})", self.a, self.b, self.c)
+        write!(f, "Equation({}, {}, {})", num(self.a), num(self.b), num(self.c))
     }
 }
 

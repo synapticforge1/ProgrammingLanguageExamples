@@ -1,15 +1,24 @@
+# Rosetta Code: Pathological floating point problems - https://rosettacode.org/wiki/Pathological_floating_point_problems
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: the functions return the exact Fraction/Decimal and the values print with 16 decimals (round half up) instead of the float repr, so every language prints the same text.
 from fractions import Fraction
 from decimal import Decimal, getcontext
 
-def muller_seq(n:int) -> float:
+def fixed16(x) -> str:
+    n, d = x.as_integer_ratio()
+    q = (abs(n) * 2 * 10**16 + d) // (2 * d)
+    t = str(q).rjust(17, "0")
+    return ("-" if n < 0 and q else "") + t[:-16] + "." + t[-16:]
+
+def muller_seq(n:int) -> Fraction:
     seq = [Fraction(0), Fraction(2), Fraction(-4)]
     for i in range(3, n+1):
         next_value = (111 - 1130/seq[i-1]
             + 3000/(seq[i-1]*seq[i-2]))
         seq.append(next_value)
-    return float(seq[n])
+    return seq[n]
 
-def bank(years:int) -> float:
+def bank(years:int) -> Decimal:
     """
     Warning: still will diverge and return incorrect results after 250 years
     the higher the precision, the more years will cover
@@ -20,26 +29,26 @@ def bank(years:int) -> float:
     decimal_balance = e - 1
     for year in range(1, years+1):
         decimal_balance = decimal_balance * year - 1
-    return(float(decimal_balance))
+    return decimal_balance
 
-def rump(generic_a, generic_b) -> float:
+def rump(generic_a, generic_b) -> Fraction:
     a = Fraction('{}'.format(generic_a))
     b = Fraction('{}'.format(generic_b))
     fractional_result = Fraction('333.75') * b**6 \
         + a**2 * ( 11 * a**2 * b**2 - b**6 - 121 * b**4 - 2 ) \
         + Fraction('5.5') * b**8 + a / (2 * b)
-    return(float(fractional_result)) 
+    return fractional_result 
 
 if __name__=="__main__":
     for n in [3, 4, 5, 6, 7, 8, 20, 30, 50, 100]:
-        print("{:4d} -> {}".format(n, muller_seq(n)))
+        print("{:4d} -> {}".format(n, fixed16(muller_seq(n))))
     print()
 
-    print("Bank balance after 25 years = ", bank(25))
+    print("Bank balance after 25 years = ", fixed16(bank(25)))
     print()
 
     for year in range(200, 256, 5):
-        print(year, '->', bank(year))
+        print(year, '->', fixed16(bank(year)))
     print()
 
-    print("rump(77617, 33096) = ", rump(77617.0, 33096.0))
+    print("rump(77617, 33096) = ", fixed16(rump(77617.0, 33096.0)))

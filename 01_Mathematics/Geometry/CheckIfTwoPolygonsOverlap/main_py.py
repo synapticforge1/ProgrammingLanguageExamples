@@ -1,3 +1,5 @@
+# Rosetta Code: Check if two polygons overlap - https://rosettacode.org/wiki/Check_if_two_polygons_overlap
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from typing import List, Tuple, Sequence, cast
 
 Vector2 = Tuple[float, float]

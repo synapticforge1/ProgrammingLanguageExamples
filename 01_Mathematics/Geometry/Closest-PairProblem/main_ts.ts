@@ -1,3 +1,8 @@
+// Rosetta Code: Closest-pair problem - https://rosettacode.org/wiki/Closest-pair_problem
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the points come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647;
+// a coordinate is (state mod 100000000) / 1e6, x then y), 20000 points instead of 1e6, and the output is fixed
+// decimals (coordinates 6, distance 10) as in main_py.py.
 interface XY {
     x: number;
     y: number;
@@ -93,18 +98,23 @@ function closestPair(s: XY[]): [XY, XY] | null {
 }
 
 (function main() {
-    const scale = 100;
-    const n = 1e6;
-    const points: XY[] = Array.from({ length: n }, () => ({
-        x: Math.random() * scale,
-        y: Math.random() * scale,
-        key: 0
-    }));
+    const n = 20000;
+    let state = 1;
+    const coord = (): number => {
+        state = state * 48271 % 2147483647;
+        return (state % 100000000) / 1e6;
+    };
+    const points: XY[] = [];
+    for (let i = 0; i < n; i++) {
+        const x = coord();
+        const y = coord();
+        points.push({ x, y, key: 0 });
+    }
     const result = closestPair(points);
     if (result) {
         const [p1, p2] = result;
-        console.log(`Point 1: {X: ${p1.x}, Y: ${p1.y}}`);
-        console.log(`Point 2: {X: ${p2.x}, Y: ${p2.y}}`);
-        console.log(`Distance: ${distance(p1, p2)}`);
+        console.log(`Point 1: {X: ${p1.x.toFixed(6)}, Y: ${p1.y.toFixed(6)}}`);
+        console.log(`Point 2: {X: ${p2.x.toFixed(6)}, Y: ${p2.y.toFixed(6)}}`);
+        console.log(`Distance: ${distance(p1, p2).toFixed(10)}`);
     }
 })();

@@ -1,3 +1,6 @@
+// Rosetta Code: Strassen's algorithm - https://rosettacode.org/wiki/Strassen's_algorithm
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: toString joins with ", " and the blank line before the Strassen heading is gone, so the output matches main_py.py.
 type Shape = { rows: number; cols: number };
 
 class Matrix {
@@ -97,7 +100,7 @@ class Matrix {
     }
 
     toString(): string {
-        return JSON.stringify(this.data);
+        return "[" + this.data.map(row => "[" + row.join(", ") + "]").join(", ") + "]";
     }
 }
 
@@ -137,7 +140,7 @@ class Matrix {
     console.log(`  c * d = ${c.dot(d).round().toString()}`);
     console.log(`  e * f = ${e.dot(f).toString()}`);
 
-    console.log("\nStrassen's matrix multiplication:");
+    console.log("Strassen's matrix multiplication:");
     console.log(`  a * b = ${a.strassen(b).toString()}`);
     console.log(`  c * d = ${c.strassen(d).round().toString()}`);
     console.log(`  e * f = ${e.strassen(f).toString()}`);

@@ -1,3 +1,6 @@
+// Rosetta Code: Angle difference between two bearings - https://rosettacode.org/wiki/Angle_difference_between_two_bearings
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): deltaBearing wrapped the difference into 0 to 180, which does not give the task's -180 to +180 result; it now follows main_py.py (fmod by 360, then fold into -180 <= r < 180).
 function center(s: string, w: number, fill: string): string {
     const left = Math.floor((w - s.length) / 2);
     const right = w - s.length - left;
@@ -5,9 +8,10 @@ function center(s: string, w: number, fill: string): string {
 }
 
 function deltaBearing(b1: number, b2: number): number {
-    const diff = b2 - b1;
-    const mod = 180;
-    return ((diff % mod) + mod) % mod;
+    const r = (b2 - b1) % 360;
+    if (r < -180) return r + 360;
+    if (r >= 180) return r - 360;
+    return r;
 }
 
  (function main() {

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Centroid of a set of N-dimensional points - https://rosettacode.org/wiki/Centroid_of_a_set_of_N-dimensional_points
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): ", " between values and points, and a whole number prints with ".0" (Debug format {:?}).
 fn centroid(pts: &Vec<Vec<f64>>) {
     let n = pts.len();
     if n == 0 { return; }
@@ -14,10 +17,10 @@ fn centroid(pts: &Vec<Vec<f64>>) {
         ctr[j] /= n as f64;
     }
 
-    let points_str: Vec<String> = pts.iter().map(|p| format!("{{{}}}", p.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(","))).collect();
-    let ctr_str = ctr.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+    let points_str: Vec<String> = pts.iter().map(|p| format!("{{{}}}", p.iter().map(|v| format!("{:?}", v)).collect::<Vec<_>>().join(", "))).collect();
+    let ctr_str = ctr.iter().map(|v| format!("{:?}", v)).collect::<Vec<_>>().join(", ");
 
-    println!("{{{}}} => Centroid: {{{}}}", points_str.join(","), ctr_str);
+    println!("{{{}}} => Centroid: {{{}}}", points_str.join(", "), ctr_str);
 }
 
 fn main() {

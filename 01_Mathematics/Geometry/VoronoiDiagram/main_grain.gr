@@ -1,0 +1,71 @@
+// Rosetta Code: Voronoi diagram - https://rosettacode.org/wiki/Voronoi_diagram
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shared data (D29, D84): sites and colours from the minstd generator (state starts at 1, state = state * 48271 mod 2147483647, each value = state mod range, drawn as x, y, r, g, b per site); nearest site by squared integer distance, ties to the lowest index; writes the 60x60 image as the plain-text PPM voronoi.ppm.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "array" include Array
+from "number" include Number
+
+// Write text to a file in the preopened directory (fd 3), creating or truncating it.
+let writeTextFile = (path, text) => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      let r = File.fdWrite(fd, String.encode(text, String.UTF8))
+      ignore(File.fdClose(fd))
+      match (r) {
+        Ok(_) => true,
+        Err(_) => false,
+      }
+    },
+    Err(_) => false,
+  }
+}
+
+let w = 60
+let h = 60
+let n = 12
+
+let mut state = 1
+let nextValue = (limit) => {
+  state = (state * 48271) % 2147483647
+  state % limit
+}
+
+let nx = Array.make(n, 0)
+let ny = Array.make(n, 0)
+let nr = Array.make(n, 0)
+let ng = Array.make(n, 0)
+let nb = Array.make(n, 0)
+for (let mut i = 0; i < n; i += 1) {
+  nx[i] = nextValue(w)
+  ny[i] = nextValue(h)
+  nr[i] = nextValue(256)
+  ng[i] = nextValue(256)
+  nb[i] = nextValue(256)
+}
+
+let mut out = "P3\n" ++ toString(w) ++ " " ++ toString(h) ++ "\n255\n"
+for (let mut y = 0; y < h; y += 1) {
+  for (let mut x = 0; x < w; x += 1) {
+    let mut dmin = (nx[0] - x) * (nx[0] - x) + (ny[0] - y) * (ny[0] - y)
+    let mut j = 0
+    for (let mut i = 1; i < n; i += 1) {
+      let d = (nx[i] - x) * (nx[i] - x) + (ny[i] - y) * (ny[i] - y)
+      if (d < dmin) {
+        dmin = d
+        j = i
+      }
+    }
+    if (x > 0) out = out ++ " "
+    out = out ++ toString(nr[j]) ++ " " ++ toString(ng[j]) ++ " " ++ toString(nb[j])
+  }
+  out = out ++ "\n"
+}
+
+if (writeTextFile("voronoi.ppm", out)) {
+  print("Wrote voronoi.ppm with " ++ toString(n) ++ " sites")
+} else {
+  print("could not write voronoi.ppm")
+}

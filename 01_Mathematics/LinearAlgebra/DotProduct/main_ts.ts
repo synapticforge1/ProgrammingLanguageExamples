@@ -1,3 +1,5 @@
+// Rosetta Code: Dot product - https://rosettacode.org/wiki/Dot_product
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function dotp(a: number[], b: number[]): number {
         if (a.length !== b.length) {
                 throw new Error('Vector sizes must match');

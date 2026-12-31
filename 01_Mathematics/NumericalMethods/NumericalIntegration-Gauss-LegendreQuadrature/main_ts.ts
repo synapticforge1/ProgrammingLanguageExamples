@@ -1,3 +1,6 @@
+// Rosetta Code: Numerical integration/Gauss-Legendre Quadrature - https://rosettacode.org/wiki/Numerical_integration/Gauss-Legendre_Quadrature
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: trailing zeros are dropped, as main_py.py's .10g does (19.853692, not 19.85369200).
 /**
  * Calculates Legendre polynomial nodes and weights using Newton's method.
  */
@@ -28,5 +31,5 @@ for (let d = 3; d < 10; d++) {
   const s = (domain[1] - domain[0]) / 2, a = (domain[1] + domain[0]) / 2;
   const res = nodes.reduce((sum, x, i) => sum + weights[i] * Math.exp(s * x + a), 0) * s;
   // toPrecision(10) formats to 10 significant digits
-  console.log(`${d}   ${res.toPrecision(10)}`);
+  console.log(`${d}   ${Number(res.toPrecision(10))}`);
 }

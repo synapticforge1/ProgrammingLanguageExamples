@@ -1,3 +1,5 @@
+# Rosetta Code: Cholesky decomposition - https://rosettacode.org/wiki/Cholesky_decomposition
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import math
 
 def print_matrix(a):

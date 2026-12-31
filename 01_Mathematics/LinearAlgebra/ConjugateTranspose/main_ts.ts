@@ -1,3 +1,19 @@
+// Rosetta Code: Conjugate transpose - https://rosettacode.org/wiki/Conjugate_transpose
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): numbers print as "%g%+gj" (6 significant digits, "-0" for a negative zero), booleans print as True and False, the fields of a matrix are right-aligned to one width, and the second row of the third matrix is (0-0.707107j, 0+0.707107j) as in main_py.py.
+// C printf "%g" with 6 significant digits (the values here are never exact ties); plus = always show a sign ("%+g")
+function fmtG(x: number, plus: boolean): string {
+    const sign = (x < 0 || Object.is(x, -0)) ? "-" : (plus ? "+" : "");
+    const a = Math.abs(x);
+    if (a === 0) return sign + "0";
+    const exp = parseInt(a.toExponential(5).split("e")[1]);
+    let body = a.toFixed(Math.max(0, 5 - exp));
+    if (body.includes(".")) body = body.replace(/0+$/, "").replace(/\.$/, "");
+    return sign + body;
+}
+
+const cstr = (c: Complex): string => fmtG(c.re, false) + fmtG(c.im, true) + "j";
+
 class Complex {
     constructor(public re: number, public im: number) {}
 
@@ -88,11 +104,14 @@ function isUnitary(m: Complex[][], ct: Complex[][]): boolean {
 
 function printm(comment: string, m: Complex[][]): void {
     console.log(comment);
-    const width = Math.max(...m.flat().map(c => `${c.re.toFixed(3)}${c.im >= 0 ? '+' : ''}${c.im.toFixed(3)}j`.length));
-    m.forEach(row => {
-        console.log(row.map(c => `${c.re.toFixed(3)}${c.im >= 0 ? '+' : ''}${c.im.toFixed(3)}j`.padStart(width)).join(', '));
+    const fields = m.map(row => row.map(cstr));
+    const width = Math.max(...fields.flat().map(f => f.length));
+    fields.forEach(row => {
+        console.log(row.map(f => f.padStart(width)).join(', '));
     });
 }
+
+const pyBool = (b: boolean): string => (b ? "True" : "False");
 
 (function main(): void {
     const matrices: Complex[][][] = [
@@ -107,7 +126,7 @@ function printm(comment: string, m: Complex[][]): void {
         ],
         [
             [new Complex(Math.sqrt(2)/2, 0), new Complex(Math.sqrt(2)/2, 0), new Complex(0, 0)],
-            [new Complex(0, Math.sqrt(2)/2), new Complex(0, -Math.sqrt(2)/2), new Complex(0, 0)],
+            [new Complex(0, -Math.sqrt(2)/2), new Complex(0, Math.sqrt(2)/2), new Complex(0, 0)],
             [new Complex(0, 0), new Complex(0, 0), new Complex(0, 1)]
         ]
     ];
@@ -116,8 +135,8 @@ function printm(comment: string, m: Complex[][]): void {
         printm("\nMatrix:", matrix);
         const ct = conjugateTranspose(matrix);
         printm("Its conjugate transpose:", ct);
-        console.log(`Hermitian? ${isHermitian(matrix, ct)}.`);
-        console.log(`Normal?    ${isNormal(matrix, ct)}.`);
-        console.log(`Unitary?   ${isUnitary(matrix, ct)}.`);
+        console.log(`Hermitian? ${pyBool(isHermitian(matrix, ct))}.`);
+        console.log(`Normal?    ${pyBool(isNormal(matrix, ct))}.`);
+        console.log(`Unitary?   ${pyBool(isUnitary(matrix, ct))}.`);
     });
 })();

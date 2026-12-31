@@ -1,3 +1,5 @@
+// Rosetta Code: Matrix multiplication - https://rosettacode.org/wiki/Matrix_multiplication
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 type Vector = number[];
 type Matrix = Vector[];
 

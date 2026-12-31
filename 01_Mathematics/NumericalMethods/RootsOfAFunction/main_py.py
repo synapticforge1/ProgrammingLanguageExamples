@@ -1,3 +1,5 @@
+# Rosetta Code: Roots of a function - https://rosettacode.org/wiki/Roots_of_a_function
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 if __name__=="__main__":
     f = lambda x: x * x * x - 3 * x * x + 2 * x
 

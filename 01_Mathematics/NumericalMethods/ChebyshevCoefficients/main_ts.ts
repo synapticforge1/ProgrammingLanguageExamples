@@ -1,3 +1,6 @@
+// Rosetta Code: Chebyshev coefficients - https://rosettacode.org/wiki/Chebyshev_coefficients
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the last column was approx - f in the %.2e form; it now checks |approx - f| < 1e-12, because the digits of the difference (up to 4.7e-13) depend on the rounding of the math library.
 function test_func(x: number): number { return Math.cos(x); }
 
 function mapper(x: number, min_x: number, max_x: number, min_to: number, max_to: number): number {
@@ -39,11 +42,11 @@ function cheb_approx(x: number, n: number, min: number, max: number, coef: numbe
     const [N, min, max] = [10, 0, 1];
     const c = cheb_coef(test_func, N, min, max);
     
-    console.log("Approximation:\n\t x \t func(x) \t approx \t diff");
+    console.log("Approximation:\n\t x \t func(x) \t approx \t |diff| < 1e-12");
     for (let i = 0; i <= 20; i++) {
         let x = mapper(i, 0.0, 20.0, min, max);
         let f = test_func(x);
         let approx = cheb_approx(x, N, min, max, c);
-        console.log(`\t${x.toFixed(3)} \t${f.toFixed(10)} \t${approx.toFixed(10)} \t${(approx - f).toExponential(2)}`);
+        console.log(`\t${x.toFixed(3)} \t${f.toFixed(10)} \t${approx.toFixed(10)} \t${Math.abs(approx - f) < 1e-12 ? "yes" : "no"}`);
     }
 })();

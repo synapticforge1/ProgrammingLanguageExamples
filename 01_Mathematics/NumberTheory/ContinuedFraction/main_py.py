@@ -1,3 +1,5 @@
+# Rosetta Code: Continued fraction - https://rosettacode.org/wiki/Continued_fraction
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from decimal import Decimal, getcontext
 
 getcontext().prec = 55

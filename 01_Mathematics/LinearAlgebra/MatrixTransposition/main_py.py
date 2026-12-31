@@ -1,3 +1,5 @@
+# Rosetta Code: Matrix transposition - https://rosettacode.org/wiki/Matrix_transposition
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def transpose(m):
     if not m or not m[0]:
         return []

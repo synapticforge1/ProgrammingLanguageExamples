@@ -1,0 +1,142 @@
+// Rosetta Code: Zeckendorf arithmetic - https://rosettacode.org/wiki/Zeckendorf_arithmetic
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "char" include Char
+from "string" include String
+
+record Zeckendorf {
+  mut dVal: Number,
+  mut dLen: Number,
+}
+
+let dig = [> "00", "01", "10"]
+let dig1 = [> "", "1", "10"]
+
+let newZeck = x => {
+  let last = String.length(x) - 1
+  let z = { dVal: 0, dLen: last >> 1 }
+  let mut q = 1
+  for (let mut i = last; i >= 0; i -= 1) {
+    z.dVal += (Char.code(String.charAt(i, x)) - 48) * q
+    q *= 2
+  }
+  z
+}
+
+// The bits of v from position pos upward, cut to mask
+let bitsAt = (v, pos, mask) => (v >> pos) & mask
+
+let rec a = (z, n) => {
+  let mut i = n
+  while (true) {
+    if (z.dLen < i) z.dLen = i
+    match (bitsAt(z.dVal, i * 2, 3)) {
+      3 => {
+        z.dVal = z.dVal & lnot(3 << (i * 2))
+        b(z, (i + 1) * 2)
+      },
+      2 => {
+        if (bitsAt(z.dVal, (i + 1) * 2, 1) == 1) {
+          z.dVal += 1 << (i * 2 + 1)
+        }
+        break
+      },
+      _ => break,
+    }
+    i += 1
+  }
+}
+and b = (z, pos) => {
+  if (pos == 0) {
+    inc(z)
+  } else if (bitsAt(z.dVal, pos, 1) == 0) {
+    z.dVal += 1 << pos
+    a(z, pos >> 1)
+    if (pos > 1) a(z, (pos >> 1) - 1)
+  } else {
+    z.dVal = z.dVal & lnot(1 << pos)
+    b(z, pos + 1)
+    b(z, pos - (if (pos > 1) 2 else 1))
+  }
+}
+and inc = z => {
+  z.dVal += 1
+  a(z, 0)
+}
+
+let rec c = (z, pos) => {
+  if (bitsAt(z.dVal, pos, 1) == 1) {
+    z.dVal = z.dVal & lnot(1 << pos)
+  } else {
+    c(z, pos + 1)
+    if (pos > 0) b(z, pos - 1) else inc(z)
+  }
+}
+
+let plusAssign = (z1, z2) => {
+  for (let mut gn = 0; gn < (z2.dLen + 1) * 2; gn += 1) {
+    if (bitsAt(z2.dVal, gn, 1) == 1) b(z1, gn)
+  }
+}
+
+let minusAssign = (z1, z2) => {
+  for (let mut gn = 0; gn < (z2.dLen + 1) * 2; gn += 1) {
+    if (bitsAt(z2.dVal, gn, 1) == 1) c(z1, gn)
+  }
+  while (z1.dLen > 0 && bitsAt(z1.dVal, z1.dLen * 2, 3) == 0) {
+    z1.dLen -= 1
+  }
+}
+
+let copy = z => { dVal: z.dVal, dLen: z.dLen }
+
+let timesAssign = (z1, z2) => {
+  let mut na = copy(z2)
+  let nb = copy(z2)
+  let nr = newZeck("0")
+  for (let mut i = 0; i <= (z1.dLen + 1) * 2; i += 1) {
+    if (bitsAt(z1.dVal, i, 1) > 0) plusAssign(nr, nb)
+    let nt = copy(nb)
+    plusAssign(nb, na)
+    na = nt
+  }
+  z1.dVal = nr.dVal
+  z1.dLen = nr.dLen
+}
+
+let text = z => {
+  if (z.dVal == 0) {
+    "0"
+  } else {
+    let mut s = dig1[bitsAt(z.dVal, z.dLen * 2, 3)]
+    for (let mut i = z.dLen - 1; i >= 0; i -= 1) {
+      s = s ++ dig[bitsAt(z.dVal, i * 2, 3)]
+    }
+    s
+  }
+}
+
+print("Addition:")
+let mut g = newZeck("10")
+Array.forEach(x => {
+  plusAssign(g, newZeck(x))
+  print(text(g))
+}, [> "10", "10", "1001", "1000", "10101"])
+
+print("\nSubtraction:")
+g = newZeck("1000")
+minusAssign(g, newZeck("101"))
+print(text(g))
+g = newZeck("10101010")
+minusAssign(g, newZeck("1010101"))
+print(text(g))
+
+print("\nMultiplication:")
+g = newZeck("1001")
+timesAssign(g, newZeck("101"))
+print(text(g))
+g = newZeck("101010")
+plusAssign(g, newZeck("101"))
+print(text(g))

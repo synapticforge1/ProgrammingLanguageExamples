@@ -1,3 +1,12 @@
+// Rosetta Code: Vector - https://rosettacode.org/wiki/Vector
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): Vector(slope=..., length=...). Changed (D74): slope and length are rounded to 14 significant digits (fmt), because the last digits depend on the platform math library.
+// 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python repr (the values here are never exact ties)
+function fmt(x: number): string {
+    const s = String(Number(x.toPrecision(14)));
+    return /[.e]/.test(s) ? s : s + ".0";
+}
+
 const CACHE_SIZE: number | null = null;
 
 function hypotenuse(leg: number, otherLeg: number): number {
@@ -62,7 +71,7 @@ class Vector {
     }
 
     toString(): string {
-        return `Vector(slope: ${this.slope}, length: ${this.length})`;
+        return `Vector(slope=${fmt(this.slope)}, length=${fmt(this.length)})`;
     }
 }
 

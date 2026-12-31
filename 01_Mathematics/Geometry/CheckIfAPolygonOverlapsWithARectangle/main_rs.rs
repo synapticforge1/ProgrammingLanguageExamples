@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Check if a polygon overlaps with a rectangle - https://rosettacode.org/wiki/Check_if_a_polygon_overlaps_with_a_rectangle
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a comma after each polygon and the Python words True and False.
 #[derive(Clone, Copy, Debug)]
 struct Vector2 {
     x: f64,
@@ -84,6 +87,10 @@ fn poly_str(poly: &[Vector2]) -> String {
     format!("{{ {} }}", parts.join(", "))
 }
 
+fn py_bool(b: bool) -> &'static str {
+    if b { "True" } else { "False" }
+}
+
 fn main() {
     let poly = vec![
         Vector2 { x: 0.0, y: 0.0 },
@@ -99,9 +106,9 @@ fn main() {
     let poly_rect1 = rect_to_polygon(&rect1);
     let poly_rect2 = rect_to_polygon(&rect2);
 
-    println!("poly = {}   rect1 = {}   =>   poly and rect1 overlap? {}",
-             poly_str(&poly), poly_str(&poly_rect1), polygon_overlaps_rect(&poly, &rect1));
+    println!("poly = {},   rect1 = {}   =>   poly and rect1 overlap? {}",
+             poly_str(&poly), poly_str(&poly_rect1), py_bool(polygon_overlaps_rect(&poly, &rect1)));
 
-    println!("poly = {}   rect2 = {}   =>   poly and rect2 overlap? {}",
-             poly_str(&poly), poly_str(&poly_rect2), polygon_overlaps_rect(&poly, &rect2));
+    println!("poly = {},   rect2 = {}   =>   poly and rect2 overlap? {}",
+             poly_str(&poly), poly_str(&poly_rect2), py_bool(polygon_overlaps_rect(&poly, &rect2)));
 }

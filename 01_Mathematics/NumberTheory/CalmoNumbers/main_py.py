@@ -1,3 +1,6 @@
+# Rosetta Code: Calmo numbers - https://rosettacode.org/wiki/Calmo_numbers
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: eligible_divisors had the odd/even step swapped (even n skipped the even divisors); output is unchanged.
 import math
 
 LIMIT = 1000
@@ -23,7 +26,7 @@ def eligible_divisors(n):
     if n < 1:
         return []
     divs = []
-    k = 1 if n % 2 else 2
+    k = 2 if n % 2 else 1
     for i in range(k + 1, int(math.sqrt(n)) + 1, k):
         if n % i == 0:
             divs.append(i)

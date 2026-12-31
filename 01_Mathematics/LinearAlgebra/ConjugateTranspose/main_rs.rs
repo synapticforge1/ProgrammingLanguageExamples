@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Conjugate transpose - https://rosettacode.org/wiki/Conjugate_transpose
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): numbers print as "%g%+gj" (6 significant digits, "-0" for a negative zero), booleans print as True and False, the fields of a matrix are right-aligned to one width, and the second row of the third matrix is (0-0.707107j, 0+0.707107j) as in main_py.py.
 use std::fmt;
 
 #[derive(Clone, Copy)]
@@ -20,10 +23,21 @@ impl Complex {
     }
 }
 
+// C printf "%g" with 6 significant digits (the values here are never exact ties); plus = always show a sign ("%+g")
+fn fmt_g(x: f64, plus: bool) -> String {
+    let sign = if x.is_sign_negative() { "-" } else if plus { "+" } else { "" };
+    let a = x.abs();
+    if a == 0.0 { return format!("{}0", sign); }
+    let sci = format!("{:.5e}", a);
+    let exp: i32 = sci.split('e').nth(1).unwrap().parse().unwrap();
+    let mut body = format!("{:.*}", (5 - exp).max(0) as usize, a);
+    if body.contains('.') { body = body.trim_end_matches('0').trim_end_matches('.').to_string(); }
+    format!("{}{}", sign, body)
+}
+
 impl fmt::Display for Complex {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        let sign = if self.im >= 0.0 { "+" } else { "" };
-        write!(f, "{:.3}{}{:.3}j", self.re, sign, self.im)
+        write!(f, "{}{}j", fmt_g(self.re, false), fmt_g(self.im, true))
     }
 }
 
@@ -87,11 +101,15 @@ fn is_unitary(m: &Matrix, ct: &Matrix) -> bool {
 
 fn print_matrix(comment: &str, m: &Matrix) {
     println!("{}", comment);
-    for row in m {
-        let s: String = row.iter().map(|c| c.to_string()).collect::<Vec<_>>().join(", ");
-        println!("{}", s);
+    let fields: Vec<Vec<String>> = m.iter().map(|row| row.iter().map(|c| c.to_string()).collect()).collect();
+    let width = fields.iter().flatten().map(|f| f.len()).max().unwrap();
+    for row in &fields {
+        let s: Vec<String> = row.iter().map(|f| format!("{:>w$}", f, w = width)).collect();
+        println!("{}", s.join(", "));
     }
 }
+
+fn py_bool(b: bool) -> &'static str { if b { "True" } else { "False" } }
 
 fn main() {
     let matrices: Vec<Matrix> = vec![
@@ -106,7 +124,7 @@ fn main() {
         ],
         vec![
             vec![Complex { re: 2f64.sqrt()/2.0, im: 0.0 }, Complex { re: 2f64.sqrt()/2.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }],
-            vec![Complex { re: 0.0, im: 2f64.sqrt()/2.0 }, Complex { re: 0.0, im: -2f64.sqrt()/2.0 }, Complex { re: 0.0, im: 0.0 }],
+            vec![Complex { re: 0.0, im: -2f64.sqrt()/2.0 }, Complex { re: 0.0, im: 2f64.sqrt()/2.0 }, Complex { re: 0.0, im: 0.0 }],
             vec![Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 0.0 }, Complex { re: 0.0, im: 1.0 }]
         ]
     ];
@@ -116,8 +134,8 @@ fn main() {
         print_matrix("Matrix:", &matrix);
         let ct = conjugate_transpose(&matrix);
         print_matrix("Its conjugate transpose:", &ct);
-        println!("Hermitian? {}.", is_hermitian(&matrix, &ct));
-        println!("Normal?    {}.", is_normal(&matrix, &ct));
-        println!("Unitary?   {}.", is_unitary(&matrix, &ct));
+        println!("Hermitian? {}.", py_bool(is_hermitian(&matrix, &ct)));
+        println!("Normal?    {}.", py_bool(is_normal(&matrix, &ct)));
+        println!("Unitary?   {}.", py_bool(is_unitary(&matrix, &ct)));
     }
 }

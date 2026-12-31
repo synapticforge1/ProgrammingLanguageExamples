@@ -1,6 +1,21 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: QR decomposition - https://rosettacode.org/wiki/QR_decomposition
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5, D74): labels and number format follow main_py.py: q:, r:, polyfit:, and each value rounded to 6 decimals in Python repr form (-0.0 as 0.0).
+
+fn fmt(x: f64) -> String {
+    let mut s = format!("{:.6}", x);
+    while s.ends_with('0') && !s.ends_with(".0") {
+        s.pop();
+    }
+    if s == "-0.0" {
+        s = "0.0".to_string();
+    }
+    s
+}
+
 struct Matrix {
     rows: usize,
     cols: usize,
@@ -94,11 +109,11 @@ impl Matrix {
         sum.sqrt()
     }
 
-    fn print(&self, decimals: usize) {
+    fn print(&self) {
         for row in &self.data {
             let formatted_row: Vec<String> = row
                 .iter()
-                .map(|val| format!("{:.*}", decimals, val))
+                .map(|val| fmt(*val))
                 .collect();
             println!("[{}]", formatted_row.join(" "));
         }
@@ -205,20 +220,20 @@ impl QRDecomposition {
         let a = Matrix::new(a_data);
         let result = self.qr(&a);
 
-        println!("Q:");
-        result.q.print(6);
-        println!("\nR:");
-        result.r.print(6);
+        println!("q:");
+        result.q.print();
+        println!("r:");
+        result.r.print();
 
         let x = vec![0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
         let y = vec![
             1.0, 6.0, 17.0, 34.0, 57.0, 86.0, 121.0, 162.0, 209.0, 262.0, 321.0,
         ];
 
-        println!("\nPolyfit:");
+        println!("\npolyfit:");
         let coefficients = self.polyfit(&x, &y, 2);
         let formatted_coeffs: Vec<String> =
-            coefficients.iter().map(|c| format!("{:.6}", c)).collect();
+            coefficients.iter().map(|c| fmt(*c)).collect();
         println!("[{}]", formatted_coeffs.join(" "));
     }
 }

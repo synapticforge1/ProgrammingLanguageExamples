@@ -1,6 +1,13 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Closest-pair problem - https://rosettacode.org/wiki/Closest-pair_problem
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the points come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647;
+// a coordinate is (state mod 100000000) / 1e6, x then y), 20000 points instead of 1e6, and the output is fixed
+// decimals (coordinates 6, distance 10) as in main_py.py.
+// Changed: the filter loop stops when no point has a neighbour left (as main_py.py and the Rosetta Code Go solution do);
+// it used to go on for one pass per point and take dxi from the last pass.
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug)]
@@ -14,7 +21,7 @@ fn distance(p1: XY, p2: XY) -> f64 {
     ((p2.x - p1.x).powi(2) + (p2.y - p1.y).powi(2)).sqrt()
 }
 
-// Simple LCG-based pseudo-random number generator (std only)
+// minstd generator (state starts at 1); a coordinate is (state mod 100000000) / 1e6
 struct LcgRng {
     state: u64,
 }
@@ -24,14 +31,9 @@ impl LcgRng {
         LcgRng { state: seed }
     }
 
-    fn next(&mut self) -> u64 {
-        // Constants from Numerical Recipes
-        self.state = self.state.wrapping_mul(1664525).wrapping_add(1013904223);
-        self.state
-    }
-
     fn next_f64(&mut self) -> f64 {
-        (self.next() >> 11) as f64 / (1u64 << 53) as f64
+        self.state = self.state * 48271 % 2147483647;
+        (self.state % 100000000) as f64 / 1e6
     }
 }
 
@@ -43,10 +45,10 @@ fn closest_pair(mut s: Vec<XY>) -> Option<(XY, XY)> {
     let scale = 100.0;
     let mut dxi = 0.0;
 
-    loop {
-        let mut reduced = false;
-
-        for j in 1..=s.len() {
+    {
+        let mut j = 0;
+        loop {
+            j += 1;
             let rp = j % s.len();
             let xi = s[rp];
             dxi = 2.0 * scale;
@@ -94,14 +96,10 @@ fn closest_pair(mut s: Vec<XY>) -> Option<(XY, XY)> {
                 }
             }
 
-            if !s2.is_empty() {
-                s = s2;
-                reduced = true;
+            if s2.is_empty() {
+                break;
             }
-        }
-
-        if !reduced {
-            break;
+            s = s2;
         }
     }
 
@@ -154,18 +152,15 @@ fn closest_pair(mut s: Vec<XY>) -> Option<(XY, XY)> {
 }
 
 fn main() {
-    let scale = 100.0;
-    let n = 1_000_000;
+    let n = 20000;
 
-    let mut rng = LcgRng::new(12345); // fixed seed for reproducibility
+    let mut rng = LcgRng::new(1);
 
     let mut points = Vec::with_capacity(n);
     for _ in 0..n {
-        points.push(XY {
-            x: rng.next_f64() * scale,
-            y: rng.next_f64() * scale,
-            key: 0,
-        });
+        let x = rng.next_f64();
+        let y = rng.next_f64();
+        points.push(XY { x, y, key: 0 });
     }
 
     if let Some((p1, p2)) = closest_pair(points) {
@@ -173,6 +168,6 @@ fn main() {
         println!("Point 2: {{X: {:.6}, Y: {:.6}}}", p2.x, p2.y);
         println!("Distance: {:.10}", distance(p1, p2));
     } else {
-        println!("No pair found (should not happen with 1M points)");
+        println!("No pair found (should not happen)");
     }
 }

@@ -1,3 +1,5 @@
+// Rosetta Code: Sum of elements below main diagonal of matrix - https://rosettacode.org/wiki/Sum_of_elements_below_main_diagonal_of_matrix
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function sumOfElementsBelowMainDiagonalOfMatrix(matrix: number[][]): number {
         let sum = 0;
         for (let row = 1; row < matrix.length; row++) {

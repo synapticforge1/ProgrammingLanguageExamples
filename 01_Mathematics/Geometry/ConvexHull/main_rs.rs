@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Convex hull - https://rosettacode.org/wiki/Convex_hull
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use std::cmp::Ordering;
 
 #[derive(Clone, Copy)]

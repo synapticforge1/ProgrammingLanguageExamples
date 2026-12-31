@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Sum digits of an integer - https://rosettacode.org/wiki/Sum_digits_of_an_integer
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn sum_digits(num: i64, base: u64) -> Option<u64> {
     // Check if base is at least 2
     if base < 2 {

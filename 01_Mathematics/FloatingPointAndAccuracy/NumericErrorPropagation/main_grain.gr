@@ -1,0 +1,86 @@
+// Rosetta Code: Numeric error propagation - https://rosettacode.org/wiki/Numeric_error_propagation
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Grain's Number has sqrt but no pow, so pow handles the exponents the task uses (0.5 by sqrt, small non-negative integers by repeated multiplication). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+
+// An uncertain number: a value with a one-sigma error (delta). The "C" functions take a plain number.
+record I {
+  value: Number,
+  delta: Number,
+}
+
+let make = (value, delta) => { value, delta: Number.abs(delta) }
+
+let reciprocal = (a: I) => make(1.0 / a.value, a.delta / (a.value * a.value))
+let neg = (a: I) => make(0.0 - a.value, a.delta)
+let add = (a: I, b: I) => make(a.value + b.value, Number.sqrt(a.delta * a.delta + b.delta * b.delta))
+let addC = (a: I, c) => make(a.value + c, a.delta)
+let sub = (a: I, b: I) => add(a, neg(b))
+let subC = (a: I, c) => addC(a, 0.0 - c)
+
+let mul = (a: I, b: I) => {
+  let f = a.value * b.value
+  let p = a.delta / a.value
+  let q = b.delta / b.value
+  make(f, f * Number.sqrt(p * p + q * q))
+}
+let mulC = (a: I, c) => make(a.value * c, a.delta * c)
+let div = (a: I, b: I) => mul(a, reciprocal(b))
+let divC = (a: I, c) => make(a.value / c, a.delta / c)
+
+// x ** c for c = 0.5 or a small non-negative integer
+let pow = (x, c) => {
+  if (c == 0.5) {
+    Number.sqrt(x)
+  } else {
+    let mut r = 1.0
+    for (let mut n = Number.trunc(c); n > 0; n -= 1) {
+      r = r * x
+    }
+    r
+  }
+}
+
+let powC = (a: I, c) => {
+  let f = pow(a.value, c)
+  make(f, f * c * (a.delta / a.value))
+}
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added
+let fmt = x => {
+  let a = Number.abs(x)
+  let mut s = 1.0
+  while (a * s < 10000000000000.0) s = s * 10.0
+  while (a * s >= 100000000000000.0) s = s / 10.0
+  let v = a * s
+  let mut n = Number.floor(v)
+  let d = v - n
+  if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+  let out = n / s
+  let t = toString(if (x < 0.0) 0.0 - out else out)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let str = (a: I) => "I(value=" ++ fmt(a.value) ++ ", delta=" ++ fmt(a.delta) ++ ")"
+
+let distance = (p1, p2) => {
+  let (x1, y1) = p1
+  let (x2, y2) = p2
+  let dx = sub(x1, x2)
+  let dy = sub(y1, y2)
+  powC(add(powC(dx, 2.0), powC(dy, 2.0)), 0.5)
+}
+
+let x1 = make(100.0, 1.1)
+let x2 = make(200.0, 2.2)
+let y1 = make(50.0, 1.2)
+let y2 = make(100.0, 2.3)
+
+print("Distance between points")
+print("  p1: (" ++ str(x1) ++ ", " ++ str(y1) ++ ")")
+print("  and p2: (" ++ str(x2) ++ ", " ++ str(y2) ++ ")")
+print("  = " ++ str(distance((x1, y1), (x2, y2))))

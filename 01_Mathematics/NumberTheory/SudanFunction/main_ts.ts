@@ -1,3 +1,5 @@
+// Rosetta Code: Sudan function - https://rosettacode.org/wiki/Sudan_function
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function F(n: number, x: number, y: number): number {
         if (n === 0) {
           return x + y;

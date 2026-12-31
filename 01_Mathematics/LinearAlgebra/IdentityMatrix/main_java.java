@@ -1,0 +1,19 @@
+// Rosetta Code: Identity matrix - https://rosettacode.org/wiki/Identity_matrix
+// Based on the Rosetta Code Java solution (GFDL 1.3), with a class and main added. See ATTRIBUTION.md.
+import java.util.Arrays;
+import java.util.stream.IntStream;
+
+public class Main {
+
+    public static void main(String[] args) {
+        int n = 5;
+        int[][] array = new int[n][n];
+
+        IntStream.range(0, n).forEach(i -> array[i][i] = 1);
+
+        System.out.print("\nIdentity_Matrix_n5: \n\n");
+        Arrays.stream(array)
+                .map((int[] a) -> Arrays.toString(a))
+                .forEach(System.out::println);
+    }
+}

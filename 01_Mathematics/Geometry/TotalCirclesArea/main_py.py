@@ -1,4 +1,10 @@
+# Rosetta Code: Total circles area - https://rosettacode.org/wiki/Total_circles_area
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): the bounding box and each area estimate print rounded to 14 significant digits (fmt), so that every language's float printing agrees.
 from typing import Generator, List, Tuple
+
+def fmt(x: float) -> str:
+    return repr(float(f"{x:.14g}"))
 
 def vdcgen(base: int = 2) -> Generator[float, None, None]:
     n = 0
@@ -81,7 +87,7 @@ def main():
     circles.sort(key=lambda c: c[2], reverse=True)
 
     print(f"Originally {len(circles)} circles")
-    print(f"Bounding box: {bounding_box(circles)}")
+    print("Bounding box: (" + ", ".join(fmt(v) for v in bounding_box(circles)) + ")")
     remove_covered_circles(circles)
     print(f"  down to {len(circles)}  due to some being wholly covered by others")
     
@@ -101,7 +107,7 @@ def main():
                 break
         if pcount % 100000 == 0:
             area = (inside/pcount) * scalex * scaley
-            print(f"Points: {pcount:8}, Area estimate: {area}")
+            print(f"Points: {pcount:8}, Area estimate: {fmt(area)}")
             this_area = f"{area:.4f}"
             if this_area == last:
                 break

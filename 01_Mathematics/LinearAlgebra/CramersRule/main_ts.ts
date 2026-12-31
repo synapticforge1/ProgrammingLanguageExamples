@@ -1,3 +1,11 @@
+// Rosetta Code: Cramer's rule - https://rosettacode.org/wiki/Cramer's_rule
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the results print through fmt, so a whole number shows as 2.0, as main_py.py prints it (the standard, D5).
+function fmt(x: number): string {
+    const s = String(x);
+    return /[.e]/.test(s) ? s : s + '.0';
+}
+
 type Vector = number[];
 type Matrix = Vector[];
 
@@ -67,5 +75,5 @@ function cramer(m: Matrix, d: Vector): Vector {
     ];
     const d: Vector = [-3, -32, -47, 49];
     const [w, x, y, z] = cramer(m, d);
-    console.log(`w = ${w}, x = ${x}, y = ${y}, z = ${z}`);
+    console.log(`w = ${fmt(w)}, x = ${fmt(x)}, y = ${fmt(y)}, z = ${fmt(z)}`);
 })();

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Runge-Kutta method - https://rosettacode.org/wiki/Runge-Kutta_method
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the lines print like main_py.py's (the standard, D5): no space after "=" and "error:", a plus sign, and e-07 instead of e-7.
 fn rk4<F>(f: F, x0: f64, y0: f64, x1: f64, n: usize) -> (Vec<f64>, Vec<f64>)
 where
     F: Fn(f64, f64) -> f64,
@@ -34,6 +37,13 @@ fn f(x: f64, y: f64) -> f64 {
     x * y.sqrt()
 }
 
+// "{:+.4e}" with two exponent digits, as Python writes it: e-07, not e-7
+fn exponential(x: f64) -> String {
+    let s = format!("{:+.4e}", x);
+    let (digits, exponent) = s.split_once('e').unwrap();
+    format!("{}e{:+03}", digits, exponent.parse::<i32>().unwrap())
+}
+
 fn main() {
     let x0 = 0.0;
     let y0 = 1.0;
@@ -48,8 +58,8 @@ fn main() {
         let relative_error = vy[i] - exact;
 
         println!(
-            "y({:>4.1}) = {:>10.5} (relative error: {:>12.4e})",
-            vx[i], vy[i], relative_error
+            "y({:>4.1}) ={:>10.5} (relative error:{:>12})",
+            vx[i], vy[i], exponential(relative_error)
         );
     }
 }

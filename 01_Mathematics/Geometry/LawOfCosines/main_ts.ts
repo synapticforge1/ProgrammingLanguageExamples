@@ -1,3 +1,6 @@
+// Rosetta Code: Law of cosines - triples - https://rosettacode.org/wiki/Law_of_cosines_-_triples
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the triples print as Python tuples, (3, 4, 5), instead of JSON arrays, to match main_py.py.
 const n: number = 13;
 
 function method1(N: number = n): [number[][], number[][], number[][]] {
@@ -43,7 +46,7 @@ function method1(N: number = n): [number[][], number[][], number[][]] {
     const angles = [90, 60, 120];
     const results = method1(n);
     for (let i = 0; i < 3; i++) {
-        console.log(`  ${angles[i].toString().padStart(3)} degrees has ${results[i].length} solutions:\n    ${JSON.stringify(results[i])}`);
+        console.log(`  ${angles[i].toString().padStart(3)} degrees has ${results[i].length} solutions:\n    [${results[i].map(([a, b, c]: number[]) => `(${a}, ${b}, ${c})`).join(", ")}]`);
     }
 
     const [, t60] = method1(10000);

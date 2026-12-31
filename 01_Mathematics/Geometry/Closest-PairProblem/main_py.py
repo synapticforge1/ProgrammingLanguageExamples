@@ -1,5 +1,9 @@
+# Rosetta Code: Closest-pair problem - https://rosettacode.org/wiki/Closest-pair_problem
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D29): the points come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647;
+# a coordinate is (state mod 100000000) / 1e6, x then y), 20000 points instead of 1e6, and the output is fixed
+# decimals (coordinates exact to 6, distance to 10) so every language prints the same text.
 import math
-import random
 from dataclasses import dataclass
 from typing import List, Tuple, Optional
 
@@ -93,12 +97,23 @@ def closest_pair(s: List[XY]) -> Optional[Tuple[XY, XY]]:
 
 if __name__ == "__main__":
     scale = 100.0
-    n = int(1e6)
-    points = [XY(random.uniform(0, scale), random.uniform(0, scale)) for _ in range(n)]
+    n = 20000
+    state = 1
+
+    def coord() -> float:
+        global state
+        state = state * 48271 % 2147483647
+        return (state % 100000000) / 1e6
+
+    points = []
+    for _ in range(n):
+        x = coord()
+        y = coord()
+        points.append(XY(x, y))
     result = closest_pair(points)
-    
+
     if result:
         p1, p2 = result
-        print(f"Point 1: {{X: {p1.x}, Y: {p1.y}}}")
-        print(f"Point 2: {{X: {p2.x}, Y: {p2.y}}}")
-        print(f"Distance: {distance(p1, p2)}")
+        print(f"Point 1: {{X: {p1.x:.6f}, Y: {p1.y:.6f}}}")
+        print(f"Point 2: {{X: {p2.x:.6f}, Y: {p2.y:.6f}}}")
+        print(f"Distance: {distance(p1, p2):.10f}")

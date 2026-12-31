@@ -1,3 +1,12 @@
+// Rosetta Code: Gaussian elimination - https://rosettacode.org/wiki/Gaussian_elimination
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the list items are separated by ", ". Changed (D74): each value is rounded to 14 significant digits (fmt), because the last digits depend on how the compiler orders the arithmetic. Changed (D18): the time goes to stderr, so stdout is deterministic.
+// 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python's repr (the values here are never exact ties)
+function fmt(x: number): string {
+	const s = String(Number(x.toPrecision(14)));
+	return /[.e]/.test(s) ? s : s + ".0";
+}
+
 // @ts-ignore
 import { hrtime } from "node:process";
 
@@ -123,6 +132,6 @@ function lubksb(lu: { A: number[][], idx: number[], d: boolean }, b: number[], u
 		false
 	)
 	const end = hrtime.bigint();
-	console.log(`[${solution?.toString()}]`);
-	console.log("Time:", (end - start).toString(), "nanoseconds");
+	console.log(`[${solution!.map(fmt).join(", ")}]`);
+	console.error("Time:", (end - start).toString(), "nanoseconds");
 })();

@@ -1,0 +1,22 @@
+// Rosetta Code: Sum of elements below main diagonal of matrix - https://rosettacode.org/wiki/Sum_of_elements_below_main_diagonal_of_matrix
+// Transliterated from main_rs.rs (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+int sumOfElementsBelowMainDiagonal(List<List<int>> matrix) {
+  var sum = 0;
+  for (var row = 1; row < matrix.length; row++) {
+    for (var col = 0; col < row; col++) {
+      sum += matrix[row][col];
+    }
+  }
+  return sum;
+}
+
+void main() {
+  final matrix = [
+    [1, 3, 7, 8, 10],
+    [2, 4, 16, 14, 4],
+    [3, 1, 9, 18, 11],
+    [12, 14, 17, 18, 20],
+    [7, 1, 3, 9, 5],
+  ];
+  print(sumOfElementsBelowMainDiagonal(matrix));
+}

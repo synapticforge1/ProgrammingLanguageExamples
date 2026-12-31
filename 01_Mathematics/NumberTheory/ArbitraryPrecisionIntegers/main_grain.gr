@@ -1,0 +1,82 @@
+// Rosetta Code: Arbitrary-precision integers (included) - https://rosettacode.org/wiki/Arbitrary-precision_integers_(included)
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The power is a hand-written digit-array integer (not Grain's own `bigint` library): little-endian limbs of base 10^9 in malloc'd memory,
+// 5^(4^(3^2)) = 5^(2^18) by 18 squarings of 5. Grain's Number and Int64 values are heap-boxed and far too slow for the
+// 4e8 limb products, so the squaring uses the standard library's unsafe WasmI32 and WasmI64 primitives. Only the top
+// and bottom limbs are turned into text (the digit count is 9 * (limbs - 1) + the top limb's digits).
+module Main
+
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/unsafe/memory" include Memory
+from "string" include String
+
+// r = a * a for n limbs; returns the limb count of r (leading zero limbs dropped)
+@unsafe
+let square = (a: WasmI32, r: WasmI32, n: WasmI32) => {
+  use WasmI32.{ (+), (-), (<<), (<), (>), (==) }
+  Memory.fill(r, 0n, n << 3n)
+  let mut i = 0n
+  while (i < n) {
+    let ai = WasmI64.extendI32U(WasmI32.load(a + (i << 2n), 0n))
+    let mut carry = 0N
+    let mut j = 0n
+    while (j < n) {
+      let p = r + ((i + j) << 2n)
+      let prod = WasmI64.(*)(ai, WasmI64.extendI32U(WasmI32.load(a + (j << 2n), 0n)))
+      let cur = WasmI64.(+)(WasmI64.(+)(WasmI64.extendI32U(WasmI32.load(p, 0n)), prod), carry)
+      let q = WasmI64.(/)(cur, 1000000000N)
+      WasmI32.store(p, WasmI32.wrapI64(WasmI64.(-)(cur, WasmI64.(*)(q, 1000000000N))), 0n)
+      carry = q
+      j = j + 1n
+    }
+    WasmI32.store(r + ((i + n) << 2n), WasmI32.wrapI64(carry), 0n)
+    i = i + 1n
+  }
+  let mut len = n << 1n
+  while (len > 1n && WasmI32.load(r + ((len - 1n) << 2n), 0n) == 0n) {
+    len = len - 1n
+  }
+  len
+}
+
+// 5^(2^18): returns (limb count, address of the limbs), both as Numbers
+@unsafe
+let power = () => {
+  use WasmI32.{ (<<), (|) }
+  let b1 = Memory.malloc(131072n)
+  let b2 = Memory.malloc(131072n)
+  Memory.fill(b1, 0n, 131072n)
+  WasmI32.store(b1, 5n, 0n)
+  let mut n = 1n
+  // nine round trips b1 -> b2 -> b1 leave the result in b1
+  for (let mut k = 0; k < 9; k += 1) {
+    n = square(b1, b2, n)
+    n = square(b2, b1, n)
+  }
+  let nn: Number = WasmI32.toGrain((n << 1n) | 1n)
+  let pp: Number = WasmI32.toGrain((b1 << 1n) | 1n)
+  (nn, pp)
+}
+
+@unsafe
+let limbAt = (p: Number, k: Number) => {
+  use WasmI32.{ (+), (>>>), (<<), (|) }
+  let addr = WasmI32.fromGrain(p) >>> 1n
+  let idx = WasmI32.fromGrain(k) >>> 1n
+  let v = WasmI32.load(addr + (idx << 2n), 0n)
+  let r: Number = WasmI32.toGrain((v << 1n) | 1n)
+  r
+}
+
+let pad9 = (x: Number) => {
+  let s = toString(x)
+  String.slice(0, end=9 - String.length(s), "000000000") ++ s
+}
+
+let (n, p) = power()
+let top = toString(limbAt(p, n - 1))
+let digits = String.length(top) + 9 * (n - 1)
+let head = String.slice(0, end=20, top ++ pad9(limbAt(p, n - 2)) ++ pad9(limbAt(p, n - 3)) ++ pad9(limbAt(p, n - 4)))
+let tail = String.slice(7, end=27, pad9(limbAt(p, 2)) ++ pad9(limbAt(p, 1)) ++ pad9(limbAt(p, 0)))
+print("5**4**3**2 = " ++ head ++ "..." ++ tail ++ " and has " ++ toString(digits) ++ " digits")

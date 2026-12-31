@@ -1,3 +1,5 @@
+# Rosetta Code: Tonelli-Shanks algorithm - https://rosettacode.org/wiki/Tonelli-Shanks_algorithm
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def legendre(a, p):
     return pow(a, (p - 1) // 2, p)
 

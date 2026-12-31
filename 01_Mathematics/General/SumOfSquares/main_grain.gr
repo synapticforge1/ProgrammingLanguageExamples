@@ -1,0 +1,12 @@
+// Rosetta Code: Sum of squares - https://rosettacode.org/wiki/Sum_of_squares
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let sumSq = (l) => List.reduce((s, x) => s + x * x, 0, l)
+
+print(sumSq([1, 2, 3, 4, 5]))
+print(List.reduce((s, x) => s + x * x, 0, List.map(x => x, [1, 2, 3, 4, 5])))
+print(sumSq(List.map(x => x, [1, 2, 3, 4, 5])))
+print(sumSq([]))

@@ -1,0 +1,18 @@
+// Rosetta Code: Detect division by zero - https://rosettacode.org/wiki/Detect_division_by_zero
+// Transliterated from main_v.v (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A Number division by zero fails at run time, so the Float64 quotient is tested instead (as main_v.v does).
+module Main
+
+from "float64" include Float64
+
+let divCheck = (x: Float64, y: Float64) => {
+  let q = Float64.(/)(x, y)
+  if (Float64.isNaN(q) || Float64.isFinite(q) == false) {
+    "Attempt to divide by zero"
+  } else {
+    toString(Float64.toNumber(q))
+  }
+}
+
+print(divCheck(Float64.fromNumber(0), Float64.fromNumber(40)))
+print(divCheck(Float64.fromNumber(40), Float64.fromNumber(0)))

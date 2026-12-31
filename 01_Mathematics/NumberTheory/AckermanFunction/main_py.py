@@ -1,3 +1,5 @@
+# Rosetta Code: Ackermann function - https://rosettacode.org/wiki/Ackermann_function
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def ack(m: int, n: int) -> int:
     if m == 0:
         return n + 1

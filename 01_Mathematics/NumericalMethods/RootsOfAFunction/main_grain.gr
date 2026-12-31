@@ -1,0 +1,59 @@
+// Rosetta Code: Roots of a function - https://rosettacode.org/wiki/Roots_of_a_function
+// Transliterated from main_ts.ts (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+
+// Function to calculate f(x)
+let f = x => x * x * x - 3.0 * x * x + 2.0 * x
+
+let rec pad = (s, width) => if (String.length(s) < width) pad("0" ++ s, width) else s
+
+// x with six decimals and an exponent of at least two digits, like Python's {x:e} (Grain has no number formatter)
+let exp = x => {
+  let mut m = Number.abs(x)
+  let mut e = 0
+  while (m >= 10.0) {
+    m = m / 10.0
+    e = e + 1
+  }
+  while (m > 0.0 && m < 1.0) {
+    m = m * 10.0
+    e = e - 1
+  }
+  let mut digits = Number.trunc(m * 1000000.0 + 0.5)
+  if (digits >= 10000000) { // 9.9999996 rounds up to 10
+    digits = 1000000
+    e = e + 1
+  }
+  let t = pad(toString(digits), 7)
+  let sign = if (x < 0.0) "-" else ""
+  let esign = if (e < 0) "-" else "+"
+  sign ++ String.slice(0, end=1, t) ++ "." ++ String.slice(1, t) ++ "e" ++ esign ++ pad(toString(Number.abs(e)), 2)
+}
+
+// Main function
+let step = 0.001 // Smaller step values produce more accurate and precise results
+let start = -1.0
+let stop = 3.0
+
+let mut sign = f(start) > 0.0
+
+let mut x = start
+while (x <= stop) {
+  let value = f(x)
+
+  if (value == 0.0) {
+    // We hit a root
+    print("Root found at " ++ exp(x))
+  } else if ((value > 0.0) != sign) {
+    // We passed a root
+    print("Root found near " ++ exp(x))
+  }
+
+  // Update our sign
+  sign = value > 0.0
+
+  x = x + step
+}

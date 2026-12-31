@@ -3,6 +3,8 @@
 #     "numpy>=2.4.1",
 # ]
 # ///
+# Rosetta Code: Centroid of a set of N-dimensional points - https://rosettacode.org/wiki/Centroid_of_a_set_of_N-dimensional_points
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import numpy as np
 
 def centroid(pts):

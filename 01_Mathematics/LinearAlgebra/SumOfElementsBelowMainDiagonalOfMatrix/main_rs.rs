@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Sum of elements below main diagonal of matrix - https://rosettacode.org/wiki/Sum_of_elements_below_main_diagonal_of_matrix
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn sum_of_elements_below_main_diagonal(matrix: &[&[i32]]) -> i32 {
     let mut sum = 0;
 

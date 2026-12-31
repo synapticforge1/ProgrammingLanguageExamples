@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Check if two polygons overlap - https://rosettacode.org/wiki/Check_if_two_polygons_overlap
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: overlap prints True/False like main_py.py (the standard, D5), not true/false.
 #[derive(Clone, Copy)]
 struct Vector2 {
     x: f64,
@@ -86,18 +89,18 @@ fn main() {
         "poly1 = {}, \npoly2 = {} \n=> poly1 and poly2 overlap? {}\n",
         poly_to_string(&poly1),
         poly_to_string(&poly2),
-        polygons_overlap(&poly1, &poly2)
+        if polygons_overlap(&poly1, &poly2) { "True" } else { "False" }
     );
     println!(
         "poly1 = {}, \npoly3 = {} \n=> poly1 and poly3 overlap? {}\n",
         poly_to_string(&poly1),
         poly_to_string(&poly3),
-        polygons_overlap(&poly1, &poly3)
+        if polygons_overlap(&poly1, &poly3) { "True" } else { "False" }
     );
     println!(
         "poly2 = {}, \npoly3 = {} \n=> poly2 and poly3 overlap? {}\n",
         poly_to_string(&poly2),
         poly_to_string(&poly3),
-        polygons_overlap(&poly2, &poly3)
+        if polygons_overlap(&poly2, &poly3) { "True" } else { "False" }
     );
 }

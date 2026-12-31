@@ -1,3 +1,6 @@
+// Rosetta Code: Ramer-Douglas-Peucker line simplification - https://rosettacode.org/wiki/Ramer-Douglas-Peucker_line_simplification
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a space after each comma, as json.dumps writes it (toString adds it to JSON.stringify).
 class LineString {
         private coordinates: number[][];
     
@@ -54,7 +57,7 @@ class LineString {
         }
     
         toString(): string {
-            return `LineString ${JSON.stringify(this.coordinates)}`;
+            return `LineString ${JSON.stringify(this.coordinates).replace(/,/g, ", ")}`;
         }
     }
     

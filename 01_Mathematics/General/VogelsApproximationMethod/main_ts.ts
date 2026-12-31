@@ -1,3 +1,5 @@
+// Rosetta Code: Vogel's approximation method - https://rosettacode.org/wiki/Vogel's_approximation_method
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const supply: number[] = [50, 60, 50, 50];
 const demand: number[] = [30, 20, 70, 30, 60];
 

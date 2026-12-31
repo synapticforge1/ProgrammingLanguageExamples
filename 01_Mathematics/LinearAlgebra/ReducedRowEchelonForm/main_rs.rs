@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Reduced row echelon form - https://rosettacode.org/wiki/Reduced_row_echelon_form
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: each number prints with {:?} (Rust Debug), which gives 1.0 and -0.0 like main_py.py; to_string() printed 1 and -0.
 fn to_reduced_row_echelon_form(m: &mut Vec<Vec<f64>>) {
     if m.is_empty() {
         return;
@@ -58,7 +61,7 @@ fn main() {
 
     for rw in mtx {
         // Formats numbers similar to Python's float string representation
-        let formatted_row: Vec<String> = rw.iter().map(|&val| val.to_string()).collect();
+        let formatted_row: Vec<String> = rw.iter().map(|&val| format!("{:?}", val)).collect();
         println!("[{}]", formatted_row.join(", "));
     }
 }

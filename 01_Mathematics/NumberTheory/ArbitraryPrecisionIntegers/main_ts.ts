@@ -1,3 +1,5 @@
+// Rosetta Code: Arbitrary-precision integers (included) - https://rosettacode.org/wiki/Arbitrary-precision_integers_(included)
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 (function main() {
     // Compute innermost exponent: 3^2 = 9
     const exp1 = 3n ** 2n;

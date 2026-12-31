@@ -1,0 +1,35 @@
+// Rosetta Code: Calculating the value of e - https://rosettacode.org/wiki/Calculating_the_value_of_e
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+
+// rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < x < 1e14, where the scale is an exact power of ten);
+// toString prints the shortest form
+let fmt = x => {
+  let mut s = 1.0
+  while (x * s < 10000000000000.0) s = s * 10.0
+  while (x * s >= 100000000000000.0) s = s / 10.0
+  let v = x * s
+  let mut n = Number.floor(v)
+  let d = v - n
+  if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+  toString(n / s)
+}
+
+// Brother's formula
+let mut e0 = 0.0
+let mut e = 2.0
+let mut n = 0
+let mut fact = 1.0
+while (e - e0 > 0.000000000000001) {
+  e0 = e
+  n += 1
+  let nf = n : Number
+  fact = fact * 2.0 * nf * (2.0 * nf + 1.0)
+  e = e + (2.0 * nf + 2.0) / fact
+}
+
+print("Computed e = " ++ fmt(e))
+print("Real e = " ++ fmt(Number.e))

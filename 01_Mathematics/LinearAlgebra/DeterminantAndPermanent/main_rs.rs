@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Determinant and permanent - https://rosettacode.org/wiki/Determinant_and_permanent
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the matrices and sums are f64 (they were i64) and print with {:?}, so a whole number shows as 1.0 and -360.0.
 fn johnson_trotter(n: usize) -> Vec<Vec<usize>> {
     let mut perms = Vec::new();
     let mut p: Vec<usize> = (0..n).collect();
@@ -28,20 +31,20 @@ fn johnson_trotter(n: usize) -> Vec<Vec<usize>> {
     perms
 }
 
-fn determinant(m: &[Vec<i64>]) -> i64 {
+fn determinant(m: &[Vec<f64>]) -> f64 {
     let n = m.len();
     let perms = johnson_trotter(n);
     let mut signs = Vec::new();
-    let mut sign = 1i64;
+    let mut sign = 1.0;
 
     let mut pp: Vec<usize> = (0..n).collect();
     let mut qq: Vec<usize> = (0..n).collect();
     let mut dd: Vec<i32> = vec![-1; n];
 
-    fn collect_signs(k: usize, pp: &mut Vec<usize>, qq: &mut Vec<usize>, dd: &mut Vec<i32>, signs: &mut Vec<i64>, sign: &mut i64, n: usize) {
+    fn collect_signs(k: usize, pp: &mut Vec<usize>, qq: &mut Vec<usize>, dd: &mut Vec<i32>, signs: &mut Vec<f64>, sign: &mut f64, n: usize) {
         if k >= n {
             signs.push(*sign);
-            *sign *= -1;
+            *sign *= -1.0;
             return;
         }
         collect_signs(k + 1, pp, qq, dd, signs, sign, n);
@@ -57,9 +60,9 @@ fn determinant(m: &[Vec<i64>]) -> i64 {
     }
     collect_signs(0, &mut pp, &mut qq, &mut dd, &mut signs, &mut sign, n);
 
-    let mut sum = 0i64;
+    let mut sum = 0.0;
     for i in 0..perms.len() {
-        let mut prod = 1i64;
+        let mut prod = 1.0;
         for j in 0..n {
             prod *= m[j][perms[i][j]];
         }
@@ -68,12 +71,12 @@ fn determinant(m: &[Vec<i64>]) -> i64 {
     sum
 }
 
-fn permanent(m: &[Vec<i64>]) -> i64 {
+fn permanent(m: &[Vec<f64>]) -> f64 {
     let n = m.len();
     let perms = johnson_trotter(n);
-    let mut sum = 0i64;
+    let mut sum = 0.0;
     for perm in perms {
-        let mut prod = 1i64;
+        let mut prod = 1.0;
         for i in 0..n {
             prod *= m[i][perm[i]];
         }
@@ -84,20 +87,20 @@ fn permanent(m: &[Vec<i64>]) -> i64 {
 
 fn main() {
     let matrices = vec![
-        vec![vec![1]],
-        vec![vec![1,2], vec![3,4]],
-        vec![vec![2,9,4], vec![7,5,3], vec![6,1,8]],
+        vec![vec![1.0]],
+        vec![vec![1.0,2.0], vec![3.0,4.0]],
+        vec![vec![2.0,9.0,4.0], vec![7.0,5.0,3.0], vec![6.0,1.0,8.0]],
         vec![
-            vec![1,2,3,4],
-            vec![4,5,6,7],
-            vec![7,8,9,10],
-            vec![10,11,12,13],
+            vec![1.0,2.0,3.0,4.0],
+            vec![4.0,5.0,6.0,7.0],
+            vec![7.0,8.0,9.0,10.0],
+            vec![10.0,11.0,12.0,13.0],
         ],
     ];
 
     for m in matrices {
         println!("m{} ->", m.len());
-        println!("  determinant = {}", determinant(&m));
-        println!("  permanent   = {}\n", permanent(&m));
+        println!("  determinant = {:?}", determinant(&m));
+        println!("  permanent   = {:?}\n", permanent(&m));
     }
 }

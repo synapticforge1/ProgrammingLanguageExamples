@@ -1,0 +1,95 @@
+// Rosetta Code: Determinant and permanent - https://rosettacode.org/wiki/Determinant_and_permanent
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The Johnson-Trotter state lives in module-level variables; Grain prints a whole number without ".0", so fmt adds it, as Python prints a float.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+from "list" include List
+
+let fmt = x => {
+  let t = toString(x)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let mut p: Array<Number> = [> 0]
+let mut q: Array<Number> = [> 0]
+let mut d: Array<Number> = [> 0]
+let mut sign = 1
+let mut perms: List<Array<Number>> = []
+let mut signs: List<Number> = []
+
+let rec permute = (k, n) => {
+  if (k >= n) {
+    perms = [Array.copy(p), ...perms]
+    signs = [sign, ...signs]
+    sign = 0 - sign
+  } else {
+    permute(k + 1, n)
+    for (let mut i = 0; i < k; i += 1) {
+      let qk = q[k]
+      let dk = d[k]
+      let z = p[qk + dk]
+      p[qk] = z
+      p[qk + dk] = k
+      q[z] = qk
+      q[k] = qk + dk
+      permute(k + 1, n)
+    }
+    d[k] = 0 - d[k]
+  }
+}
+
+// returns the permutations and their signs, in generation order
+let johnsonTrotter = n => {
+  p = Array.init(n, i => i)
+  q = Array.init(n, i => i)
+  d = Array.init(n, i => 0 - 1)
+  sign = 1
+  perms = []
+  signs = []
+  permute(0, n)
+  (Array.fromList(List.reverse(perms)), Array.fromList(List.reverse(signs)))
+}
+
+let determinant = (m: Array<Array<Number>>) => {
+  let n = Array.length(m)
+  let (sigmas, ss) = johnsonTrotter(n)
+  let mut sum = 0.0
+  for (let mut i = 0; i < Array.length(sigmas); i += 1) {
+    let mut prod = 1.0
+    for (let mut j = 0; j < n; j += 1) {
+      prod = prod * m[j][sigmas[i][j]]
+    }
+    sum = sum + ss[i] * prod
+  }
+  sum
+}
+
+let permanent = (m: Array<Array<Number>>) => {
+  let n = Array.length(m)
+  let (sigmas, _) = johnsonTrotter(n)
+  let mut sum = 0.0
+  for (let mut i = 0; i < Array.length(sigmas); i += 1) {
+    let mut prod = 1.0
+    for (let mut j = 0; j < n; j += 1) {
+      prod = prod * m[j][sigmas[i][j]]
+    }
+    sum = sum + prod
+  }
+  sum
+}
+
+let matrices = [>
+  [> [> 1.0]],
+  [> [> 1.0, 2.0], [> 3.0, 4.0]],
+  [> [> 2.0, 9.0, 4.0], [> 7.0, 5.0, 3.0], [> 6.0, 1.0, 8.0]],
+  [> [> 1.0, 2.0, 3.0, 4.0], [> 4.0, 5.0, 6.0, 7.0], [> 7.0, 8.0, 9.0, 10.0], [> 10.0, 11.0, 12.0, 13.0]],
+]
+for (let mut i = 0; i < Array.length(matrices); i += 1) {
+  let m = matrices[i]
+  print("m" ++ toString(Array.length(m)) ++ " -> ")
+  print("  determinant = " ++ fmt(determinant(m)))
+  print("  permanent   = " ++ fmt(permanent(m)) ++ "\n")
+}

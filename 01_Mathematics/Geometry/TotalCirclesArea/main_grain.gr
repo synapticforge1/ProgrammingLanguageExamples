@@ -1,0 +1,324 @@
+// Rosetta Code: Total circles area - https://rosettacode.org/wiki/Total_circles_area
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Float output follows D74: the bounding box and each area estimate are rounded to 14 significant digits (fmt). Grain has no
+// format spec, so the 4-decimal check value is the area times 10000 rounded to a whole number, printed as digits. The hot
+// loop runs on unboxed WasmF64/WasmI32 values (see the comment above vdcW), since Grain has no garbage collector.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "string" include String
+from "float64" include Float64
+from "int32" include Int32
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmf64" include WasmF64
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+
+let fadd = (a: Float64, b: Float64) => {
+  use Float64.{ (+) }
+  a + b
+}
+let fsub = (a: Float64, b: Float64) => {
+  use Float64.{ (-) }
+  a - b
+}
+let fmul = (a: Float64, b: Float64) => {
+  use Float64.{ (*) }
+  a * b
+}
+let fdiv = (a: Float64, b: Float64) => {
+  use Float64.{ (/) }
+  a / b
+}
+let flt = (a: Float64, b: Float64) => {
+  use Float64.{ (<) }
+  a < b
+}
+let fgt = (a: Float64, b: Float64) => {
+  use Float64.{ (>) }
+  a > b
+}
+let fle = (a: Float64, b: Float64) => {
+  use Float64.{ (<=) }
+  a <= b
+}
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added
+let fmt = (xf: Float64) => {
+  let x = Float64.toNumber(xf)
+  let a = Number.abs(x)
+  let mut s = 1.0
+  while (a * s < 10000000000000.0) s = s * 10.0
+  while (a * s >= 100000000000000.0) s = s / 10.0
+  let v = a * s
+  let mut n = Number.floor(v)
+  let d = v - n
+  if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+  let out = n / s
+  let t = toString(if (x < 0.0) 0.0 - out else out)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+// The hot loop (900000 points) runs on unboxed f64 and i32 values: Grain has no garbage collector, so boxed Float64 values
+// ran out of memory. The circles live in one malloc'd buffer: cx, cy, cr2 for each circle (24 bytes), scalex at byte 512,
+// scaley at 520. Each float operator is used in a function of its own because WasmI32 and WasmF64 define the same names.
+@unsafe
+let add24 = p => {
+  use WasmI32.{ (+) }
+  p + 24n
+}
+
+@unsafe
+let before = (a, b) => {
+  use WasmI32.{ (<) }
+  a < b
+}
+
+// Van der Corput sequence, term n in the given base (n and base are whole f64 values)
+@unsafe
+let vdcW = (n, base) => {
+  use WasmF64.{ (+), (-), (*), (/), (>) }
+  let mut v = 0.0W
+  let mut denom = 1.0W
+  let mut t = n
+  while (t > 0.0W) {
+    denom = denom * base
+    let q = WasmF64.floor(t / base)
+    let rem = t - q * base
+    t = q
+    v = v + rem / denom
+  }
+  v
+}
+
+// is the point inside one of the circles stored from p0 up to end?
+@unsafe
+let anyHit = (p0, end, px, py) => {
+  use WasmF64.{ (+), (-), (*), (<=) }
+  let mut p = p0
+  let mut found = false
+  while (!found && before(p, end)) {
+    let dx = px - WasmF64.load(p, 0n)
+    let dy = py - WasmF64.load(p, 8n)
+    if (dx * dx + dy * dy <= WasmF64.load(p, 16n)) {
+      found = true
+    } else {
+      p = add24(p)
+    }
+  }
+  found
+}
+
+@unsafe
+let pointHit = (buf, end, n) => {
+  use WasmF64.{ (*) }
+  let nf = WasmF64.convertI32S(n)
+  let px = vdcW(nf, 2.0W) * WasmF64.load(buf, 512n)
+  let py = vdcW(nf, 3.0W) * WasmF64.load(buf, 520n)
+  anyHit(buf, end, px, py)
+}
+
+// how many of the points start .. start + count - 1 (0-based terms of the sequence) are inside
+@unsafe
+let runChunk = (bufI, circleCount, startI, countI) => {
+  use WasmI32.{ (+), (*), (<) }
+  let buf = Conv.fromInt32(bufI)
+  let end = buf + Conv.fromInt32(circleCount) * 24n
+  let start = Conv.fromInt32(startI)
+  let count = Conv.fromInt32(countI)
+  let mut i = 0n
+  let mut inside = 0n
+  while (i < count) {
+    if (pointHit(buf, end, start + i)) {
+      inside = inside + 1n
+    }
+    i = i + 1n
+  }
+  Conv.toInt32(inside)
+}
+
+@unsafe
+let newBuffer = () => Conv.toInt32(Memory.malloc(1024n))
+
+@unsafe
+let putCircle = (bufI, index, cx, cy, cr2) => {
+  use WasmI32.{ (+), (*) }
+  let p = Conv.fromInt32(bufI) + Conv.fromInt32(index) * 24n
+  WasmF64.store(p, Conv.fromFloat64(cx), 0n)
+  WasmF64.store(p, Conv.fromFloat64(cy), 8n)
+  WasmF64.store(p, Conv.fromFloat64(cr2), 16n)
+}
+
+@unsafe
+let putScale = (bufI, sx, sy) => {
+  use WasmI32.{ (+) }
+  let p = Conv.fromInt32(bufI)
+  WasmF64.store(p, Conv.fromFloat64(sx), 512n)
+  WasmF64.store(p, Conv.fromFloat64(sy), 520n)
+}
+
+// the area times 10000, rounded to a whole number (Float64)
+let scaled4 = (area: Float64) => Float64.floor(fadd(fmul(area, 10000.0d), 0.5d))
+
+let pad = (s: String, width: Number) => {
+  let mut out = s
+  while (String.length(out) < width) out = " " ++ out
+  out
+}
+
+// a whole Float64 as an Int32
+@unsafe
+let wholeToInt = x => Conv.toInt32(WasmI32.truncF64S(Conv.fromFloat64(x)))
+
+// the area with 4 decimals, as Python's "%.4f"
+let fixed4 = (sc: Float64) => {
+  let ip = Float64.floor(fdiv(sc, 10000.0d))
+  let fp = fsub(sc, fmul(ip, 10000.0d))
+  let mut frac = toString(wholeToInt(fp))
+  while (String.length(frac) < 4) frac = "0" ++ frac
+  toString(wholeToInt(ip)) ++ "." ++ frac
+}
+
+let data = [>
+  1.6417233788d, 1.6121789534d, 0.0848270516d,
+  -1.4944608174d, 1.2077959613d, 1.1039549836d,
+  0.6110294452d, -0.6907087527d, 0.9089162485d,
+  0.3844862411d, 0.2923344616d, 0.2375743054d,
+  -0.2495892950d, -0.3832854473d, 1.0845181219d,
+  1.7813504266d, 1.6178237031d, 0.8162655711d,
+  -0.1985249206d, -0.8343333301d, 0.0538864941d,
+  -1.7011985145d, -0.1263820964d, 0.4776976918d,
+  -0.4319462812d, 1.4104420482d, 0.7886291537d,
+  0.2178372997d, -0.9499557344d, 0.0357871187d,
+  -0.6294854565d, -1.3078893852d, 0.7653357688d,
+  1.7952608455d, 0.6281269104d, 0.2727652452d,
+  1.4168575317d, 1.0683357171d, 1.1016025378d,
+  1.4637371396d, 0.9463877418d, 1.1846214562d,
+  -0.5263668798d, 1.7315156631d, 1.4428514068d,
+  -1.2197352481d, 0.9144146579d, 1.0727263474d,
+  -0.1389358881d, 0.1092805780d, 0.7350208828d,
+  1.5293954595d, 0.0030278255d, 1.2472867347d,
+  -0.5258728625d, 1.3782633069d, 1.3495508831d,
+  -0.1403562064d, 0.2437382535d, 1.3804956588d,
+  0.8055826339d, -0.0482092025d, 0.3327165165d,
+  -0.6311979224d, 0.7184578971d, 0.2491045282d,
+  1.4685857879d, -0.8347049536d, 1.3670667538d,
+  -0.6855727502d, 1.6465021616d, 1.0593087096d,
+  0.0152957411d, 0.0638919221d, 0.9771215985d
+]
+
+
+let xs = Array.make(25, 0.0d)
+let ys = Array.make(25, 0.0d)
+let rs = Array.make(25, 0.0d)
+for (let mut i = 0; i < 25; i += 1) {
+  xs[i] = data[3 * i]
+  ys[i] = data[3 * i + 1]
+  rs[i] = data[3 * i + 2]
+}
+
+// insertion sort, largest radius first (stable)
+for (let mut i = 1; i < 25; i += 1) {
+  let kx = xs[i]
+  let ky = ys[i]
+  let kr = rs[i]
+  let mut j = i - 1
+  while (j >= 0 && flt(rs[j], kr)) {
+    xs[j + 1] = xs[j]
+    ys[j + 1] = ys[j]
+    rs[j + 1] = rs[j]
+    j -= 1
+  }
+  xs[j + 1] = kx
+  ys[j + 1] = ky
+  rs[j + 1] = kr
+}
+
+// [min x, max x, min y, max y] of the first count circles
+let boundingBox = count => {
+  let mut minx = 1.0d
+  let mut maxx = 1.0d
+  let mut miny = 1.0d
+  let mut maxy = 1.0d
+  for (let mut i = 0; i < count; i += 1) {
+    let lox = fsub(xs[i], rs[i])
+    let hix = fadd(xs[i], rs[i])
+    let loy = fsub(ys[i], rs[i])
+    let hiy = fadd(ys[i], rs[i])
+    if (i == 0 || flt(lox, minx)) minx = lox
+    if (i == 0 || fgt(hix, maxx)) maxx = hix
+    if (i == 0 || flt(loy, miny)) miny = loy
+    if (i == 0 || fgt(hiy, maxy)) maxy = hiy
+  }
+  [> minx, maxx, miny, maxy]
+}
+
+let circleIsInCircle = (i, j) => {
+  let dx = fsub(xs[j], xs[i])
+  let dy = fsub(ys[j], ys[i])
+  let dr = fsub(rs[i], rs[j])
+  fle(fadd(fmul(dx, dx), fmul(dy, dy)), fmul(dr, dr))
+}
+
+// removes the circles wholly covered by an earlier (larger) one; returns the new count
+let removeCovered = count => {
+  let mut n = count
+  let mut i = 0
+  while (i < n) {
+    let mut j = n - 1
+    while (j > i) {
+      if (circleIsInCircle(i, j)) {
+        for (let mut k = j; k + 1 < n; k += 1) {
+          xs[k] = xs[k + 1]
+          ys[k] = ys[k + 1]
+          rs[k] = rs[k + 1]
+        }
+        n -= 1
+      }
+      j -= 1
+    }
+    i += 1
+  }
+  n
+}
+
+print("Originally 25 circles")
+let bb = boundingBox(25)
+print("Bounding box: (" ++ fmt(bb[0]) ++ ", " ++ fmt(bb[1]) ++ ", " ++ fmt(bb[2]) ++ ", " ++ fmt(bb[3]) ++ ")")
+let n = removeCovered(25)
+print("  down to " ++ toString(n) ++ "  due to some being wholly covered by others")
+
+let bb2 = boundingBox(n)
+let minx = bb2[0]
+let miny = bb2[2]
+let scalex = fsub(bb2[1], bb2[0])
+let scaley = fsub(bb2[3], bb2[2])
+let buf = newBuffer()
+for (let mut i = 0; i < n; i += 1) {
+  putCircle(buf, Int32.fromNumber(i), fsub(xs[i], minx), fsub(ys[i], miny), fmul(rs[i], rs[i]))
+}
+putScale(buf, scalex, scaley)
+
+let mut pcount = 0
+let mut inside = 0
+let mut last = -1.0d
+let mut go = true
+while (go) {
+  // the next 100000 points
+  let got = runChunk(buf, Int32.fromNumber(n), Int32.fromNumber(pcount), 100000l)
+  pcount += 100000
+  inside += Int32.toNumber(got)
+  let area = fmul(fmul(fdiv(Float64.fromNumber(inside), Float64.fromNumber(pcount)), scalex), scaley)
+  print("Points: " ++ pad(toString(pcount), 8) ++ ", Area estimate: " ++ fmt(area))
+  let cur = scaled4(area)
+  if (cur == last) {
+    go = false
+  } else {
+    last = cur
+  }
+}
+
+print("The value has settled to " ++ fixed4(last))

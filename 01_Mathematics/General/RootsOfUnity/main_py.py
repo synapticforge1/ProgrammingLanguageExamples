@@ -1,17 +1,23 @@
+# Rosetta Code: Roots of unity - https://rosettacode.org/wiki/Roots_of_unity
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): each value is rounded to 14 significant digits (fmt), because the last digits depend on the platform's math library.
 import math
+
+def fmt(x):
+    return repr(float(f"{x:.14g}"))
 
 class Complex:
     def __init__(self, r, i):
         self.r = r
         self.i = i
-    
+
     def __str__(self):
         if self.i == 0.0:
-            return str(self.r)
+            return fmt(self.r)
         elif self.r == 0.0:
-            return f"{self.i}i"
+            return f"{fmt(self.i)}i"
         else:
-            return f"{self.r} + {self.i}i"
+            return f"{fmt(self.r)} + {fmt(self.i)}i"
 
     def __repr__(self):
         return self.__str__()

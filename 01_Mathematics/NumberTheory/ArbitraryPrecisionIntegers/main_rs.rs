@@ -3,6 +3,8 @@
 num-bigint = "0.4.6"
 num-traits = "0.2.19"
 ---
+// Rosetta Code: Arbitrary-precision integers (included) - https://rosettacode.org/wiki/Arbitrary-precision_integers_(included)
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use num_bigint::BigUint;
 use num_traits::pow;

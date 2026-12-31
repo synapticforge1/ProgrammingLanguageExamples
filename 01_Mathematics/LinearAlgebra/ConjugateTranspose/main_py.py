@@ -1,3 +1,5 @@
+# Rosetta Code: Conjugate transpose - https://rosettacode.org/wiki/Conjugate_transpose
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def conjugate_transpose(m):
     return tuple(tuple(n.conjugate() for n in row) for row in zip(*m))
 

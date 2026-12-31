@@ -1,3 +1,6 @@
+// Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the loop runs over lengths 1 to 8 like main_py.py (the standard, D5); it also ran a length 0 and printed an extra empty "length 0:" line.
 class Narcissistics {
     private power: number[] = new Array(10).fill(0);
     private dsum: number[];
@@ -64,7 +67,7 @@ class Narcissistics {
 //@ts-ignore
 if (import.meta.main) {
     const narc = new Narcissistics(8);
-    for (let i in Array(narc.max_len + 1).fill(0)) {
-        narc.show(Number(i));
+    for (let i = 1; i <= narc.max_len; i++) {
+        narc.show(i);
     }
 }

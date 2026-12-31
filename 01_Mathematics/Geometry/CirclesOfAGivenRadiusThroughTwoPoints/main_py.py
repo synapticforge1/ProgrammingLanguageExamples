@@ -1,8 +1,14 @@
+# Rosetta Code: Circles of given radius through two points - https://rosettacode.org/wiki/Circles_of_given_radius_through_two_points
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): each circle value is rounded to 14 significant digits when printed (show), so that every language, including those with no shortest-form float printer, prints the same digits.
 from collections import namedtuple
 from math import sqrt
 
 Pt = namedtuple('Pt', 'x, y')
 Circle = Cir = namedtuple('Circle', 'x, y, r')
+
+def show(c):
+    return 'Circle(x=%r, y=%r, r=%r)' % tuple(float(f'{v:.14g}') for v in c)
 
 def circles_from_p1p2r(p1, p2, r):
     'Following explanation at http://mathforum.org/library/drmath/view/53027.html'
@@ -40,6 +46,6 @@ if __name__ == '__main__':
         print('Through points:\n  %r,\n  %r\n  and radius %f\nYou can construct the following circles:'
               % (p1, p2, r))
         try:
-            print('  %r\n  %r\n' % circles_from_p1p2r(p1, p2, r))
+            print('  %s\n  %s\n' % tuple(map(show, circles_from_p1p2r(p1, p2, r))))
         except ValueError as v:
             print('  ERROR: %s\n' % (v.args[0],))

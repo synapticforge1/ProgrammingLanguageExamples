@@ -1,43 +1,30 @@
-import { createCanvas } from "jsr:@gfx/canvas@0.5.8"; 
-import { ensureFile } from "jsr:@std/fs@1.0.1";
-import currentModulePaths from "npm:current-module-paths@1.1.3";
+// Rosetta Code: Constrained random points on a circle - https://rosettacode.org/wiki/Constrained_random_points_on_a_circle
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D84): writes the 31x31 grid (one pixel per cell, magenta on black) as the plain-text PPM circle.ppm instead of a 600x600 canvas PNG.
+// Changed (D29): the points come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, index = state mod 404) instead of Math.random.
 
-(async function main() {
-    const points: [number, number][] = [];
-    for (let y = -15; y <= 15; y++) {
-        for (let x = -15; x <= 15; x++) {
-            const c = Math.sqrt(x * x + y * y);
-            if (c >= 10.0 && c <= 15.0) {
-                points.push([x, y]);
-            }
+const points: [number, number][] = [];
+for (let y = -15; y <= 15; y++) {
+    for (let x = -15; x <= 15; x++) {
+        const r2 = x * x + y * y; // 10 <= sqrt(x^2 + y^2) <= 15, in integers
+        if (r2 >= 100 && r2 <= 225) {
+            points.push([x, y]);
         }
     }
+}
 
-    const width = 600;
-    const height = 600;
-    const canvas = createCanvas(width, height);
-    const ctx = canvas.getContext('2d');
+const grid: number[][] = Array.from({ length: 31 }, () => new Array(31).fill(0));
+let state = 1;
+for (let count = 0; count < 100; count++) {
+    state = Number((BigInt(state) * 48271n) % 2147483647n);
+    const [x, y] = points[state % points.length];
+    grid[y + 15][x + 15] = 1;
+}
 
-    ctx.fillStyle = 'magenta';
-
-    for (let count = 0; count < 100; count++) {
-        const [x, y] = points[Math.floor(Math.random() * points.length)];
-        ctx.beginPath();
-        
-        // FIX: Added 'false' as the 6th argument for 'anticlockwise'
-        ctx.arc(290 + 19 * x + 5, 290 + 19 * y + 5, 5, 0, 2 * Math.PI, false);
-        
-        ctx.fill();
-    }
-
-    const { __dirname } = currentModulePaths(import.meta.url); 
-    const outputPath = `${__dirname}/rsc/Constrained_Random_Circle_ts.png`;
-
-    await ensureFile(outputPath);
-    
-    // Remember to use .encode() for @gfx/canvas
-    const buffer = canvas.encode("png"); 
-    await Deno.writeFile(outputPath, buffer);
-    
-    console.log(`Canvas saved to ${outputPath}`);
-})();
+const lines = ["P3", "31 31", "255"];
+let distinct = 0;
+for (const row of grid) {
+    lines.push(row.map((v) => { distinct += v; return v ? "255 0 255" : "0 0 0"; }).join(" "));
+}
+Deno.writeTextFileSync("circle.ppm", lines.join("\n") + "\n");
+console.log(`Wrote circle.ppm with ${distinct} distinct points`);

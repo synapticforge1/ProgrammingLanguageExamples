@@ -1,3 +1,5 @@
+// Rosetta Code: Sum digits of an integer - https://rosettacode.org/wiki/Sum_digits_of_an_integer
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function sumDigits(num: number, base: number = 10): number | void {
         if (base < 2) {
             console.error("Error: base must be at least 2");

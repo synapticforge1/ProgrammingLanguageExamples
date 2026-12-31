@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Strassen's algorithm - https://rosettacode.org/wiki/Strassen's_algorithm
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: round() adds 0.0 so a rounded -0.0 prints as 0, like Python's integer round(); output now matches main_py.py.
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,7 +111,7 @@ impl Matrix {
         let data = self
             .data
             .iter()
-            .map(|r| r.iter().map(|v| (v * factor).round() / factor).collect())
+            .map(|r| r.iter().map(|v| (v * factor).round() / factor + 0.0).collect())
             .collect();
         Matrix::new(data)
     }

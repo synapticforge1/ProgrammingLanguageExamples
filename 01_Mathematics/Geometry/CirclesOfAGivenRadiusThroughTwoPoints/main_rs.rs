@@ -1,6 +1,14 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Circles of given radius through two points - https://rosettacode.org/wiki/Circles_of_given_radius_through_two_points
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): Pt(x=..., y=...) and Circle(x=..., y=..., r=...) lines, the radius with six decimals. Changed (D74): each circle value is rounded to 14 significant digits (fmt) so that every language prints the same digits.
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python's repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Pt {
     x: f64,
@@ -50,14 +58,12 @@ fn main() {
     ];
 
     for &(p1, p2, r) in &test_cases {
-        println!("Through points:\n  {{x: {}, y: {}}},\n  {{x: {}, y: {}}}\n  and radius {}\nYou can construct the following circles:",
+        println!("Through points:\n  Pt(x={:?}, y={:?}),\n  Pt(x={:?}, y={:?})\n  and radius {:.6}\nYou can construct the following circles:",
                  p1.x, p1.y, p2.x, p2.y, r);
         match circles_from_p1p2r(p1, p2, r) {
             Ok((c1, c2)) => {
-                println!("  {{x: {}, y: {}, r: {}}}",
-                         c1.x, c1.y, c1.r);
-                println!("  {{x: {}, y: {}, r: {}}}\n",
-                         c2.x, c2.y, c2.r);
+                println!("  Circle(x={}, y={}, r={})", fmt(c1.x), fmt(c1.y), fmt(c1.r));
+                println!("  Circle(x={}, y={}, r={})\n", fmt(c2.x), fmt(c2.y), fmt(c2.r));
             }
             Err(msg) => println!("  ERROR: {}\n", msg),
         }

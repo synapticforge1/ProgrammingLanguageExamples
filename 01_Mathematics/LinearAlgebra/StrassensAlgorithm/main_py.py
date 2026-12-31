@@ -1,3 +1,5 @@
+# Rosetta Code: Strassen's algorithm - https://rosettacode.org/wiki/Strassen's_algorithm
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 """Matrix multiplication using Strassen's algorithm. Requires Python >= 3.7."""
 
 from __future__ import annotations

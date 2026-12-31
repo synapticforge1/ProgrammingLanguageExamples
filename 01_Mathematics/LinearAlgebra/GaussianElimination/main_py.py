@@ -1,4 +1,11 @@
+# Rosetta Code: Gaussian elimination - https://rosettacode.org/wiki/Gaussian_elimination
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): each value is rounded to 14 significant digits (fmt) and printed as a list, because the last digits depend on how the compiler orders the arithmetic. Changed (D18): the time goes to stderr, so stdout is deterministic.
+import sys
 import time
+
+def fmt(x):
+    return repr(float(f"{x:.14g}"))
 
 # Lower Upper Solver
 def lusolve(A, b, update):
@@ -120,5 +127,5 @@ if __name__ == "__main__":
         True
     )
     end_time = time.time_ns()
-    print(result)
-    print("Time: ", end_time - start_time,"ns")
+    print("[" + ", ".join(fmt(x) for x in result) + "]")
+    print("Time: ", end_time - start_time, "ns", file=sys.stderr)

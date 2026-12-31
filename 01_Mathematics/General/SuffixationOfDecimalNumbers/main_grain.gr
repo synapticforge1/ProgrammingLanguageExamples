@@ -1,0 +1,133 @@
+// Rosetta Code: Suffixation of decimal numbers - https://rosettacode.org/wiki/Suffixation_of_decimal_numbers
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Grain has no log, float parser or float formatter, so the suffix is found by comparing with base^(step*k), the number is parsed by hand and fixed() rounds a scaled value and inserts the point. Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+from "char" include Char
+from "array" include Array
+
+let suffixes = [> "", "K", "M", "G", "T", "P", "E", "Z", "Y", "X", "W", "V", "U", "googol"]
+
+// base^e as a float, by repeated multiplication
+let power = (base, e) => {
+  let mut r = 1.0
+  for (let mut i = 0; i < e; i += 1) r = r * base
+  r
+}
+
+// decimal text (digits, one optional point, optional e+-digits) to a float
+let parseFloat = s => {
+  let chars = String.explode(s)
+  let n = Array.length(chars)
+  let mut i = 0
+  let mut m = 0.0
+  let mut frac = 0
+  let mut seenDot = false
+  let mut stop = false
+  while (i < n && !stop) {
+    let c = chars[i]
+    if (c == '.') {
+      seenDot = true
+      i += 1
+    } else if (c == 'e' || c == 'E') {
+      stop = true
+    } else {
+      m = m * 10.0 + (Char.code(c) - 48)
+      if (seenDot) frac += 1
+      i += 1
+    }
+  }
+  let mut e = 0
+  if (i < n) {
+    i += 1
+    let mut neg = false
+    if (chars[i] == '+') {
+      i += 1
+    } else if (chars[i] == '-') {
+      neg = true
+      i += 1
+    }
+    while (i < n) {
+      e = e * 10 + (Char.code(chars[i]) - 48)
+      i += 1
+    }
+    if (neg) e = 0 - e
+  }
+  let x = e - frac
+  if (x >= 0) m * power(10.0, x) else m / power(10.0, 0 - x)
+}
+
+// value with `digits` decimals: scale by 10^digits, round, insert the point
+let fixed = (value, digits) => {
+  let mut s = toString(Number.floor(value * power(10.0, digits) + 0.5))
+  if (digits == 0) {
+    s
+  } else {
+    while (String.length(s) <= digits) s = "0" ++ s
+    let cut = String.length(s) - digits
+    String.slice(0, end=cut, s) ++ "." ++ String.slice(cut, s)
+  }
+}
+
+let stripEnd = (s, ch) => {
+  let mut e = String.length(s)
+  while (e > 0 && String.charAt(e - 1, s) == ch) e -= 1
+  String.slice(0, end=e, s)
+}
+
+// digits < 0: not given
+let suffize = (input, digits, base) => {
+  let exponentDistance = if (base == 2) 10 else 3
+  let chars = String.explode(input)
+  let mut num = ""
+  for (let mut i = 0; i < Array.length(chars); i += 1) {
+    if (chars[i] != ',' && chars[i] != ' ') num = num ++ String.slice(i, end=i + 1, input)
+  }
+  let mut sign = ""
+  if (String.charAt(0, num) == '+' || String.charAt(0, num) == '-') {
+    sign = String.slice(0, end=1, num)
+    num = String.slice(1, num)
+  }
+  let mut value = parseFloat(num)
+  let mut suffixIndex = 0
+  if (base == 10 && value >= power(10.0, 100)) {
+    suffixIndex = 13
+    value = value / power(10.0, 100)
+  } else if (value > 1.0) {
+    for (let mut k = 1; k <= 12; k += 1) {
+      if (value >= power((base * 1.0), exponentDistance * k)) suffixIndex = k
+    }
+    value = value / power((base * 1.0), exponentDistance * suffixIndex)
+  }
+  let numStr = if (digits >= 0) fixed(value, digits) else stripEnd(stripEnd(fixed(value, 3), '0'), '.')
+  sign ++ numStr ++ suffixes[suffixIndex] ++ (if (base == 2) "i" else "")
+}
+
+// digits -1: not given; base 0: not given
+let tests = [
+  ("87,654,321", -1, 0),
+  ("-998,877,665,544,332,211,000", 3, 0),
+  ("+112,233", 0, 0),
+  ("16,777,216", 1, 0),
+  ("456,789,100,000,000", 2, 0),
+  ("456,789,100,000,000", 2, 10),
+  ("456,789,100,000,000", 5, 2),
+  ("456,789,100,000.000e+00", 0, 10),
+  ("+16777216", -1, 2),
+  ("1.2e101", -1, 0),
+]
+
+let rec run = l => match (l) {
+  [] => void,
+  [(num, digits, base), ...rest] => {
+    let mut label = num
+    if (digits >= 0 || base != 0) {
+      label = label ++ " " ++ (if (digits >= 0) toString(digits) else "None")
+    }
+    if (base != 0) label = label ++ " " ++ toString(base)
+    print(label ++ " : " ++ suffize(num, digits, if (base == 0) 10 else base))
+    run(rest)
+  },
+}
+run(tests)

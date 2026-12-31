@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Ramer-Douglas-Peucker line simplification - https://rosettacode.org/wiki/Ramer-Douglas-Peucker_line_simplification
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): "LineString [[0, 0], [2, -0.1], ...]", whole numbers without ".0" (to_string builds the text with Display instead of {:?}).
 struct LineString {
     coordinates: Vec<Vec<f64>>,
 }
@@ -52,8 +55,9 @@ impl LineString {
     }
 
     fn to_string(&self) -> String {
-        // Formats the vector to look like [[0.0, 0.0], ...]
-        format!("LineString {:?}", self.coordinates)
+        // f64 Display prints 0.0 as 0 and -0.1 as -0.1, like Python's json.dumps for these values
+        let pts: Vec<String> = self.coordinates.iter().map(|p| format!("[{}, {}]", p[0], p[1])).collect();
+        format!("LineString [{}]", pts.join(", "))
     }
 }
 

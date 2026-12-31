@@ -1,0 +1,64 @@
+// Rosetta Code: Zeckendorf number representation - https://rosettacode.org/wiki/Zeckendorf_number_representation
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "string" include String
+
+let rec fibonacci = (n) => {
+  match (n) {
+    0 => 0,
+    1 => 1,
+    _ => fibonacci(n - 1) + fibonacci(n - 2),
+  }
+}
+
+// The distinct Fibonacci numbers from the first one that is >= n down to 1.
+let multipliers = (n) => {
+  let mut fibonacciNumbers = [fibonacci(2)]
+  let mut fibPosition = 2
+  while (fibonacci(fibPosition) < n) {
+    fibPosition += 1
+    fibonacciNumbers = [fibonacci(fibPosition), ...fibonacciNumbers]
+  }
+  fibonacciNumbers
+}
+
+let zeckendorf = (num) => {
+  if (num == 0) {
+    "0"
+  } else {
+    let mut fibonacciNumbers = []
+    let mut fibPosition = 2
+    let mut currentFibonacciNum = fibonacci(fibPosition)
+
+    while (currentFibonacciNum <= num) {
+      fibonacciNumbers = [currentFibonacciNum, ...fibonacciNumbers]
+      fibPosition += 1
+      currentFibonacciNum = fibonacci(fibPosition)
+    }
+
+    let mut temp = num
+    let mut output = ""
+
+    List.forEach(item => {
+      if (item <= temp) {
+        output = output ++ "1"
+        temp -= item
+      } else {
+        output = output ++ "0"
+      }
+    }, fibonacciNumbers)
+
+    output
+  }
+}
+
+let rec padStart = (s, width) => {
+  if (String.length(s) >= width) s else padStart(" " ++ s, width)
+}
+
+print("Fibonacci digit multipliers: " ++ toString(multipliers(20)))
+for (let mut i = 0; i <= 20; i += 1) {
+  print(padStart(toString(i), 3) ++ ": " ++ padStart(zeckendorf(i), 8))
+}

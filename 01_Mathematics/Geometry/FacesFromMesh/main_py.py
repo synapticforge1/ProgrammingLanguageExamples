@@ -1,3 +1,6 @@
+# Rosetta Code: Faces from a mesh - https://rosettacode.org/wiki/Faces_from_a_mesh
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed: each edge set prints in sorted order, because a Python set's print order depends on its hashing and no other language can reproduce it.
 def perim_equal(p1, p2):
     # Cheap tests first
     if len(p1) != len(p2) or set(p1) != set(p2):
@@ -47,4 +50,5 @@ if __name__ == '__main__':
      'H': {(1, 3), (9, 11), (3, 11), (1, 11)}
             }
     for name, edges in edge_d.items():
-        print(f"  {name}: {edges}\n     -> {edge_to_periphery(edges)}")
+        shown = "{" + ", ".join(str(t) for t in sorted(edges)) + "}"
+        print(f"  {name}: {shown}\n     -> {edge_to_periphery(edges)}")

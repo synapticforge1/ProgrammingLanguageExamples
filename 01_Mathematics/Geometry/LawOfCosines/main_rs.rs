@@ -1,6 +1,10 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Law of cosines - triples - https://rosettacode.org/wiki/Law_of_cosines_-_triples
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the triples print as Python tuples, (3, 4, 5), as main_py.py does, and are sorted in full (HashSet order is random,
+// so sorting on the first element alone left ties such as (3, 3, 3) and (3, 7, 8) in a random order).
 use std::collections::HashSet;
 
 fn method1(n: usize) -> (Vec<Vec<i32>>, Vec<Vec<i32>>, Vec<Vec<i32>>) {
@@ -57,8 +61,8 @@ fn method1(n: usize) -> (Vec<Vec<i32>>, Vec<Vec<i32>>, Vec<Vec<i32>>) {
             })
             .collect();
 
-        // Sort by the first element (equivalent to your sortFn)
-        result.sort_by_key(|v| v[0]);
+        // Sort in full (a list of Vec<i32> orders lexicographically)
+        result.sort();
         result
     }
 
@@ -75,10 +79,10 @@ fn main() {
 
     for i in 0..3 {
         println!(
-            "  {:>3} degrees has {} solutions:\n    {:?}",
+            "  {:>3} degrees has {} solutions:\n    {}",
             angles[i],
             results[i].len(),
-            results[i]
+            format!("[{}]", results[i].iter().map(|v| format!("({}, {}, {})", v[0], v[1], v[2])).collect::<Vec<_>>().join(", "))
         );
     }
 

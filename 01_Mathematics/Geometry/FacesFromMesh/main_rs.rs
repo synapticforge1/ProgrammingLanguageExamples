@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Faces from a mesh - https://rosettacode.org/wiki/Faces_from_a_mesh
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): each edge set prints sorted as {(1, 7), ...} (a HashSet prints in random order) and the perimeter is a list with spaces.
 use std::collections::HashSet;
 
 /// Checks if two perimeters are equal by rotation or reflection.
@@ -103,7 +106,10 @@ fn main() {
 
     for (name, edges_vec) in edge_d {
         let edges_set: HashSet<(i32, i32)> = edges_vec.into_iter().collect();
-        print!("  {}: {:?}", name, edges_set);
+        let mut sorted: Vec<(i32, i32)> = edges_set.iter().cloned().collect();
+        sorted.sort();
+        let shown: Vec<String> = sorted.iter().map(|(a, b)| format!("({}, {})", a, b)).collect();
+        print!("  {}: {{{}}}", name, shown.join(", "));
         match edge_to_periphery(&edges_set) {
             Ok(p) => println!("\n     -> {:?}", p),
             Err(e) => println!("\n     -> {}", e),

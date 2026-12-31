@@ -1,0 +1,32 @@
+// Rosetta Code: Matrix transposition - https://rosettacode.org/wiki/Matrix_transposition
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "array" include Array
+from "number" include Number
+
+// one row as "[1, 2, 3]" (Grain has no string join)
+let rowText = row => {
+  let mut s = "["
+  Array.forEachi((v, i) => {
+    if (i > 0) s = s ++ ", "
+    s = s ++ toString(v)
+  }, row)
+  s ++ "]"
+}
+
+let transpose = m => {
+  let rowCount = Array.length(m)
+  let colCount = Array.length(m[0])
+  Array.init(colCount, col => Array.init(rowCount, row => m[row][col]))
+}
+
+let printMatrix = (label, m) => {
+  print(label ++ ":")
+  Array.forEach(row => print("  " ++ rowText(row)), m)
+  print("")
+}
+
+let lls = [> [> 1, 2, 3], [> 4, 5, 6], [> 7, 8, 9]]
+printMatrix("Original", lls)
+printMatrix("Transposed", transpose(lls))

@@ -1,3 +1,12 @@
+// Rosetta Code: Total circles area - https://rosettacode.org/wiki/Total_circles_area
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the bounding box prints as a Python-style tuple and it and each area estimate are rounded to 14 significant digits (fmt), so that every language's float printing agrees.
+// 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python's repr (the values here are never exact ties)
+function fmt(x: number): string {
+    const s = String(Number(x.toPrecision(14)));
+    return /[.e]/.test(s) ? s : s + ".0";
+}
+
 function* vdcgen(base: number = 2): Generator<number> {
     let n = 0;
     while (true) {
@@ -87,7 +96,7 @@ function main() {
     circles.sort((a, b) => b[2] - a[2]);
 
     console.log(`Originally ${circles.length} circles`);
-    console.log(`Bounding box: ${bounding_box(circles)}`);
+    console.log(`Bounding box: (${bounding_box(circles).map(fmt).join(", ")})`);
     remove_covered_circles(circles);
     console.log(`  down to ${circles.length}  due to some being wholly covered by others`);
     
@@ -109,7 +118,7 @@ function main() {
         }
         if (pcount % 100000 === 0) {
             const area = (inside/pcount) * scalex * scaley;
-            console.log(`Points: ${pcount.toString().padStart(8)}, Area estimate: ${area}`);
+            console.log(`Points: ${pcount.toString().padStart(8)}, Area estimate: ${fmt(area)}`);
             const this_area = area.toFixed(4);
             if (this_area === last) {
                 break;

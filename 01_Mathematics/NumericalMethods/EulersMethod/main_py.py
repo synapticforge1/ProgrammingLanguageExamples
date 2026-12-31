@@ -1,3 +1,5 @@
+# Rosetta Code: Euler method - https://rosettacode.org/wiki/Euler_method
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def euler(f,y0,a,b,h):
 	t,y = a,y0
 	while t <= b:

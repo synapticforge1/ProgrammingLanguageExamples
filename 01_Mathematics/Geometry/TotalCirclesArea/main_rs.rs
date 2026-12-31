@@ -1,6 +1,14 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Total circles area - https://rosettacode.org/wiki/Total_circles_area
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the "down to" line has two spaces like main_py.py. Changed (D74): the bounding box and each area estimate print rounded to 14 significant digits (fmt), so that every language's float printing agrees.
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python's repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
+
 struct VdcGen {
     base: f64,
     n: u64,
@@ -111,11 +119,11 @@ fn main() {
 
     println!("Originally {} circles", circles.len());
     let bbox = bounding_box(&circles);
-    println!("Bounding box: {:?}", bbox);
+    println!("Bounding box: ({}, {}, {}, {})", fmt(bbox.0), fmt(bbox.1), fmt(bbox.2), fmt(bbox.3));
 
     remove_covered_circles(&mut circles);
     println!(
-        "  down to {} due to some being wholly covered by others",
+        "  down to {}  due to some being wholly covered by others",
         circles.len()
     );
 
@@ -156,7 +164,7 @@ fn main() {
             let area = (inside as f64 / pcount as f64) * scalex * scaley;
             let current_area_str = format!("{:.4}", area);
 
-            println!("Points: {:>8}, Area estimate: {}", pcount, area);
+            println!("Points: {:>8}, Area estimate: {}", pcount, fmt(area));
 
             if current_area_str == last_area_str {
                 println!("The value has settled to {}", current_area_str);

@@ -1,6 +1,9 @@
+// Rosetta Code: Cholesky decomposition - https://rosettacode.org/wiki/Cholesky_decomposition
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: padStart(9) instead of padEnd(9), so the numbers are right-aligned as in main_py.py (f"{x:9.5f}").
 function printMatrix(a: number[][]): void {
     for (const row of a) {
-        console.log(row.map(val => val.toFixed(5).padEnd(9)).join(', '));
+        console.log(row.map(val => val.toFixed(5).padStart(9)).join(', '));
     }
 }
 

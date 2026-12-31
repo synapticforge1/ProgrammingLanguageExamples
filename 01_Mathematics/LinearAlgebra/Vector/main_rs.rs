@@ -1,7 +1,15 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Vector - https://rosettacode.org/wiki/Vector
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): Vector(slope=..., length=...). Changed (D74): slope and length are rounded to 14 significant digits (fmt), because the last digits depend on the platform math library.
 use std::cell::Cell;
+
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
 
 // A simple standalone function for the hypotenuse
 fn hypotenuse(leg: f64, other_leg: f64) -> f64 {
@@ -84,7 +92,7 @@ impl Vector {
 // Implementing Display for "toString" functionality
 impl std::fmt::Display for Vector {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Vector(slope: {}, length: {})", self.slope, self.length)
+        write!(f, "Vector(slope={}, length={})", fmt(self.slope), fmt(self.length))
     }
 }
 

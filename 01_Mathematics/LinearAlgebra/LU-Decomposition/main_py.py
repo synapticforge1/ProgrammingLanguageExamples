@@ -1,3 +1,5 @@
+# Rosetta Code: LU decomposition - https://rosettacode.org/wiki/LU_decomposition
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from typing import List, Tuple
 
 Vector = List[float]

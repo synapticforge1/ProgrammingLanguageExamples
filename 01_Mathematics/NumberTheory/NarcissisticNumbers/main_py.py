@@ -1,3 +1,5 @@
+# Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Narcissistics:
     def __init__(self, max_len):
         self.max_len = max_len

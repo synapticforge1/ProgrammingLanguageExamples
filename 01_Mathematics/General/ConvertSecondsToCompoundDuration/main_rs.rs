@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Convert seconds to compound duration - https://rosettacode.org/wiki/Convert_seconds_to_compound_duration
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn duration(mut seconds: u64) -> String {
     if seconds == 0 {
         return "0 sec".to_string();

@@ -1,3 +1,5 @@
+// Rosetta Code: Zeckendorf arithmetic - https://rosettacode.org/wiki/Zeckendorf_arithmetic
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Zeckendorf {
     private dLen: number;
     private dVal: bigint;

@@ -1,0 +1,49 @@
+// Rosetta Code: Roots of unity - https://rosettacode.org/wiki/Roots_of_unity
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added
+let fmt = x => {
+  let a = Number.abs(x)
+  let mut s = 1.0
+  while (a * s < 10000000000000.0) s = s * 10.0
+  while (a * s >= 100000000000000.0) s = s / 10.0
+  let v = a * s
+  let mut n = Number.floor(v)
+  let d = v - n
+  if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+  let out = n / s
+  let t = toString(if (x < 0.0) 0.0 - out else out)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let pi = 3.141592653589793
+
+let rec join = (l, sep) => match (l) {
+  [] => "",
+  [x] => x,
+  [x, ...rest] => x ++ sep ++ join(rest, sep),
+}
+
+let unityRoots = n => {
+  let mut result = []
+  for (let mut k = n - 1; k >= 1; k -= 1) {
+    let a = (k * 2 : Number) * pi / (n : Number)
+    let mut r = Number.cos(a)
+    let mut i = Number.sin(a)
+    if (Number.abs(r) < 0.000001) r = 0.0
+    if (Number.abs(i) < 0.000001) i = 0.0
+    let text = if (i == 0.0) fmt(r) else if (r == 0.0) fmt(i) ++ "i" else fmt(r) ++ " + " ++ fmt(i) ++ "i"
+    result = [text, ...result]
+  }
+  result
+}
+
+for (let mut n = 1; n <= 5; n += 1) {
+  print("[" ++ join(["1", ...unityRoots(n)], ", ") ++ "]")
+}

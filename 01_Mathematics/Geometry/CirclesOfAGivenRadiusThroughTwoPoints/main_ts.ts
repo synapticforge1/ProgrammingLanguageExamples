@@ -1,3 +1,20 @@
+// Rosetta Code: Circles of given radius through two points - https://rosettacode.org/wiki/Circles_of_given_radius_through_two_points
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): Pt(x=..., y=...) and Circle(x=..., y=..., r=...) lines, the radius with six decimals. Changed (D74): each circle value is rounded to 14 significant digits (fmt) so that every language prints the same digits.
+// 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python's repr (the values here are never exact ties)
+function fmt(x: number): string {
+    const s = String(Number(x.toPrecision(14)));
+    return /[.e]/.test(s) ? s : s + '.0';
+}
+
+function showPt(p: Pt): string {
+    return `Pt(x=${fmt(p.x)}, y=${fmt(p.y)})`;
+}
+
+function showCircle(c: Circle): string {
+    return `Circle(x=${fmt(c.x)}, y=${fmt(c.y)}, r=${fmt(c.r)})`;
+}
+
 interface Pt {
     x: number;
     y: number;
@@ -56,10 +73,10 @@ function circles_from_p1p2r(p1: Pt, p2: Pt, r: number): [Circle, Circle] {
     ];
 
     for (const [p1, p2, r] of testCases) {
-        console.log(`Through points:\n  ${JSON.stringify(p1)},\n  ${JSON.stringify(p2)}\n  and radius ${r}\nYou can construct the following circles:`);
+        console.log(`Through points:\n  ${showPt(p1)},\n  ${showPt(p2)}\n  and radius ${r.toFixed(6)}\nYou can construct the following circles:`);
         try {
             const circles = circles_from_p1p2r(p1, p2, r);
-            console.log(`  ${JSON.stringify(circles[0])}\n  ${JSON.stringify(circles[1])}\n`);
+            console.log(`  ${showCircle(circles[0])}\n  ${showCircle(circles[1])}\n`);
         } catch (error) {
             if (error instanceof Error) {
                 console.log(`  ERROR: ${error.message}\n`);

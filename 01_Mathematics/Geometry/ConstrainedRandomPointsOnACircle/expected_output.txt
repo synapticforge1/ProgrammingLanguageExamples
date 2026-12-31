@@ -1,0 +1,1 @@
+Wrote circle.ppm with 91 distinct points

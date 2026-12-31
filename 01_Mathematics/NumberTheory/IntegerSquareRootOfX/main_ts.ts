@@ -1,5 +1,12 @@
+// Rosetta Code: Isqrt (integer square root) of X - https://rosettacode.org/wiki/Isqrt_(integer_square_root)_of_X
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: a blank line before the second heading, the power and root print with commas (a commatize helper) and three spaces before the last column, so the output matches main_py.py.
 // @ts-ignore
 import bigInt from 'npm:big-integer';
+
+function commatize(s: string): string {
+    return s.replace(/\B(?=(\d{3})+$)/g, ",");
+}
 
 function isqrt(x: bigInt.BigInteger): bigInt.BigInteger {
     if (x.lt(bigInt.zero)) {
@@ -33,13 +40,13 @@ function isqrt(x: bigInt.BigInteger): bigInt.BigInteger {
     }
     console.log(output);
 
-    console.log("The integer square roots of powers of 7 from 7^1 up to 7^73 are:");
+    console.log("\nThe integer square roots of powers of 7 from 7^1 up to 7^73 are:");
     console.log("power                                    7 ^ power                                                 integer square root");
     console.log("----- --------------------------------------------------------------------------------- -----------------------------------------");
     let pow7 = bigInt(7);
     const bi49 = bigInt(49);
     for (let i = 1; i <= 73; i += 2) {
-        console.log(`${i.toString().padStart(2)} ${pow7.toString().padStart(84)} ${isqrt(pow7).toString().padStart(41)}`);
+        console.log(`${i.toString().padStart(2)} ${commatize(pow7.toString()).padStart(84)}   ${commatize(isqrt(pow7).toString()).padStart(41)}`);
         pow7 = pow7.multiply(bi49);
     }
 }).call(this)

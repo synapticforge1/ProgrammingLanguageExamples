@@ -1,3 +1,6 @@
+// Rosetta Code: Check if a polygon overlaps with a rectangle - https://rosettacode.org/wiki/Check_if_a_polygon_overlaps_with_a_rectangle
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the Python words True and False.
 type Vector2 = {
         x: number;
         y: number;
@@ -81,6 +84,10 @@ function polygonOverlapsRect(poly1: number[][], rect: Rectangle): boolean {
         return true;
 }
     
+function pyBool(b: boolean): string {
+        return b ? "True" : "False";
+}
+    
 function Poly(poly: number[][]): string {
         return "{ " + poly.map(vertex => `{${vertex[0]}, ${vertex[1]}}`).join(", ") + " }";
 }
@@ -92,8 +99,8 @@ function Poly(poly: number[][]): string {
         let rect2: Rectangle = { x: 1, y: 0, w: 8, h: 2 };
 
         rectToPolygon(rect1, tempPoly);
-        console.log(`poly = ${Poly(poly)},   rect1 = ${Poly(tempPoly)}   =>   poly and rect1 overlap? ${polygonOverlapsRect(poly, rect1)}`);
+        console.log(`poly = ${Poly(poly)},   rect1 = ${Poly(tempPoly)}   =>   poly and rect1 overlap? ${pyBool(polygonOverlapsRect(poly, rect1))}`);
 
         rectToPolygon(rect2, tempPoly);
-        console.log(`poly = ${Poly(poly)},   rect2 = ${Poly(tempPoly)}   =>   poly and rect2 overlap? ${polygonOverlapsRect(poly, rect2)}`);
+        console.log(`poly = ${Poly(poly)},   rect2 = ${Poly(tempPoly)}   =>   poly and rect2 overlap? ${pyBool(polygonOverlapsRect(poly, rect2))}`);
 })();

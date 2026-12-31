@@ -1,4 +1,5 @@
-// main.ts
+// Rosetta Code: Thue-Morse - https://rosettacode.org/wiki/Thue-Morse
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 let m: string = "0";
 console.log(m);
 

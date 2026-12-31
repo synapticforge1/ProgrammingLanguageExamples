@@ -1,0 +1,54 @@
+// Rosetta Code: Pi - https://rosettacode.org/wiki/Pi
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "bigint" include BigInt
+from "number" include Number
+from "option" include Option
+use BigInt.{ (+), (-), (*), (/), (<) }
+
+record PiGenerator {
+  mut q: BigInt,
+  mut r: BigInt,
+  mut t: BigInt,
+  mut k: BigInt,
+  mut n: BigInt,
+  mut l: BigInt,
+}
+
+let next = g => {
+  let mut result = None
+  while (result == None) {
+    if (4t * g.q + g.r - g.t < g.n * g.t) {
+      result = Some(g.n)
+      let nr = 10t * (g.r - g.n * g.t)
+      g.n = 10t * (3t * g.q + g.r) / g.t - 10t * g.n
+      g.q = g.q * 10t
+      g.r = nr
+    } else {
+      let nr = (2t * g.q + g.r) * g.l
+      let nn = (g.q * (7t * g.k) + 2t + g.r * g.l) / (g.t * g.l)
+      g.q = g.q * g.k
+      g.t = g.t * g.l
+      g.l = g.l + 2t
+      g.k = g.k + 1t
+      g.n = nn
+      g.r = nr
+    }
+  }
+  Option.unwrap(result)
+}
+
+let piGenerator = { q: 1t, r: 0t, t: 1t, k: 1t, n: 3t, l: 3t }
+let mut line = ""
+let mut i = 0
+// Note (Grain 0.7.3): operators are not overloaded; `use BigInt.{ (+) }` makes every + a BigInt one, so counters use Number.(+).
+for (let mut count = 0; count != 1000; count = Number.(+)(count, 1)) {
+  line = line ++ toString(next(piGenerator))
+  i = Number.(+)(i, 1)
+  if (i == 40) {
+    print(line)
+    line = ""
+    i = 0
+  }
+}

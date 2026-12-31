@@ -1,12 +1,15 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Convert decimal number to rational - https://rosettacode.org/wiki/Convert_decimal_number_to_rational
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): the tolerance is 0 (was 1.0E-6), so the loop stops only at the exact fraction (4527027/5000000, 259259/500000, 3/4, the task's acceptable output) and not at an approximation such as 37031/71417; Rosetta Code behaviour is the standard.
 fn to_fraction(x: f64) -> String {
     if x < 0.0 {
         return format!("-{}", to_fraction(-x));
     }
 
-    const TOLERANCE: f64 = 1.0e-6;
+    const TOLERANCE: f64 = 0.0;
     let mut h1 = 1.0;
     let mut h2 = 0.0;
     let mut k1 = 0.0;

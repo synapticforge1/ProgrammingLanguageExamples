@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Polynomial long division - https://rosettacode.org/wiki/Polynomial_long_division
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): N and D print as whole numbers ({:.0?}).
 fn degree(poly: &[f64]) -> i32 {
     for (i, &val) in poly.iter().enumerate().rev() {
         if val != 0.0 {
@@ -55,7 +58,7 @@ fn main() {
     // D = x - 3
     let d = vec![-3.0, 1.0, 0.0, 0.0];
 
-    println!("  {:?} / {:?} =", n, d);
+    println!("  {:.0?} / {:.0?} =", n, d);
 
     let (quotient, remainder) = poly_div(&n, &d);
 

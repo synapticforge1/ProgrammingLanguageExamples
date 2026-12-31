@@ -1,7 +1,15 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Roots of unity - https://rosettacode.org/wiki/Roots_of_unity
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a bracketed list that starts with the integer 1 and writes a negative imaginary part as "a + -bi". Changed (D74): each value is rounded to 14 significant digits (fmt), because the last digits depend on the platform's math library.
 use std::f64::consts::PI;
+
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python's repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
 
 struct Complex {
     r: f64,
@@ -15,16 +23,12 @@ impl Complex {
 
     fn to_string(&self) -> String {
         if self.i == 0.0 {
-            return self.r.to_string();
+            return fmt(self.r);
         }
         if self.r == 0.0 {
-            return format!("{}i", self.i);
+            return format!("{}i", fmt(self.i));
         }
-        // Handles the formatting for positive/negative imaginary parts
-        if self.i < 0.0 {
-            return format!("{} - {}i", self.r, self.i.abs());
-        }
-        format!("{} + {}i", self.r, self.i)
+        format!("{} + {}i", fmt(self.r), fmt(self.i))
     }
 }
 
@@ -53,11 +57,9 @@ fn unity_roots(n: usize) -> Vec<Complex> {
 }
 
 fn print_roots(n: usize) {
-    let mut roots = vec![Complex::new(1.0, 0.0)];
-    roots.extend(unity_roots(n));
-
-    let output: Vec<String> = roots.iter().map(|c| c.to_string()).collect();
-    println!("{}", output.join(", "));
+    let mut output: Vec<String> = vec!["1".to_string()];
+    output.extend(unity_roots(n).iter().map(|c| c.to_string()));
+    println!("[{}]", output.join(", "));
 }
 
 fn main() {

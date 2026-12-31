@@ -1,0 +1,40 @@
+// Rosetta Code: Find the intersection of a line with a plane - https://rosettacode.org/wiki/Find_the_intersection_of_a_line_with_a_plane
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+
+let dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+// Grain prints a whole float without ".0", so that is added (like Python's repr); -0.0 is shown as 0.0
+let fmt = x => {
+  let t = toString(if (x == 0.0) 0.0 else x)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let linePlaneCollision = (planeNormal, planePoint, rayDirection, rayPoint) => {
+  let epsilon = 0.000001
+  let ndotu = dot(planeNormal, rayDirection)
+  if (Number.abs(ndotu) < epsilon) {
+    Err("no intersection or line is within plane")
+  } else {
+    let w = [> rayPoint[0] - planePoint[0], rayPoint[1] - planePoint[1], rayPoint[2] - planePoint[2]]
+    let neg = 0.0 - dot(planeNormal, w)
+    let si = neg / ndotu
+    Ok([> w[0] + si * rayDirection[0] + planePoint[0], w[1] + si * rayDirection[1] + planePoint[1], w[2] + si * rayDirection[2] + planePoint[2]])
+  }
+}
+
+// Define plane
+let planeNormal = [> 0.0, 0.0, 1.0]
+let planePoint = [> 0.0, 0.0, 5.0] // Any point on the plane
+
+// Define ray
+let rayDirection = [> 0.0, -1.0, -1.0]
+let rayPoint = [> 0.0, 0.0, 10.0] // Any point along the ray
+
+match (linePlaneCollision(planeNormal, planePoint, rayDirection, rayPoint)) {
+  Ok(psi) => print("intersection at [" ++ fmt(psi[0]) ++ ", " ++ fmt(psi[1]) ++ ", " ++ fmt(psi[2]) ++ "]"),
+  Err(msg) => print(msg),
+}

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Cramer's rule - https://rosettacode.org/wiki/Cramer's_rule
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the results print with {:?} so a whole number shows as 2.0, as main_py.py prints it (the standard, D5).
 fn range(n: usize) -> Vec<usize> {
     (0..n).collect()
 }
@@ -83,5 +86,5 @@ fn main() {
     let vector = vec![-3.0, -32.0, -47.0, 49.0];
 
     let sol = cramer(&matrix, &vector);
-    println!("w = {}, x = {}, y = {}, z = {}", sol[0], sol[1], sol[2], sol[3]);
+    println!("w = {:?}, x = {:?}, y = {:?}, z = {:?}", sol[0], sol[1], sol[2], sol[3]);
 }

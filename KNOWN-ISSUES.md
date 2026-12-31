@@ -38,6 +38,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **Number formats follow the system's language:** 0.5 prints as `0,50` on a German system. By design. | Java and Kotlin: `Locale.ROOT`. .NET: the invariant culture | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **Java and Kotlin: `%.10g` keeps trailing zeros,** unlike C. By design. | `BigDecimal` rounds and strips them | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
+| **C# and F#: the `E` format writes three exponent digits,** `e-007`. By design. | Remove the extra zero, or use a custom format | [Runge-KuttaMethod](01_Mathematics/NumericalMethods/Runge-KuttaMethod) |
 
 ### C3 0.8.7
 
@@ -105,6 +106,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **A do-while test on a variable that only the loop body sets is rejected.** | Give it a starting value | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
+| **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 
 ### WebAssembly (WASI preview 1)
 

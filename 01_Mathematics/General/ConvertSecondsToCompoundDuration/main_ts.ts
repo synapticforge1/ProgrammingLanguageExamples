@@ -1,3 +1,5 @@
+// Rosetta Code: Convert seconds to compound duration - https://rosettacode.org/wiki/Convert_seconds_to_compound_duration
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function duration(seconds: number): string {
     const t: number[] = [];
     const dm: number[] = [60, 60, 24, 7];

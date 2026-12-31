@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Gauss-Jordan matrix inversion - https://rosettacode.org/wiki/Gauss-Jordan_matrix_inversion
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): numpy-style brackets, "[[" and " [" row starts, "]]" at the end, one space between width-10 values.
 type Matrix = Vec<Vec<f64>>;
 
 fn to_reduced_row_echelon_form(matrix: &Matrix) -> Matrix {
@@ -69,19 +72,15 @@ fn inverse(matrix: &Matrix) -> Matrix {
 }
 
 fn printf(matrix: &Matrix, title: &str) {
-    println!("{}", title);
-    println!("[");
-    for row in matrix {
-        print!("  [");
-        for (i, &val) in row.iter().enumerate() {
-            print!("{:>10.6}", val);
-            if i < row.len() - 1 {
-                print!(" ");
-            }
-        }
-        println!(" ]");
+    println!("{}\n", title);
+    let n = matrix.len();
+    for (r, row) in matrix.iter().enumerate() {
+        let vals: Vec<String> = row.iter().map(|v| format!("{:>10.6}", v)).collect();
+        let open = if r == 0 { "[[" } else { " [" };
+        let close = if r == n - 1 { "]]" } else { "]" };
+        println!("{}{}{}", open, vals.join(" "), close);
     }
-    println!("]\n");
+    println!();
 }
 
 fn main() {

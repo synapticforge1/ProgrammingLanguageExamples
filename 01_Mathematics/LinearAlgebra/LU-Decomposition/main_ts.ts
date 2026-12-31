@@ -1,3 +1,6 @@
+// Rosetta Code: LU decomposition - https://rosettacode.org/wiki/LU_decomposition
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: printMatrix no longer prints a blank line after each title, so the output matches main_py.py (the standard, D5).
 type Vector = number[];
 type Matrix = Vector[];
 
@@ -73,7 +76,7 @@ function lu(a: Matrix): [Matrix, Matrix, Matrix] {
 // Updated printMatrix to include brackets []
 function printMatrix(title: string, m: Matrix, f: (n: number) => string): void {
     const n = m.length;
-    console.log(`\n${title}\n`);
+    console.log(`\n${title}`);
     for (let i = 0; i < n; i++) {
         const rowContent = m[i].map(f).join("  ");
         console.log(`[ ${rowContent} ]`); // Added brackets here

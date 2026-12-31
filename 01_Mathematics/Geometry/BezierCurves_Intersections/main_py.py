@@ -1,3 +1,5 @@
+# Rosetta Code: Bézier curves/Intersections - https://rosettacode.org/wiki/B%C3%A9zier_curves/Intersections
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class BernsteinSpline:
     def __init__(self):
         self.b0 = 0.0

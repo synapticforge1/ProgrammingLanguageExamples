@@ -1,10 +1,19 @@
+// Rosetta Code: Roots of unity - https://rosettacode.org/wiki/Roots_of_unity
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a bracketed list that starts with the integer 1. Changed (D74): each value is rounded to 14 significant digits (fmt), because the last digits depend on the platform's math library.
+// 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python's repr (the values here are never exact ties)
+function fmt(x: number): string {
+        const s = String(Number(x.toPrecision(14)));
+        return /[.e]/.test(s) ? s : s + '.0';
+}
+
 class Complex {
         constructor(public r: number, public i: number) {}
     
         toString(): string {
-            if (this.i === 0) return this.r.toString();
-            if (this.r === 0) return this.i.toString() + 'i';
-            return `${this.r} + ${this.i}i`;
+            if (this.i === 0) return fmt(this.r);
+            if (this.r === 0) return fmt(this.i) + 'i';
+            return `${fmt(this.r)} + ${fmt(this.i)}i`;
         }
 }
     
@@ -21,7 +30,7 @@ function unityRoots(n: number): Complex[] {
     
 (function main(): void {
         for (let i = 1; i <= 4; i++) {
-            console.log([1, ...unityRoots(i)].map(x => x.toString()).join(', '));
+            console.log('[' + ['1', ...unityRoots(i).map(x => x.toString())].join(', ') + ']');
         }
-        console.log([1, ...unityRoots(5)].map(x => x.toString()).join(', '));
-})() 
+        console.log('[' + ['1', ...unityRoots(5).map(x => x.toString())].join(', ') + ']');
+})()

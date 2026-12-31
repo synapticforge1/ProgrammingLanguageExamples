@@ -1,3 +1,5 @@
+# Rosetta Code: Vogel's approximation method - https://rosettacode.org/wiki/Vogel's_approximation_method
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import sys
 
 supply = [50, 60, 50, 50]

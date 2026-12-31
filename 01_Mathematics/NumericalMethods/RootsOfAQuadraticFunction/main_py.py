@@ -1,4 +1,10 @@
+# Rosetta Code: Roots of a quadratic function - https://rosettacode.org/wiki/Roots_of_a_quadratic_function
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): each number prints rounded to 14 significant digits (num), because the last digits depend on which form of the formula a language uses.
 import math
+
+def num(x):
+    return str(float(f"{x:.14g}")) if isinstance(x, float) else str(x)
 
 class Complex:
     def __init__(self, r, i):
@@ -7,11 +13,11 @@ class Complex:
 
     def __str__(self):
         if self.i == 0.0:
-            return str(self.r)
+            return num(self.r)
         elif self.r == 0.0:
-            return f"{self.i}i"
+            return f"{num(self.i)}i"
         else:
-            return f"{self.r} + {self.i}i"
+            return f"{num(self.r)} + {num(self.i)}i"
 
 class Solution:
     def __init__(self, x1, x2):
@@ -20,9 +26,9 @@ class Solution:
 
     def __str__(self):
         if self.x1 == self.x2:
-            return f"X1,2 = {self.x1}"
+            return f"X1,2 = {num(self.x1)}"
         else:
-            return f"X1 = {self.x1}, X2 = {self.x2}"
+            return f"X1 = {num(self.x1)}, X2 = {num(self.x2)}"
 
 class Equation:
     def __init__(self, a, b, c):
@@ -32,7 +38,7 @@ class Equation:
         self._quadratic_roots = None
 
     def __str__(self):
-        return f"Equation({self.a}, {self.b}, {self.c})"
+        return f"Equation({num(self.a)}, {num(self.b)}, {num(self.c)})"
 
     @property
     def quadratic_roots(self):

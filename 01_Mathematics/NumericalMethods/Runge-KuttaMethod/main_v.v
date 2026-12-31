@@ -1,0 +1,20 @@
+// Rosetta Code: Runge-Kutta method - https://rosettacode.org/wiki/Runge-Kutta_method
+// Based on the Rosetta Code V solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Prints the lines of main_py.py; the "relative error" is the absolute one: y minus the exact solution.
+import math
+
+fn main() {
+	mut t, mut k1, mut k2, mut k3, mut k4, mut y := 0.0, 0.0, 0.0, 0.0, 0.0, 1.0
+	for i in 0 .. 101 {
+		t = i / 10.0
+		if t == math.floor(t) {
+			actual := math.pow((math.pow(t, 2) + 4), 2) / 16
+			println('y(${t:4.1f}) =${y:10.5f} (relative error:${y - actual:+12.4e})')
+		}
+		k1 = t * math.sqrt(y)
+		k2 = (t + 0.05) * math.sqrt(y + 0.05 * k1)
+		k3 = (t + 0.05) * math.sqrt(y + 0.05 * k2)
+		k4 = (t + 0.10) * math.sqrt(y + 0.10 * k3)
+		y += 0.1 * (k1 + 2 * (k2 + k3) + k4) / 6
+	}
+}

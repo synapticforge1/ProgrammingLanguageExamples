@@ -1,2 +1,0 @@
-using LinearAlgebra
-display(lu([1 3 5 ; 2 4 7 ; 1 1 0]))

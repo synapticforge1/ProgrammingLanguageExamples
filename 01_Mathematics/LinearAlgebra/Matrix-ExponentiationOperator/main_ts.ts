@@ -1,3 +1,5 @@
+// Rosetta Code: Matrix-exponentiation operator - https://rosettacode.org/wiki/Matrix-exponentiation_operator
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function range(start: number, end?: number): number[] {
         if (end === undefined) {
           end = start;

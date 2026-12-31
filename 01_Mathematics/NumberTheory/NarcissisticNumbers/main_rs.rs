@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the loop runs over lengths 1 to 8 like main_py.py (the standard, D5); it also ran a length 0 and printed an extra empty "length 0:" line.
 
 struct Narcissistics {
     max_len: usize,
@@ -85,8 +88,7 @@ impl Narcissistics {
 
 fn main() {
     let mut narc = Narcissistics::new(8);
-    // Mimicking the TypeScript loop logic: from 0 to max_len - 1
-    for i in 0..narc.max_len + 1 {
+    for i in 1..narc.max_len + 1 {
         narc.show(i as u32);
     }
 }

@@ -1,12 +1,7 @@
 #! uv run --python 3.13
-# /// script
-# dependencies = [
-#     "slint",
-# ]
-# ///
-
-import slint
-from pathlib import Path
+# Rosetta Code: Sutherland-Hodgman polygon clipping - https://rosettacode.org/wiki/Sutherland-Hodgman_polygon_clipping
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D16): prints the clipped polygon's vertices (each value rounded to 14 significant digits, D74) and writes plot.svg (subject blue, clip polygon red, result green) instead of opening a slint window.
 
 class SutherlandHodgman:
     def __init__(self):
@@ -62,26 +57,39 @@ class SutherlandHodgman:
             "centerY": (min_y + max_y) / 2
         }
 
+# 14 significant digits (D74), shortest form with ".0" on whole numbers: Python's repr
+def fmt(x):
+    return repr(float(f"{x:.14g}"))
+
+# hundredths as an integer, so every language writes the same text: 116.67
+def svg_num(x):
+    n = int(x * 100 + 0.5)
+    return f"{n // 100}.{n % 100:02d}"
+
 def to_svg_path(points):
     if not points: return ""
-    return f"M {points[0][0]} {points[0][1]} " + " ".join(f"L {p[0]} {p[1]}" for p in points[1:]) + " Z"
+    return f"M {svg_num(points[0][0])} {svg_num(points[0][1])} " + " ".join(f"L {svg_num(p[0])} {svg_num(p[1])}" for p in points[1:]) + " Z"
 
 def main():
     sh = SutherlandHodgman()
     metrics = sh.get_metrics()
-    
-    # Load the common .slint file
-    ui_path = Path(__file__).parent / "rsc" / "app.slint"
-    ui = slint.load_file(str(ui_path))
-    window = ui.AppWindow()
-    
-    window.win_width = metrics['width']
-    window.win_height = metrics['height']
-    window.subject_path = to_svg_path(sh.subject)
-    window.clipper_path = to_svg_path(sh.clipper)
-    window.result_path = to_svg_path(sh.result)
-    
-    window.run()
+
+    print("Clipped polygon:")
+    for p in sh.result:
+        print(f"({fmt(p[0])}, {fmt(p[1])})")
+
+    w, h = metrics["width"], metrics["height"]
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
+        f'<rect width="{w}" height="{h}" fill="white"/>',
+        f'<path d="{to_svg_path(sh.subject)}" fill="none" stroke="blue" stroke-width="2"/>',
+        f'<path d="{to_svg_path(sh.clipper)}" fill="none" stroke="red" stroke-width="2"/>',
+        f'<path d="{to_svg_path(sh.result)}" fill="green" fill-opacity="0.4" stroke="green" stroke-width="1"/>',
+        '</svg>',
+    ]
+    with open("plot.svg", "w", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print("Wrote plot.svg")
 
 if __name__ == "__main__":
     main()

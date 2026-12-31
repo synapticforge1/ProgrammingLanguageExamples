@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Matrix multiplication - https://rosettacode.org/wiki/Matrix_multiplication
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn matrix_multiply(a: &Vec<Vec<f64>>, b: &Vec<Vec<f64>>) -> Vec<Vec<f64>> {
     let rows1 = a.len();
     let cols1 = a[0].len();

@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Arithmetic derivative - https://rosettacode.org/wiki/Arithmetic_derivative
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the stretch lines pad the exponent with a space, "D(10^ 1)" (format {m:2}), as main_py.py (the standard, D5) does; it was zero-padded "D(10^01)".
 fn prime_factors(mut n: u64) -> Vec<u64> {
     let mut factors = Vec::new();
 
@@ -99,6 +102,6 @@ fn main() {
     for m in 1..=20 {
         pow *= 10;
         let result = d(pow) / 7;
-        println!("D(10^{m:02}) / 7 = {result}");
+        println!("D(10^{m:2}) / 7 = {result}");
     }
 }

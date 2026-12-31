@@ -1,0 +1,73 @@
+// Rosetta Code: Matrix chain multiplication - https://rosettacode.org/wiki/Matrix_chain_multiplication
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+from "array" include Array
+from "string" include String
+
+// All ways to put the parentheses on n matrices numbered from k (main_py.py's parens).
+let rec aux = (n, k) => {
+  if (n == 1) {
+    [toString(k)]
+  } else if (n == 2) {
+    ["[" ++ toString(k) ++ ", " ++ toString(k + 1) ++ "]"]
+  } else {
+    let mut r = []
+    for (let mut i = 1; i < n; i += 1) {
+      let us = aux(i, k)
+      let vs = aux(n - i, k + i)
+      List.forEach(u => {
+        List.forEach(v => {
+          r = ["[" ++ u ++ ", " ++ v ++ "]", ...r]
+        }, vs)
+      }, us)
+    }
+    List.reverse(r)
+  }
+}
+
+let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+let rec order = (s, i, j) => {
+  if (i == j) {
+    String.slice(i, end=i + 1, letters)
+  } else {
+    let k = s[i][j]
+    "(" ++ order(s, i, k) ++ order(s, k + 1, j) ++ ")"
+  }
+}
+
+let run = dims => {
+  let n = Array.length(dims) - 1
+  let m = Array.init(n, r => Array.make(n, 0))
+  let s = Array.init(n, r => Array.make(n, 0))
+  for (let mut len = 1; len < n; len += 1) {
+    for (let mut i = 0; i < n - len; i += 1) {
+      let j = i + len
+      m[i][j] = 2147483647
+      for (let mut k = i; k < j; k += 1) {
+        let cost = m[i][k] + m[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1]
+        if (cost < m[i][j]) {
+          m[i][j] = cost
+          s[i][j] = k
+        }
+      }
+    }
+  }
+  let mut d = "["
+  for (let mut x = 0; x < n + 1; x += 1) {
+    if (x > 0) d = d ++ ", "
+    d = d ++ toString(dims[x])
+  }
+  print("Dims  : " ++ d ++ "]")
+  print("Order : " ++ order(s, 0, n - 1))
+  print("Cost  : " ++ toString(m[0][n - 1]))
+  print("")
+}
+
+List.forEach(u => print(u), aux(4, 0))
+print("")
+run([> 5, 6, 3, 1])
+run([> 1, 5, 25, 30, 100, 70, 2, 1, 100, 250, 1, 1000, 2])
+run([> 1000, 1, 500, 12, 1, 700, 2500, 3, 2, 5, 14, 10])

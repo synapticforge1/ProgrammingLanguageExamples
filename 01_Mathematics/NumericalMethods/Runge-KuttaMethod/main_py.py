@@ -1,3 +1,5 @@
+# Rosetta Code: Runge-Kutta method - https://rosettacode.org/wiki/Runge-Kutta_method
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from math import sqrt
  
 def rk4(f, x0, y0, x1, n):

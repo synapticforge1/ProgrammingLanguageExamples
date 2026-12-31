@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Calmo numbers - https://rosettacode.org/wiki/Calmo_numbers
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn is_prime(n: u32) -> bool {
     if n < 2 {
         return false;

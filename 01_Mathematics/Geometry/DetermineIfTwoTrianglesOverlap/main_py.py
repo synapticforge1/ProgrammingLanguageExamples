@@ -3,6 +3,8 @@
 #     "numpy>=2.4.0",
 # ]
 # ///
+# Rosetta Code: Determine if two triangles overlap - https://rosettacode.org/wiki/Determine_if_two_triangles_overlap
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 from __future__ import print_function
 import numpy as np # type: ignore

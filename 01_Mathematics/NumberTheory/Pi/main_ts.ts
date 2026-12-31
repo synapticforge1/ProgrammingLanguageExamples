@@ -1,3 +1,5 @@
+// Rosetta Code: Pi - https://rosettacode.org/wiki/Pi
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class PiGenerator {
     private q: bigint = 1n;
     private r: bigint = 0n;

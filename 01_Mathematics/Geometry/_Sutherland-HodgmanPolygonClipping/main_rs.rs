@@ -1,16 +1,10 @@
 #! rsxtk csrun
 ---
-[package]
-edition = "2021"
-
 [dependencies]
-slint = { version = "1.9", default-features = true }
 ---
-
-slint::slint! {
-    import { AppWindow } from "rsc/app.slint";
-    export { AppWindow }
-}
+// Rosetta Code: Sutherland-Hodgman polygon clipping - https://rosettacode.org/wiki/Sutherland-Hodgman_polygon_clipping
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D16): prints the clipped polygon's vertices (each value rounded to 14 significant digits, D74) and writes plot.svg (subject blue, clip polygon red, result green) instead of opening a slint window; the slint dependency is gone.
 
 struct SutherlandHodgman {
     subject: Vec<Vec<f64>>,
@@ -79,28 +73,46 @@ impl SutherlandHodgman {
     }
 }
 
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python's repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
+
+// hundredths as an integer, so every language writes the same text: 116.67
+fn svg_num(x: f64) -> String {
+    let n = (x * 100.0 + 0.5).floor() as i64;
+    format!("{}.{:02}", n / 100, n % 100)
+}
+
 fn to_svg_path(points: &[Vec<f64>]) -> String {
     if points.is_empty() { return String::new(); }
-    let mut path = format!("M {} {} ", points[0][0], points[0][1]);
+    let mut path = format!("M {} {} ", svg_num(points[0][0]), svg_num(points[0][1]));
     for p in &points[1..] {
-        path.push_str(&format!("L {} {} ", p[0], p[1]));
+        path.push_str(&format!("L {} {} ", svg_num(p[0]), svg_num(p[1])));
     }
     path.push('Z');
     path
 }
 
-fn main() -> Result<(), slint::PlatformError> {
+fn main() {
     let sh = SutherlandHodgman::new();
     let (w, h) = sh.get_metrics();
-    
-    let ui = AppWindow::new()?;
-    
-    ui.set_win_width(w as f32);
-    ui.set_win_height(h as f32);
-    
-    ui.set_subject_path(to_svg_path(&sh.subject).into());
-    ui.set_clipper_path(to_svg_path(&sh.clipper).into());
-    ui.set_result_path(to_svg_path(&sh.clip()).into());
+    let result = sh.clip();
 
-    ui.run()
+    println!("Clipped polygon:");
+    for p in &result {
+        println!("({}, {})", fmt(p[0]), fmt(p[1]));
+    }
+
+    let (w, h) = (w as i64, h as i64);
+    let lines = vec![
+        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\">"),
+        format!("<rect width=\"{w}\" height=\"{h}\" fill=\"white\"/>"),
+        format!("<path d=\"{}\" fill=\"none\" stroke=\"blue\" stroke-width=\"2\"/>", to_svg_path(&sh.subject)),
+        format!("<path d=\"{}\" fill=\"none\" stroke=\"red\" stroke-width=\"2\"/>", to_svg_path(&sh.clipper)),
+        format!("<path d=\"{}\" fill=\"green\" fill-opacity=\"0.4\" stroke=\"green\" stroke-width=\"1\"/>", to_svg_path(&result)),
+        "</svg>".to_string(),
+    ];
+    std::fs::write("plot.svg", lines.join("\n") + "\n").unwrap();
+    println!("Wrote plot.svg");
 }

@@ -1,0 +1,16 @@
+// Rosetta Code: Dot product - https://rosettacode.org/wiki/Dot_product
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "list" include List
+
+let dotp = (a, b) => {
+  assert List.length(a) == List.length(b)
+  let mut sum = 0
+  List.forEachi((x, i) => {
+    sum += x * (match (List.nth(i, b)) { Some(y) => y, None => 0 })
+  }, a)
+  sum
+}
+
+print(dotp([1, 3, -5], [4, -2, -1]))

@@ -1,5 +1,12 @@
+// Rosetta Code: Determine if two triangles overlap - https://rosettacode.org/wiki/Determine_if_two_triangles_overlap
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): each line is the result then the expected result, written True or False (show) instead of true or false.
 // @ts-ignore: module resolution error
 import { matrix, det, subset, index, row} from "npm:mathjs";
+
+function show(got: boolean, expected: boolean) {
+  console.log(got ? "True" : "False", expected ? "True" : "False");
+}
 
 function checkTriWinding(tri: number[][], allowReversed: boolean): number[][] {
   const trisq = matrix([
@@ -70,33 +77,33 @@ function triTri2D(
 (function main() {
   let t1 = [[0, 0], [5, 0], [0, 5]];
   let t2 = [[0, 0], [5, 0], [0, 6]];
-  console.log(triTri2D(t1, t2), true);
+  show(triTri2D(t1, t2), true);
 
   t1 = [[0, 0], [0, 5], [5, 0]];
   t2 = [[0, 0], [0, 6], [5, 0]];
-  console.log(triTri2D(t1, t2, 0, true), true);
+  show(triTri2D(t1, t2, 0, true), true);
 
   t1 = [[0, 0], [5, 0], [0, 5]];
   t2 = [[-10, 0], [-5, 0], [-1, 6]];
-  console.log(triTri2D(t1, t2), false);
+  show(triTri2D(t1, t2), false);
 
   t1 = [[0, 0], [5, 0], [2.5, 5]];
   t2 = [[0, 4], [2.5, -1], [5, 4]];
-  console.log(triTri2D(t1, t2), true);
+  show(triTri2D(t1, t2), true);
 
   t1 = [[0, 0], [1, 1], [0, 2]];
   t2 = [[2, 1], [3, 0], [3, 2]];
-  console.log(triTri2D(t1, t2), false);
+  show(triTri2D(t1, t2), false);
 
   t1 = [[0, 0], [1, 1], [0, 2]];
   t2 = [[2, 1], [3, -2], [3, 4]];
-  console.log(triTri2D(t1, t2), false);
+  show(triTri2D(t1, t2), false);
 
   t1 = [[0, 0], [1, 0], [0, 1]];
   t2 = [[1, 0], [2, 0], [1, 1]];
-  console.log(triTri2D(t1, t2, 0, false, true), true);
+  show(triTri2D(t1, t2, 0, false, true), true);
 
   t1 = [[0, 0], [1, 0], [0, 1]];
   t2 = [[1, 0], [2, 0], [1, 1]];
-  console.log(triTri2D(t1, t2, 0, false, false), false);
+  show(triTri2D(t1, t2, 0, false, false), false);
 }).call(this)

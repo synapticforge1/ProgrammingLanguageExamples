@@ -1,9 +1,16 @@
+# Rosetta Code: Vector - https://rosettacode.org/wiki/Vector
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): Vector prints through its own __repr__, which rounds slope and length to 14 significant digits (fmt) and shows a whole number as 1.0, because the last digits depend on the platform's math library.
 from __future__ import annotations
 import math
 from functools import lru_cache
 from typing import NamedTuple
 
 CACHE_SIZE = None
+
+
+def fmt(x):
+    return repr(float(f"{x:.14g}"))
 
 
 def hypotenuse(leg: float,
@@ -31,6 +38,9 @@ class Vector(NamedTuple):
     def y(self) -> float:
         return self.length * math.cos(self.angle)
  
+    def __repr__(self) -> str:
+        return f"Vector(slope={fmt(self.slope)}, length={fmt(self.length)})"
+
     def __add__(self, other: Vector) -> Vector:
         """Returns self + other"""
         new_x = self.x + other.x

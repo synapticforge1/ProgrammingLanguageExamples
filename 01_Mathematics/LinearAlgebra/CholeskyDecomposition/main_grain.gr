@@ -1,0 +1,78 @@
+// Rosetta Code: Cholesky decomposition - https://rosettacode.org/wiki/Cholesky_decomposition
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// Grain has no format spec, so "%9.5f" is written by hand: scale by 100000, round, split into whole and fraction digits
+// toString of a whole Float64 ends in ".0": cut it off
+let whole = v => {
+  let t = toString(v)
+  if (String.contains(".", t)) String.slice(0, end=String.length(t) - 2, t) else t
+}
+
+let fmt5 = x => {
+  let a = Number.abs(x)
+  let n = Number.floor(a * 100000.0 + 0.5)
+  let ip = Number.floor(n / 100000.0)
+  let fp = n - ip * 100000.0
+  let mut f = whole(fp)
+  while (String.length(f) < 5) f = "0" ++ f
+  let mut s = whole(ip) ++ "." ++ f
+  if (x < 0.0) s = "-" ++ s
+  while (String.length(s) < 9) s = " " ++ s
+  s
+}
+
+let printMatrix = a => {
+  Array.forEach(row => {
+    let mut line = ""
+    for (let mut c = 0; c < Array.length(row); c += 1) {
+      if (c > 0) line = line ++ ", "
+      line = line ++ fmt5(row[c])
+    }
+    print(line)
+  }, a)
+}
+
+let cholesky = a => {
+  let n = Array.length(a)
+  let ret = Array.init(n, k => Array.make(n, 0.0))
+  for (let mut r = 0; r < n; r += 1) {
+    for (let mut c = 0; c <= r; c += 1) {
+      let mut sum = 0.0
+      if (c == r) {
+        for (let mut i = 0; i < c; i += 1) {
+          sum += ret[c][i] * ret[c][i]
+        }
+        ret[c][c] = Number.sqrt(a[c][c] - sum)
+      } else {
+        for (let mut i = 0; i < c; i += 1) {
+          sum += ret[r][i] * ret[c][i]
+        }
+        ret[r][c] = (a[r][c] - sum) / ret[c][c]
+      }
+    }
+  }
+  ret
+}
+
+let test1 = [> [> 25.0, 15.0, -5.0], [> 15.0, 18.0, 0.0], [> -5.0, 0.0, 11.0]]
+let test2 = [> [> 18.0, 22.0, 54.0, 42.0], [> 22.0, 70.0, 86.0, 62.0], [> 54.0, 86.0, 174.0, 134.0], [> 42.0, 62.0, 134.0, 106.0]]
+
+let chol1 = cholesky(test1)
+let chol2 = cholesky(test2)
+
+print("Test 1: ")
+printMatrix(test1)
+print("")
+print("Lower Cholesky 1: ")
+printMatrix(chol1)
+print("")
+print("Test 2: ")
+printMatrix(test2)
+print("")
+print("Lower Cholesky 2: ")
+printMatrix(chol2)

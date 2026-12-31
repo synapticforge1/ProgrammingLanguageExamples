@@ -1,10 +1,21 @@
+// Rosetta Code: Roots of a quadratic function - https://rosettacode.org/wiki/Roots_of_a_quadratic_function
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): whole numbers print with ".0" and the exponent has two digits (1e-09). Changed (D74): each number prints rounded to 14 significant digits (num), because the last digits depend on which form of the formula a language uses.
+
+// 14 significant digits (D74; the values here are never exact ties), shortest form, written like Python's repr
+function num(x: any): string {
+    if (typeof x !== "number") return String(x);
+    const s = String(Number(x.toPrecision(14))).replace(/e-(\d)$/, "e-0$1");
+    return /[.e]/.test(s) ? s : s + ".0";
+}
+
 class Complex {
     constructor(public r: number, public i: number) {}
 
     toString(): string {
-        if (this.i === 0) return this.r.toString();
-        if (this.r === 0) return `${this.i}i`;
-        return `${this.r} + ${this.i}i`;
+        if (this.i === 0) return num(this.r);
+        if (this.r === 0) return `${num(this.i)}i`;
+        return `${num(this.r)} + ${num(this.i)}i`;
     }
 }
 
@@ -12,7 +23,7 @@ class Solution {
     constructor(public x1: any, public x2: any) {}
 
     toString(): string {
-        return this.x1 === this.x2 ? `X1,2 = ${this.x1}` : `X1 = ${this.x1}, X2 = ${this.x2}`;
+        return this.x1 === this.x2 ? `X1,2 = ${num(this.x1)}` : `X1 = ${num(this.x1)}, X2 = ${num(this.x2)}`;
     }
 }
 
@@ -40,7 +51,7 @@ class Equation {
     }
 
     toString(): string {
-        return `Equation(${this.a}, ${this.b}, ${this.c})`;
+        return `Equation(${num(this.a)}, ${num(this.b)}, ${num(this.c)})`;
     }
 }
 

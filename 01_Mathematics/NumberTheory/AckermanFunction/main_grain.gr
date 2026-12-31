@@ -1,0 +1,19 @@
+// Rosetta Code: Ackermann function - https://rosettacode.org/wiki/Ackermann_function
+// Transliterated from main_rs.rs (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+let rec ack = (m, n) => {
+  if (m == 0) {
+    n + 1
+  } else if (n == 0) {
+    ack(m - 1, 1)
+  } else {
+    ack(m - 1, ack(m, n - 1))
+  }
+}
+
+for (let mut m = 0; m <= 4; m += 1) {
+  for (let mut n = 0; n < 5 - m; n += 1) {
+    print("A(" ++ toString(m) ++ ", " ++ toString(n) ++ ") = " ++ toString(ack(m, n)))
+  }
+}

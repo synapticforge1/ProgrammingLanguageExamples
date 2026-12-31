@@ -1,0 +1,1 @@
+Wrote voronoi.ppm with 12 sites

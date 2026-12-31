@@ -1,3 +1,6 @@
+# Rosetta Code: Numeric error propagation - https://rosettacode.org/wiki/Numeric_error_propagation
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): I gets a __repr__ that prints value and delta rounded to 14 significant digits, because the last digits depend on the platform math library.
 from collections import namedtuple
  
 class I(namedtuple('Imprecise', 'value, delta')):
@@ -12,6 +15,9 @@ class I(namedtuple('Imprecise', 'value, delta')):
     def reciprocal(self):
         return I(1. / self.value, self.delta / (self.value**2)) 
  
+    def __repr__(self):
+        return "I(value=%r, delta=%r)" % tuple(float(f"{x:.14g}") for x in self)
+
     def __str__(self):
         'Shorter form of Imprecise as string'
         return 'I(%g, %g)' % self

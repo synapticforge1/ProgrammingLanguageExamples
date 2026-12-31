@@ -1,0 +1,197 @@
+// Rosetta Code: Catmull–Clark subdivision surface - https://rosettacode.org/wiki/Catmull%E2%80%93Clark_subdivision_surface
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// The mesh is a list of points (x, y, z in one flat array) and a list of quad faces (four indexes each), as in the Python and Go solutions.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added; zero prints as 0.0
+let fmt = x => {
+  if (x == 0.0) {
+    "0.0"
+  } else {
+    let a = Number.abs(x)
+    let mut s = 1.0
+    while (a * s < 10000000000000.0) s = s * 10.0
+    while (a * s >= 100000000000000.0) s = s / 10.0
+    let v = a * s
+    let mut n = Number.floor(v)
+    let d = v - n
+    if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+    let out = n / s
+    let t = toString(if (x < 0.0) 0.0 - out else out)
+    if (String.contains(".", t)) t else t ++ ".0"
+  }
+}
+
+let imin = (a, b) => if (a < b) a else b
+let imax = (a, b) => if (a < b) b else a
+
+// one Catmull-Clark step: face points, edge points, new vertex points, then four quads per quad
+let subdivide = (p, f, np, nf) => {
+  // face point: average of the face's points
+  let fp = Array.make(3 * nf, 0.0)
+  for (let mut fi = 0; fi < nf; fi += 1) {
+    for (let mut j = 0; j < 3; j += 1) {
+      let mut s = 0.0
+      for (let mut k = 0; k < 4; k += 1) {
+        s = s + p[3 * f[4 * fi + k] + j]
+      }
+      fp[3 * fi + j] = s / 4.0
+    }
+  }
+
+  // edges as sorted keys (low point, high point, face); an edge shared by two faces is merged
+  let keys = Array.make(4 * nf, 0)
+  let mut nk = 0
+  for (let mut fi = 0; fi < nf; fi += 1) {
+    for (let mut k = 0; k < 4; k += 1) {
+      let a = f[4 * fi + k]
+      let b = f[4 * fi + (k + 1) % 4]
+      keys[nk] = (imin(a, b) * 1000 + imax(a, b)) * 1000 + fi
+      nk += 1
+    }
+  }
+  for (let mut x = 1; x < nk; x += 1) {
+    let key = keys[x]
+    let mut y = x - 1
+    while (y >= 0 && keys[y] > key) {
+      keys[y + 1] = keys[y]
+      y -= 1
+    }
+    keys[y + 1] = key
+  }
+  let elo = Array.make(nk, 0)
+  let ehi = Array.make(nk, 0)
+  let ec = Array.make(3 * nk, 0.0)
+  let ep = Array.make(3 * nk, 0.0)
+  let mut ne = 0
+  let mut i = 0
+  while (i < nk) {
+    let lo = Number.trunc(keys[i] / 1000000)
+    let hi = Number.trunc(keys[i] / 1000) % 1000
+    let f1 = keys[i] % 1000
+    let mut f2 = f1
+    if (i + 1 < nk && Number.trunc(keys[i + 1] / 1000) == Number.trunc(keys[i] / 1000)) {
+      f2 = keys[i + 1] % 1000
+      i += 2
+    } else {
+      i += 1
+    }
+    elo[ne] = lo
+    ehi[ne] = hi
+    for (let mut j = 0; j < 3; j += 1) {
+      let s = p[3 * lo + j] + p[3 * hi + j]
+      ec[3 * ne + j] = s / 2.0
+      let t = fp[3 * f1 + j] + fp[3 * f2 + j]
+      let cfp = t / 2.0
+      let u = ec[3 * ne + j] + cfp
+      ep[3 * ne + j] = u / 2.0
+    }
+    ne += 1
+  }
+
+  // sums of the face points and of the edge centers around each point
+  let tf = Array.make(3 * np, 0.0)
+  let te = Array.make(3 * np, 0.0)
+  let cf = Array.make(np, 0)
+  let ce = Array.make(np, 0)
+  for (let mut fi = 0; fi < nf; fi += 1) {
+    for (let mut k = 0; k < 4; k += 1) {
+      let v = f[4 * fi + k]
+      for (let mut j = 0; j < 3; j += 1) {
+        tf[3 * v + j] = tf[3 * v + j] + fp[3 * fi + j]
+      }
+      cf[v] = cf[v] + 1
+    }
+  }
+  for (let mut e = 0; e < ne; e += 1) {
+    for (let mut w = 0; w < 2; w += 1) {
+      let v = if (w == 0) elo[e] else ehi[e]
+      for (let mut j = 0; j < 3; j += 1) {
+        te[3 * v + j] = te[3 * v + j] + ec[3 * e + j]
+      }
+      ce[v] = ce[v] + 1
+    }
+  }
+
+  // new position of each old point: (n-3)/n * old + 1/n * avg face points + 2/n * avg mid edges
+  let newp = Array.make(3 * (np + nf + ne), 0.0)
+  for (let mut v = 0; v < np; v += 1) {
+    let n = cf[v] + 0.0
+    let m1 = (n - 3.0) / n
+    let m2 = 1.0 / n
+    let m3 = 2.0 / n
+    for (let mut j = 0; j < 3; j += 1) {
+      let afp = tf[3 * v + j] / n
+      let ame = te[3 * v + j] / (ce[v] + 0.0)
+      let p1 = p[3 * v + j] * m1
+      let p2 = afp * m2
+      let p3 = ame * m3
+      let p4 = p1 + p2
+      newp[3 * v + j] = p4 + p3
+    }
+  }
+  for (let mut fi = 0; fi < nf; fi += 1) {
+    for (let mut j = 0; j < 3; j += 1) {
+      newp[3 * (np + fi) + j] = fp[3 * fi + j]
+    }
+  }
+  for (let mut e = 0; e < ne; e += 1) {
+    for (let mut j = 0; j < 3; j += 1) {
+      newp[3 * (np + nf + e) + j] = ep[3 * e + j]
+    }
+  }
+
+  // each quad (a,b,c,d) becomes (a,ab,face,da), (b,bc,face,ab), (c,cd,face,bc), (d,da,face,cd)
+  let newf = Array.make(16 * nf, 0)
+  for (let mut fi = 0; fi < nf; fi += 1) {
+    let q = Array.make(4, 0)
+    let ed = Array.make(4, 0 - 1)
+    for (let mut k = 0; k < 4; k += 1) {
+      let a = f[4 * fi + k]
+      let b = f[4 * fi + (k + 1) % 4]
+      let lo = imin(a, b)
+      let hi = imax(a, b)
+      q[k] = a
+      let mut e = 0
+      while (e < ne) {
+        if (elo[e] == lo && ehi[e] == hi) {
+          ed[k] = np + nf + e
+          e = ne
+        } else {
+          e += 1
+        }
+      }
+    }
+    for (let mut k = 0; k < 4; k += 1) {
+      newf[4 * (4 * fi + k)] = q[k]
+      newf[4 * (4 * fi + k) + 1] = ed[k]
+      newf[4 * (4 * fi + k) + 2] = np + fi
+      newf[4 * (4 * fi + k) + 3] = ed[(k + 3) % 4]
+    }
+  }
+  (newp, newf, np + nf + ne, 4 * nf)
+}
+
+let p0 = [> -1.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, 1.0, 1.0, 1.0, 1.0,
+  1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 1.0, -1.0]
+let f0 = [> 0, 1, 2, 3, 3, 2, 4, 5, 5, 4, 6, 7, 7, 0, 3, 5, 7, 6, 1, 0, 6, 1, 2, 4]
+
+print("Catmull-Clark subdivision of a cube, 2 iterations")
+let (p1, f1, np1, nf1) = subdivide(p0, f0, 8, 6)
+print("iteration 1: " ++ toString(np1) ++ " points, " ++ toString(nf1) ++ " faces")
+let (p2, f2, np2, nf2) = subdivide(p1, f1, np1, nf1)
+print("iteration 2: " ++ toString(np2) ++ " points, " ++ toString(nf2) ++ " faces")
+print("points")
+for (let mut i = 0; i < np2; i += 1) {
+  print(toString(i) ++ " " ++ fmt(p2[3 * i]) ++ " " ++ fmt(p2[3 * i + 1]) ++ " " ++ fmt(p2[3 * i + 2]))
+}
+print("faces")
+for (let mut i = 0; i < nf2; i += 1) {
+  print(toString(i) ++ " " ++ toString(f2[4 * i]) ++ " " ++ toString(f2[4 * i + 1]) ++ " " ++ toString(f2[4 * i + 2]) ++ " " ++ toString(f2[4 * i + 3]))
+}

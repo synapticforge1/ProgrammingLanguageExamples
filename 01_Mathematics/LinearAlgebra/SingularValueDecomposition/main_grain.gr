@@ -1,0 +1,177 @@
+// Rosetta Code: Singular value decomposition - https://rosettacode.org/wiki/Singular_value_decomposition
+// Transliterated from main_v.v (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// One-sided Jacobi method, needs m >= n (matrices are flat arrays with row stride 4). Convention shared by every language: singular values descending, and the first component of each column of U larger than 1e-9 in size is positive (the same column of V flips with it). Every value prints rounded to 14 significant digits (D74).
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added
+let fmt = x => {
+  if (x == 0.0) {
+    "0.0"
+  } else {
+    let a = Number.abs(x)
+    let mut s = 1.0
+    while (a * s < 10000000000000.0) s = s * 10.0
+    while (a * s >= 100000000000000.0) s = s / 10.0
+    let v = a * s
+    let mut n = Number.floor(v)
+    let d = v - n
+    if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+    let out = n / s
+    let t = toString(if (x < 0.0) 0.0 - out else out)
+    if (String.contains(".", t)) t else t ++ ".0"
+  }
+}
+
+let stride = 4
+
+let rowText = (r, off, n) => {
+  let mut s = "["
+  for (let mut j = 0; j < n; j += 1) {
+    if (j > 0) s = s ++ ", "
+    s = s ++ fmt(r[off + j])
+  }
+  s ++ "]"
+}
+
+// a = u * diag(sigma) * vt (u, sigma and vt are filled in)
+let svd = (m, n, a, u, sigma, vt) => {
+  let w = Array.make(16, 0.0)
+  let v = Array.make(16, 0.0)
+  let uu = Array.make(16, 0.0)
+  let sg = Array.make(4, 0.0)
+  let order = Array.make(4, 0)
+  for (let mut i = 0; i < m; i += 1) {
+    for (let mut j = 0; j < n; j += 1) {
+      w[i * stride + j] = a[i * stride + j]
+    }
+  }
+  for (let mut i = 0; i < n; i += 1) {
+    v[i * stride + i] = 1.0
+  }
+  let mut sweep = 0
+  let mut fin = false
+  while (!fin && sweep < 100) {
+    let mut off = 0.0
+    for (let mut p = 0; p < n - 1; p += 1) {
+      for (let mut q = p + 1; q < n; q += 1) {
+        let mut alpha = 0.0
+        let mut beta = 0.0
+        let mut gamma = 0.0
+        for (let mut i = 0; i < m; i += 1) {
+          alpha = alpha + w[i * stride + p] * w[i * stride + p]
+          beta = beta + w[i * stride + q] * w[i * stride + q]
+          gamma = gamma + w[i * stride + p] * w[i * stride + q]
+        }
+        let ag = Number.abs(gamma)
+        if (ag > off) off = ag
+        if (!(alpha == 0.0 || beta == 0.0 || ag <= 1e-14 * Number.sqrt(alpha * beta))) {
+          let zeta = (beta - alpha) / (2.0 * gamma)
+          let tt = 1.0 / (Number.abs(zeta) + Number.sqrt(1.0 + zeta * zeta))
+          let t = if (zeta < 0.0) 0.0 - tt else tt
+          let c = 1.0 / Number.sqrt(1.0 + t * t)
+          let s = c * t
+          for (let mut i = 0; i < m; i += 1) {
+            let wp = w[i * stride + p]
+            let wq = w[i * stride + q]
+            w[i * stride + p] = c * wp - s * wq
+            w[i * stride + q] = s * wp + c * wq
+          }
+          for (let mut i = 0; i < n; i += 1) {
+            let vp = v[i * stride + p]
+            let vq = v[i * stride + q]
+            v[i * stride + p] = c * vp - s * vq
+            v[i * stride + q] = s * vp + c * vq
+          }
+        }
+      }
+    }
+    if (off < 1e-13) fin = true
+    sweep += 1
+  }
+  for (let mut j = 0; j < n; j += 1) {
+    let mut norm = 0.0
+    for (let mut i = 0; i < m; i += 1) {
+      norm = norm + w[i * stride + j] * w[i * stride + j]
+    }
+    sg[j] = Number.sqrt(norm)
+    for (let mut i = 0; i < m; i += 1) {
+      uu[i * stride + j] = if (sg[j] > 0.0) w[i * stride + j] / sg[j] else 0.0
+    }
+  }
+  // order of the columns by singular value, descending (insertion sort, stable)
+  for (let mut j = 0; j < n; j += 1) {
+    let mut k = j
+    while (k > 0 && sg[order[k - 1]] < sg[j]) {
+      order[k] = order[k - 1]
+      k -= 1
+    }
+    order[k] = j
+  }
+  for (let mut nj = 0; nj < n; nj += 1) {
+    let oj = order[nj]
+    sigma[nj] = sg[oj]
+    for (let mut i = 0; i < m; i += 1) {
+      u[i * stride + nj] = uu[i * stride + oj]
+    }
+    for (let mut i = 0; i < n; i += 1) {
+      vt[nj * stride + i] = v[i * stride + oj]
+    }
+  }
+  for (let mut j = 0; j < n; j += 1) {
+    let mut first = 0.0
+    let mut found = false
+    for (let mut i = 0; i < m; i += 1) {
+      if (!found && Number.abs(u[i * stride + j]) > 1e-9) {
+        first = u[i * stride + j]
+        found = true
+      }
+    }
+    if (first < 0.0) {
+      for (let mut i = 0; i < m; i += 1) {
+        u[i * stride + j] = 0.0 - u[i * stride + j]
+      }
+      for (let mut i = 0; i < n; i += 1) {
+        vt[j * stride + i] = 0.0 - vt[j * stride + i]
+      }
+    }
+  }
+}
+
+let d0 = [> 3.0, 0.0, 0.0, 0.0, 4.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+let d1 = [> 1.0, 2.0, 0.0, 0.0, 4.0, 5.0, 0.0, 0.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+for (let mut idx = 0; idx < 2; idx += 1) {
+  let m = if (idx == 0) 2 else 3
+  let n = 2
+  let a = if (idx == 0) d0 else d1
+  let u = Array.make(16, 0.0)
+  let vt = Array.make(16, 0.0)
+  let sigma = Array.make(4, 0.0)
+  svd(m, n, a, u, sigma, vt)
+  if (idx > 0) print("")
+  print("A (" ++ toString(m) ++ " x " ++ toString(n) ++ "):")
+  for (let mut i = 0; i < m; i += 1) print(rowText(a, i * stride, n))
+  print("\nU Factor:")
+  for (let mut i = 0; i < m; i += 1) print(rowText(u, i * stride, n))
+  print("\nSingular Values:")
+  print(rowText(sigma, 0, n))
+  print("\nVT Factor:")
+  for (let mut i = 0; i < n; i += 1) print(rowText(vt, i * stride, n))
+  let mut err = 0.0
+  for (let mut i = 0; i < m; i += 1) {
+    for (let mut j = 0; j < n; j += 1) {
+      let mut sum = 0.0
+      for (let mut k = 0; k < n; k += 1) {
+        sum = sum + u[i * stride + k] * sigma[k] * vt[k * stride + j]
+      }
+      let e = Number.abs(sum - a[i * stride + j])
+      if (e > err) err = e
+    }
+  }
+  print("\nU * Sigma * VT reproduces A: " ++ (if (err < 1e-12) "yes" else "no"))
+}

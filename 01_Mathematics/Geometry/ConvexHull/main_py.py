@@ -1,3 +1,5 @@
+# Rosetta Code: Convex hull - https://rosettacode.org/wiki/Convex_hull
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from typing import List
 
 class Point:

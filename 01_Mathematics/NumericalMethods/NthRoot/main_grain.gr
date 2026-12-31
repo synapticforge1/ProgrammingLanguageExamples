@@ -1,0 +1,70 @@
+// Rosetta Code: Nth root - https://rosettacode.org/wiki/Nth_root
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A double holds about 17 significant digits; the digits printed after that are the exact value of that double, not of the root (as in main_py.py).
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// Note (Grain 0.7.3): ** has the same precedence as * and / (6.0 / 3.0 ** 2.0 is 4.0), so each power stands in parentheses.
+let nthRoot = (precision, n, x) => {
+  let threshold = 1.0 / (10.0 ** precision)
+  let mut a = x / n
+  let mut b = 0.0
+  while (true) {
+    // Newton's method: b = (1/n) * ((n-1)*a + x/(a**(n-1)))
+    b = 1.0 / n * ((n - 1.0) * a + x / (a ** (n - 1.0)))
+    if (Number.abs(a - b) < threshold) break
+    a = b
+  }
+  b
+}
+
+// the exact value of x (1 <= x < 2^53) rounded to the given number of decimals (1 or more), a tie going to the even digit
+// Note (Grain 0.7.3): there is no fixed-point format for a Number, so the digits are worked out with whole numbers.
+let fixed = (x, places) => {
+  let one = 4503599627370496 // 2^52: the fraction of such a double is a whole number of 1/2^52
+  let mut whole = Number.trunc(x)
+  let mut frac = Number.trunc((x - whole) * 4503599627370496.0)
+  let digits = Array.make(places, 0)
+  for (let mut i = 0; i < places; i += 1) {
+    frac *= 10
+    let rest = frac % one
+    digits[i] = (frac - rest) / one
+    frac = rest
+  }
+  let half = one / 2
+  if (frac > half || frac == half && digits[places - 1] % 2 == 1) {
+    let mut i = places - 1
+    while (i >= 0 && digits[i] == 9) {
+      digits[i] = 0
+      i -= 1
+    }
+    if (i >= 0) digits[i] += 1 else whole += 1
+  }
+  Array.reduce((text, d) => text ++ toString(d), toString(whole) ++ ".", digits)
+}
+
+let rootName = n => {
+  match (n) {
+    1 => "identity",
+    2 => "square root",
+    3 => "cube root",
+    _ => toString(n) ++ "th root",
+  }
+}
+
+let rec repeat = (s, count) => if (count <= 0) "" else s ++ repeat(s, count - 1)
+
+let printNthRootTable = (header, inputs) => {
+  print(header)
+  print(repeat("-", 50))
+  Array.forEach(((precision, n, x)) => {
+    let desc = rootName(n) ++ " of " ++ toString(x) ++ " at precision " ++ toString(precision)
+    let result = nthRoot(precision, n * 1.0, x * 1.0)
+    print(desc ++ repeat(" ", 40 - String.length(desc)) ++ " -> " ++ fixed(result, precision))
+  }, inputs)
+}
+
+printNthRootTable("Nth Root:", [> (10, 5, 34), (20, 10, 42), (30, 2, 5)])

@@ -1,0 +1,11 @@
+# Rosetta Code: Sum of elements below main diagonal of matrix - https://rosettacode.org/wiki/Sum_of_elements_below_main_diagonal_of_matrix
+# Based on the Rosetta Code Julia solution (GFDL 1.3), adapted to the shared test data (prints only the sum). See ATTRIBUTION.md.
+using LinearAlgebra
+
+A = [ 1  3  7  8 10;
+      2  4 16 14  4;
+      3  1  9 18 11;
+     12 14 17 18 20;
+      7  1  3  9  5 ]
+
+println(sum(tril(A, -1)))  # 69

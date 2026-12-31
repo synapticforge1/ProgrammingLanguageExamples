@@ -1,3 +1,6 @@
+// Rosetta Code: Check if two polygons overlap - https://rosettacode.org/wiki/Check_if_two_polygons_overlap
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: overlap prints True/False like main_py.py (the standard, D5), not true/false.
 interface Vector2 {
         x: number;
         y: number;
@@ -77,7 +80,7 @@ function Poly(poly: number[][]): string {
         const poly2 = [[4, 0], [4, 2], [5, 4], [6, 2], [6, 0]];
         const poly3 = [[1, 0], [1, 2], [5, 4], [9, 2], [9, 0]];
 
-        console.log(`poly1 = ${Poly(poly1)}, \npoly2 = ${Poly(poly2)} \n=> poly1 and poly2 overlap? ${polygonsOverlap(poly1, poly2)}\n`);
-        console.log(`poly1 = ${Poly(poly1)}, \npoly3 = ${Poly(poly3)} \n=> poly1 and poly3 overlap? ${polygonsOverlap(poly1, poly3)}\n`);
-        console.log(`poly2 = ${Poly(poly2)}, \npoly3 = ${Poly(poly3)} \n=> poly2 and poly3 overlap? ${polygonsOverlap(poly2, poly3)}\n`);
+        console.log(`poly1 = ${Poly(poly1)}, \npoly2 = ${Poly(poly2)} \n=> poly1 and poly2 overlap? ${polygonsOverlap(poly1, poly2) ? "True" : "False"}\n`);
+        console.log(`poly1 = ${Poly(poly1)}, \npoly3 = ${Poly(poly3)} \n=> poly1 and poly3 overlap? ${polygonsOverlap(poly1, poly3) ? "True" : "False"}\n`);
+        console.log(`poly2 = ${Poly(poly2)}, \npoly3 = ${Poly(poly3)} \n=> poly2 and poly3 overlap? ${polygonsOverlap(poly2, poly3) ? "True" : "False"}\n`);
 })();

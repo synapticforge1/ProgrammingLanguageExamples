@@ -1,3 +1,11 @@
+// Rosetta Code: QR decomposition - https://rosettacode.org/wiki/QR_decomposition
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5, D74): labels and number format follow main_py.py: q:, r:, polyfit:, and each value rounded to 6 decimals in Python repr form (-0.0 as 0.0).
+function fmt(x: number): string {
+    const s = String(Number(x.toFixed(6)));
+    return s.includes(".") ? s : s + ".0";
+}
+
 class Matrix {
         rows: number;
         cols: number;
@@ -85,9 +93,9 @@ class Matrix {
             return Math.sqrt(sum);
         }
     
-        print(decimals: number): void {
+        print(): void {
             for (let i = 0; i < this.rows; i++) {
-                console.log(`[${this.data[i].map(val => val.toFixed(decimals)).join(" ")}]`);
+                console.log(`[${this.data[i].map(val => fmt(val)).join(" ")}]`);
             }
         }
     }
@@ -182,18 +190,18 @@ class Matrix {
     
             const A = new Matrix(a);
             const result = this.qr(A);
-            console.log("Q:");
-            result.Q.print(6);
-            console.log("\nR:");
-            result.R.print(6);
+            console.log("q:");
+            result.Q.print();
+            console.log("r:");
+            result.R.print();
     
             // Task 2: Polynomial regression example
             const x = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
             const y = [1.0, 6.0, 17.0, 34.0, 57.0, 86.0, 121.0, 162.0, 209.0, 262.0, 321.0];
     
-            console.log("\nPolyfit:");
+            console.log("\npolyfit:");
             const coefficients = this.polyfit(x, y, 2);
-            console.log(`[${coefficients.map(coeff => coeff.toFixed(6)).join(" ")}]`);
+            console.log(`[${coefficients.map(coeff => fmt(coeff)).join(" ")}]`);
         }
     }
     

@@ -1,0 +1,72 @@
+// Rosetta Code: Vector - https://rosettacode.org/wiki/Vector
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+
+// each value rounded to 14 significant digits (D74), an exact tie going to the even digit: scale so the value has 14
+// digits before the point, round that, scale back (assumes 1e-9 < |x| < 1e14, where the scale is an exact power of ten);
+// Grain prints a whole float without ".0", so that is added
+let fmt = x => {
+  let a = Number.abs(x)
+  let mut s = 1.0
+  while (a * s < 10000000000000.0) s = s * 10.0
+  while (a * s >= 100000000000000.0) s = s / 10.0
+  let v = a * s
+  let mut n = Number.floor(v)
+  let d = v - n
+  if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+  let out = n / s
+  let t = toString(if (x < 0.0) 0.0 - out else out)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let hypotenuse = (leg, otherLeg) => Number.sqrt(leg * leg + otherLeg * otherLeg)
+
+record Vector {
+  slope: Number,
+  length: Number,
+}
+
+let angle = v => Number.atan(v.slope)
+let vx = v => v.length * Number.sin(angle(v))
+let vy = v => v.length * Number.cos(angle(v))
+
+let add = (a, b) => {
+  let newX = vx(a) + vx(b)
+  let newY = vy(a) + vy(b)
+  { slope: newY / newX, length: hypotenuse(newX, newY) }
+}
+
+let neg = a => { slope: a.slope, length: 0.0 - a.length }
+
+let sub = (a, b) => add(a, neg(b))
+
+let mul = (a, scalar) => { slope: a.slope, length: a.length * scalar }
+
+let div = (a, scalar) => mul(a, 1.0 / scalar)
+
+let show = v => print("Vector(slope=" ++ fmt(v.slope) ++ ", length=" ++ fmt(v.length) ++ ")")
+
+let v1 = { slope: 1.0, length: 1.0 }
+
+print("Pretty print:")
+show(v1)
+print("")
+
+print("Addition:")
+let v2 = add(v1, v1)
+show(v2)
+print("")
+
+print("Subtraction:")
+show(sub(v2, v1))
+print("")
+
+print("Multiplication:")
+show(mul(v1, 2.0))
+print("")
+
+print("Division:")
+show(div(v2, 2.0))

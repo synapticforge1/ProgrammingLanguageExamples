@@ -1,6 +1,13 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Determine if two triangles overlap - https://rosettacode.org/wiki/Determine_if_two_triangles_overlap
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): each line is the result then the expected result, written True or False (show) instead of true or false.
+fn show(b: bool) -> &'static str {
+    if b { "True" } else { "False" }
+}
+
 fn det(m: &[[f64; 3]; 3]) -> f64 {
     m[0][0] * (m[1][1] * m[2][2] - m[2][1] * m[1][2]) -
     m[0][1] * (m[1][0] * m[2][2] - m[2][0] * m[1][2]) +
@@ -65,30 +72,30 @@ fn tri_tri_2d(
 fn main() {
     let t1 = [[0.0, 0.0], [5.0, 0.0], [0.0, 5.0]];
     let t2 = [[0.0, 0.0], [5.0, 0.0], [0.0, 6.0]];
-    println!("{} true", tri_tri_2d(&t1, &t2, 0.0, false, true));
+    println!("{} True", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
 
     let t1 = [[0.0, 0.0], [0.0, 5.0], [5.0, 0.0]];
     let t2 = [[0.0, 0.0], [0.0, 6.0], [5.0, 0.0]];
-    println!("{} true", tri_tri_2d(&t1, &t2, 0.0, true, true));
+    println!("{} True", show(tri_tri_2d(&t1, &t2, 0.0, true, true)));
 
     let t1 = [[0.0, 0.0], [5.0, 0.0], [0.0, 5.0]];
     let t2 = [[-10.0, 0.0], [-5.0, 0.0], [-1.0, 6.0]];
-    println!("{} false", tri_tri_2d(&t1, &t2, 0.0, false, true));
+    println!("{} False", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
 
     let t1 = [[0.0, 0.0], [5.0, 0.0], [2.5, 5.0]];
     let t2 = [[0.0, 4.0], [2.5, -1.0], [5.0, 4.0]];
-    println!("{} true", tri_tri_2d(&t1, &t2, 0.0, false, true));
+    println!("{} True", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
 
     let t1 = [[0.0, 0.0], [1.0, 1.0], [0.0, 2.0]];
     let t2 = [[2.0, 1.0], [3.0, 0.0], [3.0, 2.0]];
-    println!("{} false", tri_tri_2d(&t1, &t2, 0.0, false, true));
+    println!("{} False", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
 
     let t1 = [[0.0, 0.0], [1.0, 1.0], [0.0, 2.0]];
     let t2 = [[2.0, 1.0], [3.0, -2.0], [3.0, 4.0]];
-    println!("{} false", tri_tri_2d(&t1, &t2, 0.0, false, true));
+    println!("{} False", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
 
     let t1 = [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]];
     let t2 = [[1.0, 0.0], [2.0, 0.0], [1.0, 1.0]];
-    println!("{} true", tri_tri_2d(&t1, &t2, 0.0, false, true));
-    println!("{} false", tri_tri_2d(&t1, &t2, 0.0, false, false));
+    println!("{} True", show(tri_tri_2d(&t1, &t2, 0.0, false, true)));
+    println!("{} False", show(tri_tri_2d(&t1, &t2, 0.0, false, false)));
 }

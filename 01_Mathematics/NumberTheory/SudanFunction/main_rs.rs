@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Sudan function - https://rosettacode.org/wiki/Sudan_function
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the printed line is now "F(1,3,3) =  35" (as main_py.py), not "F(1, 3, 3) = 35".
 fn f(n: u64, x: u64, y: u64) -> u64 {
     if n == 0 {
         x + y
@@ -16,5 +19,5 @@ fn f(n: u64, x: u64, y: u64) -> u64 {
 
 fn main() {
     let result = f(1, 3, 3);
-    println!("F(1, 3, 3) = {}", result);
+    println!("F(1,3,3) =  {}", result);
 }

@@ -1,0 +1,15 @@
+// Rosetta Code: Sudan function - https://rosettacode.org/wiki/Sudan_function
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+let rec f = (n, x, y) => {
+  if (n == 0) {
+    x + y
+  } else if (y == 0) {
+    x
+  } else {
+    f(n - 1, f(n, x, y - 1), f(n, x, y - 1) + y)
+  }
+}
+
+print("F(1,3,3) =  " ++ toString(f(1, 3, 3)))

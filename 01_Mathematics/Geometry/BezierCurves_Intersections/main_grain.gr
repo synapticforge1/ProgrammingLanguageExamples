@@ -1,0 +1,140 @@
+// Rosetta Code: Bézier curves/Intersections - https://rosettacode.org/wiki/B%C3%A9zier_curves/Intersections
+// Transliterated from main_c.c (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Both curves are flattened adaptively (symmetric power basis), then the line segments are intersected.
+// Grain has no float formatter, so fixed6 prints six decimals by hand (the values are far from a rounding tie).
+// Grain boxes every Number, so the plain recursion (3.6 million calls, every piece of P against every piece of Q)
+// took about 80 s. Each call first skips a pair whose curves cannot meet: the bounding boxes (the chord box widened by
+// |c1|/4, the most the t(1-t) term can add, plus a small margin) must overlap. That removes only pairs that cannot
+// give an intersection, so the points and their order are those of main_c.c.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+record Spline { c0: Number, c1: Number, c2: Number }
+record Curve { x: Spline, y: Spline }
+record Found { xs: Array<Number>, ys: Array<Number>, mut n: Number }
+
+let bernsteinToSpower = (b0, b1, b2) => {
+  { c0: b0, c1: (2.0 * b1) - b0 - b2, c2: b2 }
+}
+
+let splinePortion = (s, t0, t1) => {
+  let t0t0 = t0 * t0
+  let t0t1 = t0 * t1
+  let t1t1 = t1 * t1
+  let c2p1m0 = s.c2 + s.c1 - s.c0
+  {
+    c0: s.c0 + (c2p1m0 * t0) - (s.c1 * t0t0),
+    c1: (s.c1 * t1t1) - (2.0 * s.c1 * t0t1) + (s.c1 * t0t0),
+    c2: s.c0 + (c2p1m0 * t1) - (s.c1 * t1t1),
+  }
+}
+
+let curvePortion = (c, t0, t1) => {
+  { x: splinePortion(c.x, t0, t1), y: splinePortion(c.y, t0, t1) }
+}
+
+let flatEnough = (c, tol) => {
+  let dx = c.x.c2 - c.x.c0
+  let dy = c.y.c2 - c.y.c0
+  let errorSquared = 0.125 * ((c.x.c1 * c.x.c1) + (c.y.c1 * c.y.c1))
+  let lengthSquared = (dx * dx) + (dy * dy)
+  errorSquared <= lengthSquared * tol * tol
+}
+
+// Some((x, y)) when the segments intersect.
+let testLineSegmentIntersection = (ax0, ax1, ay0, ay1, bx0, bx1, by0, by1) => {
+  let anumer = (bx1 - bx0) * ay0 - (by1 - by0) * ax0 + bx0 * by1 - bx1 * by0
+  let bnumer = 0.0 - ((ax1 - ax0) * by0 - (ay1 - ay0) * bx0 + ax0 * ay1 - ax1 * ay0)
+  let denom = (ax1 - ax0) * (by1 - by0) - (ay1 - ay0) * (bx1 - bx0)
+  let ta = anumer / denom
+  let tb = bnumer / denom
+  if (0.0 <= ta && ta <= 1.0 && 0.0 <= tb && tb <= 1.0) {
+    Some((((1.0 - ta) * ax0) + (ta * ax1), ((1.0 - ta) * ay0) + (ta * ay1)))
+  } else {
+    None
+  }
+}
+
+let tooClose = (x, y, f, spacing) => {
+  let mut close = false
+  for (let mut i = 0; i < f.n; i += 1) {
+    if (Number.abs(x - f.xs[i]) < spacing && Number.abs(y - f.ys[i]) < spacing) close = true
+  }
+  close
+}
+
+let lo = (a, b) => if (a < b) a else b
+let hi = (a, b) => if (a > b) a else b
+
+let boxesOverlap = (a, b) => {
+  let eps = 0.000000001
+  let axl = lo(a.x.c0, a.x.c2) - Number.abs(a.x.c1) / 4.0 - eps
+  let axh = hi(a.x.c0, a.x.c2) + Number.abs(a.x.c1) / 4.0 + eps
+  let ayl = lo(a.y.c0, a.y.c2) - Number.abs(a.y.c1) / 4.0 - eps
+  let ayh = hi(a.y.c0, a.y.c2) + Number.abs(a.y.c1) / 4.0 + eps
+  let bxl = lo(b.x.c0, b.x.c2) - Number.abs(b.x.c1) / 4.0 - eps
+  let bxh = hi(b.x.c0, b.x.c2) + Number.abs(b.x.c1) / 4.0 + eps
+  let byl = lo(b.y.c0, b.y.c2) - Number.abs(b.y.c1) / 4.0 - eps
+  let byh = hi(b.y.c0, b.y.c2) + Number.abs(b.y.c1) / 4.0 + eps
+  axl <= bxh && bxl <= axh && ayl <= byh && byl <= ayh
+}
+
+let rec recursion = (tp0, tp1, tq0, tq1, pc, qc, tol, spacing, maxPoints, f) => {
+  if (f.n == maxPoints || !boxesOverlap(curvePortion(pc, tp0, tp1), curvePortion(qc, tq0, tq1))) {
+    void
+  } else if (!flatEnough(curvePortion(pc, tp0, tp1), tol)) {
+    let tpHalf = (0.5 * tp0) + (0.5 * tp1)
+    if (!flatEnough(curvePortion(qc, tq0, tq1), tol)) {
+      let tqHalf = (0.5 * tq0) + (0.5 * tq1)
+      recursion(tp0, tpHalf, tq0, tqHalf, pc, qc, tol, spacing, maxPoints, f)
+      recursion(tp0, tpHalf, tqHalf, tq1, pc, qc, tol, spacing, maxPoints, f)
+      recursion(tpHalf, tp1, tq0, tqHalf, pc, qc, tol, spacing, maxPoints, f)
+      recursion(tpHalf, tp1, tqHalf, tq1, pc, qc, tol, spacing, maxPoints, f)
+    } else {
+      recursion(tp0, tpHalf, tq0, tq1, pc, qc, tol, spacing, maxPoints, f)
+      recursion(tpHalf, tp1, tq0, tq1, pc, qc, tol, spacing, maxPoints, f)
+    }
+  } else if (!flatEnough(curvePortion(qc, tq0, tq1), tol)) {
+    let tqHalf = (0.5 * tq0) + (0.5 * tq1)
+    recursion(tp0, tp1, tq0, tqHalf, pc, qc, tol, spacing, maxPoints, f)
+    recursion(tp0, tp1, tqHalf, tq1, pc, qc, tol, spacing, maxPoints, f)
+  } else {
+    let p1 = curvePortion(pc, tp0, tp1)
+    let q1 = curvePortion(qc, tq0, tq1)
+    match (testLineSegmentIntersection(p1.x.c0, p1.x.c2, p1.y.c0, p1.y.c2, q1.x.c0, q1.x.c2, q1.y.c0, q1.y.c2)) {
+      Some((x, y)) => {
+        if (!tooClose(x, y, f, spacing)) {
+          f.xs[f.n] = x
+          f.ys[f.n] = y
+          f.n = f.n + 1
+        }
+      },
+      None => void,
+    }
+  }
+}
+
+let fixed6 = v => {
+  let a = Number.abs(v)
+  let n = Number.trunc(a * 1000000.0 + 0.5)
+  let whole = Number.trunc(n / 1000000)
+  let frac = n - whole * 1000000
+  let mut fs = toString(frac)
+  while (String.length(fs) < 6) fs = "0" ++ fs
+  let sign = if (v < 0.0 && n != 0) "-" else ""
+  sign ++ toString(whole) ++ "." ++ fs
+}
+
+let pc = { x: bernsteinToSpower(-1.0, 0.0, 1.0), y: bernsteinToSpower(0.0, 10.0, 0.0) }
+let qc = { x: bernsteinToSpower(2.0, -8.0, 2.0), y: bernsteinToSpower(1.0, 2.0, 3.0) }
+let flatnessTolerance = 0.001
+let pointSpacing = 0.000001 // max norm minimum spacing
+let maxPoints = 10
+let f = { xs: Array.make(maxPoints, 0.0), ys: Array.make(maxPoints, 0.0), n: 0 }
+recursion(0.0, 1.0, 0.0, 1.0, pc, qc, flatnessTolerance, pointSpacing, maxPoints, f)
+for (let mut i = 0; i < f.n; i += 1) {
+  print("(" ++ fixed6(f.xs[i]) ++ ", " ++ fixed6(f.ys[i]) ++ ")")
+}

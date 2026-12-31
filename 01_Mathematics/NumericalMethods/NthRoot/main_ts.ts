@@ -1,3 +1,5 @@
+// Rosetta Code: Nth root - https://rosettacode.org/wiki/Nth_root
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class NthRoot {
   static nthRoot(precision: number): (n: number) => (x: number) => number {
     return (n: number) => (x: number) => {

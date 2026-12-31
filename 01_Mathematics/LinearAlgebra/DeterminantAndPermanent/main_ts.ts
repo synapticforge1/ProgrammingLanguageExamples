@@ -1,3 +1,10 @@
+// Rosetta Code: Determinant and permanent - https://rosettacode.org/wiki/Determinant_and_permanent
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a whole number prints with ".0" (fmt), as Python prints a float.
+function fmt(x: number): string {
+    return Number.isInteger(x) ? x.toFixed(1) : String(x);
+}
+
 type Matrix = number[][];
 
 function johnsonTrotter(n: number): [number[][], number[]] {
@@ -83,7 +90,7 @@ function permanent(m: Matrix): number {
     const matrices = [m1, m2, m3, m4];
     for (const m of matrices) {
         console.log(`m${m.length} -> `);
-        console.log(`  determinant = ${determinant(m)}`);
-        console.log(`  permanent   = ${permanent(m)}\n`);
+        console.log(`  determinant = ${fmt(determinant(m))}`);
+        console.log(`  permanent   = ${fmt(permanent(m))}\n`);
     }
 })();

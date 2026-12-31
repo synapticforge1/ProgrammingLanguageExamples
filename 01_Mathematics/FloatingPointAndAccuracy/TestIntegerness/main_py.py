@@ -1,3 +1,5 @@
+# Rosetta Code: Test integerness - https://rosettacode.org/wiki/Test_integerness
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def isint(f): 
     return complex(f).imag == 0 and complex(f).real.is_integer()
 

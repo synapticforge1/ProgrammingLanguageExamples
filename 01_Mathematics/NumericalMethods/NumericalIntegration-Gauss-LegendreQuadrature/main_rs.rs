@@ -2,6 +2,9 @@
 [dependencies]
 gauss-quad = "0.2"
 ---
+// Rosetta Code: Numerical integration/Gauss-Legendre Quadrature - https://rosettacode.org/wiki/Numerical_integration/Gauss-Legendre_Quadrature
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: trailing zeros are dropped, as main_py.py's .10g does (19.853692, not 19.85369200).
 
 fn leggauss(n: usize) -> (Vec<f64>, Vec<f64>) {
     let mut nodes = vec![0.0; n];
@@ -49,6 +52,6 @@ fn main() {
             .sum::<f64>() * s;
         
         // This rounds to 8 decimal places, resulting in 10 significant digits
-        println!("{}   {:.8}", d, res);
+        println!("{}   {}", d, format!("{:.8}", res).trim_end_matches('0'));
     }
 }

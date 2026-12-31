@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Test integerness - https://rosettacode.org/wiki/Test_integerness
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: prints True/False like main_py.py (which decides expected_output.txt, D5), not Rust true/false.
 #![allow(dead_code)] // Silences the warnings about unused fields/variants
 
 #[derive(Debug)]
@@ -32,6 +35,10 @@ fn is_int(n: &Numeric) -> bool {
     }
 }
 
+fn py(b: bool) -> &'static str {
+    if b { "True" } else { "False" }
+}
+
 fn main() {
     // 1. The Mapping Test
     let inputs = vec![
@@ -42,17 +49,17 @@ fn main() {
         Numeric::Comp(Complex::new(3.0, 4.0)),
         Numeric::Comp(Complex::new(5.6, 0.0)),
     ];
-    let results: Vec<bool> = inputs.iter().map(is_int).collect();
-    println!("{:?}", results); 
+    let results: Vec<&str> = inputs.iter().map(|n| py(is_int(n))).collect();
+    println!("[{}]", results.join(", "));
 
     // 2. Individual Test Cases (Matching your Deno output exactly)
-    println!("{}", is_int(&Numeric::Float(25.000000)));        // true
-    println!("{}", is_int(&Numeric::Float(24.999999)));        // false
-    println!("{}", is_int(&Numeric::Float(25.000100)));        // false
-    println!("{}", is_int(&Numeric::Float(-2.1e120)));         // true
-    println!("{}", is_int(&Numeric::Float(-5e-2)));            // false
-    println!("{}", is_int(&Numeric::Float(f64::NAN)));          // false
-    println!("{}", is_int(&Numeric::Float(f64::INFINITY)));     // false
-    println!("{}", is_int(&Numeric::Comp(Complex::new(5.0, 0.0)))); // true
-    println!("{}", is_int(&Numeric::Comp(Complex::new(5.0, -5.0)))); // false
+    println!("{}", py(is_int(&Numeric::Float(25.000000))));        // true
+    println!("{}", py(is_int(&Numeric::Float(24.999999))));        // false
+    println!("{}", py(is_int(&Numeric::Float(25.000100))));        // false
+    println!("{}", py(is_int(&Numeric::Float(-2.1e120))));         // true
+    println!("{}", py(is_int(&Numeric::Float(-5e-2))));            // false
+    println!("{}", py(is_int(&Numeric::Float(f64::NAN))));          // false
+    println!("{}", py(is_int(&Numeric::Float(f64::INFINITY))));     // false
+    println!("{}", py(is_int(&Numeric::Comp(Complex::new(5.0, 0.0))))); // true
+    println!("{}", py(is_int(&Numeric::Comp(Complex::new(5.0, -5.0))))); // false
 }

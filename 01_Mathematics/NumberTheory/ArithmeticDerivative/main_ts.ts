@@ -1,3 +1,5 @@
+// Rosetta Code: Arithmetic derivative - https://rosettacode.org/wiki/Arithmetic_derivative
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function primeFactors(n: number): number[] {
     const factors: number[] = [];
     if (n < 2) return factors;

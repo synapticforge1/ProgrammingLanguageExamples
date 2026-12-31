@@ -1,3 +1,6 @@
+# Rosetta Code: Convert decimal number to rational - https://rosettacode.org/wiki/Convert_decimal_number_to_rational
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D5): the tolerance is 0 (was 1.0E-6), so the loop stops only at the exact fraction (4527027/5000000, 259259/500000, 3/4, the task's acceptable output) and not at an approximation such as 37031/71417; Rosetta Code behaviour is the standard.
 from decimal import Decimal, getcontext
 
 def main():
@@ -15,7 +18,7 @@ def to_fraction(x):
     if x < 0:
         return "-" + to_fraction(-x)
     
-    tolerance = Decimal('1.0E-6')
+    tolerance = Decimal('0')
     h1 = Decimal('1')
     h2 = Decimal('0')
     k1 = Decimal('0')

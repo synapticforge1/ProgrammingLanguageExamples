@@ -1,7 +1,15 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Gaussian elimination - https://rosettacode.org/wiki/Gaussian_elimination
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): a bracketed list without the "Result: " prefix. Changed (D74): each value is rounded to 14 significant digits (fmt), because the last digits depend on how the compiler orders the arithmetic. Changed (D18): the time goes to stderr, so stdout is deterministic.
 use std::time::Instant;
+
+// 14 significant digits (D74), printed in the shortest form with a ".0" on whole numbers, like Python's repr
+fn fmt(x: f64) -> String {
+    format!("{:?}", format!("{:.13e}", x).parse::<f64>().unwrap())
+}
 
 /// Result of LU Decomposition
 struct LUResult {
@@ -148,7 +156,8 @@ fn main() {
     let start = Instant::now();
     if let Some(result) = lu_solve(a, b, true) {
         let duration = start.elapsed();
-        println!("Result: {:?}", result);
-        println!("Time: {}ns", duration.as_nanos());
+        let items: Vec<String> = result.iter().map(|x| fmt(*x)).collect();
+        println!("[{}]", items.join(", "));
+        eprintln!("Time: {}ns", duration.as_nanos());
     }
 }

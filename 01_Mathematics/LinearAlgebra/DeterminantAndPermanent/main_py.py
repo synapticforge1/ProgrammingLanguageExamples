@@ -4,7 +4,8 @@
 #     "typing>=3.10.0.0",
 # ]
 # ///
-
+# Rosetta Code: Determinant and permanent - https://rosettacode.org/wiki/Determinant_and_permanent
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import numpy as np # pyright: ignore[reportMissingImports]
 from typing import List, Tuple
 

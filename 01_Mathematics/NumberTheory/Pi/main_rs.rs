@@ -3,6 +3,8 @@
 num-bigint = "0.4"
 num-traits = "0.2"
 ---
+// Rosetta Code: Pi - https://rosettacode.org/wiki/Pi
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use num_bigint::BigInt;
 use num_traits::ToPrimitive;

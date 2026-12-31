@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Matrix transposition - https://rosettacode.org/wiki/Matrix_transposition
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn transpose<T>(m: Vec<Vec<T>>) -> Vec<Vec<T>>
 where
     T: Clone,

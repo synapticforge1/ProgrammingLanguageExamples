@@ -1,0 +1,45 @@
+// Rosetta Code: Fast Fourier transform - https://rosettacode.org/wiki/Fast_Fourier_transform
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no complex type, so a record holds the two parts, and no "%5.3f" formatter, so fixed3 rounds to thousandths and places the point.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+record Complex { re: Number, im: Number }
+
+let cadd = (a, b) => { re: a.re + b.re, im: a.im + b.im }
+let csub = (a, b) => { re: a.re - b.re, im: a.im - b.im }
+let cmul = (a, b) => { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }
+let cabs = a => Number.sqrt(a.re * a.re + a.im * a.im)
+// e^(i * angle)
+let expi = angle => { re: Number.cos(angle), im: Number.sin(angle) }
+
+let rec fft = x => {
+  let n = Array.length(x)
+  if (n <= 1) {
+    x
+  } else {
+    let half = Number.trunc(n / 2)
+    let even = fft(Array.init(half, i => x[2 * i]))
+    let odd = fft(Array.init(half, i => x[2 * i + 1]))
+    let t = Array.init(half, k => cmul(expi(-2.0 * Number.pi * k / n), odd[k]))
+    Array.append(
+      Array.init(half, k => cadd(even[k], t[k])),
+      Array.init(half, k => csub(even[k], t[k]))
+    )
+  }
+}
+
+// x >= 0 with three decimals
+let fixed3 = x => {
+  let n = Number.trunc(x * 1000.0 + 0.5)
+  let mut frac = toString(n % 1000)
+  while (String.length(frac) < 3) frac = "0" ++ frac
+  toString(Number.trunc(n / 1000)) ++ "." ++ frac
+}
+
+let input = [> 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+let result = fft(Array.map(v => { re: v, im: 0.0 }, input))
+print(Array.join(" ", Array.map(f => fixed3(cabs(f)), result)))

@@ -1,3 +1,5 @@
+# Rosetta Code: Arithmetic derivative - https://rosettacode.org/wiki/Arithmetic_derivative
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def prime_factors(n):
     if n < 2:
         return []

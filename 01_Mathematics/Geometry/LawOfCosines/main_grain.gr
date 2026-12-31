@@ -1,0 +1,106 @@
+// Rosetta Code: Law of cosines - triples - https://rosettacode.org/wiki/Law_of_cosines_-_triples
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain Numbers are boxed, so the extra credit counts with unsafe i32 primitives and a bit table of squares (no square root); single-threaded (WASI).
+module Main
+
+from "list" include List
+from "number" include Number
+from "int32" include Int32
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/conv" include Conv
+
+let isqrt = (n) => {
+  let mut r = Number.trunc(Number.sqrt(n))
+  while (r * r > n) r -= 1
+  while ((r + 1) * (r + 1) <= n) r += 1
+  r
+}
+
+// one sortable number per sorted triple (every side is below 10000)
+let key = (a, b, c) => {
+  let lo = if (a < b) (if (a < c) a else c) else (if (b < c) b else c)
+  let hi = if (a > b) (if (a > c) a else c) else (if (b > c) b else c)
+  let mid = a + b + c - lo - hi
+  (lo * 10000 + mid) * 10000 + hi
+}
+
+// The keys of the sorted triples of sides 1..n with a*a + b*b + coeff*a*b == c*c, lowest first.
+let triples = (n, coeff) => {
+  let mut found = []
+  for (let mut a = 1; a <= n; a += 1) {
+    for (let mut b = 1; b <= a; b += 1) {
+      let c2 = a * a + b * b + coeff * a * b
+      let c = isqrt(c2)
+      if (c <= n && c * c == c2) {
+        found = [key(a, b, c), ...found]
+      }
+    }
+  }
+  List.sort(compare=(x, y) => x - y, found)
+}
+
+// The 60 degree triples for sides 1..n whose sides are not all equal, counted without keeping them. Grain Numbers are boxed
+// and far too slow for 50 million pairs, so this loop uses the unsafe i32 primitives, and a bit table of the squares
+// instead of a square root (c*c == a*a + b*b - a*b exactly when that value is a square; b < a leaves out the equal sides).
+@unsafe
+let countRaw = n => {
+  use WasmI32.{ (+), (-), (*), (|), (&), (<<), (>>>), (<=), (<), (==) }
+  let bytes = ((n * n) >>> 3n) + 1n
+  let bits = Memory.malloc(bytes)
+  Memory.fill(bits, 0n, bytes)
+  let mut i = 1n
+  while (i <= n) {
+    let q = i * i
+    let p = bits + (q >>> 3n)
+    WasmI32.store8(p, WasmI32.load8U(p, 0n) | (1n << (q & 7n)), 0n)
+    i += 1n
+  }
+  let mut count = 0n
+  let mut a = 1n
+  while (a <= n) {
+    let mut b = 1n
+    while (b < a) {
+      let v = a * a + b * b - a * b
+      let bit = (WasmI32.load8U(bits + (v >>> 3n), 0n) >>> (v & 7n)) & 1n
+      if (bit == 1n) {
+        count += 1n
+      }
+      b += 1n
+    }
+    a += 1n
+  }
+  Memory.free(bits)
+  count
+}
+
+@unsafe
+let countNotAllEqual = n => Int32.toNumber(Conv.toInt32(countRaw(Conv.fromInt32(Int32.fromNumber(n)))))
+
+let show = (k) => {
+  let x = k / 100000000
+  let y = Number.trunc(k / 10000) % 10000
+  let z = k % 10000
+  "(" ++ toString(Number.trunc(x)) ++ ", " ++ toString(y) ++ ", " ++ toString(z) ++ ")"
+}
+
+let join = (items) => {
+  let mut s = ""
+  List.forEachi((item, i) => {
+    if (i > 0) s = s ++ ", "
+    s = s ++ item
+  }, items)
+  s
+}
+
+print("Integer triangular triples for sides 1..13:")
+let angles = [> 90, 60, 120]
+let coeffs = [> 0, -1, 1]
+for (let mut i = 0; i < 3; i += 1) {
+  let angle = angles[i]
+  let t = triples(13, coeffs[i])
+  let pad = if (angle < 100) " " else ""
+  print("  " ++ pad ++ toString(angle) ++ " degrees has " ++ toString(List.length(t)) ++ " solutions:")
+  print("    [" ++ join(List.map(show, t)) ++ "]")
+}
+print("Extra credit: " ++ toString(countNotAllEqual(10000)))

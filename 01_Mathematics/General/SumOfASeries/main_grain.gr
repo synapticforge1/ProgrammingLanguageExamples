@@ -1,0 +1,23 @@
+// Rosetta Code: Sum of a series - https://rosettacode.org/wiki/Sum_of_a_series
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Grain has no float format spec, so the sum is scaled by 1e14, rounded and written as integer part, a dot and
+// 14 zero-padded digits (the sum is below 2, so the scaled value fits 64 bits).
+module Main
+
+from "number" include Number
+from "string" include String
+
+let invsqr = (n: Number) => 1.0 / (n * n)
+
+let mut total = 0.0
+for (let mut i = 1; i <= 1000; i += 1) {
+  total += invsqr(i)
+}
+let scaled = Number.trunc(total * 100000000000000.0 + 0.5)
+let unit = 100000000000000
+let frac = toString(scaled % unit)
+let mut padded = frac
+while (String.length(padded) < 14) {
+  padded = "0" ++ padded
+}
+print(toString(Number.trunc(scaled / unit)) ++ "." ++ padded)

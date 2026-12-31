@@ -3,6 +3,8 @@
 #     "numpy>=2.4.1",
 # ]
 # ///
+# Rosetta Code: Gauss-Jordan matrix inversion - https://rosettacode.org/wiki/Gauss-Jordan_matrix_inversion
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import numpy as np # type: ignore
 
 def inverse(matrix):

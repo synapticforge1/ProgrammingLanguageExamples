@@ -1,0 +1,47 @@
+// Rosetta Code: Centroid of a set of N-dimensional points - https://rosettacode.org/wiki/Centroid_of_a_set_of_N-dimensional_points
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+let centroid = (pts: Array<Array<Number>>) => {
+  let n = Array.length(pts)
+  let d = Array.length(pts[0])
+  let ctr = Array.make(d, 0.0)
+  for (let mut j = 0; j < d; j += 1) {
+    let mut s = 0.0
+    for (let mut i = 0; i < n; i += 1) {
+      s = s + pts[i][j]
+    }
+    ctr[j] = s / (n : Number)
+  }
+  ctr
+}
+
+// Grain's toString of a Float64 prints a whole number without ".0", so that is added
+let fmt = (x: Number) => {
+  let t = toString(x)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let rec join = (l, sep) => match (l) {
+  [] => "",
+  [x] => x,
+  [x, ...rest] => x ++ sep ++ join(rest, sep),
+}
+
+let braces = (v: Array<Number>) => "{" ++ join(Array.toList(Array.map(fmt, v)), ", ") ++ "}"
+
+let sets = [>
+  [> [> 1.0], [> 2.0], [> 3.0]],
+  [> [> 8.0, 2.0], [> 0.0, 0.0]],
+  [> [> 5.0, 5.0, 0.0], [> 10.0, 10.0, 0.0]],
+  [> [> 1.0, 3.1, 6.5], [> -2.0, -5.0, 3.4], [> -7.0, -4.0, 9.0], [> 2.0, 0.0, 3.0]],
+  [> [> 0.0, 0.0, 0.0, 0.0, 1.0], [> 0.0, 0.0, 0.0, 1.0, 0.0], [> 0.0, 0.0, 1.0, 0.0, 0.0], [> 0.0, 1.0, 0.0, 0.0, 0.0]],
+]
+
+Array.forEach(pts => {
+  print("{" ++ join(Array.toList(Array.map(braces, pts)), ", ") ++ "} => Centroid: " ++ braces(centroid(pts)))
+}, sets)

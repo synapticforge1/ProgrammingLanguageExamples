@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Vogel's approximation method - https://rosettacode.org/wiki/Vogel's_approximation_method
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): next_cell picks the other line when the penalties differ, as the Rosetta Code solutions do (it picked the larger penalty, which gave a different allocation costing 3130).
 fn main() {
     // Input Data
     let mut supply = vec![50, 60, 50, 50];
@@ -147,9 +150,9 @@ fn next_cell(
         }
     } else {
         if res1.3 > res2.3 {
-            res1
-        } else {
             res2
+        } else {
+            res1
         }
     }
 }

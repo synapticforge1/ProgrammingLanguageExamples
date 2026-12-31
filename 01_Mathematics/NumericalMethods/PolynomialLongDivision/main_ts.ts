@@ -1,3 +1,6 @@
+// Rosetta Code: Polynomial long division - https://rosettacode.org/wiki/Polynomial_long_division
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the lists print with ", " and the indents, and the results with ".0" on a whole number (fmt).
 function degree(poly: number[]): number {
         for (let i = poly.length - 1; i >= 0; i--) {
             if (poly[i] !== 0) return i;
@@ -29,7 +32,8 @@ function degree(poly: number[]): number {
         console.log("POLYNOMIAL LONG DIVISION");
         const N = [-42.0, 0.0, -12.0, 1.0];
         const D = [-3.0, 1.0, 0.0, 0.0];
-        console.log(`[${N}] / [${D}] =`);
+        console.log(`  [${N.join(", ")}] / [${D.join(", ")}] =`);
         const [quotient, remainder] = polyDiv(N, D);
-        console.log(`[${quotient}] remainder [${remainder}]`);
+        const fmt = (p: number[]) => p.map(x => Number.isInteger(x) ? x.toFixed(1) : String(x)).join(", ");
+        console.log(` [${fmt(quotient)}] remainder [${fmt(remainder)}]`);
     })()

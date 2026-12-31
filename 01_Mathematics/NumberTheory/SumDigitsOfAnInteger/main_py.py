@@ -1,3 +1,5 @@
+# Rosetta Code: Sum digits of an integer - https://rosettacode.org/wiki/Sum_digits_of_an_integer
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 def sumDigits(num, base=10):
     if base < 2:
         print("Error: base must be at least 2")

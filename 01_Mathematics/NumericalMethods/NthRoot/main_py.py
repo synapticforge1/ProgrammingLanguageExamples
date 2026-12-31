@@ -1,3 +1,5 @@
+# Rosetta Code: Nth root - https://rosettacode.org/wiki/Nth_root
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import math
 
 class NthRoot:

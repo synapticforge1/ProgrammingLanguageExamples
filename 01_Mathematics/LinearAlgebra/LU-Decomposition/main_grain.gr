@@ -1,0 +1,123 @@
+// Rosetta Code: LU decomposition - https://rosettacode.org/wiki/LU_decomposition
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// Every value is written with a decimal point so the arithmetic stays in floats (a whole Number would make `/` exact rationals).
+let zeros = (r, c) => Array.init(r, (_) => Array.make(c, 0.0))
+
+let matrixMultiply = (a, b) => {
+  let rows1 = Array.length(a)
+  let rows2 = Array.length(b)
+  let cols2 = Array.length(b[0])
+  let result = zeros(rows1, cols2)
+  for (let mut i = 0; i < rows1; i += 1) {
+    for (let mut j = 0; j < cols2; j += 1) {
+      for (let mut k = 0; k < rows2; k += 1) {
+        result[i][j] = result[i][j] + a[i][k] * b[k][j]
+      }
+    }
+  }
+  result
+}
+
+let pivotize = m => {
+  let n = Array.length(m)
+  let im = zeros(n, n)
+  for (let mut i = 0; i < n; i += 1) {
+    im[i][i] = 1.0
+  }
+  for (let mut i = 0; i < n; i += 1) {
+    let mut maxVal = m[i][i]
+    let mut row = i
+    for (let mut j = i; j < n; j += 1) {
+      if (m[j][i] > maxVal) {
+        maxVal = m[j][i]
+        row = j
+      }
+    }
+    if (i != row) {
+      let t = im[i]
+      im[i] = im[row]
+      im[row] = t
+    }
+  }
+  im
+}
+
+// returns an array holding L, U and P
+let lu = a => {
+  let n = Array.length(a)
+  let l = zeros(n, n)
+  let u = zeros(n, n)
+  let p = pivotize(a)
+  let a2 = matrixMultiply(p, a)
+  for (let mut j = 0; j < n; j += 1) {
+    l[j][j] = 1.0
+    for (let mut i = 0; i < j + 1; i += 1) {
+      let mut s1 = 0.0
+      for (let mut k = 0; k < i; k += 1) {
+        s1 = s1 + u[k][j] * l[i][k]
+      }
+      u[i][j] = a2[i][j] - s1
+    }
+    for (let mut i = j; i < n; i += 1) {
+      let mut s2 = 0.0
+      for (let mut k = 0; k < j; k += 1) {
+        s2 = s2 + u[k][j] * l[i][k]
+      }
+      l[i][j] = (a2[i][j] - s2) / u[j][j]
+    }
+  }
+  [> l, u, p]
+}
+
+// one value fixed to prec decimals (0 or 5) and right-aligned to width: round |x| * 10^prec, then cut it into
+// the integer and decimal digits
+let fixed = (x, width, prec) => {
+  let scale = if (prec == 0) 1.0 else 100000.0
+  let a = if (x < 0.0) 0.0 - x else x
+  let r = Number.round(a * scale)
+  let ip = Number.floor(r / scale)
+  let mut s = toString(ip)
+  if (prec > 0) {
+    let mut frac = toString(Number.floor(r - ip * scale))
+    while (String.length(frac) < prec) frac = "0" ++ frac
+    s = s ++ "." ++ frac
+  }
+  if (x < 0.0) s = "-" ++ s
+  while (String.length(s) < width) s = " " ++ s
+  s
+}
+
+// the title, then each row as "[ a  b  c ]"
+let printMatrix = (title, m, width, prec) => {
+  print("\n" ++ title)
+  for (let mut i = 0; i < Array.length(m); i += 1) {
+    let mut line = "[ "
+    for (let mut j = 0; j < Array.length(m[i]); j += 1) {
+      if (j > 0) line = line ++ "  "
+      line = line ++ fixed(m[i][j], width, prec)
+    }
+    print(line ++ " ]")
+  }
+}
+
+let a1 = [> [> 1.0, 3.0, 5.0], [> 2.0, 4.0, 7.0], [> 1.0, 1.0, 0.0]]
+let r1 = lu(a1)
+print("EXAMPLE 1:-")
+printMatrix("A:", a1, 1, 0)
+printMatrix("L:", r1[0], 7, 5)
+printMatrix("U:", r1[1], 8, 5)
+printMatrix("P:", r1[2], 1, 0)
+
+let a2 = [> [> 11.0, 9.0, 24.0, 2.0], [> 1.0, 5.0, 2.0, 6.0], [> 3.0, 17.0, 18.0, 1.0], [> 2.0, 5.0, 7.0, 1.0]]
+let r2 = lu(a2)
+print("\nEXAMPLE 2:-")
+printMatrix("A:", a2, 2, 0)
+printMatrix("L:", r2[0], 7, 5)
+printMatrix("U:", r2[1], 8, 5)
+printMatrix("P:", r2[2], 1, 0)

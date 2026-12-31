@@ -1,3 +1,6 @@
+// Rosetta Code: Reduced row echelon form - https://rosettacode.org/wiki/Reduced_row_echelon_form
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: each number prints like Python (a whole number gets ".0", a negative zero prints as -0.0), as main_py.py does; join() printed 1 and 0.
 function toReducedRowEchelonForm(M: number[][]): void {
     if (M.length === 0) return;
 
@@ -39,6 +42,12 @@ function toReducedRowEchelonForm(M: number[][]): void {
     }
 }
 
+// Python style: ".0" on whole numbers, "-0.0" for a negative zero
+function fmt(x: number): string {
+    if (Object.is(x, -0)) return "-0.0";
+    return Number.isInteger(x) ? x.toFixed(1) : String(x);
+}
+
 // Execution
 const mtx: number[][] = [
     [1, 2, -1, -4],
@@ -49,5 +58,5 @@ const mtx: number[][] = [
 toReducedRowEchelonForm(mtx);
 
 mtx.forEach(rw => {
-    console.log(`[${rw.join(", ")}]`);
+    console.log(`[${rw.map(fmt).join(", ")}]`);
 });

@@ -1,3 +1,11 @@
+// Rosetta Code: Centroid of a set of N-dimensional points - https://rosettacode.org/wiki/Centroid_of_a_set_of_N-dimensional_points
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): ", " between values and points, and a whole number prints with ".0" (fmt).
+function fmt(x: number): string {
+    const s = String(x);
+    return Number.isInteger(x) ? s + ".0" : s;
+}
+
 function centroid(pts: number[][]): void {
     const n = pts.length;
     const d = pts[0].length;
@@ -10,7 +18,7 @@ function centroid(pts: number[][]): void {
         ctr[j] /= n;
     }
 
-    console.log(`{${pts.map(point => `{${point.join(',')}}`).join(',')}} => Centroid: {${ctr.join(',')}}`);
+    console.log(`{${pts.map(point => `{${point.map(fmt).join(', ')}}`).join(', ')}} => Centroid: {${ctr.map(fmt).join(', ')}}`);
 }
 
 if (import.meta.main) {

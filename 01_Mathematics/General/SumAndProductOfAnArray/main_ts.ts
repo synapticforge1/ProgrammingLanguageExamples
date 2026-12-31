@@ -1,3 +1,5 @@
+// Rosetta Code: Sum and product of an array - https://rosettacode.org/wiki/Sum_and_product_of_an_array
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function calculateProduct(numbers: number[]): number {
         let product = 1;
         for (const num of numbers) {

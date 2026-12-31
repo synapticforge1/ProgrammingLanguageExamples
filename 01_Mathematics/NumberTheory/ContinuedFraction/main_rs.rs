@@ -2,6 +2,8 @@
 [dependencies]
 bigdecimal = "0.4"
 ---
+// Rosetta Code: Continued fraction - https://rosettacode.org/wiki/Continued_fraction
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 
 use bigdecimal::{BigDecimal, FromPrimitive};
 use std::str::FromStr;

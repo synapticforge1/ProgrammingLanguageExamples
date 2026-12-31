@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Chebyshev coefficients - https://rosettacode.org/wiki/Chebyshev_coefficients
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the last column was approx - f in the %.2e form; it now checks |approx - f| < 1e-12, because the digits of the difference (up to 4.7e-13) depend on the rounding of the math library.
 use std::f64::consts::PI;
 
 fn test_func(x: f64) -> f64 {
@@ -50,16 +53,16 @@ fn main() {
     let (n, min, max) = (10, 0.0, 1.0);
     let c = cheb_coef(n, min, max);
 
-    println!("Approximation:\n\t x \t func(x) \t approx \t diff");
+    println!("Approximation:\n\t x \t func(x) \t approx \t |diff| < 1e-12");
     for i in 0..=20 {
         let x = mapper(i as f64, 0.0, 20.0, min, max);
         let (f, approx) = (test_func(x), cheb_approx(x, n, min, max, &c));
         println!(
-            "\t{:.3} \t{:.10} \t{:.10} \t{:.2e}",
+            "\t{:.3} \t{:.10} \t{:.10} \t{}",
             x,
             f,
             approx,
-            approx - f
+            if (approx - f).abs() < 1e-12 { "yes" } else { "no" }
         );
     }
 }

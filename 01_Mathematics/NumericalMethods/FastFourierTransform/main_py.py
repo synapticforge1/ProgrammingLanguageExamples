@@ -1,3 +1,5 @@
+# Rosetta Code: Fast Fourier transform - https://rosettacode.org/wiki/Fast_Fourier_transform
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from cmath import exp, pi
 
 def fft(x):

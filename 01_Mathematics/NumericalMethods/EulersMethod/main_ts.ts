@@ -1,3 +1,5 @@
+// Rosetta Code: Euler method - https://rosettacode.org/wiki/Euler_method
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore: valid reference path
 import { printf } from "https://deno.land/std@0.177.0/fmt/printf.ts";
 

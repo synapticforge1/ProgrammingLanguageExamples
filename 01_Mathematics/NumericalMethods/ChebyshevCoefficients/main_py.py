@@ -1,3 +1,6 @@
+# Rosetta Code: Chebyshev coefficients - https://rosettacode.org/wiki/Chebyshev_coefficients
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): the last column was approx - f in the %.2e form; it now checks |approx - f| < 1e-12, because the digits of the difference (up to 4.7e-13) depend on the rounding of the math library.
 import math
 
 def test_func(x):
@@ -38,8 +41,8 @@ if __name__=="__main__":
     N, min_v, max_v = 10, 0, 1
     c = cheb_coef(test_func, N, min_v, max_v)
     
-    print("Approximation:\n\t x \t func(x) \t approx \t diff")
+    print("Approximation:\n\t x \t func(x) \t approx \t |diff| < 1e-12")
     for i in range(21):
         x = mapper(i, 0.0, 20.0, min_v, max_v)
         f, approx = test_func(x), cheb_approx(x, N, min_v, max_v, c)
-        print("\t%.3f \t%.10f \t%.10f \t%.2e" % (x, f, approx, approx - f))
+        print("\t%.3f \t%.10f \t%.10f \t%s" % (x, f, approx, "yes" if abs(approx - f) < 1e-12 else "no"))

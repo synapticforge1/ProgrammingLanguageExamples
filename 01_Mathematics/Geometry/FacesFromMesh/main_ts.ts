@@ -1,3 +1,6 @@
+// Rosetta Code: Faces from a mesh - https://rosettacode.org/wiki/Faces_from_a_mesh
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): each edge set prints sorted as {(1, 7), ...} and a perimeter is a list with spaces, like Python.
 /**
  * Checks if two perimeters are equal by rotation or reflection.
  */
@@ -91,5 +94,7 @@ const edgeD: Record<string, [number, number][]> = {
 
 for (const [name, edges] of Object.entries(edgeD)) {
     const result = edgeToPeriphery(edges);
-    console.log(`  ${name}: ${JSON.stringify(edges)}\n     -> ${JSON.stringify(result)}`);
+    const shown = "{" + [...edges].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([a, b]) => `(${a}, ${b})`).join(", ") + "}";
+    const out = typeof result === "string" ? result : "[" + result.join(", ") + "]";
+    console.log(`  ${name}: ${shown}\n     -> ${out}`);
 }

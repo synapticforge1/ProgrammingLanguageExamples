@@ -1,3 +1,6 @@
+// Rosetta Code: Zeckendorf number representation - https://rosettacode.org/wiki/Zeckendorf_number_representation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): the multipliers print with ", " between them, not ",".
 function* fib(): Generator<number> {
         const memo: number[] = [1, 2];
         while (true) {
@@ -39,7 +42,7 @@ function* fib(): Generator<number> {
     
     (function main() {
         const n = 20;
-        console.log(`Fibonacci digit multipliers: ${JSON.stringify(sequenceDownFromN(n, fib))}`);
+        console.log(`Fibonacci digit multipliers: [${sequenceDownFromN(n, fib).join(", ")}]`);
         for (let i = 0; i <= n; i++) {
             console.log(`${i.toString().padStart(3)}: ${zeckendorf(i).join('').padStart(8)}`);
         }

@@ -1,3 +1,6 @@
+// Rosetta Code: Zero to the zero power - https://rosettacode.org/wiki/Zero_to_the_zero_power
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): Decimal 0 ** 0 now prints <Exception raised> as the Python version does (decimal.js returns 1).
 // @ts-ignore
 import Decimal from "npm:decimal.js";
 
@@ -23,6 +26,7 @@ function zeroPowerZero(): void {
                 } else if (i.val instanceof Decimal) {
                     // Python: i ** int(j)
                     const exponent = new Decimal(j.val.toString()).toNumber();
+                    if (i.val.isZero() && exponent === 0) throw new Error("InvalidOperation"); // Python decimal: 0 ** 0 raises
                     const result = i.val.pow(exponent);
                     ans = result.toString();
                 } else {

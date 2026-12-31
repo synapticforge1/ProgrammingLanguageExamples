@@ -1,8 +1,18 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Angle difference between two bearings - https://rosettacode.org/wiki/Angle_difference_between_two_bearings
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): delta_bearing used rem_euclid(180.0), which does not give the task's -180 to +180 result; it now follows main_py.py (fmod by 360, then fold into -180 <= r < 180, as the Rosetta Code C and Rust solutions do).
 fn delta_bearing(b1: f64, b2: f64) -> f64 {
-    (b2 - b1).rem_euclid(180.0)
+    let r = (b2 - b1) % 360.0;
+    if r < -180.0 {
+        r + 360.0
+    } else if r >= 180.0 {
+        r - 360.0
+    } else {
+        r
+    }
 }
 
 fn main() {

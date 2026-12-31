@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Thue-Morse - https://rosettacode.org/wiki/Thue-Morse
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 fn main() {
     let mut m = vec![0u8]; // Use 0 and 1 as bytes
     print_sequence(&m);

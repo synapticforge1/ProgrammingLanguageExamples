@@ -1,0 +1,75 @@
+// Rosetta Code: Reduced row echelon form - https://rosettacode.org/wiki/Reduced_row_echelon_form
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "float64" include Float64
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// Float64 throughout (a Number would turn a division into a rational). The values are whole numbers, so
+// toString of a whole Float64 (as a Number) already ends in ".0"; a negative zero (found by 1/x < 0) keeps its sign, as Python prints it.
+let fmt = (x: Float64) => {
+  let zero = 0.0d
+  let neg = Float64.(<)(x, zero) || (Float64.(<=)(x, zero) && Float64.(>=)(x, zero) && Float64.(<)(Float64.(/)(1.0d, x), zero))
+  let a = if (Float64.(<)(x, zero)) Float64.(-)(zero, x) else x
+  let n = Float64.toNumber(a)
+  (if (neg) "-" else "") ++ toString(n)
+}
+
+let toReducedRowEchelonForm = (m: Array<Array<Float64>>) => {
+  let rowCount = Array.length(m)
+  let columnCount = Array.length(m[0])
+  let mut lead = 0
+  let mut r = 0
+  let mut stop = false
+  while (!stop && r < rowCount) {
+    if (lead >= columnCount) {
+      stop = true
+    } else {
+      let mut i = r
+      while (!stop && Float64.(<=)(m[i][lead], 0.0d) && Float64.(>=)(m[i][lead], 0.0d)) {
+        i += 1
+        if (i == rowCount) {
+          i = r
+          lead += 1
+          if (columnCount == lead) stop = true
+        }
+      }
+      if (!stop) {
+        let t = m[i]
+        m[i] = m[r]
+        m[r] = t
+        let lv = m[r][lead]
+        for (let mut j = 0; j < columnCount; j += 1) {
+          m[r][j] = Float64.(/)(m[r][j], lv)
+        }
+        for (let mut k = 0; k < rowCount; k += 1) {
+          if (k != r) {
+            let lv2 = m[k][lead]
+            for (let mut j = 0; j < columnCount; j += 1) {
+              m[k][j] = Float64.(-)(m[k][j], Float64.(*)(lv2, m[r][j]))
+            }
+          }
+        }
+        lead += 1
+        r += 1
+      }
+    }
+  }
+}
+
+let mtx = [>
+  [> 1.0d, 2.0d, -1.0d, -4.0d],
+  [> 2.0d, 3.0d, -1.0d, -11.0d],
+  [> -2.0d, 0.0d, -3.0d, 22.0d],
+]
+toReducedRowEchelonForm(mtx)
+Array.forEach(rw => {
+  let mut s = "["
+  for (let mut j = 0; j < 4; j += 1) {
+    if (j > 0) s = s ++ ", "
+    s = s ++ fmt(rw[j])
+  }
+  print(s ++ "]")
+}, mtx)

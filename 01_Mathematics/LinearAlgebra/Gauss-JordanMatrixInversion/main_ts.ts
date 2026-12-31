@@ -1,3 +1,6 @@
+// Rosetta Code: Gauss-Jordan matrix inversion - https://rosettacode.org/wiki/Gauss-Jordan_matrix_inversion
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed: the output follows main_py.py (the standard, D5): numpy-style brackets, "[[" and " [" row starts, "]]" at the end, one space between width-10 values.
 type Matrix = number[][];
 
 function toReducedRowEchelonForm(matrix: Matrix): Matrix {
@@ -53,11 +56,12 @@ function inverse(matrix: Matrix): Matrix {
 }
 
 function printf(matrix: Matrix, title: string): void {
-    console.log(title);
-    const formatted = matrix.map(row => 
-        " [" + row.map(val => val.toFixed(6).padStart(10, ' ')).join(' ') + "]"
-    ).join('\n');
-    console.log(`[${formatted.trimStart()}]\n`);
+    console.log(title + "\n");
+    const n = matrix.length;
+    const lines = matrix.map((row, r) =>
+        (r === 0 ? "[[" : " [") + row.map(val => val.toFixed(6).padStart(10, " ")).join(" ") + (r === n - 1 ? "]]" : "]")
+    );
+    console.log(lines.join("\n") + "\n");
 }
 
 (function main() {

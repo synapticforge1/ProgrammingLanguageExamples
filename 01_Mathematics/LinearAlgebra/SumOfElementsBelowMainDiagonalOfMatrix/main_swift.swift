@@ -1,0 +1,20 @@
+// Rosetta Code: Sum of elements below main diagonal of matrix - https://rosettacode.org/wiki/Sum_of_elements_below_main_diagonal_of_matrix
+// Transliterated from main_rs.rs (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+func sumBelowMainDiagonal(_ matrix: [[Int]]) -> Int {
+    var sum = 0
+    for row in 1..<matrix.count {
+        for col in 0..<row {
+            sum += matrix[row][col]
+        }
+    }
+    return sum
+}
+
+let matrix = [
+    [1, 3, 7, 8, 10],
+    [2, 4, 16, 14, 4],
+    [3, 1, 9, 18, 11],
+    [12, 14, 17, 18, 20],
+    [7, 1, 3, 9, 5],
+]
+print(sumBelowMainDiagonal(matrix))
