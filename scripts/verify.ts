@@ -9,7 +9,8 @@
 // Build output goes to <WORK>/build/<folder key>/ (scripts/lib/paths.ts), never into the repository.
 // The result is written there as result.json and copied to cmem/local/results/ by scripts/clean.ts.
 // Every program runs with the example folder as its working directory and RC_OFFLINE=1 (network examples
-// read their saved page). Swift, Vala and Mojo are compiled and run inside WSL (Ubuntu).
+// read their saved page). Swift, Vala and Mojo are compiled and run inside WSL (Ubuntu) on Windows, and with the
+// machine's own swiftc, valac and pixi elsewhere.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { join, resolve, basename, relative } from "node:path";
 import { BUILD_ROOT, LANG_FILES, REPO, LDC2, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
@@ -46,9 +47,11 @@ const STEPS: Record<string, (f: string) => Step[]> = {
                        : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
-  swift: f => [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
+  swift: f => !isWin ? [["swiftc", "-O", f, "-o", exe("swift")], [exe("swift")]] :
+    [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
-  cs:    f => [[DOTNET, "build", "-nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
+  // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
+  cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
   v:     f => [["v", "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
@@ -60,12 +63,14 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
   fsx:   f => [[DOTNET, "fsi", "--quiet", f]],
   // D77: Mojo has no Windows build. Each main_mojo.mojo carries a pixi conda-script block (channels, mojo version,
-  // entrypoint), and pixi in WSL builds its environment and runs it.
-  mojo:  f => [wsl(`~/.pixi/bin/pixi run --quiet --experimental --script '${wslPath(f)}'`)],
+  // entrypoint), and pixi (in WSL on Windows) builds its environment and runs it.
+  mojo:  f => !isWin ? [["pixi", "run", "--quiet", "--experimental", "--script", f]] :
+    [wsl(`~/.pixi/bin/pixi run --quiet --experimental --script '${wslPath(f)}'`)],
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
-  vala:  f => [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
+  vala:  f => !isWin ? [["valac", "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
+    [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
                    `mkdir -p /tmp/vvala && valac -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
 
@@ -157,12 +162,12 @@ for (const lang of Object.keys(LANG_FILES)) {
     const s = steps[steps.length - 1], cwd = s[0].startsWith("@cwd=") ? [s[0]] : [];
     steps[steps.length - 1] = [...cwd, ...fill(EXC.host), ...s.slice(cwd.length)];
   }
-  // D64: arguments go on the run (last) step; these toolchains need "--" before them. In WSL they join the bash line.
+  // D64: arguments go on the run (last) step; these toolchains need "--" before them. In WSL (Windows) they join the bash line.
   if (EXC.args) {
     const s = steps[steps.length - 1];
     // Mojo: pixi run --script would read flags like -c as its own; "--" hands the rest to the script.
-    if (lang === "swift" || lang === "vala" || lang === "mojo") s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
-    else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu"].includes(lang) ? ["--"] : []), ...EXC.args);
+    if (isWin && ["swift", "vala", "mojo"].includes(lang)) s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
+    else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu", "mojo"].includes(lang) ? ["--"] : []), ...EXC.args);
   }
   for (const [i, step] of steps.entries()) {
     last = await run(step, EXC.stdin && i === steps.length - 1 ? join(folder, EXC.stdin) : undefined);

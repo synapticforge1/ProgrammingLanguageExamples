@@ -17,19 +17,19 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |
 | rs | Rust nightly 1.101 | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
-| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly) |
+| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.2 | `v -o` |
 | ts | Deno 2.9 | `deno run -A` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
 | nu | Nu 0.117 | `nu --no-config-file` |
-| vala | Vala 0.56 | `valac` inside WSL Ubuntu, from a micromamba environment |
+| vala | Vala 0.56 | `valac` inside WSL Ubuntu, from a micromamba environment; on a Mac, `valac` on PATH (Homebrew) |
 | c3 | C3 0.8.7 (0.8.6 until 2026-12-11) | `c3c -q compile-run -O2 main_c3.c3 -o <build>/c3` |
 | odin | Odin nightly 2026-12 | `odin build main_odin.odin -file -o:speed -out:<build>/odin.exe`, then run it |
 | d | LDC 1.43 | `ldc2 -O -of=<build>/d.exe`, then run it (ldc2 has no PATH shim; `scripts/lib/paths.ts` finds it, `PLE_LDC2` overrides) |
 | fsx | F# 10 (.NET 10 LTS, D30) | `<sdk>/dotnet.exe fsi --quiet main_fsx.fsx` |
-| mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block) |
+| mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block); on a Mac, the same with `pixi` on PATH |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
 ## Language notes
