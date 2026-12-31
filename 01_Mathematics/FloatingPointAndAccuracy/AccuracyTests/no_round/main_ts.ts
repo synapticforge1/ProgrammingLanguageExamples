@@ -1,3 +1,5 @@
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/no_round
+// Existing TypeScript version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
 (function main(): void {
     console.log(1.0 / 9.0);
     console.log(2.0 / 9.0);

@@ -1,0 +1,63 @@
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/rounded
+// Transliterated from main_ts.ts, with the language's own maths, rounding and default printing. ../RESULTS.md compares the languages.
+// Number.round() sends a half to the even neighbour: 2.5 gives 2, not 3.
+module Main
+
+from "number" include Number
+from "array" include Array
+
+// Note (Grain 0.7.3): the number library has no logarithm, so log10() sums a series. x > 0.
+let log10 = x => {
+  // x = m * 10^e with m near 1; ln m = 2 (s + s^3/3 + s^5/5 + ...) with s = (m - 1) / (m + 1)
+  let mut m = x * 1.0
+  let mut e = 0
+  while (m > 3.2) {
+    m /= 10.0
+    e += 1
+  }
+  while (m < 0.32) {
+    m *= 10.0
+    e -= 1
+  }
+  let s = (m - 1.0) / (m + 1.0)
+  let mut term = s
+  let mut sum = 0.0
+  for (let mut k = 1.0; k < 80.0; k += 2.0) {
+    sum += term / k
+    term *= s * s
+  }
+  let ln10 = 2.302585092994046
+  e + 2.0 * sum / ln10
+}
+
+let sciround = (value, sigfigs) => {
+  if (value == 0.0) {
+    0.0
+  } else {
+    let sign = if (value < 0.0) -1 else 1
+    let absValue = Number.abs(value)
+    let exponent = Number.floor(log10(absValue) + 1.0)
+    // Note (Grain 0.7.3): ** needs its own parentheses, because it does not bind tighter than * and /.
+    let pow10 = n => (10.0 ** n)
+    let sigfigp1 = Number.trunc(absValue * pow10(sigfigs - exponent + 1)) -
+      Number.trunc(absValue * pow10(sigfigs - exponent)) * 10
+    let sigfig = Number.trunc(absValue * pow10(sigfigs - exponent)) -
+      Number.trunc(absValue * pow10(sigfigs - exponent - 1)) * 10
+    let wholenumber = if (sigfigp1 == 5 && sigfig % 2 == 0) {
+      Number.floor(absValue * pow10(sigfigs - exponent))
+    } else {
+      Number.round(absValue * pow10(sigfigs - exponent))
+    }
+    sign * wholenumber / pow10(sigfigs - exponent)
+  }
+}
+
+let digt = 10
+let numerators = [>
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+  56998, 56999, 57000, 57001, 57002, 57003, 57004, 57005, 57006,
+]
+Array.forEach(num => {
+  print(sciround(num / 9.0, digt))
+  if (num <= 18) print(sciround(num / 7.0, digt))
+}, numerators)

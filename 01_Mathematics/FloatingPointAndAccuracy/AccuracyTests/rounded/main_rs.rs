@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/rounded
+// Existing Rust version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
+// round_ties_even() sends a half to the even neighbour; Rust's round() sends it away from zero.
 use std::f64;
 
 // Function to round a value to a specified number of significant figures

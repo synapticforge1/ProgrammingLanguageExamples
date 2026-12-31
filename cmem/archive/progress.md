@@ -317,3 +317,7 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   after the loop. The D17 placeholders of 03 are replaced. Owner answers (D83): SimpleDatabase runs with `-i` and
   stdin.txt (exceptions entry), the UTF-8 input is `RosettaGrüße€`, `_SecureTemporaryFile` uses the OS temp folder.
   20 old outputs, copies and a VB template deleted; 4 PROVENANCE.md files (CSV, config, XPath, rosetta.conf).
+- 2026-12-31, W17 01_Mathematics (101 folders, 24/24, on the Mac): one agent per folder, each folder verified again before its
+  commit. Random input comes from minstd (D29), images are PPM (D84), printed digits are cut to those every language agrees on
+  (D74). The two AccuracyTests folders show each language's own output instead (D89, RESULTS.md). Old copies, empty files and
+  Ackermann templates were deleted after they were read. New: KNOWN-ISSUES.md (D87), outputs per system in verify (D89).

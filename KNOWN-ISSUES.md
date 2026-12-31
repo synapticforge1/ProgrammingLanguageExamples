@@ -26,6 +26,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Digits after about the 17th are not digits of the answer,** only the exact value of the stored float. | Say so in the file header | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Some formatters fill up with zeros** instead of printing the exact value: 0.1 with 30 decimals. Java, Kotlin, V 0.5.3, Zig 0.17. | Java and Kotlin: `BigDecimal`. V and Zig: work out the digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Exponents have different widths:** `2.462e-8` in Rust, Dart, Zig and TypeScript, `2.462e-08` in C and Python, `2.462e-008` in .NET. By design. | Add or remove the zero | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
+| **Default printing hides digits in some languages:** 1/9 shows as `0.111111` in C (`%g`), C++, D and C3; most others show every digit needed. By design. | Left as it is, to show the difference | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
+| **2.5 rounds to 3 in some languages and to 2 in others.** Python, Julia, Mojo, .NET, Grain and Kotlin's `round` go to the even neighbour; C, Go, Swift and others go away from zero; Java and TypeScript go up. By design. | Left as it is, to show the difference | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
+| **Go, Zig, Odin and Mojo calculate `0.1 + 0.2` written with literals more exactly** and print 0.3; with variables they print 0.30000000000000004. By design. | Typed variables | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 
 ## By language
 
@@ -49,6 +52,8 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Number formats follow the system's language:** 0.5 prints as `0,50` on a German system. By design. | Java and Kotlin: `Locale.ROOT`. .NET: the invariant culture | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **Java and Kotlin: `%.10g` keeps trailing zeros,** unlike C. By design. | `BigDecimal` rounds and strips them | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **C# and F#: the `E` format writes three exponent digits,** `e-007`. By design. | Remove the extra zero, or use a custom format | [Runge-KuttaMethod](01_Mathematics/NumericalMethods/Runge-KuttaMethod) |
+| **F#: `%A`, `%g` and `%f` hide digits:** 1/9 gives `0.1111111111` or `0.111111`. By design. | `Console.WriteLine` | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
+| **Kotlin: `round(2.5)` is 2.0, but `2.5.roundToLong()` is 3.** By design. | Named in the code | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **Java: `getAverage()` of no values is 0.0,** not NaN. By design. | Test `getCount()` first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 
 ### C3 0.8.7
@@ -57,6 +62,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **`std::math::bigint` holds 8192 bits at most.** By design. | A hand-written big integer | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **A struct name in capitals only, such as `R2`, is rejected.** By design. | A name with small letters, `Vec2` | [K-MeansClustering](01_Mathematics/Statistics/K-MeansClustering) |
+| **`io::printn` shows a float with 6 decimals:** 1e-7 prints as `0.000000`. | `%.17g` shows every digit | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 
 ### D
 
@@ -80,6 +86,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Operators are not overloaded:** `use BigInt.{ (+) }` turns every `+` into the BigInt one. By design. | Write `Number.(+)` for counters | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **There is no format with a fixed number of decimals.** | Work out the digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **There is no logarithm:** the `number` library has `exp` but no `log`, `ln`, `log2` or `log10`. | Sum a series | [BenfordsLaw](01_Mathematics/Statistics/BenfordsLaw) |
+| **The last printed digit is not always the closest:** `11 / 9.0` gives `1.2222222222222224`, not `...223`. It reads back to the same number. | Left as it is, to show it | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **A float in a `let mut` variable uses more memory with every new value:** 8 million additions took about 550 MB, against 42 MB with an array cell. | Keep the sum in an array cell | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
 | **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
 
@@ -102,9 +109,16 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Ranges only count up.** `4..0` is empty; 0.117 counted down. Changed in 0.118. | `(0..4 \| reverse)` | [ConvexHull](01_Mathematics/Geometry/ConvexHull) |
 | **`from csv` gives strings,** not numbers. Changed in 0.118. | `into int` | [CSV-DataManipulation](03_FilesAndDataFormats/CSV-DataManipulation) |
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
+| **Floats inside a list or table show 2 decimals:** `print [0.1111111111111111]` shows `0.11`. By design. | Print each value by itself | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **`into string` drops the `.0`** of a whole float; string interpolation keeps it. | Use interpolation | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |
+
+### Odin 2026-12
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`%f` shows 3 decimals:** 0.1 prints as `0.100`. | `fmt.println` shows every digit | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 
 ### Python
 
@@ -148,6 +162,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **A class name shorter than three characters is rejected.** By design. | A longer name | [CumulativeStandardDeviation](01_Mathematics/Statistics/CumulativeStandardDeviation) |
+| **A float in a string template uses 17 digits:** 2/9 prints as `0.22222222222222221`. By design. | Left as it is, to show it | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **A do-while test on a variable that only the loop body sets is rejected.** | Give it a starting value | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 | **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |

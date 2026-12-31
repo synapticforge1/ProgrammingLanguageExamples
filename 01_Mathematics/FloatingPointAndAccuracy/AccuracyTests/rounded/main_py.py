@@ -1,3 +1,6 @@
+# Original example from this collection (not a Rosetta Code task): AccuracyTests/rounded
+# Existing Python version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
+# Python's round() sends a half to the even neighbour.
 import math
 
 def sciround(value: float, sigfigs: int) -> str:

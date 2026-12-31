@@ -15,7 +15,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | kt | Kotlin 2.5 | `kotlinc -include-runtime`, then `java -jar` (about 10 s; verify it near the end) |
 | java | Java 25 | `java main_java.java` (single-file launch) |
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |
-| rs | Rust nightly 1.101 | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
+| rs | Rust nightly 1.101 (Mac: 1.102) | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |

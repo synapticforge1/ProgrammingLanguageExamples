@@ -1,6 +1,6 @@
 # open-work.md — what is left to do
 
-Covers: the categories still to convert, in the owner's order, and the open questions. Last verified 2026-12-09.
+Covers: the categories still to convert, in the owner's order, and the open questions. Last verified 2026-12-31.
 `bun scripts/status.ts` gives the live counts; finished categories are listed in `archive/progress.md`.
 
 ## Categories, least effort first (owner order, D12)
@@ -9,10 +9,10 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | --- | --- | --- | --- |
 | M1 | 248 complete folders | 248 | Mojo backfill (D77): done 2026-12-18, every category gated 24/24 |
 | H49 | committed files | - | Done 2026-12-18: licences, notices, PROVENANCE.md files, scripts/headers.ts (working-rules) |
-| W17 | 01_Mathematics | 101 | Seven sub-categories |
+| W17 | 01_Mathematics | 101 | Done 2026-12-31 on the Mac: 24/24 in every folder |
 | E1 | 13 folders (01, 08, 20, 22, 31) | 13 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | N1 | category folders | 19 | Later (owner, 2026-12-16): renumber the categories to run in order without gaps; no renames until the owner says |
-| P1 | every example folder | 367 | Not before W8-W17 are all done: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
+| P1 | every example folder | 374 | W8-W17 are done, so it can start when the owner says: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
@@ -55,13 +55,15 @@ and all 24 programs in the folder, so run the full verify on each.
 
 - RISC-V (D88): find which of the 24 toolchains, and Bun (which runs verify), have a linux-riscv64 build; then run verify there.
   A language without one needs the `not-on-<system>` status of D85.
-- Full run off Windows: finished folders outside 01 were checked on the Mac for V and Nu only; run every language there after W17.
-- `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. W17 folders follow it as they are
-  written. Not inputs, so left in place: files programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
+- Full run off Windows: finished folders outside 01 were checked on the Mac for V and Nu only; W17 is done, so run every language there next.
+- `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. Not inputs, so left in place: files
+  programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
 - Lenna photo (D84): gone from the working tree since 2026-12-31, but commit 8a2bc15 still holds it. Take it out of the history
   before `move-in` is first pushed (the repository is public): the owner approved rewriting `move-in` once W17 is done
   (2026-12-31), with a backup branch kept on this machine first.
-- W17 (H49): give the data files of 01 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
-  them when they are old program output (03 done in W16); `scripts/headers.ts` checks each folder's headers once it is complete.
+- Unpinned npm imports in the owner's 01 TypeScript files (mathjs, date-fns, regression, ml-levenberg-marquardt): a new release
+  could change a result; ask whether to pin versions.
+- `AccuracyTests/rounded` (owner's algorithm): `sciround` takes 1/7, 10/7 and 17/7 down where ordinary rounding goes up, because
+  it looks at one digit only; ask whether that is wanted.

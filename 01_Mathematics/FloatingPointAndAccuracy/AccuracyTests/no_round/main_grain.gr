@@ -1,0 +1,15 @@
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/no_round
+// Transliterated from main_py.py, with the language's own division and default printing. ../RESULTS.md compares the languages.
+// Note (Grain 0.7.3): the last printed digit is not always the closest one: 11 / 9.0 prints as 1.2222222222222224, and
+// 1.2222222222222223 is closer. Both read back as the same number.
+module Main
+
+let show = (first, last) => {
+  for (let mut n = first; n <= last; n += 1) {
+    // Note (Grain 0.7.3): / on two whole numbers gives an exact fraction (1 / 9 prints 1/9); 9.0 makes it a 64-bit float.
+    print(n / 9.0)
+  }
+}
+
+show(1, 18)
+show(56998, 57006)

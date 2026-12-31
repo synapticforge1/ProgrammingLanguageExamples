@@ -1,6 +1,8 @@
 ---
 [dependencies]
 ---
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/no_round
+// Existing Rust version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
 fn main() {
     println!("{}", 1.0 / 9.0);
     println!("{}", 2.0 / 9.0);

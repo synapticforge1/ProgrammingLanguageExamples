@@ -1,3 +1,6 @@
+// Original example from this collection (not a Rosetta Code task): AccuracyTests/rounded
+// Existing TypeScript version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
+// Math.round() sends a half up: 2.5 gives 3, -2.5 gives -2.
 function sciround(value: number, sigfigs: number): number {
     if (value === 0) return 0;
     const sign = value < 0 ? -1 : 1;

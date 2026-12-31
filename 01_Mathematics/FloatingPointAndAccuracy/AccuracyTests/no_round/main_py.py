@@ -1,3 +1,5 @@
+# Original example from this collection (not a Rosetta Code task): AccuracyTests/no_round
+# Existing Python version from this collection (written before the 18-language conversion). ../RESULTS.md compares the languages.
 if __name__=="__main__":
     print(1.0 / 9.0)
     print(2.0 / 9.0)

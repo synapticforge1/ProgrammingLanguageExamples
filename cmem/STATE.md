@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-18, after W16 (03_FilesAndDataFormats); next is W17
+Updated: 2026-12-31, after W17 (01_Mathematics); every category is done
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
@@ -8,8 +8,10 @@ Updated: 2026-12-18, after W16 (03_FilesAndDataFormats); next is W17
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
-- 374 example folders in 19 categories (367 until the Compiler split, D53/D59). 273 pass in all 24 languages
-  (W16 added 03, 2026-12-18); 01 (101) is W17, the last category.
+- 374 example folders in 19 categories, all complete in 24 languages (W17 added 01, 101 folders, 2026-12-31).
+- W17 was done and checked on a Mac (mac-arm64). The folders outside 01 were gated on Windows; on the Mac only V and Nu were
+  run there so far. RISC-V Ubuntu is a new target (D88), not run yet.
+- Quirks of languages and systems are listed in `KNOWN-ISSUES.md` (D87). Outputs that differ per system: D89.
 - 2026-12-09: moved here from the old examples folder (D11), which is now deleted; scripts in `scripts/`,
   memory in `cmem/`. The working tree is LF. The gate passed on all 47 complete folders.
 - `scripts/verify.ts` builds C# before running it, and runs C, C++ and Zig with `zig run` (D15). Owner-approved
@@ -23,13 +25,9 @@ Updated: 2026-12-18, after W16 (03_FilesAndDataFormats); next is W17
 - Platforms passed: not applicable
 
 ## Next
-1. M1 done (2026-12-18, 248 folders 24/24). H49 done (2026-12-18): GFDL `LICENSE`, MIT `scripts/LICENSE`,
-   THIRD-PARTY-NOTICES.md, PROVENANCE.md beside copied data, `bun scripts/headers.ts` before each commit. W16 done
-   (2026-12-18, 25 folders 24/24; D82 work folders, D83 gate answers). Next: W17 (01), when the owner says.
-2. D17 placeholders (2026-12-16, after W15): the 03 ones are replaced (W16). Left in 01: 4 main_rs hold
-   the `fn delta_bearing` template (one may be a real Angle difference program) and 1 main_ts holds C code
-   (`#include`). Replace them like missing languages in W17. C68 may later lift D38; E1 is a later pass the owner chose.
-3. After W17: P1, the faithfulPort/ and speedOptimized/ subfolders (D31). Not before every faithful port is done.
+1. Run every finished folder outside 01 in all languages on the Mac, and fix or record what differs (open-work.md).
+2. RISC-V: find which toolchains exist there, then run verify (open-work.md).
+3. Later, when the owner says: E1, N1, P1 (open-work.md). C68 may lift D38.
 
 ## Waiting on owner
 - Nothing.
