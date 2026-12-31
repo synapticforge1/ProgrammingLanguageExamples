@@ -3,6 +3,10 @@
 #     "numpy>=2.4.0",
 # ]
 # ///
+# Rosetta Code: Multiple regression - https://rosettacode.org/wiki/Multiple_regression
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): the coefficients print as [b0 b1 b2] with 4 decimals. The inverse of X'X loses digits (condition number about
+# 2e6), and which digits differ by algorithm, CPU and library; those shown are the same in all of them.
 
 import numpy as np # type: ignore
 
@@ -21,4 +25,4 @@ if __name__ == "__main__":
     XTXInvXT = np.dot(XTXInv, XT)
     result = np.dot(XTXInvXT, y)
 
-    print(result.flatten())
+    print("[" + " ".join(f"{b:.4f}" for b in result.flatten()) + "]")

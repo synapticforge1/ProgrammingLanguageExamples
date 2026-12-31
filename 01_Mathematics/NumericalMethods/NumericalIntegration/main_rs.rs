@@ -1,6 +1,10 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Numerical integration - https://rosettacode.org/wiki/Numerical_integration
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): results print 7 decimals instead of 6: the exact cube/midRect value is 0.2499875, a tie at 6 decimals, so its last digit depended on rounding noise.
+// Changed: the output follows main_py.py (D5): two lines per result, and all five rules before their "and fractions" lines.
 struct IntegrationMethods;
 
 type MathFunction = fn(f64) -> f64;
@@ -121,26 +125,23 @@ fn main() {
 
     // Combine both sets of test cases
     for test_case in test_cases.iter().chain(extra_test_cases.iter()) {
-        for rule in &rules {
-            let result = IntegrationMethods::integrate(
-                test_case.func,
-                test_case.a,
-                test_case.b,
-                test_case.steps,
-                rule.method,
-            );
+        // Note: Rust doesn't have a built-in Fraction type in the standard library.
+        // You would typically use the 'num-rational' crate for this.
+        for note in ["steps", "steps and fractions"] {
+            for rule in &rules {
+                let result = IntegrationMethods::integrate(
+                    test_case.func,
+                    test_case.a,
+                    test_case.b,
+                    test_case.steps,
+                    rule.method,
+                );
 
-            println!(
-                "{} integrated using {} from {:.1} to {:.1} ({} steps) = {:.6}",
-                test_case.func_name, rule.name, test_case.a, test_case.b, test_case.steps, result
-            );
-
-            // Note: Rust doesn't have a built-in Fraction type in the standard library.
-            // You would typically use the 'num-rational' crate for this.
-            println!(
-                "{} integrated using {} from {:.1} to {:.1} ({} steps and fractions) = {:.6}",
-                test_case.func_name, rule.name, test_case.a, test_case.b, test_case.steps, result
-            );
+                println!(
+                    "{} integrated using {}\n  from {:.1} to {:.1} ({} {}) = {:.7}",
+                    test_case.func_name, rule.name, test_case.a, test_case.b, test_case.steps, note, result
+                );
+            }
         }
     }
 }

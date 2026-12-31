@@ -24,6 +24,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Waiting until two steps are exactly equal may never end:** Newton's method can jump between two neighbouring values forever. | Stop when the step is small enough | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **Digits after about the 17th are not digits of the answer,** only the exact value of the stored float. | Say so in the file header | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Some formatters fill up with zeros** instead of printing the exact value: 0.1 with 30 decimals. Java, Kotlin, V 0.5.3, Zig 0.17. | Java and Kotlin: `BigDecimal`. V and Zig: work out the digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
+| **Exponents have different widths:** `2.462e-8` in Rust, Dart, Zig and TypeScript, `2.462e-08` in C and Python, `2.462e-008` in .NET. By design. | Add or remove the zero | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 
 ## By language
 
@@ -33,6 +34,12 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **`-std=c17` hides `M_PI`** on Linux and Windows; macOS keeps it. By design. | Define the constant | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 
+### C++
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`std::normal_distribution` gives other numbers in each standard library,** even with the same seed: the standard does not fix the method. By design. | Make the values with Box-Muller | [Statistics-NormalDistribution](01_Mathematics/Statistics/Statistics-NormalDistribution) |
+
 ### C# and F#, Java and Kotlin
 
 | What happens | What the examples do | Example |
@@ -41,6 +48,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Number formats follow the system's language:** 0.5 prints as `0,50` on a German system. By design. | Java and Kotlin: `Locale.ROOT`. .NET: the invariant culture | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **Java and Kotlin: `%.10g` keeps trailing zeros,** unlike C. By design. | `BigDecimal` rounds and strips them | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **C# and F#: the `E` format writes three exponent digits,** `e-007`. By design. | Remove the extra zero, or use a custom format | [Runge-KuttaMethod](01_Mathematics/NumericalMethods/Runge-KuttaMethod) |
+| **Java: `getAverage()` of no values is 0.0,** not NaN. By design. | Test `getCount()` first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 
 ### C3 0.8.7
 
@@ -69,6 +77,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`**` binds no tighter than `*` and `/`:** `6.0 / 3.0 ** 2.0` is 4.0. | Put every power in parentheses | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Operators are not overloaded:** `use BigInt.{ (+) }` turns every `+` into the BigInt one. By design. | Write `Number.(+)` for counters | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **There is no format with a fixed number of decimals.** | Work out the digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
+| **There is no logarithm:** the `number` library has `exp` but no `log`, `ln`, `log2` or `log10`. | Sum a series | [BenfordsLaw](01_Mathematics/Statistics/BenfordsLaw) |
+| **A float in a `let mut` variable uses more memory with every new value:** 8 million additions took about 550 MB, against 42 MB with an array cell. | Keep the sum in an array cell | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
+| **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
 
 ### Mojo 1.2
 
@@ -89,11 +100,30 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |
 
+### Python
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`sum()` of floats is more exact since 3.12:** `sum([0.1] * 10)` is 1.0; in 3.11 it is 0.9999999999999999, like a plain loop. By design. | Print only digits that both give | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
+
+### Rust
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **The sum of no floats is -0.0,** which prints as `-0.0`. | Add 0.0 to the sum | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+
 ### TinyGo 0.45
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **The Mac headers lack `dlfcn.h`,** and `static` C functions that return a pointer are defined twice. | Declare the functions in the C comment, not `static`; link with `-undefined dynamic_lookup` | [CallFunctionFromSharedLibrary](32_OSSystemAndInterop/CallFunctionFromSharedLibrary) |
+
+### TypeScript
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`toISOString()` gives the UTC date:** for a date made at local midnight, that is the day before in time zones east of UTC. By design. | Format the date in local time | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+| **`Math.max(...list)` fails on long lists,** because every item becomes an argument: in Deno 2.9 it works with 125,000 items and overflows the stack with 130,000. By design. | Known; the list has 100,000 items | [Statistics-NormalDistribution](01_Mathematics/Statistics/Statistics-NormalDistribution) |
 
 ### V 0.5.3
 
@@ -103,6 +133,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A line that starts with `+` or `-` at the same indentation is a new statement.** Usually a compile error, but `+ a * b` was dropped without a message and the result was wrong. | End the line before with the operator | [MatrixChainMultiplication](01_Mathematics/LinearAlgebra/MatrixChainMultiplication) |
 | **A function named `cleanup` runs by itself when the program ends.** Given to `at_exit` as well, it runs twice. | Known, not changed yet | [ProgramTermination](32_OSSystemAndInterop/ProgramTermination) |
 | **The `json` module is gone.** Changed in 0.5.3. | `x.json2` | [JSON](03_FilesAndDataFormats/JSON) |
+| **A whole number above 2,147,483,647 needs a type,** although `int` is 64 bits wide: `n := 7800000000` does not compile. | A float, or `i64(7800000000)` | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 | **`?&Node[int]{...}` is rejected.** Changed in 0.5.3. | Give a plain `&Node[int]{...}` | [Singly-linked list](08_DataStructures/Singly-linkedList_ElementDefinition) |
 
 ### Vala 0.56
@@ -112,6 +143,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A class name shorter than three characters is rejected.** By design. | A longer name | [CumulativeStandardDeviation](01_Mathematics/Statistics/CumulativeStandardDeviation) |
 | **A do-while test on a variable that only the loop body sets is rejected.** | Give it a starting value | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
+| **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 
 ### WebAssembly (WASI preview 1)
 

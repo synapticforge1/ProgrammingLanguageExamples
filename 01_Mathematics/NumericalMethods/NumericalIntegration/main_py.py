@@ -1,3 +1,6 @@
+# Rosetta Code: Numerical integration - https://rosettacode.org/wiki/Numerical_integration
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): results print 7 decimals instead of 6: the exact cube/midRect value is 0.2499875, a tie at 6 decimals, so its last digit depended on rounding noise.
 from typing import Callable, List
 
 # Define type aliases
@@ -30,6 +33,7 @@ def identity(x: float) -> float:
 
 def integrate(f: MathFunction, a: float, b: float, steps: int, meth: IntegrationMethod) -> float:
     h = (b - a) / steps
+    # Note (Python 3.12+): sum() adds floats with a compensated loop, so its last digits differ from a plain loop; the 7 printed decimals do not.
     return h * sum(meth(f, a + i * h, h) for i in range(steps))
 
 class TestCase:
@@ -63,13 +67,13 @@ if __name__=="__main__":
         for rule in rules:
             result = integrate(test_case.func, test_case.a, test_case.b, test_case.steps, rule.method)
             print(f"{test_case.func_name} integrated using {rule.name}")
-            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps) = {result:.6f}")
+            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps) = {result:.7f}")
 
         # Note: Fraction implementation is omitted. You'd need to implement or use a fraction library here.
         for rule in rules:
             result = integrate(test_case.func, test_case.a, test_case.b, test_case.steps, rule.method)
             print(f"{test_case.func_name} integrated using {rule.name}")
-            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps and fractions) = {result:.6f}")
+            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps and fractions) = {result:.7f}")
 
     # Extra tests (compute intensive)
     extra_test_cases = [
@@ -81,10 +85,10 @@ if __name__=="__main__":
         for rule in rules:
             result = integrate(test_case.func, test_case.a, test_case.b, test_case.steps, rule.method)
             print(f"{test_case.func_name} integrated using {rule.name}")
-            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps) = {result:.6f}")
+            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps) = {result:.7f}")
 
         # Note: Fraction implementation is omitted. You'd need to implement or use a fraction library here.
         for rule in rules:
             result = integrate(test_case.func, test_case.a, test_case.b, test_case.steps, rule.method)
             print(f"{test_case.func_name} integrated using {rule.name}")
-            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps and fractions) = {result:.6f}")
+            print(f"  from {test_case.a:.1f} to {test_case.b:.1f} ({test_case.steps} steps and fractions) = {result:.7f}")

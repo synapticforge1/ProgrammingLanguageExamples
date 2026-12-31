@@ -1,0 +1,5 @@
+Patient ID: 1001, Last Name: Hopper, Max Visit Date: 2020-11-19, Sum Score: 17.4, Mean Score: 5.8
+Patient ID: 4004, Last Name: Wirth, Max Visit Date: 2020-11-05, Sum Score: 15.4, Mean Score: 7.7
+Patient ID: 3003, Last Name: Kemeny, Max Visit Date: 2020-11-12, Sum Score: 0.0, Mean Score: nan
+Patient ID: 2002, Last Name: Gosling, Max Visit Date: 2020-10-08, Sum Score: 6.8, Mean Score: 6.8
+Patient ID: 5005, Last Name: Kurtz, Max Visit Date: None, Sum Score: 0.0, Mean Score: nan

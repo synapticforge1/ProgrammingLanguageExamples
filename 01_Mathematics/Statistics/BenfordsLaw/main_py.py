@@ -1,3 +1,5 @@
+# Rosetta Code: Benford's law - https://rosettacode.org/wiki/Benford's_law
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 import math
 
 def generate_fibonacci(n):

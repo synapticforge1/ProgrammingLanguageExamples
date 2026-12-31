@@ -1,0 +1,77 @@
+// Rosetta Code: Polynomial regression - https://rosettacode.org/wiki/Polynomial_regression
+// Transliterated from main_v.v (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+module Main
+
+from "number" include Number
+from "string" include String
+from "array" include Array
+
+// solve returns x with a * x = b (a square, non-singular), using
+// Gaussian elimination with partial pivoting.
+let solve = (a, b) => {
+  let n = Array.length(b)
+  let m = Array.map(Array.copy, a)
+  let x = Array.copy(b)
+  for (let mut col = 0; col < n; col += 1) {
+    let mut piv = col
+    for (let mut r = col + 1; r < n; r += 1) {
+      if (Number.abs(m[r][col]) > Number.abs(m[piv][col])) piv = r
+    }
+    if (piv != col) {
+      let row = m[col]
+      m[col] = m[piv]
+      m[piv] = row
+      let t = x[col]
+      x[col] = x[piv]
+      x[piv] = t
+    }
+    for (let mut r = col + 1; r < n; r += 1) {
+      let factor = m[r][col] / m[col][col]
+      for (let mut c = col; c < n; c += 1) {
+        m[r][c] = m[r][c] - factor * m[col][c]
+      }
+      x[r] = x[r] - factor * x[col]
+    }
+  }
+  let out = Array.make(n, 0.0)
+  for (let mut i = n - 1; i >= 0; i -= 1) {
+    let mut s = x[i]
+    for (let mut c = i + 1; c < n; c += 1) s = s - m[i][c] * out[c]
+    out[i] = s / m[i][i]
+  }
+  out
+}
+
+// polyfit returns the coefficients (highest degree first) of the
+// polynomial of that degree minimising the squared error on (xs, ys).
+let polyfit = (xs, ys, degree) => {
+  let m = degree + 1
+  let len = Array.length(xs)
+  // Powers of x, computed once: xp[k][i] = xs[i]^k.
+  let xp = Array.init(2 * degree + 1, k => Array.make(len, 1.0))
+  for (let mut k = 1; k <= 2 * degree; k += 1) {
+    for (let mut i = 0; i < len; i += 1) xp[k][i] = xp[k - 1][i] * xs[i]
+  }
+  // Normal equations: a[p][q] = sum_i x_i^(p+q), b[p] = sum_i y_i x_i^p.
+  let a = Array.init(m, p => Array.make(m, 0.0))
+  let b = Array.make(m, 0.0)
+  for (let mut p = 0; p < m; p += 1) {
+    for (let mut q = 0; q < m; q += 1) {
+      for (let mut i = 0; i < len; i += 1) a[p][q] = a[p][q] + xp[p + q][i]
+    }
+    for (let mut i = 0; i < len; i += 1) b[p] = b[p] + ys[i] * xp[p][i]
+  }
+  Array.reverse(solve(a, b)) // solve gives ascending powers
+}
+
+// one decimal; Grain prints a whole float without ".0", so that is added
+let fmt = x => {
+  let t = toString(Number.round(x * 10.0) / 10.0)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let xs = [> 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+let ys = [> 1.0, 6.0, 17.0, 34.0, 57.0, 86.0, 121.0, 162.0, 209.0, 262.0, 321.0]
+let s = Array.map(fmt, polyfit(xs, ys, 2))
+print("Coefficients (High to Low): [" ++ Array.join(", ", s) ++ "]")
+print("Equation: " ++ s[0] ++ "x^2 + " ++ s[1] ++ "x + " ++ s[2])

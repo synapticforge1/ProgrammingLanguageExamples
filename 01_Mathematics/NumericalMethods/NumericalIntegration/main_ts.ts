@@ -1,3 +1,6 @@
+// Rosetta Code: Numerical integration - https://rosettacode.org/wiki/Numerical_integration
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): results print 7 decimals instead of 6: the exact cube/midRect value is 0.2499875, a tie at 6 decimals, so its last digit depended on rounding noise.
 type MathFunction = (x: number) => number;
 
 interface IntegrationMethod {
@@ -74,13 +77,13 @@ interface IntegrationMethodWithName {
     for (const testCase of testCases) {
         for (const rule of rules) {
             console.log(`${testCase.funcName} integrated using ${rule.name}
-  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(6)}`);
+  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(7)}`);
         }
 
         // Note: Fraction implementation is omitted. You'd need to implement or use a fraction library here.
         for (const rule of rules) {
             console.log(`${testCase.funcName} integrated using ${rule.name}
-  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps and fractions) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(6)}`);
+  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps and fractions) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(7)}`);
         }
     }
 
@@ -93,13 +96,13 @@ interface IntegrationMethodWithName {
     for (const testCase of extraTestCases) {
         for (const rule of rules) {
             console.log(`${testCase.funcName} integrated using ${rule.name}
-  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(6)}`);
+  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(7)}`);
         }
 
         // Note: Fraction implementation is omitted. You'd need to implement or use a fraction library here.
         for (const rule of rules) {
             console.log(`${testCase.funcName} integrated using ${rule.name}
-  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps and fractions) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(6)}`);
+  from ${testCase.a.toFixed(1)} to ${testCase.b.toFixed(1)} (${testCase.steps} steps and fractions) = ${IntegrationMethods.integrate(testCase.func, testCase.a, testCase.b, testCase.steps, rule.method).toFixed(7)}`);
         }
     }
 })();

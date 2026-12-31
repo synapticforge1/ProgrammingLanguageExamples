@@ -1,3 +1,5 @@
+# Rosetta Code: Merge and aggregate datasets - https://rosettacode.org/wiki/Merge_and_aggregate_datasets
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 from datetime import date
 from dataclasses import dataclass
 from typing import List, Optional

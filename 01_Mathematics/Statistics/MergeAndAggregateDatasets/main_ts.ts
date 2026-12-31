@@ -1,5 +1,8 @@
+// Rosetta Code: Merge and aggregate datasets - https://rosettacode.org/wiki/Merge_and_aggregate_datasets
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): a missing date prints as None and a missing mean as nan, as in main_py.py; dates no longer shift by a day east of UTC.
 // @ts-ignore
-import { parse } from 'npm:date-fns';
+import { format, parse } from 'npm:date-fns';
 
 class Patient {
     constructor(
@@ -26,7 +29,11 @@ class Result {
     ) {}
 
     toString(): string {
-        return `Patient ID: ${this.patientId}, Last Name: ${this.lastName}, Max Visit Date: ${this.maxVisitDate?.toISOString().split('T')[0] || 'N/A'}, Sum Score: ${this.sumScore.toFixed(1)}, Mean Score: ${this.meanScore.toFixed(1)}`;
+        // Note (time zone east of UTC): parse() gives midnight local time, and toISOString() would print the day before in UTC,
+        // so the date is formatted in local time.
+        const maxVisitDate = this.maxVisitDate ? format(this.maxVisitDate, 'yyyy-MM-dd') : 'None';
+        const meanScore = Number.isNaN(this.meanScore) ? 'nan' : this.meanScore.toFixed(1);
+        return `Patient ID: ${this.patientId}, Last Name: ${this.lastName}, Max Visit Date: ${maxVisitDate}, Sum Score: ${this.sumScore.toFixed(1)}, Mean Score: ${meanScore}`;
     }
 }
 

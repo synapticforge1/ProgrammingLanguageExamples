@@ -3,6 +3,8 @@
 num-traits = "0.2"
 num-bigint = "0.4"
 ---
+// Rosetta Code: Benford's law - https://rosettacode.org/wiki/Benford's_law
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 use num_bigint::BigUint;
 use num_traits::One;
 

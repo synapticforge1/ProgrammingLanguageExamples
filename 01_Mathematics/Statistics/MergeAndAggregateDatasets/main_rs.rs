@@ -2,6 +2,9 @@
 [dependencies]
 chrono = "0.4"
 ---
+// Rosetta Code: Merge and aggregate datasets - https://rosettacode.org/wiki/Merge_and_aggregate_datasets
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D5): a missing date prints as None and a missing mean as nan, and a sum without scores is 0.0, as in main_py.py.
 
 use chrono::{NaiveDate};
 use std::collections::HashMap;
@@ -32,12 +35,18 @@ impl std::fmt::Display for Result {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let date_str = self.max_visit_date
             .map(|d| d.format("%Y-%m-%d").to_string())
-            .unwrap_or_else(|| "N/A".to_string());
+            .unwrap_or_else(|| "None".to_string());
         
+        let mean_str = if self.mean_score.is_nan() {
+            "nan".to_string()
+        } else {
+            format!("{:.1}", self.mean_score)
+        };
+
         write!(
             f,
-            "Patient ID: {}, Last Name: {}, Max Visit Date: {}, Sum Score: {:.1}, Mean Score: {:.1}",
-            self.patient_id, self.last_name, date_str, self.sum_score, self.mean_score
+            "Patient ID: {}, Last Name: {}, Max Visit Date: {}, Sum Score: {:.1}, Mean Score: {}",
+            self.patient_id, self.last_name, date_str, self.sum_score, mean_str
         )
     }
 }
@@ -121,7 +130,8 @@ PATIENT_ID,VISIT_DATE,SCORE
             v_list.iter().filter_map(|v| v.score).collect()
         }).unwrap_or_default();
 
-        let sum_score: f64 = scores.iter().sum();
+        // Note (Rust 1.102 nightly): sum() of no floats is -0.0, which prints as "-0.0"; adding 0.0 makes it 0.0.
+        let sum_score: f64 = scores.iter().sum::<f64>() + 0.0;
         let mean_score = if !scores.is_empty() {
             sum_score / scores.len() as f64
         } else {

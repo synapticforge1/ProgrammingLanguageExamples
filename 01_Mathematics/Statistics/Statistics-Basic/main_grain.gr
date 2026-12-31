@@ -1,0 +1,73 @@
+// Rosetta Code: Statistics/Basic - https://rosettacode.org/wiki/Statistics/Basic
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shared data (D29): minstd numbers (state starts at 1, state = state * 48271 mod 2147483647, number = state / 2147483647), one sequence through all five sizes.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "string" include String
+
+let mut state = 1
+
+let nextNumber = () => {
+  state = state * 48271 % 2147483647
+  // Note (Grain 0.7.3): / on two whole numbers gives an exact fraction (1 / 3 prints as 1/3), so * 1.0 makes it a float.
+  state * 1.0 / 2147483647.0
+}
+
+let sd1 = numbers => {
+  let count = Array.length(numbers)
+  if (count > 0) {
+    let mean = Array.reduce((sum, n) => sum + n, 0.0, numbers) / count
+    let squares = Array.reduce((sum, n) => sum + (n - mean) * (n - mean), 0.0, numbers)
+    (Number.sqrt(squares / count), mean)
+  } else {
+    (0.0, 0.0)
+  }
+}
+
+let sd2 = numbers => {
+  let mut sx = 0.0
+  let mut sxx = 0.0
+  let mut n = 0
+  Array.forEach(x => {
+    sx += x
+    sxx += x * x
+    n += 1
+  }, numbers)
+  if (n > 0) (Number.sqrt(n * sxx - sx * sx) / n, sx / n) else (0.0, 0.0)
+}
+
+// Note (Grain 0.7.3): there is no fixed-point format for a Number, so the 6 decimals are worked out with whole numbers
+// (0 <= x < 1).
+let fixed6 = x => {
+  let digits = toString(Number.trunc(x * 1000000.0 + 0.5))
+  "0." ++ String.repeat(6 - String.length(digits), "0") ++ digits
+}
+
+let histogram = numbers => {
+  let h = Array.make(10, 0)
+  let maxwidth = 50 // characters
+  Array.forEach(n => {
+    let bin = Number.trunc(n * 10.0)
+    h[bin] = h[bin] + 1
+  }, numbers)
+  let mx = Array.reduce((a, b) => Number.max(a, b), 0, h)
+  print("")
+  Array.forEachi((i, n) => {
+    print("0." ++ toString(n) ++ ": " ++ String.repeat(Number.trunc(i * maxwidth / mx), "+"))
+  }, h)
+  print("")
+}
+
+let mut size = 10
+for (let mut i = 1; i <= 5; i += 1) {
+  let n = Array.init(size, (_) => nextNumber())
+  print("\n##\n## " ++ toString(size) ++ " numbers\n##")
+  let (sd, mean) = sd1(n)
+  print("  Naive  method: sd: " ++ fixed6(sd) ++ ", mean: " ++ fixed6(mean))
+  let (sd, mean) = sd2(n)
+  print("  Second method: sd: " ++ fixed6(sd) ++ ", mean: " ++ fixed6(mean))
+  histogram(n)
+  size *= 10
+}

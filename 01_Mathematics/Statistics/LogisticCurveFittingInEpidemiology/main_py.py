@@ -4,6 +4,9 @@
 #     "scipy>=1.16.3",
 # ]
 # ///
+# Rosetta Code: Logistic curve fitting in epidemiology - https://rosettacode.org/wiki/Logistic_curve_fitting_in_epidemiology
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): the covariance is printed with 4 significant digits, because its later digits depend on the optimiser (scipy takes the slopes one step before its final r: 2.46164e-08; at the minimum it is 2.46161e-08).
 
 import numpy as np # type: ignore
 import scipy.optimize as opt # type: ignore
@@ -34,5 +37,5 @@ if __name__=="__main__":
 
     # Our answer for r given the world data and simplistic model
     print("The r for the world Covid-19 data is:", r,
-        ", with covariance of", cov)   
+        ", with covariance of", np.array2string(cov, precision=3))   
     print("The calculated R0 is then", np.exp(12 * r))

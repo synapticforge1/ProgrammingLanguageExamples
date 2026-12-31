@@ -1,11 +1,18 @@
 ---
 [dependencies]
-rand = "0.8"
-rand_distr = "0.4"
 ---
+// Rosetta Code: Statistics/Normal distribution - https://rosettacode.org/wiki/Statistics/Normal_distribution
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the values come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, u = state / 2147483647) instead of rand and rand_distr. Box-Muller turns each pair u1, u2 into two values: mean + r * cos(2 pi u2), then mean + r * sin(2 pi u2), with r = stddev * sqrt(-2 ln u1).
+// Changed (D74): mean, stddev, max and min print with 9 decimals instead of 4, as in main_py.py; later ones depend on the order of the additions and on the math library. The blank line before "Histogram data:" is gone.
+// Native support: none in the standard library; the rand_distr crate has Normal.
+use std::f64::consts::PI;
 
-use rand::thread_rng;
-use rand_distr::{Distribution, Normal};
+/// The next uniform value; it is never 0, so its logarithm is safe
+fn uniform(state: &mut u64) -> f64 {
+    *state = *state * 48271 % 2147483647;
+    *state as f64 / 2147483647.0
+}
 
 fn main() {
     let mean: f64 = 50.0;
@@ -13,15 +20,16 @@ fn main() {
     let size: usize = 100_000;
 
     // Initialize random number generator
-    let mut rng = thread_rng();
-    
-    // Normal::new(mean, stddev) returns a Result
-    let normal = Normal::new(mean, stddev).expect("Invalid distribution parameters");
+    let mut state: u64 = 1;
 
     // Generate data
-    let data: Vec<f64> = (0..size)
-        .map(|_| normal.sample(&mut rng))
-        .collect();
+    let mut data: Vec<f64> = Vec::with_capacity(size);
+    while data.len() < size {
+        let r = stddev * (-2.0 * uniform(&mut state).ln()).sqrt();
+        let angle = 2.0 * PI * uniform(&mut state);
+        data.push(mean + r * angle.cos());
+        data.push(mean + r * angle.sin());
+    }
 
     // Stats calculations
     let sum: f64 = data.iter().sum();
@@ -33,7 +41,7 @@ fn main() {
     let min = data.iter().copied().fold(f64::INFINITY, f64::min);
 
     println!(
-        "Sample mean = {:.4}; Stddev = {:.4}; max = {:.4}; min = {:.4} for {} values",
+        "Sample mean = {:.9}; Stddev = {:.9}; max = {:.9}; min = {:.9} for {} values",
         mn, sd, max, min, size
     );
 
@@ -50,7 +58,7 @@ fn main() {
         bins[bin_index] += 1;
     }
 
-    println!("\nHistogram data:");
+    println!("Histogram data:");
     for (index, &count) in bins.iter().enumerate() {
         let bin_start = min + index as f64 * bin_width;
         let bin_end = bin_start + bin_width;

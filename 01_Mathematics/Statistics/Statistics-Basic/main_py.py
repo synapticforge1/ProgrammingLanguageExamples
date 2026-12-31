@@ -1,3 +1,6 @@
+# Rosetta Code: Statistics/Basic - https://rosettacode.org/wiki/Statistics/Basic
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D29): the numbers come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, number = state / 2147483647, one sequence through all five sizes) instead of random.random.
 def sd1(numbers):
     if numbers:
         mean = sum(numbers) / len(numbers)
@@ -30,9 +33,15 @@ def histogram(numbers):
     print()
 
 if __name__ == '__main__':
-    import random
+    state = 1
+
+    def next_number():
+        global state
+        state = state * 48271 % 2147483647
+        return state / 2147483647
+
     for i in range(1, 6):
-        n = [random.random() for j in range(10**i)]
+        n = [next_number() for j in range(10**i)]
         print("\n##\n## %i numbers\n##" % 10**i)
         print('  Naive  method: sd: %8.6f, mean: %8.6f' % sd1(n))
         print('  Second method: sd: %8.6f, mean: %8.6f' % sd2(n))

@@ -1,3 +1,7 @@
+// Rosetta Code: Multiple regression - https://rosettacode.org/wiki/Multiple_regression
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the coefficients print as [b0 b1 b2] with 4 decimals. The inverse of X'X loses digits (condition number about
+// 2e6), and which digits differ by algorithm, CPU and library; those shown are the same in all of them.
 // @ts-ignore: module
 import { abs } from 'npm:mathjs';
 
@@ -16,7 +20,7 @@ function main() {
     const XTXInvXT = matrixMultiply(XTXInv, XT);
     const result = matrixMultiply(XTXInvXT, y);
 
-    console.log(result.flat());
+    console.log("[" + result.flat().map(b => b.toFixed(4)).join(" ") + "]");
 }
 
 function transpose(matrix: number[][]): number[][] {

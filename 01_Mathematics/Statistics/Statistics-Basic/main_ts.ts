@@ -1,3 +1,6 @@
+// Rosetta Code: Statistics/Basic - https://rosettacode.org/wiki/Statistics/Basic
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the numbers come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, number = state / 2147483647, one sequence through all five sizes) instead of Math.random.
 function sd1(numbers: number[]): [number, number] {
     if (numbers.length > 0) {
         const mean = numbers.reduce((a, b) => a + b) / numbers.length;
@@ -39,9 +42,15 @@ function histogram(numbers: number[]): void {
     console.log();
 }
 
+let state = 1;
+function nextNumber(): number {
+    state = (state * 48271) % 2147483647; // below 2^53, so exact
+    return state / 2147483647;
+}
+
 (function main(): void {
     for (let i = 1; i <= 5; i++) {
-        const n = Array.from({ length: Math.pow(10, i) }, () => Math.random());
+        const n = Array.from({ length: Math.pow(10, i) }, nextNumber);
         console.log(`\n##\n## ${Math.pow(10, i)} numbers\n##`);
         const [sd1Result, mean1] = sd1(n);
         console.log(`  Naive  method: sd: ${sd1Result.toFixed(6)}, mean: ${mean1.toFixed(6)}`);

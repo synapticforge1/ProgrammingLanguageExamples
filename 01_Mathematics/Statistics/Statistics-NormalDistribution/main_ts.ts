@@ -1,13 +1,29 @@
-// @ts-ignore
-import { randomNormal } from 'npm:d3-random';
+// Rosetta Code: Statistics/Normal distribution - https://rosettacode.org/wiki/Statistics/Normal_distribution
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the values come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, u = state / 2147483647) instead of d3-random. Box-Muller turns each pair u1, u2 into two values: mean + r * cos(2 pi u2), then mean + r * sin(2 pi u2), with r = stddev * sqrt(-2 ln u1).
+// Changed (D74): mean, stddev, max and min print with 9 decimals instead of all digits; later ones depend on the order of the additions and on the math library.
+// Native support: none in JavaScript; the d3-random package has randomNormal.
+
+let state = 1;
+
+// The next uniform value; it is never 0, so its logarithm is safe (state * 48271 stays below 2^53, so it is exact)
+function uniform(): number {
+    state = state * 48271 % 2147483647;
+    return state / 2147483647;
+}
 
 (function main(): void {
     const mean: number = 50;
     const stddev: number = 4;
     const size: number = 100000;
     
-    const randomGauss = randomNormal(mean, stddev);
-    const data: number[] = Array.from({ length: size }, () => randomGauss());
+    const data: number[] = [];
+    while (data.length < size) {
+        const r = stddev * Math.sqrt(-2 * Math.log(uniform()));
+        const angle = 2 * Math.PI * uniform();
+        data.push(mean + r * Math.cos(angle));
+        data.push(mean + r * Math.sin(angle));
+    }
 
     const mn: number = data.reduce((sum, value) => sum + value, 0) / size;
     const sd: number = Math.sqrt(
@@ -15,7 +31,8 @@ import { randomNormal } from 'npm:d3-random';
         Math.pow(data.reduce((sum, value) => sum + value, 0) / size, 2)
     );
 
-    console.log(`Sample mean = ${mn}; Stddev = ${sd}; max = ${Math.max(...data)}; min = ${Math.min(...data)} for ${size} values`);
+    // Note (Deno 2.9): Math.max(...data) passes every value as an argument, which overflows the stack from about 130,000 values.
+    console.log(`Sample mean = ${mn.toFixed(9)}; Stddev = ${sd.toFixed(9)}; max = ${Math.max(...data).toFixed(9)}; min = ${Math.min(...data).toFixed(9)} for ${size} values`);
 
     // Histogram calculation
     const binCount = 50;

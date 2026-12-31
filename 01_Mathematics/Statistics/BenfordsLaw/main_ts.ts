@@ -1,3 +1,5 @@
+// Rosetta Code: Benford's law - https://rosettacode.org/wiki/Benford's_law
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 function generateFibonacci(n: number): bigint[] {
     const fib: bigint[] = [1n, 1n];
     for (let i = 2; i < n; i++) {

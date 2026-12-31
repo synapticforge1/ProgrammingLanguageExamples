@@ -1,6 +1,10 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Multiple regression - https://rosettacode.org/wiki/Multiple_regression
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the coefficients print as [b0 b1 b2] with 4 decimals. The inverse of X'X loses digits (condition number about
+// 2e6), and which digits differ by algorithm, CPU and library; those shown are the same in all of them.
 fn main() {
     let height = vec![
         1.47, 1.50, 1.52, 1.55, 1.57, 1.60, 1.63, 1.65, 1.68, 1.70, 1.73, 1.75, 1.78, 1.80, 1.83,
@@ -23,7 +27,8 @@ fn main() {
 
     // Flatten and print
     let flat_result: Vec<f64> = result.into_iter().flatten().collect();
-    println!("{:?}", flat_result);
+    let text: Vec<String> = flat_result.iter().map(|b| format!("{:.4}", b)).collect();
+    println!("[{}]", text.join(" "));
 }
 
 fn transpose(matrix: &Vec<Vec<f64>>) -> Vec<Vec<f64>> {

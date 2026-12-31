@@ -1,0 +1,2 @@
+Coefficients (High to Low): [3.0, 2.0, 1.0]
+Equation: 3.0x^2 + 2.0x + 1.0

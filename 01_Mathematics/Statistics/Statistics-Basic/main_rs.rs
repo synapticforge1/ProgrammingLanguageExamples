@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Statistics/Basic - https://rosettacode.org/wiki/Statistics/Basic
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29): the numbers come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, number = state / 2147483647, one sequence through all five sizes) instead of a generator seeded with the time.
 fn sd1(numbers: &[f64]) -> (f64, f64) {
     let n = numbers.len() as f64;
     if n > 0.0 {
@@ -51,15 +54,8 @@ fn histogram(numbers: &[f64]) {
 }
 
 fn main() {
-    // Note: In a real project, add `rand` to Cargo.toml
-    // For this example, we'll simulate the random values
-    use std::time::{SystemTime, UNIX_EPOCH};
-
     // Simple pseudo-random generator since Rust doesn't have Math.random() in std
-    let mut seed = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs();
+    let mut seed: u64 = 1;
 
     for i in 1..=5 {
         let size = 10_usize.pow(i);
@@ -67,8 +63,8 @@ fn main() {
 
         for _ in 0..size {
             // LCG random approximation (0.0 to 1.0)
-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
-            n.push((seed as f64) / (u64::MAX as f64));
+            seed = seed * 48271 % 2147483647;
+            n.push((seed as f64) / 2147483647.0);
         }
 
         println!("\n##\n## {} numbers\n##", size);

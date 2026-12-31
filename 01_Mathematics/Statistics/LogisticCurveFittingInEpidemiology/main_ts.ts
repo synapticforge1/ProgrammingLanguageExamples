@@ -1,3 +1,6 @@
+// Rosetta Code: Logistic curve fitting in epidemiology - https://rosettacode.org/wiki/Logistic_curve_fitting_in_epidemiology
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): the covariance is printed with 4 significant digits, because its later digits depend on the optimiser.
 // @ts-ignore: Deno JSR import
 import { levenbergMarquardt } from "npm:ml-levenberg-marquardt";
 
@@ -31,5 +34,6 @@ for (let i = 0; i < t.length; i++) {
 const sse = result.parameterError;
 const cov = (1 / jt_j) * (sse / (y.length - 1));
 
-console.log(`The r for the world Covid-19 data is: [${r.toFixed(8)}] , with covariance of [[${cov.toExponential(7)}]]`);
+// Note (JavaScript): toExponential writes e-8 where C and Python write e-08, so the zero is added.
+console.log(`The r for the world Covid-19 data is: [${r.toFixed(8)}] , with covariance of [[${cov.toExponential(3).replace("e-", "e-0")}]]`);
 console.log(`The calculated R0 is then [${Math.exp(12 * r).toFixed(7)}]`);
