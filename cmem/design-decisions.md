@@ -208,3 +208,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   in one place (working-rules.md, "Notes for the reader").
 - **D88 (2026-12-31): RISC-V is a target** (owner): a RISC-V machine running Ubuntu, `linux-riscv64`. Fixes for a CPU test for
   x64 or not x64, never for ARM alone. Its toolchains are not checked yet (open-work.md).
+- **D89 (2026-12-31): the two `01_.../AccuracyTests` folders are example folders** (owner): they show how each language and
+  system handles the accuracy of numbers. So they are `perLang`: every program uses its language's own division, rounding
+  and default printing, and nothing is adjusted to match another language. A system whose result really differs gets
+  `expected_output.<lang>.<system>.txt`. `AccuracyTests/RESULTS.md` compares the languages.

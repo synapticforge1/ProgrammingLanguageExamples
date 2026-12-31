@@ -161,11 +161,13 @@ const results: Record<string, { status: string; output?: string; error?: string 
 const norm = (t: string) => t.replace(/\r\n/g, "\n").split("\n").map(l => l.trimEnd()).join("\n").trim();
 const expFile = join(folder, "expected_output.txt");
 const shared = existsSync(expFile) ? norm(readFileSync(expFile, "utf8")) : null;
-// D72: a perLang folder compares each language with its own expected_output.<lang>.txt.
+// D72: a perLang folder compares each language with its own expected_output.<lang>.txt, or with
+// expected_output.<lang>.<system>.txt where one system's result really differs (D89).
 const expectedFor = (lang: string) => {
   // TinyGo builds main_go.go (D27), so it falls back to the Go file.
   const own = join(folder, `expected_output.${lang}.txt`), go = join(folder, "expected_output.go.txt");
-  const f = lang === "tinygo" && !existsSync(own) ? go : own;
+  const bySystem = (p: string) => p.replace(/\.txt$/, `.${systemOf(lang)}.txt`);
+  const f = [bySystem(own), own, ...(lang === "tinygo" ? [bySystem(go), go] : [])].find(p => existsSync(p)) ?? own;
   return EXC.perLang ? (existsSync(f) ? norm(readFileSync(f, "utf8")) : null) : shared;
 };
 const folderFiles = new Set(readdirSync(folder));

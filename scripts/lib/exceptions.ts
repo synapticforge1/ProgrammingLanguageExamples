@@ -27,6 +27,8 @@ export const EXCEPTIONS: Record<string, Exception> = {
   ...Object.fromEntries(["StackTraces", "Reflection_GetSource", "Reflection_ListMethods", "Reflection_ListProperties",
     "VariableSize_Get", "VariableSize_Set", "Metaprogramming", "PragmaticDirectives", "NamingConventions",
     "MemoryLayoutOfADataStructure"].map(t => ["30_ProgrammingLanguageComponents/" + t, { perLang: true }])),
+  // D89: how each language itself divides, rounds and prints.
+  ...Object.fromEntries(["no_round", "rounded"].map(t => ["01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/" + t, { perLang: true }])),
   // D67/D68: GUI tasks. WASI has no windows and Nu has no FFI (D63); toga is on PyPI only, so py runs with `pixi run --script` (D68).
   "06_UserInterface/GUIandGraphics/OpenGL": { exempt: { ...NO_WINDOW } },
   "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, pyScript: true },

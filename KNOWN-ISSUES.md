@@ -13,6 +13,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **ARM and RISC-V: integer division by zero does not trap.** x64 raises an error; ARM gives 0 and RISC-V gives -1. | C and C++ raise the signal themselves on those CPUs | [DetectDivisionByZero](01_Mathematics/FloatingPointAndAccuracy/DetectDivisionByZero) |
 | **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in Go, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | Go: `float64(a * b)` forces the rounding. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
+| **A C `long` is 4 bytes on Windows and 8 on macOS and 64-bit Linux;** Python's `array('l')` follows it, and `array('u')` takes 2 bytes per character on Windows and 4 elsewhere. By design. | Expected outputs per system | [VariableSize_Get](30_ProgrammingLanguageComponents/VariableSize_Get) |
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
 | **macOS: clang rejects `"\u0004"`** in the C code that Vala generates. | Write `"\x04"` | [SynchronousConcurrency](33_ConcurrencyAndPerformance/SynchronousConcurrency) |
 

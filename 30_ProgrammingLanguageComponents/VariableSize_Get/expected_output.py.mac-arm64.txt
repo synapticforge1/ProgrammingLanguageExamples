@@ -1,0 +1,5 @@
+array('l') 	Size = 0
+array('b', [104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100]) 	Size = 11
+array('u', 'hello ♁') 	Size = 28
+array('l', [1, 2, 3, 4, 5]) 	Size = 40
+array('d', [1.0, 2.0, 3.14]) 	Size = 24
