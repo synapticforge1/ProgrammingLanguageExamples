@@ -1,5 +1,6 @@
 // Rosetta Code: Strip whitespace from a string/Top and tail - https://rosettacode.org/wiki/Strip_whitespace_from_a_string/Top_and_tail
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (StripWhitespaceFromAString_TopAndTail_c.c), adapted to the shared test data. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

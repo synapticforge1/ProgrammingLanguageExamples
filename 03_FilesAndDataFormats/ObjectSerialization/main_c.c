@@ -1,13 +1,27 @@
 // Rosetta Code: Object serialization - https://rosettacode.org/wiki/Object_serialization
 // Transliterated from main_py.py (Rosetta Code has no C solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // C has no classes or serialization library: Person embeds Entity first and print is a function pointer; the objects are written by hand (tag byte, 32-bit length, name) to work_c/objects.dat (D82); removal retries (Windows can briefly hold a deleted file).
-#include <direct.h>
+#define _DEFAULT_SOURCE /* usleep on Linux with -std=c17 */
 #include <errno.h>
-#include <io.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
 #include <windows.h>
+#define MKDIR(p) _mkdir(p)
+#define RMDIR(p) _rmdir(p)
+#define EXISTS(p) (_access(p, 0) == 0)
+#define SLEEP_MS(n) Sleep(n)
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define MKDIR(p) mkdir(p, 0777)
+#define RMDIR(p) rmdir(p)
+#define EXISTS(p) (access(p, F_OK) == 0)
+#define SLEEP_MS(n) usleep((n) * 1000)
+#endif
 
 typedef struct Entity {
     int tag;                              // 0 = Entity, 1 = Person
@@ -36,10 +50,10 @@ static void person_init(Person *p) {      // override the constructor
 // Windows can briefly hold a deleted file, so removal retries.
 static void remove_work(void) {
     for (int i = 0; i < 50; i++) {
-        _unlink("work_c/objects.dat");
-        _rmdir("work_c");
-        if (_access("work_c", 0) != 0) return;
-        Sleep(20);
+        remove("work_c/objects.dat");
+        RMDIR("work_c");
+        if (!EXISTS("work_c")) return;
+        SLEEP_MS(20);
     }
 }
 
@@ -73,7 +87,7 @@ int main(void) {
     instance2.print(&instance2);
 
     remove_work();
-    if (_mkdir("work_c") == -1 && errno != EEXIST) {
+    if (MKDIR("work_c") == -1 && errno != EEXIST) {
         perror("Unable to create work folder");
         return 1;
     }

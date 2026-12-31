@@ -1,11 +1,18 @@
 // Rosetta Code: Truncate a file - https://rosettacode.org/wiki/Truncate_a_file
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
-// dotruncate() and oops() are the RC code (Win32); main() now runs the shared scenario instead of reading argv.
-#include <windows.h>
-#include <direct.h>
+// dotruncate() and oops() are the RC code (Win32); other systems use POSIX truncate(). main() now runs the shared scenario instead of reading argv.
+#define _DEFAULT_SOURCE /* truncate and usleep on Linux with -std=c17 */
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <direct.h>
 #include <wchar.h>
+typedef wchar_t path_char;
+#define PATH(s) L##s
+#define MKDIR(p) _mkdir(p)
+#define RMDIR(p) _rmdir(p)
+#define SLEEP_MS(n) Sleep(n)
 
 /* Print "message: last Win32 error" to stderr. */
 void
@@ -61,11 +68,58 @@ file_size(wchar_t *fn)
 	return ((long long)d.nFileSizeHigh << 32) | d.nFileSizeLow;
 }
 
-/* The task's two error cases, then the RC dotruncate(). */
-static void
-truncate_file(wchar_t *fn, long long length)
+static int
+truncate_to(wchar_t *fn, long long length)
 {
 	LARGE_INTEGER fp;
+
+	fp.QuadPart = length;
+	return dotruncate(fn, fp);
+}
+
+static int
+exists(wchar_t *fn)
+{
+	return GetFileAttributesW(fn) != INVALID_FILE_ATTRIBUTES ||
+	    GetLastError() != ERROR_FILE_NOT_FOUND;
+}
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+typedef char path_char;
+#define PATH(s) s
+#define MKDIR(p) mkdir(p, 0777)
+#define RMDIR(p) rmdir(p)
+#define SLEEP_MS(n) usleep((n) * 1000)
+
+static long long
+file_size(path_char *fn)
+{
+	struct stat st;
+	return stat(fn, &st) == 0 ? (long long)st.st_size : -1;
+}
+
+static int
+truncate_to(path_char *fn, long long length)
+{
+	if (truncate(fn, (off_t)length) != 0) {
+		perror(fn);
+		return 1;
+	}
+	return 0;
+}
+
+static int
+exists(path_char *fn)
+{
+	return access(fn, F_OK) == 0;
+}
+#endif
+
+/* The task's two error cases, then the cut itself. */
+static void
+truncate_file(path_char *fn, long long length)
+{
 	long long size = file_size(fn);
 
 	if (size < 0) {
@@ -76,8 +130,7 @@ truncate_file(wchar_t *fn, long long length)
 		printf("Requested file size isn't less than existing size\n");
 		return;
 	}
-	fp.QuadPart = length;
-	if (dotruncate(fn, fp) == 0)
+	if (truncate_to(fn, length) == 0)
 		printf("Truncated test.txt to %lld bytes\n", length);
 }
 
@@ -89,11 +142,10 @@ remove_work(void)
 
 	for (i = 0; i < 50; i++) {
 		remove("work_c/test.txt");
-		_rmdir("work_c");
-		if (GetFileAttributesW(L"work_c") == INVALID_FILE_ATTRIBUTES &&
-		    GetLastError() == ERROR_FILE_NOT_FOUND)
+		RMDIR("work_c");
+		if (!exists(PATH("work_c")))
 			return;
-		Sleep(20);
+		SLEEP_MS(20);
 	}
 	fprintf(stderr, "cannot remove work_c\n");
 	exit(1);
@@ -108,7 +160,7 @@ main(void)
 	char buf[256];
 
 	remove_work();
-	_mkdir("work_c");
+	MKDIR("work_c");
 	in = fopen("rsc/test.txt", "rb");
 	out = fopen("work_c/test.txt", "wb");
 	while ((n = fread(buf, 1, sizeof buf, in)) > 0)
@@ -116,15 +168,15 @@ main(void)
 	fclose(in);
 	fclose(out);
 
-	printf("before: test.txt has %lld bytes\n", file_size(L"work_c/test.txt"));
-	truncate_file(L"work_c/test.txt", 10);
+	printf("before: test.txt has %lld bytes\n", file_size(PATH("work_c/test.txt")));
+	truncate_file(PATH("work_c/test.txt"), 10);
 	in = fopen("work_c/test.txt", "rb");
 	n = fread(text, 1, sizeof text - 1, in);
 	text[n] = 0;
 	fclose(in);
-	printf("after: test.txt has %lld bytes: %s\n", file_size(L"work_c/test.txt"), text);
-	truncate_file(L"work_c/test.txt", 10);
-	truncate_file(L"work_c/missing.txt", 5);
+	printf("after: test.txt has %lld bytes: %s\n", file_size(PATH("work_c/test.txt")), text);
+	truncate_file(PATH("work_c/test.txt"), 10);
+	truncate_file(PATH("work_c/missing.txt"), 5);
 
 	remove_work();
 	return 0;

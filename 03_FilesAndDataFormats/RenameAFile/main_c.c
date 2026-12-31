@@ -1,6 +1,7 @@
 // Rosetta Code: Rename a file - https://rosettacode.org/wiki/Rename_a_file
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // Changed (D82): works in a fresh work_c/ copy of docs/ (removed at the end) so the folder stays unchanged, and skips the filesystem root (needs administrator rights). Windows can briefly lock a just-written directory, so its rename is retried. Removal of the work folder is retried too (Windows can briefly hold a deleted file).
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, usleep is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>

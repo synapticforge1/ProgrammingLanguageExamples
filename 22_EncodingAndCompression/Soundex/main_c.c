@@ -6,7 +6,8 @@
 #include <ctype.h>
 
 /* for ASCII only */
-static char code[128] = { 0 };
+/* Note (ARM and RISC-V Linux): plain char is unsigned there and cannot hold -1, so the table is signed char. */
+static signed char code[128] = { 0 };
 void add_code(const char *s, int c)
 {
 	while (*s) {

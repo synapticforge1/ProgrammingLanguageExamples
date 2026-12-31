@@ -69,6 +69,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
 - Integer division by zero traps on x64 only: ARM gives 0 and RISC-V gives -1 (C, C++; 01 DetectDivisionByZero).
 - Java: `public class Main` with `public static void main(String[] args)`.
+- C and C++ for Linux: a program that uses `strdup`, `usleep` or another POSIX function starts with `#define _DEFAULT_SOURCE`;
+  plain `char` is unsigned on ARM and RISC-V Linux, so -1 needs `signed char`. Check from any system:
+  `zig cc -target riscv64-linux-gnu -std=c17 -fsyntax-only main_c.c` (a "failed to rename" line only means no object was made).
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.
 - C#: top-level statements; a `static` local function declared before use is fine. First build takes 10-20 s. A rebuild prints warnings to stdout, so verify builds first.

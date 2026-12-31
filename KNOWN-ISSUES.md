@@ -14,6 +14,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **ARM and RISC-V: integer division by zero does not trap.** x64 raises an error; ARM gives 0 and RISC-V gives -1. | C and C++ raise the signal themselves on those CPUs | [DetectDivisionByZero](01_Mathematics/FloatingPointAndAccuracy/DetectDivisionByZero) |
 | **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in Go, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | Go: `float64(a * b)` forces the rounding. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
 | **A C `long` is 4 bytes on Windows and 8 on macOS and 64-bit Linux;** Python's `array('l')` follows it, and `array('u')` takes 2 bytes per character on Windows and 4 elsewhere. By design. | Expected outputs per system | [VariableSize_Get](30_ProgrammingLanguageComponents/VariableSize_Get) |
+| **Plain `char` in C and C++ is unsigned on ARM and RISC-V Linux,** so it cannot hold -1, and a loop that stores `fgetc` in a `char` never sees `EOF`. On x64, Windows and macOS it is signed. By design. | `signed char`, or `int` for `fgetc` | [Soundex](22_EncodingAndCompression/Soundex) |
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
 | **macOS: clang rejects `"\u0004"`** in the C code that Vala generates. | Write `"\x04"` | [SynchronousConcurrency](33_ConcurrencyAndPerformance/SynchronousConcurrency) |
 
@@ -37,12 +38,17 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`-std=c17` hides `M_PI`** on Linux and Windows; macOS keeps it. By design. | Define the constant | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
+| **On Linux, `-std=c17` also hides POSIX functions** such as `strdup`, `usleep` and `popen`. macOS shows them. By design. | `#define _DEFAULT_SOURCE` before the first `#include` | [Anagrams](12_TextProcessingAndWordGames/Anagrams) |
+| **The name of a UTF-8 locale differs by system:** `.UTF-8` on Windows; `C.UTF-8` or `en_US.UTF-8` elsewhere. | Try the known names | [ReadAFileCharacterByCharacter_UTF8](03_FilesAndDataFormats/ReadAFileCharacterByCharacter_UTF8) |
+| **macOS: `fopen` mode `"wx+"` opens for writing only.** The standard spelling `"w+x"` also reads. | `"w+x"` | [_SecureTemporaryFile](03_FilesAndDataFormats/_SecureTemporaryFile) (in C3) |
+| **`lfind` takes the length as `unsigned int *` on Windows** and as `size_t *` elsewhere. By design. | A type chosen per system | [SearchAListOfRecords](10_SortingAndSearching/SearchAListOfRecords) |
 
 ### C++
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`std::normal_distribution` gives other numbers in each standard library,** even with the same seed: the standard does not fix the method. By design. | Make the values with Box-Muller | [Statistics-NormalDistribution](01_Mathematics/Statistics/Statistics-NormalDistribution) |
+| **Zig 0.17 on macOS: `FLT_MAX` is missing when `<iostream>` comes before `<cfloat>`,** and the other order breaks `<complex>`. | `std::numeric_limits` | [VariableSize_Set](30_ProgrammingLanguageComponents/VariableSize_Set) |
 
 ### C# and F#, Java and Kotlin
 
@@ -61,6 +67,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`std::math::bigint` holds 8192 bits at most.** By design. | A hand-written big integer | [Pi](01_Mathematics/NumberTheory/Pi) |
+| **macOS: a stack trace ends after its first frame when built with `-O2`;** with `-O1` it is complete. | Build with `-O1` there | [StackTraces](30_ProgrammingLanguageComponents/StackTraces) |
 | **A struct name in capitals only, such as `R2`, is rejected.** By design. | A name with small letters, `Vec2` | [K-MeansClustering](01_Mathematics/Statistics/K-MeansClustering) |
 | **`io::printn` shows a float with 6 decimals:** 1e-7 prints as `0.000000`. | `%.17g` shows every digit | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 

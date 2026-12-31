@@ -9,11 +9,14 @@ fn void inner() @noinline
 	BacktraceList list = backtrace::symbolize_backtrace(mem, frames)!!;
 	foreach (bt : list)
 	{
-		if (bt.function == "capture_current") continue;
+		// Note (macOS): names carry their module there (main_c3.inner), and built with -O2 the trace ends after its first frame; -O1 shows all.
+		String name = bt.function;
+		foreach_r (i, c : bt.function) if (c == '.') { name = bt.function[i + 1..]; break; }
+		if (name == "capture_current") continue;
 		String file = bt.file;
 		foreach_r (i, c : bt.file) if (c == '/' || c == '\\') { file = bt.file[i + 1..]; break; }
-		io::printfn("%s\n    at %s:%d", bt.function, file, bt.line);
-		if (bt.function == "_$main") break; // the user main; the frames above it are the C runtime
+		io::printfn("%s\n    at %s:%d", name, file, bt.line);
+		if (name == "_$main" || name == "main") break; // the user main; the frames above it are the C runtime
 	}
 }
 

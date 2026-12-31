@@ -2,6 +2,7 @@
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // Changed from the RC code: strcasecmp is _stricmp on Windows; main copies rsc/config.txt into a fresh work_c/ folder, update() filters it into work_c/config.new
 // which replaces work_c/config.txt, then main prints that file and removes work_c/ (D82; retries removal: Windows can briefly hold a deleted file).
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, usleep is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

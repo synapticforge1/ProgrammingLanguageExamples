@@ -1,5 +1,6 @@
 // Rosetta Code: Word ladder - https://rosettacode.org/wiki/Word_ladder
 // Transliterated from main_cpp.cpp (Rosetta Code has no C solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,11 +1,18 @@
 // Rosetta Code: Search a list of records - https://rosettacode.org/wiki/Search_a_list_of_records
-// Adapted from the Rosetta Code C solution (GFDL 1.3), updated for the mingw-w64 C runtime (lfind takes an unsigned int length). See ATTRIBUTION.md.
+// Adapted from the Rosetta Code C solution (GFDL 1.3), updated: the type of lfind's length depends on the system. See ATTRIBUTION.md.
 #include <stdint.h> /* intptr_t */
 #include <stdio.h>
 #include <stdlib.h> /* bsearch */
 #include <string.h>
 #include <search.h> /* lfind */
  
+// Note (Windows): lfind takes the length as unsigned int *; POSIX systems take size_t *.
+#ifdef _WIN32
+typedef unsigned int lfind_length;
+#else
+typedef size_t lfind_length;
+#endif
+
 #define LEN(x) (sizeof(x) / sizeof(x[0]))
  
 struct cd {
@@ -32,7 +39,7 @@ double search_get_pop_by_name(const char *name, const struct cd *data, size_t da
         int (*cmp_func)(const void *, const void *))
 {
     struct cd key = { (char *) name, 0 };
-    unsigned int length = (unsigned int) data_length;  /* mingw lfind takes unsigned int* */
+    lfind_length length = (lfind_length) data_length;
     struct cd *match = lfind(&key, data, &length,
             sizeof(struct cd), cmp_func);
  
@@ -47,7 +54,7 @@ char* search_get_pop_threshold(double pop_threshold, const struct cd *data, size
         int (*cmp_func)(const void *, const void *))
 {
     struct cd key = { NULL, pop_threshold };
-    unsigned int length = (unsigned int) data_length;  /* mingw lfind takes unsigned int* */
+    lfind_length length = (lfind_length) data_length;
     struct cd *match = lfind(&key, data, &length,
             sizeof(struct cd), cmp_func);
  

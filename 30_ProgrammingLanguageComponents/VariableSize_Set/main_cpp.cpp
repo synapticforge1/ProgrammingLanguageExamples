@@ -1,9 +1,11 @@
 // Rosetta Code: Variable size/Set - https://rosettacode.org/wiki/Variable_size/Set
 // Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared variable list. See ATTRIBUTION.md.
 // The RC range program is kept; boost::int_least32_t is std::int_least32_t (no Boost here).
+// Note (Zig 0.17, macOS): FLT_MAX is missing there when <iostream> comes before <cfloat>, and the other order breaks <complex>,
+// so numeric_limits gives the largest float and double.
 #include <iostream>
 #include <climits>
-#include <cfloat>
+#include <limits>
 #include <cstdint>
 #include <complex>
 
@@ -27,9 +29,9 @@ int main() {
 	std::cout << "a  long long int ranges from          : " << LLONG_MIN << " to " << LLONG_MAX << std::endl;
 	std::cout << "an unsigned long long int ranges from : " << 0 << " to " << ULLONG_MAX <<std::endl << std::endl;
 
-	std::cout << "a  float ranges from : " << -FLT_MAX << " to " << +FLT_MAX << std::endl << std::endl;
+	std::cout << "a  float ranges from : " << -std::numeric_limits<float>::max() << " to " << +std::numeric_limits<float>::max() << std::endl << std::endl;
 
-	std::cout << "a  double ranges from : " << -DBL_MAX << " to " << +DBL_MAX << std::endl << std::endl;
+	std::cout << "a  double ranges from : " << -std::numeric_limits<double>::max() << " to " << +std::numeric_limits<double>::max() << std::endl << std::endl;
 
 	int i = 5;
 	char r = '5';

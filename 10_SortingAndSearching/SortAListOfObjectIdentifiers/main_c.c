@@ -1,5 +1,6 @@
 // Rosetta Code: Sort a list of object identifiers - https://rosettacode.org/wiki/Sort_a_list_of_object_identifiers
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

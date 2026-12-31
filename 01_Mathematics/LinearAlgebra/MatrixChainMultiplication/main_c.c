@@ -1,5 +1,6 @@
 // Rosetta Code: Matrix chain multiplication - https://rosettacode.org/wiki/Matrix_chain_multiplication
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data (adds the parenthesization listing of main_py.py). See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <limits.h>
 #include <stdlib.h>

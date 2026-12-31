@@ -1,6 +1,7 @@
 /* Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database */
 /* Transliterated from main_py.py (Rosetta Code's C solution uses fixed book records and other commands, so it cannot print the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md. */
 /* Works on a copy of rsc/simdb.csv in work_c/ (D82, removed at the end; removal retries because Windows can briefly hold a deleted file). -h help text and Python's repr quoting rules are not reproduced. */
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup and usleep are hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

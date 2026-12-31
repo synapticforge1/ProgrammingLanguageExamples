@@ -7,9 +7,22 @@
 #include <string.h> /* strtok...*/
 #include <ctype.h>
 #include <errno.h>
+#ifdef _WIN32
 #include <direct.h>
 #include <io.h>
 #include <windows.h>
+#define MKDIR(p) _mkdir(p)
+#define RMDIR(p) _rmdir(p)
+#define EXISTS(p) (_access(p, 0) == 0)
+#define SLEEP_MS(n) Sleep(n)
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define MKDIR(p) mkdir(p, 0777)
+#define RMDIR(p) rmdir(p)
+#define EXISTS(p) (access(p, F_OK) == 0)
+#define SLEEP_MS(n) usleep((n) * 1000)
+#endif
 
 
 /**
@@ -235,12 +248,12 @@ static void remove_work(void) {
    for (int i = 0; i < 50; i++) {
       remove("work_c/data.csv");
       remove("work_c/data_revised.csv");
-      _rmdir("work_c");
-      if (_access("work_c", 0) != 0) return;
-      Sleep(20);
+      RMDIR("work_c");
+      if (!EXISTS("work_c")) return;
+      SLEEP_MS(20);
    }
-   _rmdir("work_c");
-   if (_access("work_c", 0) == 0) { printf("cannot remove work_c\n"); exit(1); }
+   RMDIR("work_c");
+   if (EXISTS("work_c")) { printf("cannot remove work_c\n"); exit(1); }
 }
 
 /** 
@@ -257,7 +270,7 @@ int main(int argc, char ** argv) {
    size_t n;
 
    remove_work();
-   if (_mkdir("work_c") == -1 && errno != EEXIST) { perror("work_c"); return 1; }
+   if (MKDIR("work_c") == -1 && errno != EEXIST) { perror("work_c"); return 1; }
    in = fopen("rsc/data.csv", "rb");
    out = fopen("work_c/data.csv", "wb");
    if (in == NULL || out == NULL) { printf("Unable to copy rsc/data.csv\n"); return 1; }

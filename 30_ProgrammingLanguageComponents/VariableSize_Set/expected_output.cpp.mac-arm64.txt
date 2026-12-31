@@ -1,0 +1,30 @@
+The ranges of C++'s primitive data types are:
+
+a  char ranges from          : -128 to 127
+a  short char ranges from    : -128 to 127
+an unsigned char ranges from : 0 to 255
+
+a  short int ranges from          : -32768 to 32767
+an unsigned short int ranges from : 0 to 65535
+
+an int ranges from          : -2147483648 to 2147483647
+an unsigned int ranges from : 0 to 4294967295
+
+a  long int ranges from               : -9223372036854775808 to 9223372036854775807
+an unsigned long int ranges from      : 0 to 18446744073709551615
+a  long long int ranges from          : -9223372036854775808 to 9223372036854775807
+an unsigned long long int ranges from : 0 to 18446744073709551615
+
+a  float ranges from : -3.40282e+38 to 3.40282e+38
+
+a  double ranges from : -1.79769e+308 to 1.79769e+308
+
+i: 4 bytes
+r: 1 bytes
+f: 8 bytes
+c: 16 bytes
+iMin: 1 bytes
+rMin: 1 bytes
+fMin: 4 bytes
+cMin: 8 bytes
+foo (int_least32_t): 4 bytes

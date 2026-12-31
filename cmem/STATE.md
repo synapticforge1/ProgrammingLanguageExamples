@@ -9,8 +9,8 @@ Updated: 2026-12-31, after W17 (01_Mathematics); every category is done
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
 - 374 example folders in 19 categories, all complete in 24 languages (W17 added 01, 101 folders, 2026-12-31).
-- W17 was done and checked on a Mac (mac-arm64). The folders outside 01 were gated on Windows; on the Mac only V and Nu were
-  run there so far. RISC-V Ubuntu is a new target (D88), not run yet.
+- Checked on Windows (all outside 01) and on a Mac, mac-arm64 (all outside 06; Windows-only parts: open-work.md). 01 was
+  only run on the Mac. RISC-V Ubuntu is a new target (D88), not run yet.
 - Quirks of languages and systems are listed in `KNOWN-ISSUES.md` (D87). Outputs that differ per system: D89.
 - 2026-12-09: moved here from the old examples folder (D11), which is now deleted; scripts in `scripts/`,
   memory in `cmem/`. The working tree is LF. The gate passed on all 47 complete folders.
@@ -25,7 +25,7 @@ Updated: 2026-12-31, after W17 (01_Mathematics); every category is done
 - Platforms passed: not applicable
 
 ## Next
-1. Run every finished folder outside 01 in all languages on the Mac, and fix or record what differs (open-work.md).
+1. Mac: settle the Windows-only programs and run 06 (open-work.md).
 2. RISC-V: find which toolchains exist there, then run verify (open-work.md).
 3. Later, when the owner says: E1, N1, P1 (open-work.md). C68 may lift D38.
 

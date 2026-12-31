@@ -1,5 +1,6 @@
 // Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (TimeAFunction_c.c), adapted to the shared test data (the functions of main_py.py; times go to stderr). See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, CLOCK_MONOTONIC and clock_gettime are hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

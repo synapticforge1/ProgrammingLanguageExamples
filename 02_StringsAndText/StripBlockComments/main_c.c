@@ -1,5 +1,6 @@
 // Rosetta Code: Strip block comments - https://rosettacode.org/wiki/Strip_block_comments
 // Transliterated from main_py.py (Rosetta Code's C solution strips only non-nested comments from a file, which the shared data does not allow). Task text: GFDL 1.3. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

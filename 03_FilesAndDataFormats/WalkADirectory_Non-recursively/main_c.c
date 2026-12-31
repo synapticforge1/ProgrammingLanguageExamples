@@ -1,5 +1,6 @@
 // Rosetta Code: Walk a directory/Non-recursively - https://rosettacode.org/wiki/Walk_a_directory/Non-recursively
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to walk rsc and print sorted names; the mingw C library has no regex.h, so the .mp3 test is a suffix check. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <sys/types.h>
 #include <dirent.h>
 #include <stdio.h>

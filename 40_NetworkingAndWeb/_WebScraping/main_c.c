@@ -2,6 +2,7 @@
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (WebScraping_c.c), updated for a live time source and the saved-page fallback. See ATTRIBUTION.md.
 // libcurl is not installed for gcc here, so the live fetch shells out to `curl` via popen (fetch, then search, then print).
 // regex.h is not available in this MinGW toolchain either, so the regex of the original is replaced by strstr searches.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, pclose and popen are hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

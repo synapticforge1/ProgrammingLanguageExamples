@@ -1,5 +1,6 @@
 // Rosetta Code: Unix/ls - https://rosettacode.org/wiki/Unix/ls
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (Unix_ls_c.c), adapted to list the example folder in byte order. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, PATH_MAX and strdup are hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

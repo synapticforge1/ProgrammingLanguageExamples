@@ -1,5 +1,6 @@
 // Rosetta Code: Sorting algorithms/Sleep sort - https://rosettacode.org/wiki/Sorting_algorithms/Sleep_sort
 // Adapted from the Rosetta Code C solution (GFDL 1.3): fork() does not exist on Windows, so each value gets a pthread instead of a forked process. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, nanosleep is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>

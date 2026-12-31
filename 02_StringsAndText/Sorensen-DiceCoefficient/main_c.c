@@ -2,6 +2,7 @@
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // Changes: reads rsc/tasklist_sorenson.txt, counts a one-letter word as one token (as main_py does), and ranks every
 // task with qsort (value descending, ties by task text descending). Bigrams are bytes, as in the RC code.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

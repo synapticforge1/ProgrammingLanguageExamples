@@ -1,6 +1,6 @@
 // Rosetta Code: Secure temporary file - https://rosettacode.org/wiki/Secure_temporary_file
 // Transliterated from main_c.c (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// C3 has no mkstemp: the file is opened with fopen mode "wx+" (exclusive create) under a random name in the temp folder, and a name collision picks a new name.
+// C3 has no mkstemp: the file is opened with fopen mode "w+x" (exclusive create) under a random name in the temp folder, and a name collision picks a new name.
 module securetemporaryfile;
 
 import std::io, std::os, std::io::file, std::io::path, std::math::random;
@@ -15,10 +15,11 @@ fn int main(String[] args)
 	}
 	String name;
 	File? opened;
+	// Note (macOS): the mode "wx+" opens the file for writing only there; "w+x" is the standard spelling.
 	for (int i = 0; i < 100; i++)
 	{
 		name = string::tformat("%s/example_%08x.tmp", (String)tmp, rand(0x7fffffff));
-		opened = file::open(name, "wx+");
+		opened = file::open(name, "w+x");
 		if (try opened) break;
 	}
 	if (catch err = opened)

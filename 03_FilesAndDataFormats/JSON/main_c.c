@@ -1,5 +1,6 @@
 // Rosetta Code: JSON - https://rosettacode.org/wiki/JSON
 // Written for this collection from main_py.py (the Rosetta Code C solution needs the yajl library, which is not available, so a small parser and writer are hand-made). Task text: GFDL 1.3. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

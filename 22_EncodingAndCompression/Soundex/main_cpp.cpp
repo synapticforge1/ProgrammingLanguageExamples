@@ -6,7 +6,8 @@
 
 std::string soundex( char const* s )
 {
-    static char const code[] = { 0, -1,  1,  2,  3, -1,  1,  2,  0, -1,  2,  2,  4,  5,  5, -1,  1,  2,  6,  2,  3, -1,  1,  0,  2,  0,  2,  0,  0,  0,  0,  0 };
+    // Note (ARM and RISC-V Linux): plain char is unsigned there and cannot hold -1, so the table is signed char.
+    static signed char const code[] = { 0, -1,  1,  2,  3, -1,  1,  2,  0, -1,  2,  2,  4,  5,  5, -1,  1,  2,  6,  2,  3, -1,  1,  0,  2,  0,  2,  0,  0,  0,  0,  0 };
 
     if( !s || !*s )
         return std::string();
@@ -15,7 +16,7 @@ std::string soundex( char const* s )
     out[0] = (*s >= 'a' && *s <= 'z') ? *s - ('a' - 'A') : *s;
     ++s;
 
-    char prev = code[out[0] & 0x1F]; // first letter, though not coded, can still affect next letter: Pfister
+    signed char prev = code[out[0] & 0x1F]; // first letter, though not coded, can still affect next letter: Pfister
     for( unsigned i = 1; *s && i < 4; ++s )
     {
         if( (*s & 0xC0) != 0x40 ) // process only letters in range [0x40 - 0x7F]

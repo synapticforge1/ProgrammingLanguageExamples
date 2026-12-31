@@ -4,6 +4,7 @@
 // Changed: the file was a skeleton whose functions were empty placeholders (it printed nothing). The same
 // functions are now filled in, following main_py.py's token rules; Token, the TOKEN_* names and the function
 // names are kept, and the constants and macros tables are passed as one Env instead of two char**.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -5,6 +5,7 @@
  * Write Entire File -- RossetaCode -- ASCII version with BUFFERED files
  */
 
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, usleep is hidden without this */
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <assert.h>

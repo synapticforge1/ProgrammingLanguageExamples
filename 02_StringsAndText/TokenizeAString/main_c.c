@@ -1,5 +1,6 @@
 // Rosetta Code: Tokenize a string - https://rosettacode.org/wiki/Tokenize_a_string
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include<string.h>
 #include<stdio.h>
 #include<stdlib.h>

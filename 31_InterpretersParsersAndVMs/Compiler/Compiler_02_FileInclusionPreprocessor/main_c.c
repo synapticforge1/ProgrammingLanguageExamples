@@ -1,6 +1,7 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given. Also fixed: both text buffers start as empty strings (strcat on realloc(NULL) memory crashed), includefile returns only the replacement for the include (it returned the rest of the text too, so the text grew without end), and pos is no longer recomputed from freed memory.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

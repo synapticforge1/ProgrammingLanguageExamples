@@ -1,5 +1,6 @@
 // Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
 // Transliterated from main_py.py (the Rosetta Code C solution needs the libconfini library, which is not available here). Task text: GFDL 1.3. See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

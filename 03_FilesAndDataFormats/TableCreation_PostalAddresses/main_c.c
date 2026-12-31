@@ -1,14 +1,28 @@
 // Rosetta Code: Table creation/Postal addresses - https://rosettacode.org/wiki/Table_creation/Postal_addresses
 // Transliterated from main_py.py (the Rosetta Code C solution creates a SQLite table and is not used here). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Works in work_c/ (D82); removal retries (Windows can briefly hold a deleted file).
-#include <direct.h>
+#define _DEFAULT_SOURCE /* usleep on Linux with -std=c17 */
 #include <errno.h>
-#include <io.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
 #include <windows.h>
+#define MKDIR(p) _mkdir(p)
+#define RMDIR(p) _rmdir(p)
+#define EXISTS(p) (_access(p, 0) == 0)
+#define SLEEP_MS(n) Sleep(n)
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define MKDIR(p) mkdir(p, 0777)
+#define RMDIR(p) rmdir(p)
+#define EXISTS(p) (access(p, F_OK) == 0)
+#define SLEEP_MS(n) usleep((n) * 1000)
+#endif
 
 #define RECORD_LENGTH 127 /* 8 bytes id, 2 bytes text length, 117 bytes text */
 #define FILE_NAME "work_c/addresses.dat"
@@ -21,10 +35,10 @@ typedef struct {
 // Windows can briefly hold a deleted file, so removal retries.
 static void remove_work(void) {
     for (int i = 0; i < 50; i++) {
-        _unlink(FILE_NAME);
-        _rmdir("work_c");
-        if (_access("work_c", 0) != 0) return;
-        Sleep(20);
+        remove(FILE_NAME);
+        RMDIR("work_c");
+        if (!EXISTS("work_c")) return;
+        SLEEP_MS(20);
     }
     fprintf(stderr, "cannot remove work_c\n");
     exit(1);
@@ -89,7 +103,7 @@ int main(void) {
         {2, "The White House", "The Oval Office, 1600 Pennsylvania Avenue NW", "Washington", "DC", "20500"},
     };
     remove_work();
-    if (_mkdir("work_c") == -1 && errno != EEXIST) { perror("Unable to create work folder"); return 1; }
+    if (MKDIR("work_c") == -1 && errno != EEXIST) { perror("Unable to create work folder"); return 1; }
     FILE *f = fopen(FILE_NAME, "wb");
     if (!f) { perror("create"); return 1; }
     fclose(f);

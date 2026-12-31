@@ -1,5 +1,6 @@
 /* Rosetta Code: Secure temporary file - https://rosettacode.org/wiki/Secure_temporary_file */
 /* Adapted from the Rosetta Code C solution (GFDL 1.3), updated for the shared output and Windows (no mkstemp there: _mktemp_s and _open with O_EXCL). See ATTRIBUTION.md. */
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, mkstemp is hidden without this */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

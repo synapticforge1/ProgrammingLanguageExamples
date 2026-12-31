@@ -1,6 +1,7 @@
 // Rosetta Code: Remove lines from a file - https://rosettacode.org/wiki/Remove_lines_from_a_file
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // The RC main became remove_lines(file, start, count) (same code); main copies rsc/input_original.txt into a fresh work_c/ folder (D82), prints, removes 3 lines from line 2, prints again and cleans up. Retries removal (Windows can briefly hold a deleted file).
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, usleep is hidden without this */
 #include <stdio.h>
 #include <stdlib.h> /* for atoi() and malloc() */
 #include <string.h> /* for memmove() */
@@ -47,13 +48,18 @@ static int remove_lines(const char *file, int start, int count)
     rewind(fp);
 
     /* Fill the buffer, count lines, and remember a few important offsets. */
-    while ((buf[++pos] = fgetc(fp)) != EOF) {
-        if (buf[pos] == '\n') {
+    /* Note (ARM and RISC-V Linux): plain char is unsigned there, so EOF (-1) stored in a char never compares equal and the
+       loop would not end; fgetc's result stays an int. */
+    int c;
+    while ((c = fgetc(fp)) != EOF) {
+        buf[++pos] = (char)c;
+        if (c == '\n') {
             ++lines;
             if (lines == start) dest = pos + 1;
             if (lines == start + count) src = pos + 1;
         }
     }
+    ++pos; /* the number of characters read */
 
     /* We've been asked to do something weird; clean up and bail. */
     if (start + count > lines) {

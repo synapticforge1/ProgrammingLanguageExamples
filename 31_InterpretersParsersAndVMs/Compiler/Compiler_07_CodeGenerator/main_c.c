@@ -2,6 +2,7 @@
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given.
 // Changed: the address column is "%4d " (was "%5d "), as in the task page and the Python solution, so every language prints the same.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

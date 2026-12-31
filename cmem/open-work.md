@@ -55,7 +55,12 @@ and all 24 programs in the folder, so run the full verify on each.
 
 - RISC-V (D88): find which of the 24 toolchains, and Bun (which runs verify), have a linux-riscv64 build; then run verify there.
   A language without one needs the `not-on-<system>` status of D85.
-- Full run off Windows: finished folders outside 01 were checked on the Mac for V and Nu only; W17 is done, so run every language there next.
+- Full run on the Mac (2026-12-31): the finished folders outside 01 and 06 pass, except the Windows-only parts:
+  `WriteToWindowsEventLog`, `MachineCode` (x64 bytes) and `UseAnotherLanguageToCallAFunction` (host.c); they need the
+  `not-on-<system>` status or a port (D85). StackTraces in C3 needs `-O1` on the Mac: ask the owner for an exception.
+- 06 on the Mac: not run in all languages (its programs open windows). Its C and C++ GUI programs, `TerminalControl_Dimensions`
+  and `TerminalControl_PositionalRead` include `windows.h`, so they need a port or that status.
+- Linux: every C and C++ program outside those compiles for riscv64-linux (`zig cc -target riscv64-linux-gnu`, 2026-12-31).
 - `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. Not inputs, so left in place: files
   programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,

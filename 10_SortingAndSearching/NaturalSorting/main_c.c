@@ -1,5 +1,6 @@
 // Rosetta Code: Natural sorting - https://rosettacode.org/wiki/Natural_sorting
 // Adapted from the Rosetta Code C solution (GFDL 1.3), changed for the shared test data: new driver and UTF-8 output, transform order, a few table entries (added Ĳ/Œ ligatures, ʒ -> s as in the task text). See ATTRIBUTION.md.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, wcsncasecmp is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>

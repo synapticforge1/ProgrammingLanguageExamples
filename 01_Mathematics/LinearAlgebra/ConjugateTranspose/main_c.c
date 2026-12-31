@@ -3,6 +3,7 @@
 // Changed from the Rosetta Code code: the matrices are the three of main_py.py instead of random input; multiply() had its
 // loops wrong (it never used the row and column sums), so it is now the plain triple loop; the exact != comparisons became
 // comparisons within 1e-14, as main_py.py does; the printing is main_py.py's "%g%+gj" with the fields right-aligned.
+#define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include<stdlib.h>
 #include<stdio.h>
 #include<string.h>
