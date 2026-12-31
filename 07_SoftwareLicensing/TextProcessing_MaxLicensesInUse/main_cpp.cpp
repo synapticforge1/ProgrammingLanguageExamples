@@ -8,7 +8,7 @@
 
 int main()
 {
-    const char logfilename[] = "mlijobs.txt";
+    const char logfilename[] = "rsc/mlijobs.txt";
     std::ifstream logfile(logfilename);
 
     if (!logfile.is_open())

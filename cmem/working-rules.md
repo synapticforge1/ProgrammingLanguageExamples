@@ -13,7 +13,8 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
   TinyGo cannot build or run `main_go.go`; it then follows the same rules as any language file.
 - `expected_output.txt`: the output every language must print (compared after trimming line ends; CRLF ignored).
 - `ATTRIBUTION.md` (the Rosetta Code task link and licence). Never edit it from a folder task.
-- Data files the example reads (saved pages, word lists), opened by relative path from the folder.
+- Data files the example reads (saved pages, word lists), kept once, in the folder's `rsc/` subfolder: rsxtk needs that
+  name (owner, 2026-12-31). Every language opens the same `rsc/<file>`, relative to the example folder.
 - Nothing else: old `TaskName_<lang>.*` files go once `scripts/cleanup.ts` finds them superseded or placeholders.
 - A folder is finished only when `bun scripts/verify.ts <folder>` reports every language `pass` (or `exempt`, only
   where the owner approved it in `scripts/lib/exceptions.ts`, D20).

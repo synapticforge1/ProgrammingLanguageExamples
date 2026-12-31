@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	filename   = "mlijobs.txt"
+	filename   = "rsc/mlijobs.txt"
 	inoutField = 1
 	timeField  = 3
 	numFields  = 7

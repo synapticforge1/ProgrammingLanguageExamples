@@ -4,7 +4,7 @@
 import java.io.File
 
 fun main() {
-    val filePath = "mlijobs.txt"
+    val filePath = "rsc/mlijobs.txt"
     var licenses = 0
     var maxLicenses = 0
     val dates = mutableListOf<String>()

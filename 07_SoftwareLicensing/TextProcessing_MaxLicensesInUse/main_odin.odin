@@ -7,9 +7,9 @@ import "core:os"
 import "core:strings"
 
 main :: proc() {
-	data, err := os.read_entire_file("mlijobs.txt", context.allocator)
+	data, err := os.read_entire_file("rsc/mlijobs.txt", context.allocator)
 	if err != nil {
-		fmt.eprintln("cannot read mlijobs.txt")
+		fmt.eprintln("cannot read rsc/mlijobs.txt")
 		os.exit(1)
 	}
 	text := string(data)

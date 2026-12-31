@@ -8,7 +8,7 @@ pub fn main(init: std.process.Init) !void {
     const w = &fw.interface;
     const gpa = init.gpa;
 
-    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "mlijobs.txt", gpa, .unlimited);
+    const text = try std.Io.Dir.cwd().readFileAlloc(init.io, "rsc/mlijobs.txt", gpa, .unlimited);
     defer gpa.free(text);
 
     var out: i32 = 0;

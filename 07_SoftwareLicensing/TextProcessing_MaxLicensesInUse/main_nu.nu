@@ -3,7 +3,7 @@
 mut out = 0
 mut max_out = -1
 mut max_times = []
-for job in (open --raw mlijobs.txt | lines) {
+for job in (open --raw rsc/mlijobs.txt | lines) {
     $out += (if ($job | str contains "OUT") { 1 } else { -1 })
     if $out > $max_out {
         $max_out = $out

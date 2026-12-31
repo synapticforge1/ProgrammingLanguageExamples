@@ -8,7 +8,7 @@ import java.util.LinkedList;
 
 public class Main {
   public static void main(String[] args) throws FileNotFoundException, IOException{
-    BufferedReader in = new BufferedReader(new FileReader(args.length > 0 ? args[0] : "mlijobs.txt"));
+    BufferedReader in = new BufferedReader(new FileReader(args.length > 0 ? args[0] : "rsc/mlijobs.txt"));
     int max = Integer.MIN_VALUE;
     LinkedList<String> dates = new LinkedList<String>();
     String line;

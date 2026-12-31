@@ -5,7 +5,7 @@ void main() {
     int nOut, maxOut = -1;
     string[] maxTimes;
 
-    foreach (string job; lines(File("mlijobs.txt"))) {
+    foreach (string job; lines(File("rsc/mlijobs.txt"))) {
         nOut += (job[8] == 'O') ? 1 : -1;
         if (nOut > maxOut) {
             maxOut = nOut;

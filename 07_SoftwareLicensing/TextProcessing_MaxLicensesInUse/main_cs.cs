@@ -2,7 +2,7 @@
 // Transliterated from main_py.py (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 int outCount = 0, maxOut = -1;
 var maxTimes = new List<string>();
-foreach (var job in File.ReadLines("mlijobs.txt"))
+foreach (var job in File.ReadLines("rsc/mlijobs.txt"))
 {
     outCount += job.Contains("OUT") ? 1 : -1;
     if (outCount > maxOut)

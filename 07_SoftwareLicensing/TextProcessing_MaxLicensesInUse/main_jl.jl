@@ -15,6 +15,6 @@ function maximumsimultlicenses(io::IO)
     return maxout, maxtimes
 end
 
-let (maxout, maxtimes) = open(maximumsimultlicenses, "mlijobs.txt")
+let (maxout, maxtimes) = open(maximumsimultlicenses, "rsc/mlijobs.txt")
     println("Maximum simultaneous license use is $maxout at the following times:\n  ", join(maxtimes, "\n  "))
 end

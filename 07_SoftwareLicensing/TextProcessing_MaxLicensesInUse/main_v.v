@@ -6,7 +6,7 @@ fn main() {
 	mut out := 0
 	mut max_out := -1
 	mut max_times := []string{}
-	for job in os.read_lines('mlijobs.txt')! {
+	for job in os.read_lines('rsc/mlijobs.txt')! {
 		out += if job.contains('OUT') { 1 } else { -1 }
 		if out > max_out {
 			max_out = out

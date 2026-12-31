@@ -5,7 +5,7 @@ import 'dart:io';
 void main() {
   var out = 0, maxOut = -1;
   var maxTimes = <String>[];
-  for (final job in File('mlijobs.txt').readAsLinesSync()) {
+  for (final job in File('rsc/mlijobs.txt').readAsLinesSync()) {
     out += job.contains('OUT') ? 1 : -1;
     if (out > maxOut) {
       maxOut = out;

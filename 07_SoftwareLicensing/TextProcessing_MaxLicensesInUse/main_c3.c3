@@ -5,7 +5,7 @@ import std::io::file;
 
 fn void main()
 {
-	char[] data = file::load_temp("mlijobs.txt")!!;
+	char[] data = file::load_temp("rsc/mlijobs.txt")!!;
 	String text = (String)data;
 
 	int l_out = 0;

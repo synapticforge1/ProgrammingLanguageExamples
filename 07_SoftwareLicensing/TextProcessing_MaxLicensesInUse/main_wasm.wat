@@ -1,6 +1,6 @@
 ;; Rosetta Code: Text processing/Max licenses in use - https://rosettacode.org/wiki/Text_processing/Max_licenses_in_use
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; WebAssembly text format using WASI preview 1. Reads mlijobs.txt from the preopened directory ".":
+;; WebAssembly text format using WASI preview 1. Reads rsc/mlijobs.txt from the preopened directory ".":
 ;; wat2wasm main_wasm.wat -o main.wasm && wasmtime run --dir . main.wasm
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -14,12 +14,12 @@
 
   ;; Memory layout:
   ;;   0..7 iovec   8..11 count result   12..15 opened fd
-  ;;   256 "mlijobs.txt" (11)   288 heading text (36)   336 " at the following times:\n" (25)
+  ;;   256 "rsc/mlijobs.txt" (15)   288 heading text (36)   336 " at the following times:\n" (25)
   ;;   4096..16383 output buffer
   ;;   16384..65535 max_times: (start, length) pairs of timestamps inside the file text, 8 bytes each
   ;;   65536..  the file text (467780 bytes; 10 pages hold up to 589824)
   (memory (export "memory") 10)
-  (data (i32.const 256) "mlijobs.txt")
+  (data (i32.const 256) "rsc/mlijobs.txt")
   (data (i32.const 288) "Maximum simultaneous license use is ")
   (data (i32.const 336) " at the following times:\n")
   (global $out (mut i32) (i32.const 4096))
@@ -104,9 +104,9 @@
   (func $main (export "_start")
     (local $fd i32) (local $n i32) (local $p i32) (local $end i32) (local $ls i32)
     (local $out i32) (local $max_out i32) (local $count i32) (local $k i32)
-    ;; open ./mlijobs.txt relative to preopened fd 3 and read all of it
+    ;; open rsc/mlijobs.txt relative to preopened fd 3 and read all of it
     (if (i32.ne
-          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 11) (i32.const 0)
+          (call $path_open (i32.const 3) (i32.const 0) (i32.const 256) (i32.const 15) (i32.const 0)
                            (i64.const 0x1fffffff) (i64.const 0) (i32.const 0) (i32.const 12))
           (i32.const 0))
       (then (unreachable)))

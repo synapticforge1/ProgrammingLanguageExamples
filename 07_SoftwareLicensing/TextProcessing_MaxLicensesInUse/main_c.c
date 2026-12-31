@@ -19,7 +19,7 @@ int main(int argc, char **argv)
 {
   FILE *in = NULL;
   int l_out = 0, maxout=-1, maxcount=0;
-  const char *path = argc > 1 ? argv[1] : "mlijobs.txt";
+  const char *path = argc > 1 ? argv[1] : "rsc/mlijobs.txt";
 
   in = fopen(path, "r");
   if ( in == NULL ) {

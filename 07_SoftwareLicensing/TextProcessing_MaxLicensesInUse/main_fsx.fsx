@@ -7,7 +7,7 @@ let mutable outCount = 0
 let mutable maxOut = -1
 let mutable maxTimes : string list = []
 
-for job in File.ReadLines "mlijobs.txt" do
+for job in File.ReadLines "rsc/mlijobs.txt" do
     outCount <- outCount + (if job.Contains "OUT" then 1 else -1)
     if outCount > maxOut then
         maxOut <- outCount

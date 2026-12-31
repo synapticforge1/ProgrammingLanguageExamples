@@ -4,7 +4,7 @@ import Foundation
 
 var out = 0, maxOut = -1
 var maxTimes: [String] = []
-let text = try! String(contentsOfFile: "mlijobs.txt", encoding: .utf8)
+let text = try! String(contentsOfFile: "rsc/mlijobs.txt", encoding: .utf8)
 for job in text.split(separator: "\n") {
     out += job.contains("OUT") ? 1 : -1
     if out > maxOut {

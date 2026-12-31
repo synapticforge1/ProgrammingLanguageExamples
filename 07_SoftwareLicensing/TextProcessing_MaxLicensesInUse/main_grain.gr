@@ -33,7 +33,7 @@ let readTextFile = path => {
   }
 }
 
-let lines = String.split("\n", readTextFile("mlijobs.txt"))
+let lines = String.split("\n", readTextFile("rsc/mlijobs.txt"))
 
 let mut inUse = 0
 let mut maxInUse = -1

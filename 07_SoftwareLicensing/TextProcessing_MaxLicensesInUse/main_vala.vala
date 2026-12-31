@@ -3,7 +3,7 @@
 void main() {
     string text;
     try {
-        FileUtils.get_contents("mlijobs.txt", out text);
+        FileUtils.get_contents("rsc/mlijobs.txt", out text);
     } catch (FileError e) {
         stderr.printf("%s\n", e.message);
         return;
