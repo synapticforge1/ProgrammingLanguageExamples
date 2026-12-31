@@ -63,7 +63,8 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
   `Note (<system, CPU or version>): <what happens and what the code does instead>`, for example
   `// Note (ARM, RISC-V): integer division by zero gives a value and never traps, so raise the signal x64 would.`
 - Only for quirks a reader could trip over, and only facts that were checked. A fix for a new system or version adds its note
-  in the same change; the general lesson also goes in toolchains.md.
+  in the same change, and a row in `KNOWN-ISSUES.md` (one row per quirk, linking an example); what a writer needs also goes
+  in toolchains.md. Reproduce a quirk with a minimal program before stating it.
 
 ## Licences and provenance (H49, owner 2026-12-18)
 

@@ -19,7 +19,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
-| v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off`, or fused multiply-add changes the last digits |
+| v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off` (Vala: `-X`), or fused multiply-add changes the last digits; Go: `float64(a * b)` |
 | ts | Deno 2.9 | `deno run -A` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
@@ -76,8 +76,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
   (Program Files) has runtimes only, no SDK.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
   From V 0.5.3 `int` is 64 bits wide: write `int(i32(x))` to read a 32-bit value that can be negative.
-  Also from 0.5.3: the `json` module is gone (`x.json2`: `json2.encode`, `json2.decode`); a line that starts with `+` is a new
-  statement, so end the line before with the `+`; `const   name` with extra spaces fails. Bug: `at_exit` handlers run twice after `exit(0)`.
+  Also from 0.5.3: the `json` module is gone (`x.json2`: `json2.encode`, `json2.decode`); a line that starts with `+` or `-` at
+  the same indentation is a new statement (`+ a * b` is dropped silently); `const x := 1` fails, write `=`. V runs a function named
+  `cleanup` (and `init`) by itself: do not give one to `at_exit`.
 - Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   print with `print`. From Nu 0.118 ranges only count up: `7..0` is empty without an error, so write `(0..7 | reverse)`
   (0.117 counted downward); `from csv` gives strings, so add `into int`. Read stdin with `^findstr "^"` on Windows and

@@ -37,6 +37,8 @@ const WSL_SYSTEM = `linux-${ARCH}`;
 const inWsl = (lang: string) => isWin && ["swift", "vala", "mojo"].includes(lang);
 const systemOf = (lang: string) => inWsl(lang) ? WSL_SYSTEM : HOST_SYSTEM;
 const systemDir = (system: string) => join(BUILD, system);
+// Off x64 a C compiler may fuse a * b + c into one rounding step, which changes last digits; x64 does not by default.
+const NO_FMA = ARCH === "x64" ? [] : ["-ffp-contract=off"];
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
 
 type Step = string[];
@@ -64,8 +66,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
-  // Off x64 the C compiler may fuse a * b + c into one rounding step, which changes V's last digits; x64 does not by default.
-  v:     f => [["v", ...(ARCH !== "x64" ? ["-cflags", "-ffp-contract=off"] : []), "-o", exe("v"), f], [exe("v")]],
+  v:     f => [["v", ...NO_FMA.flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
   ts:    f => [["deno", "run", "-A", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
@@ -82,9 +83,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
-  vala:  f => !isWin ? [["valac", "-X", "-lm", "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
+  vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
     [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
-                   `mkdir -p /tmp/vvala && valac -X -lm -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
+                   `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA].map(o => "-X " + o).join(" ")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
 
 function grainSteps(f: string): Step[] {
