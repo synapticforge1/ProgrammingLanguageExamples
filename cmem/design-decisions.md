@@ -201,8 +201,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   C `library` into `<build>/<system>/` (toolchains.md). No per-language `system` module unless an example needs one.
   Later: MachineCode, `host.c`, and a `not-on-<system>` status that never counts as a pass (event log).
 - **D86 (2026-12-31): V 0.5.3 is the standard V** (owner). Its `int` is 64 bits, so `sizeof(int)` is 8 and a string 24 bytes;
-  VariableSize_Get, VariableSize_Set and MemoryLayoutOfADataStructure expect that. ProgramTermination was
-  left as it is and fails for V; the cause is not a V bug but its handler's name, `cleanup` (see open-work.md).
+  VariableSize_Get, VariableSize_Set and MemoryLayoutOfADataStructure expect that. In ProgramTermination
+  V's handler is named `on_exit`, because V runs a function named `cleanup` by itself (owner approved the new name).
 - **D87 (2026-12-31): quirks are noted in the examples** (owner), so a reader sees why the code differs: a
   `Note (<system, CPU or version>): ...` comment at the spot, and a row in `KNOWN-ISSUES.md` at the root, which lists them all
   in one place (working-rules.md, "Notes for the reader").

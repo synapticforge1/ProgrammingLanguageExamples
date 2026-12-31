@@ -94,6 +94,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **Dividing a float by zero is an error,** not infinity. By design. | Catch it | [SteffensensMethod](01_Mathematics/NumericalMethods/SteffensensMethod) |
+| **`do { ... }` drops changes to `$env`,** and a closure cannot change a `mut` variable. By design. | `do --env { ... }` | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
 | **Ranges only count up.** `4..0` is empty; 0.117 counted down. Changed in 0.118. | `(0..4 \| reverse)` | [ConvexHull](01_Mathematics/Geometry/ConvexHull) |
 | **`from csv` gives strings,** not numbers. Changed in 0.118. | `into int` | [CSV-DataManipulation](03_FilesAndDataFormats/CSV-DataManipulation) |
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
@@ -112,6 +113,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **The sum of no floats is -0.0,** which prints as `-0.0`. | Add 0.0 to the sum | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+| **`gen` is a reserved word since the 2024 edition.** By design. | Write `r#gen` | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
 
 ### TinyGo 0.45
 
@@ -132,7 +134,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **`int` is 64 bits wide;** it was 32. A `string` takes 24 bytes; it was 16. Changed in 0.5.3. | `i32(x)` reads a signed 32-bit value | [VariableSize_Get](30_ProgrammingLanguageComponents/VariableSize_Get), [TwosComplement](01_Mathematics/NumberTheory/TwosComplement) |
 | **A line that starts with `+` or `-` at the same indentation is a new statement.** Usually a compile error, but `+ a * b` was dropped without a message and the result was wrong. | End the line before with the operator | [MatrixChainMultiplication](01_Mathematics/LinearAlgebra/MatrixChainMultiplication) |
-| **A function named `cleanup` runs by itself when the program ends.** Given to `at_exit` as well, it runs twice. | Known, not changed yet | [ProgramTermination](32_OSSystemAndInterop/ProgramTermination) |
+| **A function named `cleanup` runs by itself when the program ends.** Given to `at_exit` as well, it runs twice. | Another name, here `on_exit` | [ProgramTermination](32_OSSystemAndInterop/ProgramTermination) |
 | **The `json` module is gone.** Changed in 0.5.3. | `x.json2` | [JSON](03_FilesAndDataFormats/JSON) |
 | **A whole number above 2,147,483,647 needs a type,** although `int` is 64 bits wide: `n := 7800000000` does not compile. | A float, or `i64(7800000000)` | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 | **`?&Node[int]{...}` is rejected.** Changed in 0.5.3. | Give a plain `&Node[int]{...}` | [Singly-linked list](08_DataStructures/Singly-linkedList_ElementDefinition) |
@@ -145,9 +147,16 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A do-while test on a variable that only the loop body sets is rejected.** | Give it a starting value | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 | **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+| **`a[f()]++` calls `f()` twice,** once to read and once to write, so a function that changes something gives wrong results without an error. `a[f()] += 1` calls it once. Bug. | Call the function first | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
 
 ### WebAssembly (WASI preview 1)
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **There is no sine, cosine, exponential or power instruction, and no way to turn a float into text.** By design. | Hand-written functions | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
+
+### Zig 0.17
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **A width makes a positive signed number print with a plus sign:** `{d:>5}` prints an `i32` 5 as `   +5`. | Print an unsigned number | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |

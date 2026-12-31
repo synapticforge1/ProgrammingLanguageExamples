@@ -1,7 +1,13 @@
-import random
+# Rosetta Code: Verify distribution uniformity/Naive - https://rosettacode.org/wiki/Verify_distribution_uniformity/Naive
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D29): the dice come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, face = 1 + the whole part of state * 5 / 2147483647), one state for both runs, instead of random.randint.
+M = 2147483647
+state = 1
 
 def dice5():
-    return 1 + random.randint(0, 4)
+    global state
+    state = state * 48271 % M
+    return 1 + state * 5 // M
 
 def checkDist(gen, nRepeats, tolerance=0.5):
     occurs = {}

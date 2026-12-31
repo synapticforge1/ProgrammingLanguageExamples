@@ -47,8 +47,11 @@ void main () {
     int upto = 100000;
     int64[] buf = new int64[1000];
     int[] freq = new int[1000];
-    for (int n = 1; n < upto; n++)
-        freq[hailstone (n, buf)]++;
+    for (int n = 1; n < upto; n++) {
+        // Note (Vala 0.56): freq[hailstone (n, buf)]++ would call hailstone twice, so it is called first.
+        int len = hailstone (n, buf);
+        freq[len]++;
+    }
     int best_len = 0;
     int best = 0;
     for (int k = 0; k < 1000; k++) {

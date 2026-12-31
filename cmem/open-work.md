@@ -56,13 +56,12 @@ and all 24 programs in the folder, so run the full verify on each.
 - RISC-V (D88): find which of the 24 toolchains, and Bun (which runs verify), have a linux-riscv64 build; then run verify there.
   A language without one needs the `not-on-<system>` status of D85.
 - Full run off Windows: finished folders outside 01 were checked on the Mac for V and Nu only; run every language there after W17.
-- `32_.../ProgramTermination` fails for V 0.5.3: V runs a function named `cleanup` by itself, and `at_exit` runs it again. Renaming
-  the handler fixes it; ask the owner.
 - `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. W17 folders follow it as they are
   written. Not inputs, so left in place: files programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
 - Lenna photo (D84): gone from the working tree since 2026-12-31, but commit 8a2bc15 still holds it. Take it out of the history
-  before `move-in` is first pushed (the repository is public); ask the owner how.
+  before `move-in` is first pushed (the repository is public): the owner approved rewriting `move-in` once W17 is done
+  (2026-12-31), with a backup branch kept on this machine first.
 - W17 (H49): give the data files of 01 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
   them when they are old program output (03 done in W16); `scripts/headers.ts` checks each folder's headers once it is complete.

@@ -31,7 +31,11 @@ void main () {
     int count = numbers.length[0];
 
     var first_digits = new int[10];
-    for (int i = 0; i < count; i++) first_digits[first_digit (numbers, i)]++;
+    for (int i = 0; i < count; i++) {
+        // Note (Vala 0.56): first_digits[first_digit (numbers, i)]++ would call first_digit twice, so it is called first.
+        int digit = first_digit (numbers, i);
+        first_digits[digit]++;
+    }
 
     print ("%-12s%-12s%-12s\n", "digit", "actual", "expected");
     for (int i = 1; i < 10; i++) {
