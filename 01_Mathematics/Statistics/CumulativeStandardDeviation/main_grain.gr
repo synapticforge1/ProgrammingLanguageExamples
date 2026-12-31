@@ -1,0 +1,46 @@
+// Rosetta Code: Cumulative standard deviation - https://rosettacode.org/wiki/Cumulative_standard_deviation
+// Transliterated from main_py.py (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// A function that takes one number at a time and keeps its state in a record.
+module Main
+
+from "number" include Number
+from "string" include String
+
+record SD {
+  mut sum: Number,
+  mut sum2: Number,
+  mut n: Number,
+}
+
+let calculate = (sd: SD, x) => {
+  sd.sum = sd.sum + x
+  sd.sum2 = sd.sum2 + x * x
+  sd.n = sd.n + 1.0
+  Number.sqrt(sd.sum2 / sd.n - sd.sum * sd.sum / (sd.n * sd.n))
+}
+
+// 14 significant digits (D74): scale so the value has 14 digits before the point, round that (an exact tie goes to the even
+// digit), scale back. Grain prints the shortest form; a whole number gets ".0", like Python's repr.
+let fmt = x => {
+  let mut out = x
+  if (x > 0.0) {
+    let mut s = 1.0
+    while (x * s < 10000000000000.0) s = s * 10.0
+    while (x * s >= 100000000000000.0) s = s / 10.0
+    let v = x * s
+    let mut n = Number.floor(v)
+    let d = v - n
+    if (d > 0.5 || (d == 0.5 && Number.floor(n / 2.0) * 2.0 != n)) n = n + 1.0
+    out = n / s
+  }
+  let t = toString(out)
+  if (String.contains(".", t)) t else t ++ ".0"
+}
+
+let sd = { sum: 0.0, sum2: 0.0, n: 0.0 }
+let values = [> 2, 4, 4, 4, 5, 5, 7, 9]
+for (let mut i = 0; i < 8; i += 1) {
+  let value = values[i]
+  let result = calculate(sd, value * 1.0)
+  print(toString(value) ++ ", " ++ fmt(result))
+}

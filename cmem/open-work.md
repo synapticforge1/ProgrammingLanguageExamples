@@ -62,7 +62,7 @@ and all 24 programs in the folder, so run the full verify on each.
   written. Not inputs, so left in place: files programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
-- W17 (owner, 2026-12-18): replace the Lenna images in `01_.../BilinearInterpolation` (`Lenna100.jpg`, `rsc/`) with a
-  public-domain image; Lenna is a copyrighted photograph. Then regenerate its expected output.
+- Lenna photo (D84): gone from the working tree since 2026-12-31, but commit 8a2bc15 still holds it. Take it out of the history
+  before `move-in` is first pushed (the repository is public); ask the owner how.
 - W17 (H49): give the data files of 01 a `PROVENANCE.md` (the .png, .mod, .csv and .dat files), or delete
   them when they are old program output (03 done in W16); `scripts/headers.ts` checks each folder's headers once it is complete.

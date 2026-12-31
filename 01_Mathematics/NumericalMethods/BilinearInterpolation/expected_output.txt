@@ -1,0 +1,1 @@
+Wrote test_image_larger.ppm: 32x32, checksum 151605

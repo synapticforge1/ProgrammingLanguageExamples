@@ -1,5 +1,28 @@
-import sharp from 'npm:sharp@0.34.5';
+// Rosetta Code: Bilinear interpolation - https://rosettacode.org/wiki/Bilinear_interpolation
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D84): reads the plain-text PPM rsc/test_image.ppm (20x20, made for this collection) instead of a JPEG and writes test_image_larger.ppm; the small RawImage type with readPpm and writePpm replaces sharp, so scale() is no longer async, the printed line gives the size and a checksum of all output values, and an error ends the program with exit code 1.
+// The new size, 32, is a power of two, so every interpolated value is exact in single and double precision and cutting it to an integer gives the same result everywhere.
 import currentModulePaths from 'npm:current-module-paths@1.1.3'
+
+interface RawImage { width: number; height: number; data: Uint8Array; }
+
+// A plain-text PPM: P3, width, height, 255, then r g b per pixel.
+function readPpm(path: string): RawImage {
+    const fields = Deno.readTextFileSync(path).trim().split(/\s+/);
+    return { width: Number(fields[1]), height: Number(fields[2]), data: Uint8Array.from(fields.slice(4), Number) };
+}
+
+function writePpm(path: string, image: RawImage): void {
+    let text = `P3\n${image.width} ${image.height}\n255\n`;
+    for (let y = 0; y < image.height; y++) {
+        text += image.data.slice(y * image.width * 3, (y + 1) * image.width * 3).join(' ') + '\n';
+    }
+    Deno.writeTextFileSync(path, text);
+}
+
+function checksum(image: RawImage): number {
+    return image.data.reduce((sum, v) => (sum * 31 + v) % 1000003, 0);
+}
 
 function lerp(s: number, e: number, t: number): number {
     return s + (e - s) * t;
@@ -9,14 +32,13 @@ function blerp(c00: number, c10: number, c01: number, c11: number, tx: number, t
     return lerp(lerp(c00, c10, tx), lerp(c01, c11, tx), ty);
 }
 
-async function scale(image: sharp.Sharp, scale_x: number, scale_y: number): Promise<sharp.Sharp> {
-    const metadata = await image.metadata();
-    const width = metadata.width!;
-    const height = metadata.height!;
+function scale(image: RawImage, scale_x: number, scale_y: number): RawImage {
+    const width = image.width;
+    const height = image.height;
     const new_width = Math.floor(width * scale_x);
     const new_height = Math.floor(height * scale_y);
     
-    const buffer = await image.raw().toBuffer();
+    const buffer = image.data;
     const new_buffer = new Uint8Array(new_width * new_height * 3);
 
     for (let x = 0; x < new_width; x++) {
@@ -52,24 +74,19 @@ async function scale(image: sharp.Sharp, scale_x: number, scale_y: number): Prom
         }
     }
     
-    return sharp(new_buffer, {
-        raw: {
-            width: new_width,
-            height: new_height,
-            channels: 3
-        }
-    });
+    return { width: new_width, height: new_height, data: new_buffer };
 }
 
-(async function main() {
+(function main() {
     try {
         const __dirname = currentModulePaths(import.meta.url);
         const cwd = __dirname;
-        const lenna = sharp(cwd.__dirname+'/rsc/Lenna100.jpg');
-        const image2 = await scale(lenna, 1.6, 1.6);
-        await image2.toFile(cwd.__dirname+'/rsc/Lenna100_larger_ts.jpg');
-        console.log("Image processing completed successfully.");
+        const image = readPpm(cwd.__dirname+'/rsc/test_image.ppm');
+        const image2 = scale(image, 1.6, 1.6);
+        writePpm(cwd.__dirname+'/test_image_larger.ppm', image2);
+        console.log(`Wrote test_image_larger.ppm: ${image2.width}x${image2.height}, checksum ${checksum(image2)}`);
     } catch (error) {
         console.error("An error occurred:", error);
+        Deno.exit(1);
     }
 })();

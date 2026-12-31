@@ -20,6 +20,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
+| **Two formulas for the same value rarely agree to the last bit,** so `==` between them fails. | Compare within a small tolerance | [CumulativeStandardDeviation](01_Mathematics/Statistics/CumulativeStandardDeviation) |
 | **Waiting until two steps are exactly equal may never end:** Newton's method can jump between two neighbouring values forever. | Stop when the step is small enough | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **Digits after about the 17th are not digits of the answer,** only the exact value of the stored float. | Say so in the file header | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
 | **Some formatters fill up with zeros** instead of printing the exact value: 0.1 with 30 decimals. Java, Kotlin, V 0.5.3, Zig 0.17. | Java and Kotlin: `BigDecimal`. V and Zig: work out the digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
@@ -36,6 +37,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
+| **C#: `System.Drawing.Bitmap` works on Windows only.** By design. | A small image class | [BilinearInterpolation](01_Mathematics/NumericalMethods/BilinearInterpolation) |
 | **Number formats follow the system's language:** 0.5 prints as `0,50` on a German system. By design. | Java and Kotlin: `Locale.ROOT`. .NET: the invariant culture | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **Java and Kotlin: `%.10g` keeps trailing zeros,** unlike C. By design. | `BigDecimal` rounds and strips them | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **C# and F#: the `E` format writes three exponent digits,** `e-007`. By design. | Remove the extra zero, or use a custom format | [Runge-KuttaMethod](01_Mathematics/NumericalMethods/Runge-KuttaMethod) |
@@ -107,6 +109,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
+| **A class name shorter than three characters is rejected.** By design. | A longer name | [CumulativeStandardDeviation](01_Mathematics/Statistics/CumulativeStandardDeviation) |
 | **A do-while test on a variable that only the loop body sets is rejected.** | Give it a starting value | [Gauss-Legendre quadrature](01_Mathematics/NumericalMethods/NumericalIntegration-Gauss-LegendreQuadrature) |
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 
