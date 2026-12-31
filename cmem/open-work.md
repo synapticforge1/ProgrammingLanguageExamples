@@ -10,7 +10,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | M1 | 248 complete folders | 248 | Mojo backfill (D77): done 2026-12-18, every category gated 24/24 |
 | H49 | committed files | - | Done 2026-12-18: licences, notices, PROVENANCE.md files, scripts/headers.ts (working-rules) |
 | W17 | 01_Mathematics | 101 | Seven sub-categories |
-| E1 | 12 folders (08, 20, 22, 31) | 12 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
+| E1 | 13 folders (01, 08, 20, 22, 31) | 13 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | N1 | category folders | 19 | Later (owner, 2026-12-16): renumber the categories to run in order without gaps; no renames until the owner says |
 | P1 | every example folder | 367 | Not before W8-W17 are all done: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 
@@ -36,6 +36,7 @@ script from the measurements. Mac numbers need a Mac run; WSL is not native Ubun
 The owner chose to commit W9 as it passed and extend these later in one pass. Each change rewrites expected_output.txt
 and all 24 programs in the folder, so run the full verify on each.
 
+- `01_.../ZeckendorfArithmetic`: add the division the task asks for (owner, 2026-12-31).
 - `08_.../Arrays`: prints only "2"; add a fixed-length array and element reads and writes.
 - `08_.../AssociativeArray_Creation`: add a lookup, an update and a missing-key check.
 - `08_.../ArrayLength`: use the task's apple/orange array instead of foo/bar/baz/biff.
@@ -52,6 +53,7 @@ and all 24 programs in the folder, so run the full verify on each.
 
 ## Open questions and checks
 
+- V bug (D86): `32_.../ProgramTermination` fails for V 0.5.3 (`at_exit` runs twice after `exit(0)`); rerun it on each V update.
 - `rsc/` rule (owner, 2026-12-31; working-rules.md): every finished folder follows it. W17 folders follow it as they are
   written. Not inputs, so left in place: files programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,

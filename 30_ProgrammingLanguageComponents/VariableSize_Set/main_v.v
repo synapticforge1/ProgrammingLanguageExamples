@@ -13,7 +13,7 @@ struct ComplexF {
 
 fn main() {
     b := true
-    i := 5   // default type is i32
+    i := 5   // default type is int (64 bits since V 0.5.3)
     r := '5'
     f := 5.0  // default type is float64
     c := Complex{0, 5.0}

@@ -81,9 +81,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
-  vala:  f => !isWin ? [["valac", "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
+  vala:  f => !isWin ? [["valac", "-X", "-lm", "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
     [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
-                   `mkdir -p /tmp/vvala && valac -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
+                   `mkdir -p /tmp/vvala && valac -X -lm -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
 
 function grainSteps(f: string): Step[] {
@@ -140,10 +140,11 @@ async function run(step: Step, input?: string) {
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
   const p = Bun.spawn(cmd, { cwd, stdin: input ? Bun.file(input) : "ignore", stdout: "pipe", stderr: "pipe", env });
-  const timer = setTimeout(() => p.kill(), TIMEOUT);
+  let timedOut = false; // a crash also ends with a signal, so only the timer decides
+  const timer = setTimeout(() => { timedOut = true; p.kill(); }, TIMEOUT);
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
   const code = await p.exited; clearTimeout(timer);
-  return { code, out, err, timedOut: p.signalCode != null && code !== 0 };
+  return { code, out, err: p.signalCode && !timedOut ? `${err}\nended by ${p.signalCode}` : err, timedOut };
 }
 
 const results: Record<string, { status: string; output?: string; error?: string }> = {};

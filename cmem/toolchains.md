@@ -19,7 +19,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
-| v | V 0.5.2 (Windows), 0.5.3 (Mac) | `v -o`; on arm64 with `-cflags -ffp-contract=off`, or fused multiply-add changes the last digits |
+| v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; on arm64 with `-cflags -ffp-contract=off`, or fused multiply-add changes the last digits |
 | ts | Deno 2.9 | `deno run -A` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
@@ -80,7 +80,8 @@ Machine facts (install locations, environment names) are in `local/environment.m
   print with `print`. From Nu 0.118 ranges only count up: `7..0` is empty without an error, so write `(0..7 | reverse)`
   (0.117 counted downward); `from csv` gives strings, so add `into int`. Read stdin with `^findstr "^"` on Windows and
   `^cat` elsewhere, chosen by `$nu.os-info.name`.
-- Vala: GLib only (no libgee in conda-forge); `void main()`, `print("%s\n", ...)`.
+- Vala: GLib only (no libgee in conda-forge); `void main()`, `print("%s\n", ...)`. verify links libm (`-X -lm`) since
+  2026-12-31, so use `Math.sqrt` etc.; older files load `libm.so.6` with dlopen, falling back to `dlopen (null, 2)` on a Mac.
   Write control characters as `"\x04"`, not `"\u0004"`: clang (Mac) rejects the latter in the generated C.
 - Swift: Linux Foundation only (no Darwin, no UIKit). Swift has never worked fully on native Windows here.
 

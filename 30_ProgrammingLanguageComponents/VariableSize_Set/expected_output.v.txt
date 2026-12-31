@@ -1,6 +1,6 @@
 b: 1 bytes
-i: 4 bytes
-r: 16 bytes
+i: 8 bytes
+r: 24 bytes
 f: 8 bytes
 c: 16 bytes
 i_min: 1 bytes

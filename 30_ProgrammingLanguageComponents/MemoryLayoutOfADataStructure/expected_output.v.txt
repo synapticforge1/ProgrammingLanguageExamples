@@ -1,12 +1,12 @@
-sizeof(bool) = 1, sizeof(i64) = 8, sizeof(int) = 4, sizeof(f32) = 4
-sizeof(Mixed) = 24 (fields sum to 17; the rest is alignment padding)
-sizeof(MixedPacked) = 17 with @[packed]
+sizeof(bool) = 1, sizeof(i64) = 8, sizeof(int) = 8, sizeof(f32) = 4
+sizeof(Mixed) = 32 (fields sum to 21; the rest is alignment padding)
+sizeof(MixedPacked) = 21 with @[packed]
 field addresses relative to the struct start, in bytes:
   flag  at 0
   big   at 8 (aligned to 8, so bytes 1..7 are padding)
   count at 16
-  ratio at 20
-an array of 3 Mixed spans 24 bytes per element
+  ratio at 24
+an array of 3 Mixed spans 32 bytes per element
 RS-232 9-pin plug as a V u16 word, one bit per pin
 size: 2 bytes
 word: 0x0105
