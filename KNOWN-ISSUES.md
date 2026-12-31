@@ -49,7 +49,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 
 | What happens | What the examples do | Example |
 | --- | --- | --- |
-| **`real` differs by system:** 64 mantissa bits on x64 macOS, 53 on ARM macOS and in Windows MSVC builds. By design. | Use `double`, or print only stable digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
+| **`real` differs by system:** 64 mantissa bits on x64 Linux and macOS, 113 on ARM and RISC-V Linux, 53 on ARM macOS and in Windows MSVC builds. By design. | Use `double`, or print only stable digits | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 
 ### Dart
 
@@ -79,7 +79,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **Ranges only count up.** `4..0` is empty; 0.117 counted down. Changed in 0.118. | `(0..4 \| reverse)` | [ConvexHull](01_Mathematics/Geometry/ConvexHull) |
 | **`from csv` gives strings,** not numbers. Changed in 0.118. | `into int` | [CSV-DataManipulation](03_FilesAndDataFormats/CSV-DataManipulation) |
-| **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false. | Compare a quotient with 1 | [NthRoot](01_Mathematics/NumericalMethods/NthRoot) |
+| **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
 | **`into string` drops the `.0`** of a whole float; string interpolation keeps it. | Use interpolation | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |

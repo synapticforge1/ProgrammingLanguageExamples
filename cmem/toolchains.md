@@ -82,7 +82,8 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   print with `print`. From Nu 0.118 ranges only count up: `7..0` is empty without an error, so write `(0..7 | reverse)`
   (0.117 counted downward); `from csv` gives strings, so add `into int`. Read stdin with `^findstr "^"` on Windows and
-  `^cat` elsewhere, chosen by `$nu.os-info.name`.
+  `^cat` elsewhere, chosen by `$nu.os-info.name`. Floats within 2.2e-16 compare as equal
+  (`1e-16 == 0` is true): scale small values up before a test.
 - Vala: GLib only (no libgee in conda-forge); `void main()`, `print("%s\n", ...)`. verify links libm (`-X -lm`) since
   2026-12-31, so use `Math.sqrt` etc.; older files load `libm.so.6` with dlopen, falling back to `dlopen (null, 2)` on a Mac.
   Write control characters as `"\x04"`, not `"\u0004"`: clang (Mac) rejects the latter in the generated C.
