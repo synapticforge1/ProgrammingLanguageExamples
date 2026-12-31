@@ -86,6 +86,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`format()` takes no precision** such as `{:.10f}`. | Write the decimals by hand | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
+| **`exp()`, `exp2()` and `**` with a fractional power are right to only about 11 digits:** `exp(2.0)` gives 7.389056098936909, not 7.38905609893065. Whole powers, `log`, `sin`, `cos` and `tan` matched the C library. | Print fewer digits. For more, call the C library: `external_call["exp", Float64](x)` | [Chi-squared test](01_Mathematics/Statistics/VerifyDistributionUniformity-Chi-SquaredTest) |
 | **`var q, r = f()` does not compile when `f` returns lists,** because a list is not copied implicitly. | Index the tuple | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 
 ### Nu 0.118

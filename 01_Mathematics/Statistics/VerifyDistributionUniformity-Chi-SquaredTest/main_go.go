@@ -1,8 +1,12 @@
+// Rosetta Code: Verify distribution uniformity/Chi-squared test - https://rosettacode.org/wiki/Verify_distribution_uniformity/Chi-squared_test
+// Based on the Rosetta Code Go solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// The solution divides the number of steps by gamma(a) instead of the integral, which is right only when gamma(a) = 1, as here (4 degrees of freedom); this version divides the integral.
 package main
 
 import (
 	"fmt"
 	"math"
+	"strings"
 )
 
 type ifctn func(float64) float64
@@ -34,7 +38,7 @@ func gammaIncQ(a, x float64) float64 {
 	if y > x {
 		y = x
 	}
-	return 1 - simpson38(f, 0, y, int(y/h/math.Gamma(a)))
+	return 1 - simpson38(f, 0, y, int(y/h))/math.Gamma(a)
 }
 
 func chi2ud(ds []int) float64 {
@@ -66,25 +70,18 @@ func main() {
 }
 
 func utest(dset []int) {
-	fmt.Println("Uniform distribution test")
-	var sum int
-	for _, c := range dset {
-		sum += c
-	}
-	fmt.Println(" dataset:", dset)
-	fmt.Println(" samples:                      ", sum)
-	fmt.Println(" categories:                   ", len(dset))
+	fmt.Printf("Data set: %s\n", strings.ReplaceAll(fmt.Sprint(dset), " ", ", "))
 
 	dof := len(dset) - 1
-	fmt.Println(" degrees of freedom:           ", dof)
-
 	dist := chi2ud(dset)
-	fmt.Println(" chi square test statistic:    ", dist)
+	fmt.Printf("dof: %d distance: %.4f\n", dof, dist)
 
 	p := chi2p(dof, dist)
-	fmt.Println(" p-value of test statistic:    ", p)
+	fmt.Printf("probability: %.4f\n", p)
 
-	sig := p < sigLevel
-	fmt.Printf(" significant at %2.0f%% level?      %t\n", sigLevel*100, sig)
-	fmt.Println(" uniform?                      ", !sig, "\n")
+	uniform := "No"
+	if p > sigLevel {
+		uniform = "Yes"
+	}
+	fmt.Println("uniform? ", uniform)
 }

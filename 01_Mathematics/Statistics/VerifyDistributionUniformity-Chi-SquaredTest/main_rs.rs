@@ -1,6 +1,9 @@
 ---
 [dependencies]
 ---
+// Rosetta Code: Verify distribution uniformity/Chi-squared test - https://rosettacode.org/wiki/Verify_distribution_uniformity/Chi-squared_test
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): a probability below 0 prints as 0.0000: the step sum of the integral comes out slightly too large, which gives -1.5e-08 (printed as -0.0000) for the second data set. Changed: the data set (whole numbers) and the two spaces after "uniform?" print as main_py.py prints them.
 use std::sync::OnceLock;
 
 /// Spouge's approximation coefficients cache
@@ -91,19 +94,19 @@ fn main() {
     let dset2 = vec![522573.0, 244456.0, 139979.0, 71531.0, 21461.0];
 
     for ds in vec![dset1, dset2] {
-        println!("Data set: {:?}", ds);
+        println!("Data set: {:?}", ds.iter().map(|&d| d as i64).collect::<Vec<_>>());
         let dof = (ds.len() - 1) as f64;
         let distance = chi2_uniform_distance(&ds);
         let prob = chi2_probability(dof, distance);
 
         println!("dof: {} distance: {:.4}", dof, distance);
-        println!("probability: {:.4}", prob);
+        println!("probability: {:.4}", prob.max(0.0));
 
         let is_uniform = if chi2_is_uniform(&ds, 0.05) {
             "Yes"
         } else {
             "No"
         };
-        println!("uniform? {}", is_uniform);
+        println!("uniform?  {}", is_uniform);
     }
 }

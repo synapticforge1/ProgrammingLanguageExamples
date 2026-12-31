@@ -1,3 +1,6 @@
+# Rosetta Code: Verify distribution uniformity/Chi-squared test - https://rosettacode.org/wiki/Verify_distribution_uniformity/Chi-squared_test
+# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D74): a probability below 0 prints as 0.0000: the step sum of the integral comes out slightly too large, which gives -1.5e-08 (printed as -0.0000) for the second data set.
 import math
 
 def GammaInc_Q( a, x):
@@ -63,5 +66,5 @@ if __name__=="__main__":
         distance =chi2UniformDistance(ds)
         print("dof: %d distance: %.4f" % (dof, distance),)
         prob = chi2Probability( dof, distance)
-        print("probability: %.4f"%prob,)
+        print("probability: %.4f"%max(0.0, prob),)
         print("uniform? ", "Yes"if chi2IsUniform(ds,0.05) else "No")

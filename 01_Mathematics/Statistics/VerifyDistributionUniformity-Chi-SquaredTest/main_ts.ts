@@ -1,3 +1,6 @@
+// Rosetta Code: Verify distribution uniformity/Chi-squared test - https://rosettacode.org/wiki/Verify_distribution_uniformity/Chi-squared_test
+// Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D74): a probability below 0 prints as 0.0000: the step sum of the integral comes out slightly too large, which gives -1.5e-08 (printed as -0.0000) for the second data set. Changed: the data set prints as main_py.py prints it.
 function GammaInc_Q(a: number, x: number): number {
     const a1 = a - 1;
     const a2 = a - 2;
@@ -61,12 +64,12 @@ function main() {
     const dset2 = [522573, 244456, 139979, 71531, 21461];
 
     for (const ds of [dset1, dset2]) {
-        console.log("Data set:", ds);
+        console.log(`Data set: [${ds.join(", ")}]`);
         const dof = ds.length - 1;
         const distance = chi2UniformDistance(ds);
         console.log(`dof: ${dof} distance: ${distance.toFixed(4)}`);
         const prob = chi2Probability(dof, distance);
-        console.log(`probability: ${prob.toFixed(4)}`);
+        console.log(`probability: ${Math.max(0, prob).toFixed(4)}`);
         console.log("uniform? ", chi2IsUniform(ds, 0.05) ? "Yes" : "No");
     }
 }

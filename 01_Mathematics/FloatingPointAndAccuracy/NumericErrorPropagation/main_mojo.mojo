@@ -15,7 +15,7 @@ from std.math import sqrt, floor, pow
 
 
 def round14(x: Float64) -> Float64:
-    # the scale is built by repeated multiplication (exact below 1e22): Mojo's ** is not exact for powers of ten
+    # the scale is built by repeated multiplication, which is exact below 1e22
     var a = x if x > 0.0 else -x
     var s = 1.0
     while a * s < 1.0e13:

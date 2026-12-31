@@ -1,6 +1,9 @@
+// Rosetta Code: Verify distribution uniformity/Chi-squared test - https://rosettacode.org/wiki/Verify_distribution_uniformity/Chi-squared_test
+// Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+// Note (C17, Linux and Windows): strict -std=c17 hides M_PI in math.h (macOS keeps it), so it is defined here.
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
@@ -107,17 +110,17 @@ int main(int argc, char **argv)
     int dof;
 
     for (k=0; k<2; k++) {
-        printf("Dataset: [ ");
+        printf("Data set: [");
         for(l=0;l<dslens[k]; l++)
-            printf("%.0f, ", dsets[k][l]);
+            printf("%s%.0f", l? ", " : "", dsets[k][l]);
 
         printf("]\n");
         dist = chi2UniformDistance(dsets[k], dslens[k]);
         dof = dslens[k]-1;
-        printf("dof: %d  distance: %.4f", dof, dist);
+        printf("dof: %d distance: %.4f\n", dof, dist);
         prob = chi2Probability( dof, dist );
-        printf(" probability: %.6f", prob);
-        printf(" uniform? %s\n", chiIsUniform(dsets[k], dslens[k], 0.05)? "Yes":"No");
+        printf("probability: %.4f\n", prob);
+        printf("uniform?  %s\n", chiIsUniform(dsets[k], dslens[k], 0.05)? "Yes":"No");
     }
     return 0;
 }
