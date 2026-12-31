@@ -1,15 +1,36 @@
----
-[dependencies]
-rand = "0.8"
-rand_distr = "0.4"
-image = "0.24"
----
+// Rosetta Code: K-means++ clustering - https://rosettacode.org/wiki/K-means++_clustering
+// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D29, D84): random values come from the shared minstd generator (state starts at 1) instead of the rand crates; writes the plain-text PPM files origin.ppm and clusters.ppm (colour values 0 to 9) instead of PNG files, so it needs no crates, and prints size and checksum of each.
+// Changed: a normal value is the sum of 12 uniform values minus 6, and each coordinate is rounded to 1/16, so no result depends on the last bits of an f64; pixels are rounded down (they were cut towards zero); prints the table of cluster centroids that main_py.py prints.
+use std::fs;
 
-use image::{Rgb, RgbImage};
-use rand::prelude::*;
-use rand_distr::{Distribution, Normal};
-use std::env;
-use std::path::PathBuf;
+struct Minstd {
+    state: i64,
+}
+
+impl Minstd {
+    fn next(&mut self) -> i64 {
+        self.state = self.state * 48271 % 2147483647;
+        self.state
+    }
+
+    fn float(&mut self) -> f64 {
+        self.next() as f64 / 2147483647.0
+    }
+
+    fn below(&mut self, n: usize) -> usize {
+        self.next() as usize % n
+    }
+
+    fn normal(&mut self, mean: f64, stdv: f64) -> f64 {
+        let total: i64 = (0..12).map(|_| self.next()).sum();
+        mean + stdv * (total as f64 / 2147483647.0 - 6.0)
+    }
+}
+
+fn to_grid(v: f64) -> f64 {
+    (v * 16.0 + 0.5).floor() / 16.0
+}
 
 #[derive(Clone, Copy, Debug)]
 struct R2 {
@@ -46,12 +67,10 @@ fn nearest(p_x: f64, p_y: f64, means: &[R2]) -> (usize, f64) {
     (i_min, d_min)
 }
 
-fn kmpp(k: usize, data: &mut [R2C]) {
-    let mut rng = thread_rng();
-    
+fn kmpp(k: usize, data: &mut [R2C], rng: &mut Minstd) {
     // 1. Seed Selection (K-Means++)
     let mut seeds = Vec::with_capacity(k);
-    let first = data[rng.gen_range(0..data.len())];
+    let first = data[rng.below(data.len())];
     seeds.push(R2 { x: first.x, y: first.y });
 
     for _ in 1..k {
@@ -64,7 +83,7 @@ fn kmpp(k: usize, data: &mut [R2C]) {
             sum_d2 += dist_sq;
         }
 
-        let target = rng.gen::<f64>() * sum_d2;
+        let target = rng.float() * sum_d2;
         let mut current_sum = 0.0;
         let mut selected_idx = 0;
         for (idx, &dist_sq) in d2.iter().enumerate() {
@@ -83,23 +102,8 @@ fn kmpp(k: usize, data: &mut [R2C]) {
     }
 
     // 3. Refinement Loop
-    #[allow(unused_assignments)] // This suppresses the warning for this block
     loop {
-        let mut new_means = vec![R2 { x: 0.0, y: 0.0 }; k];
-        let mut m_len = vec![0; k];
-
-        for p in data.iter() {
-            new_means[p.c].x += p.x;
-            new_means[p.c].y += p.y;
-            m_len[p.c] += 1;
-        }
-
-        for i in 0..k {
-            if m_len[i] > 0 {
-                new_means[i].x /= m_len[i] as f64;
-                new_means[i].y /= m_len[i] as f64;
-            }
-        }
+        let (new_means, _) = centroids(k, data);
 
         let mut changes = 0;
         for p in data.iter_mut() {
@@ -110,74 +114,101 @@ fn kmpp(k: usize, data: &mut [R2C]) {
             }
         }
 
-        // Logic fix: Only update seeds if we are going to iterate again
         if changes == 0 {
             break;
         }
-
-        seeds = new_means;
     }
 }
 
-fn vis(ec: &ECParam, data: &[R2C], filename: &str) {
-    let width = (ec.x_box + 2.0 * ec.stdv) as u32;
-    let height = (ec.y_box + 2.0 * ec.stdv) as u32;
-    let mut img = RgbImage::new(width, height);
-    let mut rng = thread_rng();
+// The mean and the number of points of each cluster; an empty cluster keeps the mean 0, 0.
+fn centroids(k: usize, data: &[R2C]) -> (Vec<R2>, Vec<usize>) {
+    let mut new_means = vec![R2 { x: 0.0, y: 0.0 }; k];
+    let mut m_len = vec![0; k];
 
-    let colors: Vec<Rgb<u8>> = (0..ec.k)
-        .map(|_| Rgb([rng.gen(), rng.gen(), rng.gen()]))
+    for p in data.iter() {
+        new_means[p.c].x += p.x;
+        new_means[p.c].y += p.y;
+        m_len[p.c] += 1;
+    }
+
+    for i in 0..k {
+        if m_len[i] > 0 {
+            new_means[i].x /= m_len[i] as f64;
+            new_means[i].y /= m_len[i] as f64;
+        }
+    }
+    (new_means, m_len)
+}
+
+fn vis(ec: &ECParam, data: &[R2C], filename: &str, rng: &mut Minstd) {
+    let width = (ec.x_box + 2.0 * ec.stdv) as usize;
+    let height = (ec.y_box + 2.0 * ec.stdv) as usize;
+
+    let colors: Vec<[usize; 3]> = (0..ec.k)
+        .map(|_| [rng.below(10), rng.below(10), rng.below(10)])
         .collect();
 
-    for pixel in img.pixels_mut() { *pixel = Rgb([255, 255, 255]); }
+    let mut img = vec![[9; 3]; width * height];
 
     for p in data {
-        let imx = (p.x + ec.stdv) as i32;
-        let imy = (ec.y_box + ec.stdv - p.y) as i32;
+        let imx = (p.x + ec.stdv).floor() as i32;
+        let imy = (ec.y_box + ec.stdv - p.y).floor() as i32;
         if imx >= 0 && imx < width as i32 && imy >= 0 && imy < height as i32 {
-            img.put_pixel(imx as u32, imy as u32, colors[p.c]);
+            img[imy as usize * width + imx as usize] = colors[p.c];
         }
     }
 
-    let mut path = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    path.push(format!("{}.png", filename));
-    img.save(&path).expect("Failed to save image");
-    println!("Saved: {:?}", path);
+    let mut text = format!("P3\n{width} {height}\n9\n");
+    for row in img.chunks(width) {
+        let values: Vec<String> = row.iter().flatten().map(|v| v.to_string()).collect();
+        text += &(values.join(" ") + "\n");
+    }
+    fs::write(filename, text).expect("Failed to save image");
+    let checksum = img.iter().flatten().fold(0, |total, v| (total * 31 + v) % 1000003);
+    println!("Wrote {filename}: {width}x{height}, checksum {checksum}");
 }
 
 fn main() {
     let ec = ECParam { k: 6, n_points: 30000, x_box: 300.0, y_box: 200.0, stdv: 30.0 };
-    let mut rng = thread_rng();
+    let mut rng = Minstd { state: 1 };
     let mut data = Vec::with_capacity(ec.n_points);
     let mut origins = Vec::with_capacity(ec.k);
 
     for i in 0..ec.k {
-        let ox = rng.gen::<f64>() * ec.x_box;
-        let oy = rng.gen::<f64>() * ec.y_box;
+        let ox = rng.float() * ec.x_box;
+        let oy = rng.float() * ec.y_box;
         origins.push(R2 { x: ox, y: oy });
-
-        let normal_x = Normal::new(ox, ec.stdv).unwrap();
-        let normal_y = Normal::new(oy, ec.stdv).unwrap();
 
         for _ in 0..(ec.n_points / ec.k) {
             data.push(R2C {
-                x: normal_x.sample(&mut rng),
-                y: normal_y.sample(&mut rng),
+                x: to_grid(rng.normal(ox, ec.stdv)),
+                y: to_grid(rng.normal(oy, ec.stdv)),
                 c: i,
             });
         }
     }
 
-    vis(&ec, &data, "/rsc/origin_rs");
+    vis(&ec, &data, "origin.ppm", &mut rng);
     
-    println!("Data set origins:");
+    println!("\nData set origins:");
     println!("    x      y");
     for o in &origins {
         println!("{:5.1}  {:5.1}", o.x, o.y);
     }
 
-    kmpp(ec.k, &mut data);
+    kmpp(ec.k, &mut data, &mut rng);
 
-    println!("\nClustering complete.");
-    vis(&ec, &data, "/rsc/clusters_rs");
+    println!("\nCluster centroids, mean distance from centroid, number of points:");
+    println!("    x      y  distance  points");
+    let (cent, c_len) = centroids(ec.k, &data);
+    let mut dist = vec![0.0; ec.k];
+    for p in &data {
+        dist[p.c] += nearest(p.x, p.y, &cent[p.c..=p.c]).1;
+    }
+    for i in 0..ec.k {
+        let mean = if c_len[i] > 0 { dist[i] / c_len[i] as f64 } else { 0.0 };
+        println!("{:5.1}  {:5.1}  {:8.1}  {:6}", cent[i].x, cent[i].y, mean, c_len[i]);
+    }
+    println!();
+    vis(&ec, &data, "clusters.ppm", &mut rng);
 }

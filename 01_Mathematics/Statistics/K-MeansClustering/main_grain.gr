@@ -1,0 +1,215 @@
+// Rosetta Code: K-means++ clustering - https://rosettacode.org/wiki/K-means++_clustering
+// Transliterated from main_go.go (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shared data (D29): the minstd generator (state starts at 1); a normal value is the sum of 12 uniform values minus 6, and each coordinate is rounded to 1/16, so no result depends on the last bits of a double.
+// Writes the plain-text PPM images origin.ppm and clusters.ppm (D84) and prints a checksum of each.
+module Main
+
+from "wasi/file" include File
+from "string" include String
+from "array" include Array
+from "buffer" include Buffer
+from "number" include Number
+from "result" include Result
+
+let mut state = 1
+
+let nextState = () => {
+  state = state * 48271 % 2147483647
+  state
+}
+
+// Note (Grain 0.7.3): `/` on two whole numbers gives an exact fraction, so these divisions use 2147483647.0.
+let randFloat = () => nextState() / 2147483647.0
+
+let randInt = n => nextState() % n
+
+let gauss = (mean, stdv) => {
+  let mut total = 0
+  for (let mut i = 0; i < 12; i += 1) {
+    total += nextState()
+  }
+  mean + stdv * (total / 2147483647.0 - 6.0)
+}
+
+let toGrid = v => Number.floor(v * 16.0 + 0.5) / 16.0
+
+record R2 {
+  mut x: Number,
+  mut y: Number,
+}
+
+record R2C {
+  p: R2,
+  mut c: Number, // cluster number
+}
+
+let hypot = (x, y) => Number.sqrt(x * x + y * y)
+
+// The index of the nearest mean to a given point, and the distance to it.
+let nearest = (p, mean) => {
+  let mut iMin = 0
+  let mut dMin = hypot(p.x - mean[0].x, p.y - mean[0].y)
+  for (let mut i = 1; i < Array.length(mean); i += 1) {
+    let d = hypot(p.x - mean[i].x, p.y - mean[i].y)
+    if (d < dMin) {
+      dMin = d
+      iMin = i
+    }
+  }
+  (iMin, dMin)
+}
+
+// The ++ part: generates the initial means for the k-means algorithm.
+let kmppSeeds = (k, data) => {
+  let mut s = [> data[randInt(Array.length(data))].p]
+  while (Array.length(s) < k) {
+    let seeds = s
+    let d2 = Array.map(p => {
+      let (_, dMin) = nearest(p.p, seeds)
+      dMin * dMin
+    }, data)
+    let target = randFloat() * Array.reduce((a, b) => a + b, 0.0, d2)
+    let mut j = 0
+    let mut sum = d2[0]
+    while (sum < target) {
+      j += 1
+      sum += d2[j]
+    }
+    s = Array.append(s, [> data[j].p])
+  }
+  s
+}
+
+// The mean and the number of points of each cluster; an empty cluster keeps the mean 0, 0.
+let centroids = (k, data) => {
+  let mean = Array.init(k, (_) => { x: 0.0, y: 0.0 })
+  let len = Array.make(k, 0)
+  Array.forEach(p => {
+    let m = mean[p.c]
+    m.x += p.p.x
+    m.y += p.p.y
+    len[p.c] += 1
+  }, data)
+  Array.forEachi((m, i) => {
+    if (len[i] > 0) {
+      m.x /= len[i]
+      m.y /= len[i]
+    }
+  }, mean)
+  (mean, len)
+}
+
+// Lloyd's algorithm
+let kMeans = (data, seeds) => {
+  // Moves each point to its nearest mean and counts the points that changed their cluster.
+  let assign = mean => {
+    let mut changes = 0
+    Array.forEach(p => {
+      let (cMin, _) = nearest(p.p, mean)
+      if (cMin != p.c) {
+        changes += 1
+        p.c = cMin
+      }
+    }, data)
+    changes
+  }
+  ignore(assign(seeds))
+  let mut changes = 1
+  while (changes > 0) {
+    let (mean, _) = centroids(Array.length(seeds), data)
+    changes = assign(mean)
+  }
+}
+
+let kmpp = (k, data) => kMeans(data, kmppSeeds(k, data))
+
+let k = 6
+let nPoints = 30000
+let xBox = 300
+let yBox = 200
+let stdv = 30
+
+// k origin points are picked in a box; the data are normally distributed around them.
+let genECData = () => {
+  let orig = Array.init(k, (_) => { x: 0.0, y: 0.0 })
+  let data = Array.init(nPoints, n => {
+    let i = Number.trunc(n * k / nPoints)
+    let o = orig[i]
+    if (n % (nPoints / k) == 0) {
+      o.x = randFloat() * xBox
+      o.y = randFloat() * yBox
+    }
+    let x = toGrid(gauss(o.x, stdv))
+    let y = toGrid(gauss(o.y, stdv))
+    { p: { x, y }, c: i }
+  })
+  (orig, data)
+}
+
+// Write a buffer to a file in the preopened directory (fd 3), creating or truncating it.
+let writeFile = (path, buffer) => {
+  match (File.pathOpen(File.FileDescriptor(3), [File.SymlinkFollow], path, [File.Create, File.Truncate], [File.FdWrite], [], [])) {
+    Ok(fd) => {
+      ignore(Result.unwrap(File.fdWrite(fd, Buffer.toBytes(buffer))))
+      ignore(File.fdClose(fd))
+    },
+    Err(_) => fail "cannot write " ++ path,
+  }
+}
+
+let vis = (data, fn) => {
+  let colors = Array.init(k, (_) => Array.init(3, (_) => randInt(10)))
+  let width = xBox + 2 * stdv
+  let height = yBox + 2 * stdv
+  let im = Array.make(width * height, [> 9, 9, 9])
+  Array.forEach(p => {
+    let imx = Number.trunc(Number.floor(p.p.x)) + stdv
+    let imy = Number.trunc(Number.floor(yBox - p.p.y)) + stdv
+    if (imx >= 0 && imx < width && imy >= 0 && imy < height) {
+      im[imy * width + imx] = colors[p.c]
+    }
+  }, data)
+  let out = Buffer.make(width * height * 6 + 20)
+  Buffer.addString("P3\n" ++ toString(width) ++ " " ++ toString(height) ++ "\n9\n", out)
+  let mut checksum = 0
+  for (let mut i = 0; i < width * height; i += 1) {
+    let rgb = im[i]
+    for (let mut j = 0; j < 3; j += 1) {
+      Buffer.addString(toString(rgb[j]), out)
+      Buffer.addString(if (j == 2 && (i + 1) % width == 0) "\n" else " ", out)
+      checksum = (checksum * 31 + rgb[j]) % 1000003
+    }
+  }
+  writeFile(fn, out)
+  print("Wrote " ++ fn ++ ": " ++ toString(width) ++ "x" ++ toString(height) ++ ", checksum " ++ toString(checksum))
+}
+
+let rec pad = (s, width) => if (String.length(s) < width) pad(" " ++ s, width) else s
+
+// A number with one decimal, right-aligned (Grain has no format with a fixed number of decimals).
+let fixed = (v, width) => {
+  let tenths = Number.trunc(Number.abs(v) * 10.0 + 0.5)
+  let sign = if (v < 0 && tenths > 0) "-" else ""
+  pad(sign ++ toString(Number.trunc(tenths / 10)) ++ "." ++ toString(tenths % 10), width)
+}
+
+let (origin, data) = genECData()
+vis(data, "origin.ppm")
+print("\nData set origins:\n    x      y")
+Array.forEach(o => print(fixed(o.x, 5) ++ "  " ++ fixed(o.y, 5)), origin)
+
+kmpp(k, data)
+
+print("\nCluster centroids, mean distance from centroid, number of points:")
+print("    x      y  distance  points")
+let (cent, len) = centroids(k, data)
+let dist = Array.make(k, 0.0)
+Array.forEach(p => {
+  dist[p.c] += hypot(p.p.x - cent[p.c].x, p.p.y - cent[p.c].y)
+}, data)
+Array.forEachi((c, i) => {
+  let mean = if (len[i] == 0) 0.0 else dist[i] / len[i]
+  print(fixed(c.x, 5) ++ "  " ++ fixed(c.y, 5) ++ "  " ++ fixed(mean, 8) ++ "  " ++ pad(toString(len[i]), 6))
+}, cent)
+print("")
+vis(data, "clusters.ppm")

@@ -56,6 +56,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`std::math::bigint` holds 8192 bits at most.** By design. | A hand-written big integer | [Pi](01_Mathematics/NumberTheory/Pi) |
+| **A struct name in capitals only, such as `R2`, is rejected.** By design. | A name with small letters, `Vec2` | [K-MeansClustering](01_Mathematics/Statistics/K-MeansClustering) |
 
 ### D
 
@@ -96,6 +97,8 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | --- | --- | --- |
 | **Dividing a float by zero is an error,** not infinity. By design. | Catch it | [SteffensensMethod](01_Mathematics/NumericalMethods/SteffensensMethod) |
 | **`do { ... }` drops changes to `$env`,** and a closure cannot change a `mut` variable. By design. | `do --env { ... }` | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
+| **A `def --env` call gets slower with every environment variable.** | Change a local copy and store it once | [K-MeansClustering](01_Mathematics/Statistics/K-MeansClustering) |
+| **`$list \| update $i x` copies the whole list,** so it is slow in a loop, and `$a.$i = x` with a variable index is an error. | Build the list in one pass, or use `group-by` | [K-MeansClustering](01_Mathematics/Statistics/K-MeansClustering) |
 | **Ranges only count up.** `4..0` is empty; 0.117 counted down. Changed in 0.118. | `(0..4 \| reverse)` | [ConvexHull](01_Mathematics/Geometry/ConvexHull) |
 | **`from csv` gives strings,** not numbers. Changed in 0.118. | `into int` | [CSV-DataManipulation](03_FilesAndDataFormats/CSV-DataManipulation) |
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
