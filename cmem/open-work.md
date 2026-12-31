@@ -60,9 +60,8 @@ and all 24 programs in the folder, so run the full verify on each.
   programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
-- Lenna photo (D84): gone from the working tree since 2026-12-31, but commit 8a2bc15 still holds it. Take it out of the history
-  before `move-in` is first pushed (the repository is public): the owner approved rewriting `move-in` once W17 is done
-  (2026-12-31), with a backup branch kept on this machine first.
+- Lenna photo (D84): taken out of the `move-in` history on 2026-12-31 (owner approved). The old history stays in the local branch
+  `backup/move-in-before-photo-removal`: never push that branch, and never use `git push --all`. Delete it when the owner says.
 - Unpinned npm imports in the owner's 01 TypeScript files (mathjs, date-fns, regression, ml-levenberg-marquardt): a new release
   could change a result; ask whether to pin versions.
 - `AccuracyTests/rounded` (owner's algorithm): `sciround` takes 1/7, 10/7 and 17/7 down where ordinary rounding goes up, because
