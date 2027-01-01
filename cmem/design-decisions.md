@@ -218,3 +218,4 @@ The rules these produce are stated in working-rules.md; this file says why.
   `JRMHybridSort` times the built-in sort, `RADIX_ENGINE` and `<LANGUAGE>_HYBRID`; Python has `NUMPY_ENGINE`, and TypeScript also
   times its own PDQ sort. `Reflection_ListProperties` lists by name; C#, D, Go, Java and Julia keep the data of their Rosetta Code
   solutions. The other 11 folders with an expected output per language stay as they are: the difference is their subject.
+  `SuperpermutationMinimisation` prints the run time of each algorithm and the list by run time in every language (owner's choice).

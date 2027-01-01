@@ -1,6 +1,7 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_c.c (the Rosetta Code D solution implements only the greedy algorithm and needs a missing module). Task text: GFDL 1.3. See ATTRIBUTION.md.
-import std.stdio, std.algorithm, std.math, std.format, std.array, std.string;
+// Changed (D102): the run times go to stderr, as in the other languages.
+import std.stdio, std.algorithm, std.math, std.format, std.array, std.string, std.datetime.stopwatch;
 
 enum MAXN = 7;
 
@@ -136,14 +137,18 @@ void main() {
         longest[n] = f * n;
     }
     double[] weight = new double[algos.length];
+    double[] runtime = new double[algos.length];
 
     writeln("Generate a short Superpermutation of n characters A... as a string using various algorithms.");
     foreach (a, algo; algos) {
         writef("\n###\n### %s\n###\n", algo.name);
         writef("\n%s\n\n", algo.doc);
         weight[a] = 1.0;
+        StopWatch watch;
         foreach (n; 1 .. MAXN + 1) {
+            watch.start();
             long len = algo.func(n).length;
+            watch.stop();
             double r = cast(double) len / cast(double) longest[n];
             double wt = r * r;
             writefln("  For N=%d: SP length %5d Max: %5d Weight: %5.2f", n, len, longest[n], wt);
@@ -151,6 +156,9 @@ void main() {
         }
         weight[a] = 1.0 / pow(weight[a], 1.0 / MAXN);
         writefln("%29s Overall Weight: %5.2f", "", weight[a]);
+        runtime[a] = watch.peek.total!"hnsecs" / 1e7;
+        stdout.flush();
+        stderr.writefln("  %s: %.1f seconds", algo.name, runtime[a]);
     }
 
     writef("\n###\n### Algorithms ordered by shortest superpermutations first\n###\n");
@@ -159,4 +167,12 @@ void main() {
         for (size_t j = i; j > 0 && weight[order[j]] > weight[order[j - 1]]; j--)
             swap(order[j], order[j - 1]);
     foreach (i; order) writefln("%12s (%.3f)", algos[i].name, weight[i]);
+    stdout.flush();
+
+    stderr.writeln("\n###\n### Algorithms ordered by shortest runtime first\n###");
+    order = [0, 1, 2, 3, 4];
+    for (size_t i = 1; i < order.length; i++)
+        for (size_t j = i; j > 0 && runtime[order[j]] < runtime[order[j - 1]]; j--)
+            swap(order[j], order[j - 1]);
+    foreach (i; order) stderr.writefln("%12s (%.3f)", algos[i].name, runtime[i]);
 }

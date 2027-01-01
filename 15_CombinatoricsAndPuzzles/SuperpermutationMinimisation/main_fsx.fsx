@@ -1,7 +1,9 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 open System
 open System.Collections.Generic
+open System.Diagnostics
 
 let maxN = 7
 
@@ -104,21 +106,31 @@ let algos : (string * string * (int -> string)) list =
 let longest = Array.init (maxN + 1) (fun n -> (Seq.fold (*) 1L (seq { 1L .. int64 n })) * int64 n)
 
 printfn "Generate a short Superpermutation of n characters A... as a string using various algorithms."
-let weights =
+// (name, weight, run time in seconds) of each algorithm
+let results =
     [ for (name, doc, func) in algos do
         printf "\n###\n### %s\n###\n" name
         printf "\n%s\n\n" doc
         let mutable w = 1.0
+        let watch = Stopwatch()
         for n in 1 .. maxN do
+            watch.Start()
             let len = int64 (func n).Length
+            watch.Stop()
             let r = float len / float longest.[n]
             let wt = r * r
             printfn "  For N=%d: SP length %5d Max: %5d Weight: %5.2f" n len longest.[n] wt
             w <- w * wt
         let w = 1.0 / Math.Pow(w, 1.0 / float maxN)
         printfn "%29s Overall Weight: %5.2f" "" w
-        yield name, w ]
+        let seconds = watch.Elapsed.TotalSeconds
+        eprintfn "  %s: %.1f seconds" name seconds
+        yield name, w, seconds ]
 
 printfn "\n###\n### Algorithms ordered by shortest superpermutations first\n###"
-for (name, w) in List.sortBy (fun (_, w) -> -w) weights do
+for (name, w, _) in List.sortBy (fun (_, w, _) -> -w) results do
     printfn "%12s (%.3f)" name w
+
+eprintfn "\n###\n### Algorithms ordered by shortest runtime first\n###"
+for (name, _, t) in List.sortBy (fun (_, _, t) -> t) results do
+    eprintfn "%12s (%.3f)" name t

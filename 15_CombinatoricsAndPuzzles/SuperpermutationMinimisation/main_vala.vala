@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 const int MAXN = 7;
 
 // All arrangements of the characters of s by position, in lexicographic index order (like itertools.permutations).
@@ -202,12 +203,15 @@ void main () {
 
     print ("Generate a short Superpermutation of n characters A... as a string using various algorithms.\n");
     double[] weights = new double[names.length];
+    double[] runtimes = new double[names.length];
     for (int ai = 0; ai < names.length; ai++) {
         print ("\n###\n### %s\n###\n", names[ai]);
         print ("\n%s\n\n", docs[ai]);
         double weight = 1.0;
         for (int n = 1; n <= MAXN; n++) {
+            int64 start = get_monotonic_time ();
             int len = run_algo (ai, n).length;
+            runtimes[ai] += (get_monotonic_time () - start) / 1e6;
             double r = (double) len / (double) longest[n];
             double wt = r * r;
             print ("  For N=%d: SP length %5d Max: %5d Weight: %5.2f\n", n, len, (int) longest[n], wt);
@@ -216,6 +220,8 @@ void main () {
         weight = 1.0 / nth_root (weight);
         print ("%29s Overall Weight: %5.2f\n", "", weight);
         weights[ai] = weight;
+        stdout.flush ();
+        stderr.printf ("  %s: %.1f seconds\n", names[ai], runtimes[ai]);
     }
 
     print ("\n###\n### Algorithms ordered by shortest superpermutations first\n###\n");
@@ -229,5 +235,19 @@ void main () {
     }
     foreach (int k in order) {
         print ("%12s (%.3f)\n", names[k], weights[k]);
+    }
+    stdout.flush ();
+
+    stderr.printf ("\n###\n### Algorithms ordered by shortest runtime first\n###\n");
+    order = { 0, 1, 2, 3, 4 };
+    for (int i = 1; i < order.length; i++) {
+        for (int j = i; j > 0 && runtimes[order[j]] < runtimes[order[j - 1]]; j--) {
+            int t = order[j];
+            order[j] = order[j - 1];
+            order[j - 1] = t;
+        }
+    }
+    foreach (int k in order) {
+        stderr.printf ("%12s (%.3f)\n", names[k], runtimes[k]);
     }
 }

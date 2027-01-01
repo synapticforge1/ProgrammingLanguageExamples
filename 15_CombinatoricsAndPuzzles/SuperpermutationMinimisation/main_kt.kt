@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code Kotlin solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import kotlin.math.pow
 
 const val MAXN = 7
@@ -130,12 +131,16 @@ fun main() {
 
     println("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
     val weights = mutableMapOf<String, Double>()
+    val runtimes = mutableMapOf<String, Double>()
     for (a in algos) {
         println("\n###\n### ${a.name}\n###")
         println("\n${a.doc}\n")
         var weight = 1.0
+        var runtime = 0.0
         for (n in 1..MAXN) {
+            val start = System.nanoTime()
             val len = a.func(n).length
+            runtime += (System.nanoTime() - start) / 1e9
             val r = len.toDouble() / longest[n].toDouble()
             val wt = r * r
             println("  For N=%d: SP length %5d Max: %5d Weight: %5.2f".format(n, len, longest[n], wt))
@@ -144,9 +149,15 @@ fun main() {
         weight = 1.0 / weight.pow(1.0 / MAXN)
         println("%29s Overall Weight: %5.2f".format("", weight))
         weights[a.name] = weight
+        System.err.println("  %s: %.1f seconds".format(a.name, runtime))
+        runtimes[a.name] = runtime
     }
 
     println("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
     for (a in algos.sortedByDescending { weights[it.name]!! })
         println("%12s (%.3f)".format(a.name, weights[a.name]))
+
+    System.err.println("\n###\n### Algorithms ordered by shortest runtime first\n###")
+    for (a in algos.sortedBy { runtimes[it.name]!! })
+        System.err.println("%12s (%.3f)".format(a.name, runtimes[a.name]))
 }

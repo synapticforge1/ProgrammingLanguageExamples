@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 const std = @import("std");
 
 const MAXN = 7;
@@ -211,12 +212,16 @@ pub fn main(init: std.process.Init) !void {
 
     try w.print("Generate a short Superpermutation of n characters A... as a string using various algorithms.\n", .{});
     var weights: [algos.len]f64 = undefined;
+    var runtimes: [algos.len]f64 = undefined;
     for (algos, 0..) |a, ai| {
         try w.print("\n###\n### {s}\n###\n", .{a.name});
         try w.print("\n{s}\n\n", .{a.doc});
         var weight: f64 = 1.0;
+        var runtime: f64 = 0.0;
         for (1..MAXN + 1) |n| {
+            const start = std.Io.Clock.awake.now(init.io).nanoseconds;
             a.func(&state, n);
+            runtime += @as(f64, @floatFromInt(std.Io.Clock.awake.now(init.io).nanoseconds - start)) / 1e9;
             const len = state.splen;
             const r = @as(f64, @floatFromInt(len)) / @as(f64, @floatFromInt(longest[n]));
             const wt = r * r;
@@ -226,6 +231,9 @@ pub fn main(init: std.process.Init) !void {
         weight = 1.0 / std.math.pow(f64, weight, 1.0 / @as(f64, MAXN));
         try w.print("{s: >29} Overall Weight: {d:>5.2}\n", .{ "", weight });
         weights[ai] = weight;
+        try w.flush();
+        std.debug.print("  {s}: {d:.1} seconds\n", .{ a.name, runtime });
+        runtimes[ai] = runtime;
     }
 
     try w.print("\n###\n### Algorithms ordered by shortest superpermutations first\n###\n", .{});
@@ -239,4 +247,15 @@ pub fn main(init: std.process.Init) !void {
     }
     for (order) |k| try w.print("{s: >12} ({d:.3})\n", .{ algos[k].name, weights[k] });
     try w.flush();
+
+    std.debug.print("\n###\n### Algorithms ordered by shortest runtime first\n###\n", .{});
+    order = .{ 0, 1, 2, 3, 4 };
+    i = 1;
+    while (i < order.len) : (i += 1) {
+        var j = i;
+        while (j > 0 and runtimes[order[j]] < runtimes[order[j - 1]]) : (j -= 1) {
+            std.mem.swap(usize, &order[j], &order[j - 1]);
+        }
+    }
+    for (order) |k| std.debug.print("{s: >12} ({d:.3})\n", .{ algos[k].name, runtimes[k] });
 }

@@ -1,5 +1,6 @@
 # Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 # Transliterated from main_py.py (the Rosetta Code Julia solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D102): the run times go to stderr, as in the other languages.
 using Printf
 
 const MAXN = 7
@@ -130,12 +131,16 @@ function main()
 
     println("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
     weights = Tuple{String,Float64}[]
+    runtimes = Tuple{String,Float64}[]
     for (name, doc, func) in algos
         println("\n###\n### ", name, "\n###")
         println("\n", doc, "\n")
         weight = 1.0
+        runtime = 0.0
         for n in 1:MAXN
+            start = time_ns()
             len = length(func(n))
+            runtime += (time_ns() - start) / 1e9
             r = len / longest[n+1]
             wt = r * r
             @printf("  For N=%d: SP length %5d Max: %5d Weight: %5.2f\n", n, len, longest[n+1], wt)
@@ -144,12 +149,20 @@ function main()
         weight = 1.0 / weight^(1 / MAXN)
         @printf("%29s Overall Weight: %5.2f\n", "", weight)
         push!(weights, (name, weight))
+        @printf(stderr, "  %s: %.1f seconds\n", name, runtime)
+        push!(runtimes, (name, runtime))
     end
 
     println("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
     sort!(weights, by = x -> x[2], rev = true)
     for (name, w) in weights
         @printf("%12s (%.3f)\n", name, w)
+    end
+
+    println(stderr, "\n###\n### Algorithms ordered by shortest runtime first\n###")
+    sort!(runtimes, by = x -> x[2])
+    for (name, t) in runtimes
+        @printf(stderr, "%12s (%.3f)\n", name, t)
     end
 end
 

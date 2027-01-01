@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import Foundation
 
 let MAXN = 7
@@ -135,6 +136,11 @@ func sPerm3(_ n: Int, _ sign: Int) -> Bytes {
 func sPerm3Max(_ n: Int) -> Bytes { sPerm3(n, 1) }
 func sPerm3Min(_ n: Int) -> Bytes { sPerm3(n, -1) }
 
+func printError(_ s: String) {
+    fflush(stdout)
+    FileHandle.standardError.write((s + "\n").data(using: .utf8)!)
+}
+
 func padLeft(_ s: String, _ w: Int) -> String {
     String(repeating: " ", count: max(0, w - s.count)) + s
 }
@@ -155,12 +161,16 @@ for n in 0...MAXN {
 
 print("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
 var weights: [(String, Double)] = []
+var runtimes: [(String, Double)] = []
 for a in algos {
     print("\n###\n### \(a.name)\n###")
     print("\n\(a.doc)\n")
     var weight = 1.0
+    var runtime = 0.0
     for n in 1...MAXN {
+        let start = DispatchTime.now().uptimeNanoseconds
         let len = a.fn(n).count
+        runtime += Double(DispatchTime.now().uptimeNanoseconds - start) / 1e9
         let r = Double(len) / Double(longest[n])
         let wt = r * r
         print(String(format: "  For N=%d: SP length %5d Max: %5d Weight: %5.2f", n, len, longest[n], wt))
@@ -169,9 +179,16 @@ for a in algos {
     weight = 1.0 / pow(weight, 1.0 / Double(MAXN))
     print(String(repeating: " ", count: 29) + " Overall Weight: " + String(format: "%5.2f", weight))
     weights.append((a.name, weight))
+    printError("  \(a.name): " + String(format: "%.1f", runtime) + " seconds")
+    runtimes.append((a.name, runtime))
 }
 
 print("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
 for (name, w) in weights.enumerated().sorted(by: { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }).map({ $0.element }) {
     print(padLeft(name, 12) + " (" + String(format: "%.3f", w) + ")")
+}
+
+printError("\n###\n### Algorithms ordered by shortest runtime first\n###")
+for (name, t) in runtimes.sorted(by: { $0.1 < $1.1 }) {
+    printError(padLeft(name, 12) + " (" + String(format: "%.3f", t) + ")")
 }

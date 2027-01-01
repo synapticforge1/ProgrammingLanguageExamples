@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -135,12 +136,16 @@ void main() {
 
   print('Generate a short Superpermutation of n characters A... as a string using various algorithms.');
   final weights = <(String, double)>[];
+  final runtimes = <(String, double)>[];
   for (final (name, doc, func) in algos) {
     print('\n###\n### $name\n###');
     print('\n$doc\n');
     var weight = 1.0;
+    final watch = Stopwatch();
     for (var n = 1; n <= maxN; n++) {
+      watch.start();
       final len = func(n).length;
+      watch.stop();
       final r = len / longest[n];
       final wt = r * r;
       print('  For N=$n: SP length ${pad('$len', 5)} Max: ${pad('${longest[n]}', 5)} Weight: ${pad(wt.toStringAsFixed(2), 5)}');
@@ -149,12 +154,21 @@ void main() {
     weight = 1 / math.pow(weight, 1 / maxN);
     print('${' ' * 29} Overall Weight: ${pad(weight.toStringAsFixed(2), 5)}');
     weights.add((name, weight));
+    final seconds = watch.elapsedMicroseconds / 1e6;
+    stderr.writeln('  $name: ${seconds.toStringAsFixed(1)} seconds');
+    runtimes.add((name, seconds));
   }
 
   print('\n###\n### Algorithms ordered by shortest superpermutations first\n###');
   weights.sort((a, b) => b.$2.compareTo(a.$2));
   for (final (name, w) in weights) {
     print('${pad(name, 12)} (${w.toStringAsFixed(3)})');
+  }
+
+  stderr.writeln('\n###\n### Algorithms ordered by shortest runtime first\n###');
+  runtimes.sort((a, b) => a.$2.compareTo(b.$2));
+  for (final (name, t) in runtimes) {
+    stderr.writeln('${pad(name, 12)} (${t.toStringAsFixed(3)})');
   }
   stdout.flush();
 }

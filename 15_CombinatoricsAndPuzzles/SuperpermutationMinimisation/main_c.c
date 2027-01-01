@@ -1,9 +1,11 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code C solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 
 #define MAXN 7
 #define MAXP 5040    /* MAXN! */
@@ -176,7 +178,7 @@ int main(void)
     };
     const int na = 5;
     long longest[MAXN + 1];
-    double weight[5];
+    double weight[5], runtime[5];
     for (int n = 0, f = 1; n <= MAXN; n++) {
         if (n > 0) f *= n;
         longest[n] = (long)f * n;
@@ -187,8 +189,11 @@ int main(void)
         printf("\n###\n### %s\n###\n", algos[a].name);
         printf("\n%s\n\n", algos[a].doc);
         weight[a] = 1.0;
+        runtime[a] = 0.0;
         for (int n = 1; n <= MAXN; n++) {
+            clock_t start = clock();
             algos[a].func(n);
+            runtime[a] += (double)(clock() - start) / CLOCKS_PER_SEC;
             long len = (long)strlen(sp);
             double r = (double)len / (double)longest[n];
             double wt = r * r;
@@ -197,6 +202,8 @@ int main(void)
         }
         weight[a] = 1.0 / pow(weight[a], 1.0 / MAXN);
         printf("%*s Overall Weight: %5.2f\n", 29, "", weight[a]);
+        fflush(stdout);
+        fprintf(stderr, "  %s: %.1f seconds\n", algos[a].name, runtime[a]);
     }
 
     printf("\n###\n### Algorithms ordered by shortest superpermutations first\n###\n");
@@ -206,5 +213,14 @@ int main(void)
             int t = order[j]; order[j] = order[j - 1]; order[j - 1] = t;
         }
     for (int i = 0; i < na; i++) printf("%12s (%.3f)\n", algos[order[i]].name, weight[order[i]]);
+    fflush(stdout);
+
+    fprintf(stderr, "\n###\n### Algorithms ordered by shortest runtime first\n###\n");
+    for (int i = 0; i < na; i++) order[i] = i;
+    for (int i = 1; i < na; i++)
+        for (int j = i; j > 0 && runtime[order[j]] < runtime[order[j - 1]]; j--) {
+            int t = order[j]; order[j] = order[j - 1]; order[j - 1] = t;
+        }
+    for (int i = 0; i < na; i++) fprintf(stderr, "%12s (%.3f)\n", algos[order[i]].name, runtime[order[i]]);
     return 0;
 }

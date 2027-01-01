@@ -1,7 +1,9 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_c.c (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import std::io;
 import std::math;
+import std::time;
 
 const int MAXN = 7;
 const int MAXP = 5040;     // MAXN!
@@ -231,6 +233,7 @@ fn void main()
     int na = 5;
     long[MAXN + 1] longest;
     double[5] weight;
+    double[5] runtime;
     long f = 1;
     for (int n = 0; n <= MAXN; n++)
     {
@@ -246,7 +249,10 @@ fn void main()
         weight[a] = 1.0;
         for (int n = 1; n <= MAXN; n++)
         {
+            Clock start = clock::now();
             algos[a].func(n);
+            NanoDuration elapsed = start.to_now();
+            runtime[a] += (double)(long)elapsed / 1e9;
             long len = splen;
             double r = (double)len / (double)longest[n];
             double wt = r * r;
@@ -255,6 +261,7 @@ fn void main()
         }
         weight[a] = 1.0 / math::pow(weight[a], 1.0 / MAXN);
         io::printf("                              Overall Weight: %5.2f\n", weight[a]);
+        io::eprintfn("  %s: %.1f seconds", algos[a].name, runtime[a]);
     }
 
     io::printn("\n###\n### Algorithms ordered by shortest superpermutations first\n###");
@@ -273,5 +280,23 @@ fn void main()
         String name = algos[order[i]].name;
         for (usz k = name.len; k < 12; k++) io::print(" ");
         io::printf("%s (%.3f)\n", name, weight[order[i]]);
+    }
+
+    io::eprintn("\n###\n### Algorithms ordered by shortest runtime first\n###");
+    order = { 0, 1, 2, 3, 4 };
+    for (int i = 1; i < na; i++)
+    {
+        for (int j = i; j > 0 && runtime[order[j]] < runtime[order[j - 1]]; j--)
+        {
+            int t = order[j];
+            order[j] = order[j - 1];
+            order[j - 1] = t;
+        }
+    }
+    for (int i = 0; i < na; i++)
+    {
+        String name = algos[order[i]].name;
+        for (usz k = name.len; k < 12; k++) io::eprint(" ");
+        io::eprintfn("%s (%.3f)", name, runtime[order[i]]);
     }
 }
