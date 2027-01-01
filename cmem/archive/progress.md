@@ -335,3 +335,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
 - 2027-01-01, SpeedTest/PiDigits (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md). GMP through verify's new
   `systemLibrary` (D98); the big numbers written out in WebAssembly, Grain and Nu matched GMP at ten other lengths. V's times in
   Runge-Kutta and GaussianElimination were measured again with 0.5.3, since helper scripts had picked up 0.5.2.
+- 2027-01-01, four old speed test folders deleted (owner), since newer programs cover them: SpeedTest_GaussianElimination, _RungeKutta,
+  _Looping and _pidigits (with the Benchmarks Game notice). `SpeedTest_NarcissiticNumbers` stays (D93).

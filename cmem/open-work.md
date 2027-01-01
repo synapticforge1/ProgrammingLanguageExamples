@@ -31,8 +31,8 @@ Starts only when every folder holds its faithful ports in all 24 languages. Then
 
 The example of P1 (owner, 2026-12-31) is `33_.../SpeedTest/SpeedTest_NarcissiticNumbers`; read it before starting. Its slow and
 medium Python versions test every number; the fast one restructures the search and tries each combination of digits once. Its notes
-file and spreadsheet hold timings. Also useful: `SpeedTest_pidigits` (GMP calls that change numbers in place) and
-`SpeedTest_GaussianElimination` (library solvers).
+file and spreadsheet hold timings. Also useful: `PiDigits` (GMP calls that change numbers in place, and another method) and
+`GaussianElimination` (library solvers), with their RESULTS.md.
 
 Order of work in step 2 (owner, 2026-12-31): first choose the algorithm that best uses the language's strengths, so it may differ
 from language to language; tune the code only after that. Tuning does not always make code faster, and a better-suited algorithm

@@ -15,7 +15,7 @@ task page it implements. 368 folders are attributed this way.
 - The examples: GFDL 1.3, the full text in `LICENSE`.
 - The tooling in `scripts/`: the MIT License, Copyright (c) 2026 Jon Marcum (`scripts/LICENSE`); each script opens
   with `SPDX-License-Identifier: MIT`.
-- Third-party code (the Julia Microbenchmarks, Benchmarks Game programs): `THIRD-PARTY-NOTICES.md`.
+- Third-party code (the Julia Microbenchmarks): `THIRD-PARTY-NOTICES.md`.
 - Data files copied from elsewhere (word lists, task data, a public-domain book, site images): a `PROVENANCE.md`
   beside them names the source and its licence.
 
@@ -32,7 +32,7 @@ These modified versions are distributed under the same GFDL 1.3 license.
 | `01_Mathematics/FloatingPointAndAccuracy/AccuracyTests` | original example |
 | `01_Mathematics/NumberTheory/Nsieve` | nsieve benchmark (Computer Language Benchmarks Game style); related RC task: Sieve of Eratosthenes |
 | `20_Cryptography/SHA1Vault` | original example (XOR vault keyed by SHA-1; moved out of SHA-1, D24) |
-| `33_ConcurrencyAndPerformance/SpeedTest` | original benchmarks; SpeedTest_pidigits/ is third-party (THIRD-PARTY-NOTICES.md) |
+| `33_ConcurrencyAndPerformance/SpeedTest` | original benchmarks; the folders that implement a task are listed below |
 | `Benchmarks/Microbenchmarks-master` | the Julia Microbenchmarks, third-party (THIRD-PARTY-NOTICES.md) |
 | `21_HashingChecksumsAndValidation/miniMiner` | original proof-of-work demo |
 | `10_SortingAndSearching/JRMHybridSort` | original work |
