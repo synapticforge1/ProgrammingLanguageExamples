@@ -1,5 +1,6 @@
 // Original benchmark from this collection (not a Rosetta Code task): Calc_N
 // Transliterated from main_rs.rs.
+// Note: `valac` builds without optimization unless told to; build a speed test with `-X -O2`.
 int64 partial (int64 n, int64 a1) {
     int64 acc = 0;
     int64 r1 = n - a1;

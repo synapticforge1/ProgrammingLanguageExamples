@@ -30,10 +30,10 @@ Times in milliseconds on a Mac with an Apple M6 (macOS 27.3), 2026-12-31: the be
 | Swift | 2.0 | 18.8 | 0.055 | 13.7 |
 | TypeScript (Bun) | 7.9 | 32.5 | 0.739 | 33.7 |
 | TypeScript (Node) | 7.0 | 40.9 | 0.926 | 41.3 |
-| V | 20.8 | 47.5 | 0.135 | 41.4 |
-| V, built with `-prod` | 6.8 | 15.6 | 0.029 | 7.4 |
-| Vala | 7.9 | 80.8 | 0.094 | 24.7 |
-| Vala, built with `-X -O2` | 1.7 | 39.6 | 0.038 | 8.5 |
+| V | 6.8 | 15.6 | 0.029 | 7.4 |
+| V, built without `-prod` | 20.8 | 47.5 | 0.135 | 41.4 |
+| Vala | 1.7 | 39.6 | 0.038 | 8.5 |
+| Vala, built without `-X -O2` | 7.9 | 80.8 | 0.094 | 24.7 |
 | WebAssembly | 2.6 | 15.8 | 0.048 | 11.0 |
 | Zig | 1.7 | 10.9 | 0.017 | 7.0 |
 
@@ -43,5 +43,5 @@ What the numbers show:
   division, needs the same 1.5 ms.
 - The best form depends on the language. Most programs pack the digit counts into one 64-bit integer and compare them at once.
   In Python and Nu that was no faster, so they keep a simpler form.
-- V and Vala are built without optimization by default, so their plain rows are not comparable with the other compiled languages.
+- V and Vala build without optimization unless told to. The plain rows are with it, as `scripts/verify.ts` builds speed tests.
 - The times below about 0.1 ms are too short to compare languages with.

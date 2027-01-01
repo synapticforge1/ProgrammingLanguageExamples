@@ -1,5 +1,7 @@
 // Original benchmark from this collection (not a Rosetta Code task): Looping
 // Transliterated from main_py.py.
+// Note (.NET 10): a single C# file is built as a debug program, so a speed test has to ask for optimized code.
+#:property Optimize=true
 using System.Diagnostics;
 using System.Text;
 

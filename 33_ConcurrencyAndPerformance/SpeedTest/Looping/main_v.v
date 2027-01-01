@@ -1,5 +1,6 @@
 // Original benchmark from this collection (not a Rosetta Code task): Looping
 // Transliterated from main_py.py.
+// Note: `v` builds without optimization unless told to; build a speed test with `v -prod`.
 import strings
 import time
 

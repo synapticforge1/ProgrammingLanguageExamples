@@ -235,3 +235,6 @@ The rules these produce are stated in working-rules.md; this file says why.
   `Benchmarks/`, which the scripts do not scan. The topics left in `SpeedTest` get all 24 languages, each in a new folder beside the
   owner's old one. `SpeedTest/NarcissisticNumbers` sets the pattern: every program holds the plain methods and the restructured one,
   prints the same results for each, and writes the times to stderr (D18).
+- **D95 (2027-01-01): speed tests are built with optimization** (owner). For every folder below `33_.../SpeedTest/`, verify builds V
+  with `-prod` and Vala with `-X -O2`; the C# programs there ask for it themselves (`#:property Optimize=true`). Other folders are
+  built as before.

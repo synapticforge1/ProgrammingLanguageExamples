@@ -1,5 +1,7 @@
 // Original benchmark from this collection (not a Rosetta Code task): Calc_N
 // Transliterated from main_rs.rs.
+// Note (.NET 10): a single C# file is built as a debug program, so a speed test has to ask for optimized code.
+#:property Optimize=true
 using System;
 using System.Diagnostics;
 using System.Threading;

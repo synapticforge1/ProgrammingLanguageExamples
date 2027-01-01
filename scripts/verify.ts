@@ -39,6 +39,9 @@ const systemOf = (lang: string) => inWsl(lang) ? WSL_SYSTEM : HOST_SYSTEM;
 const systemDir = (system: string) => join(BUILD, system);
 // Off x64 a C compiler may fuse a * b + c into one rounding step, which changes last digits; x64 does not by default.
 const NO_FMA = ARCH === "x64" ? [] : ["-ffp-contract=off"];
+// D95: V and Vala build without optimization unless asked; a speed test asks, or its times say nothing about the language.
+const SPEED_TEST = relative(REPO, folder).replace(/\\/g, "/").startsWith("33_ConcurrencyAndPerformance/SpeedTest/");
+const V_SPEED = SPEED_TEST ? ["-prod"] : [], VALA_SPEED = SPEED_TEST ? ["-O2"] : [];
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
 
 type Step = string[];
@@ -66,7 +69,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
-  v:     f => [["v", ...NO_FMA.flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
+  v:     f => [["v", ...V_SPEED, ...NO_FMA.flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
   // D92: Bun runs the TypeScript examples; VERIFY_TS=node checks them in Node (type stripping is its default from 22.18 on).
   ts:    f => [process.env.VERIFY_TS === "node" ? ["node", "--no-warnings", "--experimental-strip-types", f] : ["bun", "run", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
@@ -84,9 +87,9 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
-  vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
+  vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA, ...VALA_SPEED].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
     [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
-                   `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA].map(o => "-X " + o).join(" ")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
+                   `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA, ...VALA_SPEED].map(o => "-X " + o).join(" ")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
 
 function grainSteps(f: string): Step[] {

@@ -3,6 +3,7 @@
 // Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
 // tries each combination of digits once. The results go to stdout, the times to stderr.
+// Note: `valac` builds without optimization unless told to; build a speed test with `-X -O2`.
 
 // Vala has no power operator, and Math.pow works on floats.
 int64 power (int64 number, int exponent) {
