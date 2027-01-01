@@ -217,5 +217,5 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D90 (2026-12-31): StackTraces in C3 is built with `-O1` on macOS** (owner), through `c3Opt` in exceptions.ts. With `-O2`
   the trace ends after its first frame there. The last frame is `main` on macOS and `_$main` on Windows, hence an
   `expected_output.c3.mac-arm64.txt`.
-- **D91 (2026-12-31): npm packages are pinned in 01** (owner): mathjs 15.3.0, date-fns 4.4.0, regression 2.0.1,
-  ml-levenberg-marquardt 5.1.0, so a new release cannot change a result.
+- **D91 (2026-12-31): every `npm:` import names an exact version** (owner), so a new release cannot change a result. They are
+  the versions in use that day, each run on the Mac.

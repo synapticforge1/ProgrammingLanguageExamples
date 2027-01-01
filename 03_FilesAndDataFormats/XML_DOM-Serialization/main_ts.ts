@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: prints the declaration as <?xml version="1.0" ?> as the task shows it.
 // @ts-ignore
-import { create } from 'npm:xmlbuilder2';
+import { create } from 'npm:xmlbuilder2@5.1.5';
 
 // @ts-ignore
 if(import.meta.main) {

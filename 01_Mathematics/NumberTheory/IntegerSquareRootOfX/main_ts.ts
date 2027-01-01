@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: a blank line before the second heading, the power and root print with commas (a commatize helper) and three spaces before the last column, so the output matches main_py.py.
 // @ts-ignore
-import bigInt from 'npm:big-integer';
+import bigInt from 'npm:big-integer@1.6.52';
 
 function commatize(s: string): string {
     return s.replace(/\B(?=(\d{3})+$)/g, ",");

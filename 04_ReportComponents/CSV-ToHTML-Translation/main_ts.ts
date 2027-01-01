@@ -1,9 +1,9 @@
 // Rosetta Code: CSV to HTML translation - https://rosettacode.org/wiki/CSV_to_HTML_translation
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore
-import { parse } from 'npm:csv-parse/sync';
+import { parse } from 'npm:csv-parse@7.0.3/sync';
 // @ts-ignore
-import { create } from 'npm:xmlbuilder2';
+import { create } from 'npm:xmlbuilder2@5.1.5';
 
 function csv2html_robust(txt: string, header: boolean = true, attr: Record<string, Record<string, string>> = {}): string {
     const records = parse(txt, { 

@@ -69,5 +69,4 @@ and all 24 programs in the folder, so run the full verify on each.
   versions of WordFrequency's book file (with the matching word counts). The old histories stay in the local branches
   `backup/move-in-before-photo-removal` and `backup/move-in-before-gutenberg-removal`: never push them, and never use
   `git push --all`. Delete them when the owner says.
-- npm imports: the four in 01 that the owner named are pinned (D91). Eleven other packages (in 01, 02, 03, 04, 22 and 40) have no version: ask the owner.
 - `StackTraces` in C3: `expected_output.c3.txt` got new line numbers on 2026-12-31 (+3, for an added comment); not rerun on Windows.

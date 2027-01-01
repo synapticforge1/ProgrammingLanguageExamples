@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D33): loops over two test strings (added "Hello, World! ~-._*'()+ é€"); encodeURIComponent(utf8.encode(url)) escaped the UTF-8 bytes twice and kept "-._~!*'()", so each UTF-8 byte that is not 0-9, A-Z or a-z is now percent-encoded by a regex (task: only those stay).
 // @ts-ignore
-import utf8 from 'npm:utf8';
+import utf8 from 'npm:utf8@3.0.0';
 
 (function main() {
     for (const url of ["http://foo bar/", "Hello, World! ~-._*'()+ é€"]) {

@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: rounding is half even like Python decimal (so the 500-digit bank results agree), and values print with 16 decimals (half up) instead of toNumber().
 // @ts-ignore
-import Decimal from 'npm:decimal.js';
+import Decimal from 'npm:decimal.js@10.6.0';
 
 Decimal.set({ precision: 500, rounding: Decimal.ROUND_HALF_EVEN });
 
