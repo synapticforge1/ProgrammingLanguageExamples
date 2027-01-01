@@ -65,7 +65,9 @@ and all 24 programs in the folder, so run the full verify on each.
   programs write (plot.svg, morse.wav, .ppm), stdin.txt, 06 notes.txt, 03 docs/.
 - C68 (workspace letter to loader-rs and wasmrt, 2026-12-14): universalWasmLoader.wasm and a Nu plugin, so Nu,
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
-- Lenna photo (D84): taken out of the `move-in` history on 2026-12-31 (owner approved). The old history stays in the local branch
-  `backup/move-in-before-photo-removal`: never push that branch, and never use `git push --all`. Delete it when the owner says.
+- Taken out of the `move-in` history on 2026-12-31 (owner approved): the Lenna photo (D84), and the Project Gutenberg lines in old
+  versions of WordFrequency's book file (with the matching word counts). The old histories stay in the local branches
+  `backup/move-in-before-photo-removal` and `backup/move-in-before-gutenberg-removal`: never push them, and never use
+  `git push --all`. Delete them when the owner says.
 - npm imports: the four in 01 that the owner named are pinned (D91). Eleven other packages (in 01, 02, 03, 04, 22 and 40) have no version: ask the owner.
 - `StackTraces` in C3: `expected_output.c3.txt` got new line numbers on 2026-12-31 (+3, for an added comment); not rerun on Windows.
