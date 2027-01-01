@@ -18,7 +18,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
 | **macOS: clang rejects `"\u0004"`** in the C code that Vala generates. | Write `"\x04"` | [SynchronousConcurrency](33_ConcurrencyAndPerformance/SynchronousConcurrency) |
 | **Antivirus programs may block or report some examples by mistake.** They do harmless work that malware does too: running machine code from memory, and trying many hashes on all CPU cores. Not seen so far. | Nothing. If an example is blocked, leave the protection on and skip that example | [MachineCode](32_OSSystemAndInterop/MachineCode), [miniMiner](21_HashingChecksumsAndValidation/miniMiner), [ParallelBruteForce](21_HashingChecksumsAndValidation/ParallelBruteForce) |
-| **A Mac opens windows only on the program's first thread.** Java, Kotlin and Dart start `main` on another thread; other languages use the first. By design. | Java and Kotlin: run with `java -XstartOnFirstThread`. Go: `runtime.LockOSThread()` in `init`. Dart: cannot open a window on a Mac | [_WindowCreation](06_UserInterface/GUIandGraphics/_WindowCreation) |
+| **A Mac opens windows only on the program's first thread.** Java, Kotlin and Dart start `main` on another thread; other languages use the first. By design. | Java and Kotlin: run with `java -XstartOnFirstThread`. Go: `runtime.LockOSThread()` in `init`. Dart never runs on the first thread, so its window is in a small helper program | [_WindowCreation](06_UserInterface/GUIandGraphics/_WindowCreation) |
 
 ## All languages with 64-bit floats
 

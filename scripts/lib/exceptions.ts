@@ -27,8 +27,6 @@ export type Exception = {
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
   c3Opt?: Record<string, string>; // D90: the C3 optimization level on a system (e.g. mac-arm64) where -O2 does not work
 };
-const WEBVIEW = { webview: true, notOn: { mac: {
-  dart: "a window must run on the program's first thread on a Mac, and Dart runs main() on another one (D100)" } } };
 const NO_WINDOW = {
   wasm: "WASI preview 1 has no window or GUI API (D63, D69)",
   grain: "Grain runs on WASI: no window or GUI API (D63, D69)", nu: "Nu has no FFI and no GUI toolkit (D63, D69)",
@@ -44,11 +42,11 @@ export const EXCEPTIONS: Record<string, Exception> = {
   ...Object.fromEntries(["no_round", "rounded"].map(t => ["01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/" + t, { perLang: true }])),
   // D67, D100: GUI tasks. WASI has no windows and Nu has no FFI (D63).
   "06_UserInterface/GUIandGraphics/OpenGL": { exempt: { ...NO_WINDOW } },
-  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
-  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
-  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
+  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, webview: true },
+  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, webview: true },
+  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, webview: true },
   "06_UserInterface/GUIandGraphics/WindowManagement": { exempt: { ...NO_WINDOW }, webview: true, webviewSource: "window.cc",
-    notOn: { ...WEBVIEW.notOn, linux: Object.fromEntries(["swift", "vala", "mojo"].map(l => [l,
+    notOn: { linux: Object.fromEntries(["swift", "vala", "mojo"].map(l => [l,
       "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)"])) } },
   // D64: input tasks get their arguments or keyboard input from verify.
   "06_UserInterface/Console/Command-LineArguments": { args: ["-c", "alpha beta", "-h", "gamma"] },

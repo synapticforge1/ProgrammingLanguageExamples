@@ -210,4 +210,6 @@ The rules these produce are stated in working-rules.md; this file says why.
   and wry programs, and pyScript (D68). They still close themselves after about a second. Its source is in `ThirdParty/webview`
   (owner approved), so nothing is installed or downloaded on Windows and Macs. GPUI was not chosen: Rust only, no HTML.
   The library cannot hide, minimize, maximize or move a window; `WindowManagement/window.cc` adds that for all languages.
-  `notOn` in exceptions.ts gives the `not-on-<system>` status of D85: Dart cannot open a window on a Mac.
+  `notOn` in exceptions.ts gives the `not-on-<system>` status of D85.
+- **D101 (2027-01-01): Dart's window is in a helper program** (owner reported that it did not open). `ThirdParty/webview/host.cc` opens
+  the window on its own first thread; Dart sends it commands through stdin and reads the page's calls from stdout, on every system.

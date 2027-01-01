@@ -26,7 +26,7 @@ Left: run all four on Windows. PiDigits needs GMP there, and verify must pass it
 
 ## G1: the webview library in all GUI examples (owner, 2027-01-01)
 
-Done on the Mac (D100): the four window folders, every language but Dart, which was checked with a stand-in library.
+Done on the Mac (D100, D101): the four window folders in every language that can open a window.
 Left, on other systems: run the four folders on Windows (C, C++ and Zig link for Windows, and the library builds; WSL needs
 `libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config` for Swift, Vala and Mojo) and on Linux. The WSL and Linux parts of verify.ts and the
 GTK part of `WindowManagement/window.cc` have never been compiled. `OpenGL` is not part of this: it still uses the Windows API.
