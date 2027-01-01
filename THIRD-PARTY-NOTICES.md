@@ -9,7 +9,7 @@ No compiled binaries are committed: examples are built outside the repository by
 
 ## Julia Microbenchmarks
 
-- Where: `33_ConcurrencyAndPerformance/SpeedTest/Microbenchmarks-master/`
+- Where: `Benchmarks/Microbenchmarks-master/`
 - Source: <https://github.com/JuliaLang/Microbenchmarks>, an older snapshot of its `master` branch (the flat layout,
   before the per-language folders); the commit was not recorded.
 - Licence: MIT, Copyright (c) 2009-2018 Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors.
