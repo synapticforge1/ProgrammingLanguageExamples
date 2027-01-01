@@ -24,8 +24,12 @@ Starts only when every folder holds its faithful ports in all 24 languages. Then
 
 The example of P1 (owner, 2026-12-31) is `33_.../SpeedTest/SpeedTest_NarcissiticNumbers`; read it before starting. Its slow and
 medium Python versions test every number; the fast one restructures the search and tries each combination of digits once. Its notes
-file and spreadsheet hold timings. So step 2 may change the algorithm, not only tune the code. Also useful: `SpeedTest_pidigits`
-(GMP calls that change numbers in place) and `SpeedTest_GaussianElimination` (library solvers).
+file and spreadsheet hold timings. Also useful: `SpeedTest_pidigits` (GMP calls that change numbers in place) and
+`SpeedTest_GaussianElimination` (library solvers).
+
+Order of work in step 2 (owner, 2026-12-31): first choose the algorithm that best uses the language's strengths, so it may differ
+from language to language; tune the code only after that. Tuning does not always make code faster, and a better-suited algorithm
+often beats it. Measure each change, and keep only those that help.
 
 To settle with the owner when P1 starts: where expected_output.txt, data files and ATTRIBUTION.md live; how verify
 and the scripts find the subfolders; how time and peak RAM are measured and reported; how the owner's own files and
