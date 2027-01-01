@@ -1,60 +1,58 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Transliterated from main_go.go (Rosetta Code has no TinyGo solution). TinyGo cannot load DLLs from Go (syscall.LoadLibrary is not implemented) and ships no user32 import library, so a cgo helper loads user32.dll with LoadLibraryW and calls the Win32 API through it (D67). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_go.go (Rosetta Code has no TinyGo solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
 package main
 
 /*
-#include <windows.h>
-
-typedef HWND (WINAPI *CreateWindowExW_t)(DWORD, LPCWSTR, LPCWSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
-typedef int (WINAPI *GetWindowTextW_t)(HWND, LPWSTR, int);
-typedef BOOL (WINAPI *PeekMessageW_t)(LPMSG, HWND, UINT, UINT, UINT);
-typedef BOOL (WINAPI *TranslateMessage_t)(const MSG *);
-typedef LRESULT (WINAPI *DispatchMessageW_t)(const MSG *);
-typedef LRESULT (WINAPI *SendMessageW_t)(HWND, UINT, WPARAM, LPARAM);
-typedef BOOL (WINAPI *IsWindow_t)(HWND);
-
-static HMODULE u32;
-#define FN(name) ((name##_t)GetProcAddress(u32, #name))
-
-static HWND make_window(void) {
-	u32 = LoadLibraryW(L"user32.dll");
-	// STATIC is a system window class; DefWindowProc answers WM_CLOSE by destroying the window.
-	return FN(CreateWindowExW)(0, L"STATIC", L"Hello", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 400, 300, NULL, NULL, GetModuleHandleW(NULL), NULL);
-}
-static int window_title(HWND w, wchar_t *buf, int n) { return FN(GetWindowTextW)(w, buf, n); }
-static void pump_for_a_second(void) {
-	ULONGLONG end = GetTickCount64() + 1000;
-	MSG msg;
-	while (GetTickCount64() < end) {
-		while (FN(PeekMessageW)(&msg, NULL, 0, 0, PM_REMOVE)) { FN(TranslateMessage)(&msg); FN(DispatchMessageW)(&msg); }
-		Sleep(10);
-	}
-}
-static int close_window(HWND w) { FN(SendMessageW)(w, WM_CLOSE, 0, 0); return FN(IsWindow)(w); }
+#cgo LDFLAGS: -lwebview
+typedef void (*callback)(const char *id, const char *arguments, void *window);
+void *webview_create(int debug, void *parent);
+int webview_destroy(void *window);
+int webview_run(void *window);
+int webview_terminate(void *window);
+int webview_set_title(void *window, const char *title);
+int webview_set_size(void *window, int width, int height, int hint);
+int webview_bind(void *window, const char *name, callback function, void *argument);
+int webview_init(void *window, const char *script);
+int webview_set_html(void *window, const char *html);
+void closeWindow(char *id, char *arguments, void *window); // the Go function below
 */
 import "C"
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+	"unsafe"
+)
+
+// The page's arguments arrive as a JSON list, here ["..."].
+//
+//export closeWindow
+func closeWindow(id, arguments *C.char, window unsafe.Pointer) {
+	text := C.GoString(arguments)
+	fmt.Println("The page shows:", text[2:len(text)-2])
+	C.webview_terminate(window)
+}
 
 func main() {
-	win := C.make_window()
-	if win == nil {
+	html, err := os.ReadFile("rsc/index.html")
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	window := C.webview_create(0, nil)
+	if window == nil {
 		fmt.Println("Window not created")
-		return
+		os.Exit(1)
 	}
-	var buf [64]C.wchar_t
-	n := int(C.window_title(win, &buf[0], 64))
-	title := make([]rune, n)
-	for i := 0; i < n; i++ {
-		title[i] = rune(buf[i])
-	}
-	fmt.Println("Window created:", string(title))
-
-	C.pump_for_a_second() // keep the window open for about a second, handling its messages
-
-	if C.close_window(win) != 0 { // WM_CLOSE: the request to close
-		fmt.Println("Window still open")
-	} else {
-		fmt.Println("Window closed")
-	}
+	C.webview_set_title(window, C.CString("Hello"))
+	C.webview_set_size(window, 800, 600, 0)
+	C.webview_bind(window, C.CString("closeWindow"), C.callback(C.closeWindow), window)
+	C.webview_init(window, C.CString("window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));"))
+	C.webview_set_html(window, C.CString(string(html)))
+	fmt.Println("Window created: Hello")
+	C.webview_run(window) // until closeWindow ends it
+	C.webview_destroy(window)
+	fmt.Println("Window closed")
 }

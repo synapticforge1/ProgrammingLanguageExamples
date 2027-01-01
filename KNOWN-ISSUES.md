@@ -18,6 +18,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
 | **macOS: clang rejects `"\u0004"`** in the C code that Vala generates. | Write `"\x04"` | [SynchronousConcurrency](33_ConcurrencyAndPerformance/SynchronousConcurrency) |
 | **Antivirus programs may block or report some examples by mistake.** They do harmless work that malware does too: running machine code from memory, and trying many hashes on all CPU cores. Not seen so far. | Nothing. If an example is blocked, leave the protection on and skip that example | [MachineCode](32_OSSystemAndInterop/MachineCode), [miniMiner](21_HashingChecksumsAndValidation/miniMiner), [ParallelBruteForce](21_HashingChecksumsAndValidation/ParallelBruteForce) |
+| **A Mac opens windows only on the program's first thread.** Java, Kotlin and Dart start `main` on another thread; other languages use the first. By design. | Java and Kotlin: run with `java -XstartOnFirstThread`. Go: `runtime.LockOSThread()` in `init`. Dart: cannot open a window on a Mac | [_WindowCreation](06_UserInterface/GUIandGraphics/_WindowCreation) |
 
 ## All languages with 64-bit floats
 
@@ -153,6 +154,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`sum()` of floats is more exact since 3.12:** `sum([0.1] * 10)` is 1.0; in 3.11 it is 0.9999999999999999, like a plain loop. By design. | Print only digits that both give | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
+| **`ctypes`: `library["name"]` gives a new function object every time,** without the `argtypes` set before; a pointer is then cut to 32 bits and the program crashes. By design. | `getattr(library, "name")`, which keeps the object | [WindowManagement](06_UserInterface/GUIandGraphics/WindowManagement) |
 
 ### Rust
 
@@ -193,6 +195,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`math.sqrt` and `for mut y in ys` keep a loop from using vector instructions:** the first is compiled separately, the second calls a function for every value. Since 0.5.3; the loop took twice as long. | `C.sqrt`, and `ys[i]` in a function marked `@[direct_array_access]` | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **`usize` is out of date,** which is a warning in a normal build and an error with `-prod`. Changed in 0.5.3. | `uint`, which has the same size | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
 | **`f64(w.elapsed().nanoseconds())` does not compile in a generic function** ("cannot use `i64` as `f64`"); in a plain function it does. Bug. | A plain function that takes texts | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **A C function that only has a `fn C.` declaration may not compile** ("call to undeclared function"), depending on which C compiler V picks. | Include the C header as well | [_WindowCreation](06_UserInterface/GUIandGraphics/_WindowCreation) |
 
 ### Vala 0.56
 

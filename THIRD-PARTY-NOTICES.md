@@ -18,3 +18,18 @@ No compiled binaries are committed: examples are built outside the repository by
   the GitHub workflow, parts of `Makefile` and `perfutil.jl`); the `README.md` in the folder says what to install yourself.
 - `randmtzig.c` inside it carries its own BSD-style notice (Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji
   Nishimura; Copyright (C) 2004, David Bateman), kept unchanged at the top of that file.
+
+## webview
+
+- Where: `ThirdParty/webview/webview.h` and `ThirdParty/webview/webview2/EventToken.h`; used by the window examples in
+  `06_UserInterface/GUIandGraphics/`.
+- Source: <https://github.com/webview/webview>, version 0.12.0, unchanged.
+- Licence: MIT, Copyright (c) 2017 Serge Zaitsev, Copyright (c) 2022 Steffen André Langnes. The full text is
+  `ThirdParty/webview/LICENSE`.
+
+## Microsoft WebView2 SDK
+
+- Where: `ThirdParty/webview/webview2/WebView2.h`, needed to build webview on Windows.
+- Source: the NuGet package Microsoft.Web.WebView2, version 1.0.1150.38, unchanged.
+- Licence: BSD style, Copyright (C) Microsoft Corporation. All rights reserved. The full text is
+  `ThirdParty/webview/webview2/LICENSE`.

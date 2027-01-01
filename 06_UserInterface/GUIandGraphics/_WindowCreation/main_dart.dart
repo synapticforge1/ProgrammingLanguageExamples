@@ -1,54 +1,74 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Written for this collection from the task description (Rosetta Code has no Dart solution; D67: a real window through the Win32 API with dart:ffi). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
+// Note (Mac): it cannot open its window there. A Mac opens windows only on the program's first thread, and Dart starts main on another.
+import 'dart:convert';
 import 'dart:ffi';
+import 'dart:io';
 
-final user32 = DynamicLibrary.open('user32.dll');
-final msvcrt = DynamicLibrary.open('msvcrt.dll');
+typedef Window = Pointer<Void>;
+typedef NativeCallback = Void Function(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window);
 
-final malloc = msvcrt.lookupFunction<Pointer<Uint8> Function(IntPtr), Pointer<Uint8> Function(int)>('malloc');
-final createWindowEx = user32.lookupFunction<
-    IntPtr Function(Uint32, Pointer<Uint16>, Pointer<Uint16>, Uint32, Int32, Int32, Int32, Int32, IntPtr, IntPtr, IntPtr, IntPtr),
-    int Function(int, Pointer<Uint16>, Pointer<Uint16>, int, int, int, int, int, int, int, int, int)>('CreateWindowExW');
-final getWindowText = user32.lookupFunction<Int32 Function(IntPtr, Pointer<Uint16>, Int32), int Function(int, Pointer<Uint16>, int)>('GetWindowTextW');
-final peekMessage = user32.lookupFunction<Int32 Function(Pointer<Uint8>, IntPtr, Uint32, Uint32, Uint32), int Function(Pointer<Uint8>, int, int, int, int)>('PeekMessageW');
-final translateMessage = user32.lookupFunction<Int32 Function(Pointer<Uint8>), int Function(Pointer<Uint8>)>('TranslateMessage');
-final dispatchMessage = user32.lookupFunction<IntPtr Function(Pointer<Uint8>), int Function(Pointer<Uint8>)>('DispatchMessageW');
-final sendMessage = user32.lookupFunction<IntPtr Function(IntPtr, Uint32, UintPtr, IntPtr), int Function(int, int, int, int)>('SendMessageW');
-final isWindow = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsWindow');
+// verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+final webview = DynamicLibrary.open(Platform.environment['EXAMPLE_LIBRARY'] ??
+    (Platform.isWindows ? 'webview.dll' : Platform.isMacOS ? 'libwebview.dylib' : 'libwebview.so'));
+final create = webview.lookupFunction<Window Function(Int, Window), Window Function(int, Window)>('webview_create');
+final destroy = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_destroy');
+final run = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_run');
+final terminate = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_terminate');
+final setSize = webview
+    .lookupFunction<Int Function(Window, Int, Int, Int), int Function(Window, int, int, int)>('webview_set_size');
+final bind = webview.lookupFunction<
+    Int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window),
+    int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window)>('webview_bind');
+typedef NativeSetText = Int Function(Window, Pointer<Uint8>);
+typedef SetText = int Function(Window, Pointer<Uint8>);
+final setTitle = webview.lookupFunction<NativeSetText, SetText>('webview_set_title');
+final init = webview.lookupFunction<NativeSetText, SetText>('webview_init');
+final setHtml = webview.lookupFunction<NativeSetText, SetText>('webview_set_html');
 
-Pointer<Uint16> wide(String s) {
-  final p = malloc((s.length + 1) * 2).cast<Uint16>();
-  for (var i = 0; i < s.length; i++) {
-    p[i] = s.codeUnitAt(i);
-  }
-  p[s.length] = 0;
-  return p;
+final c = Platform.isWindows ? DynamicLibrary.open('msvcrt.dll') : DynamicLibrary.process();
+final malloc = c.lookupFunction<Pointer<Uint8> Function(Size), Pointer<Uint8> Function(int)>('malloc');
+
+// A copy of a text as C wants it: UTF-8 with a zero at the end. It stays until the program ends.
+Pointer<Uint8> cText(String text) {
+  final bytes = utf8.encode(text);
+  final copy = malloc(bytes.length + 1);
+  copy.asTypedList(bytes.length + 1).setAll(0, [...bytes, 0]);
+  return copy;
 }
 
-Future<void> main() async {
-  const wsOverlappedWindow = 0x00CF0000;
-  const wsVisible = 0x10000000;
-  // STATIC is a system window class; DefWindowProc answers WM_CLOSE by destroying the window.
-  final win = createWindowEx(0, wide('STATIC'), wide('Hello'), wsOverlappedWindow | wsVisible, 100, 100, 400, 300, 0, 0, 0, 0);
-  if (win == 0) {
+String dartText(Pointer<Uint8> text) {
+  var length = 0;
+  while (text[length] != 0) {
+    length++;
+  }
+  return utf8.decode(text.asTypedList(length));
+}
+
+// The page's arguments arrive as a JSON list.
+void closeWindow(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  print('The page shows: ${jsonDecode(dartText(arguments))[0]}');
+  terminate(window);
+}
+
+void main() {
+  final html = File('rsc/index.html').readAsStringSync();
+  final window = create(0, nullptr);
+  if (window == nullptr) {
     print('Window not created');
-    return;
+    exit(1);
   }
-  final buf = malloc(128).cast<Uint16>();
-  final n = getWindowText(win, buf, 64);
-  print('Window created: ${String.fromCharCodes([for (var i = 0; i < n; i++) buf[i]])}');
-
-  // keep the window open for about a second, handling its messages
-  final msg = malloc(48);
-  final end = DateTime.now().add(const Duration(seconds: 1));
-  while (DateTime.now().isBefore(end)) {
-    while (peekMessage(msg, 0, 0, 0, 1) != 0) {
-      translateMessage(msg);
-      dispatchMessage(msg);
-    }
-    await Future.delayed(const Duration(milliseconds: 10));
-  }
-
-  sendMessage(win, 0x0010, 0, 0); // WM_CLOSE: the request to close
-  print(isWindow(win) != 0 ? 'Window still open' : 'Window closed');
+  final callback = NativeCallable<NativeCallback>.isolateLocal(closeWindow);
+  setTitle(window, cText('Hello'));
+  setSize(window, 800, 600, 0);
+  bind(window, cText('closeWindow'), callback.nativeFunction, window);
+  init(window, cText("window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));"));
+  setHtml(window, cText(html));
+  print('Window created: Hello');
+  run(window); // until closeWindow ends it
+  destroy(window);
+  callback.close();
+  print('Window closed');
 }

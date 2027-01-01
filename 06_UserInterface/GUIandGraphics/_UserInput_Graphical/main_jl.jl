@@ -1,60 +1,37 @@
 # Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-# Adapted from the Rosetta Code Julia solution (GFDL 1.3), updated for this toolchain (D67: Win32 controls through ccall; the RC solution needs Gtk4, which is not installed). See ATTRIBUTION.md.
-# The RC window (a label, a text entry and a number entry) is kept as Win32 controls. The program fills the
-# fields itself, reads them back, prints what it read and closes the window after about one second.
+# Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+# The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
+# verify.ts gives the path of the library it built; otherwise Julia looks for it by name.
+const WEBVIEW = get(ENV, "EXAMPLE_LIBRARY", "libwebview")
 
-const WS_CHILD = 0x40000000
-const WS_VISIBLE = 0x10000000
-const WS_BORDER = 0x00800000
-const WS_OVERLAPPEDWINDOW = 0x00CF0000
-const ES_AUTOHSCROLL = 0x80
-const ES_NUMBER = 0x2000
-
-make(style, cls, text, x, y, w, h, parent) =
-    ccall((:CreateWindowExW, "user32"), Ptr{Cvoid},
-          (UInt32, Cwstring, Cwstring, UInt32, Cint, Cint, Cint, Cint, Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}, Ptr{Cvoid}),
-          0, cls, text, style, x, y, w, h, parent, C_NULL, C_NULL, C_NULL)
-
-settext(h, s) = ccall((:SetWindowTextW, "user32"), Cint, (Ptr{Cvoid}, Cwstring), h, s)
-
-function readback(h)
-    buf = zeros(UInt16, 256)
-    n = ccall((:GetWindowTextW, "user32"), Cint, (Ptr{Cvoid}, Ptr{UInt16}, Cint), h, buf, 256)
-    return transcode(String, buf[1:n])
+# The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+function submit(id::Cstring, arguments::Cstring, window::Ptr{Cvoid})::Cvoid
+    number, text = split(chop(unsafe_string(arguments), head = 2, tail = 2), "\",\"", limit = 2)
+    println("String entered: ", text)
+    println("Integer entered: ", parse(Int, number))
+    @ccall WEBVIEW.webview_terminate(window::Ptr{Cvoid})::Cint
+    return
 end
 
-function twoentrywindow()
-    child = WS_CHILD | WS_VISIBLE
-    win = make(WS_OVERLAPPEDWINDOW | WS_VISIBLE, "STATIC", "Insert values", 100, 100, 360, 180, C_NULL)
-    make(child, "STATIC", "Enter some text", 10, 14, 110, 22, win)
-    txtent = make(child | WS_BORDER | ES_AUTOHSCROLL, "EDIT", "", 130, 10, 200, 24, win)
-    make(child, "STATIC", "Enter 75000", 10, 50, 110, 22, win)
-    nument = make(child | WS_BORDER | ES_NUMBER, "EDIT", "", 130, 46, 200, 24, win)
-    make(child, "BUTTON", "Ok", 130, 86, 80, 28, win)
-    println("Window created")
-
-    # The program fills the controls itself (no human at the keyboard).
-    settext(txtent, "Hello, World")
-    settext(nument, "75000")
-    ccall((:ShowWindow, "user32"), Cint, (Ptr{Cvoid}, Cint), win, 5)
-
-    # Keep the window on screen and serviced for about one second.
-    msg = zeros(UInt8, 64)
-    t0 = time_ns()
-    while time_ns() - t0 < 1_000_000_000
-        while ccall((:PeekMessageW, "user32"), Cint, (Ptr{UInt8}, Ptr{Cvoid}, UInt32, UInt32, UInt32), msg, C_NULL, 0, 0, 1) != 0
-            ccall((:TranslateMessage, "user32"), Cint, (Ptr{UInt8},), msg)
-            ccall((:DispatchMessageW, "user32"), Cptrdiff_t, (Ptr{UInt8},), msg)
-        end
-        ccall((:MsgWaitForMultipleObjects, "user32"), UInt32, (UInt32, Ptr{Cvoid}, Cint, UInt32, UInt32), 0, C_NULL, 0, 20, 0x04FF)
+function main()
+    html = read("rsc/index.html", String)
+    window = @ccall WEBVIEW.webview_create(0::Cint, C_NULL::Ptr{Cvoid})::Ptr{Cvoid}
+    if window == C_NULL
+        println("Window not created")
+        exit(1)
     end
-
-    # Read the controls back.
-    println("String entered: ", readback(txtent))
-    println("Integer entered: ", parse(Int, readback(nument)))
-
-    ccall((:DestroyWindow, "user32"), Cint, (Ptr{Cvoid},), win)
+    submit_callback = @cfunction(submit, Cvoid, (Cstring, Cstring, Ptr{Cvoid}))
+    @ccall WEBVIEW.webview_set_title(window::Ptr{Cvoid}, "Input Example"::Cstring)::Cint
+    @ccall WEBVIEW.webview_set_size(window::Ptr{Cvoid}, 400::Cint, 300::Cint, 0::Cint)::Cint
+    @ccall WEBVIEW.webview_bind(window::Ptr{Cvoid}, "uiSubmit"::Cstring, submit_callback::Ptr{Cvoid}, window::Ptr{Cvoid})::Cint
+    script = "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });"
+    @ccall WEBVIEW.webview_init(window::Ptr{Cvoid}, script::Cstring)::Cint
+    @ccall WEBVIEW.webview_set_html(window::Ptr{Cvoid}, html::Cstring)::Cint
+    println("Window created")
+    @ccall WEBVIEW.webview_run(window::Ptr{Cvoid})::Cint # until submit ends it
+    @ccall WEBVIEW.webview_destroy(window::Ptr{Cvoid})::Cint
     println("Window closed")
 end
 
-twoentrywindow()
+main()

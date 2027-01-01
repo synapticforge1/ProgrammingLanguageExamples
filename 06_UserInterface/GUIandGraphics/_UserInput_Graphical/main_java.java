@@ -1,52 +1,71 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Adapted from the Rosetta Code Java solution (GFDL 1.3), updated for a test run (D67: the same Swing library, with the controls in one frame that the program fills, reads back and closes itself instead of two blocking JOptionPane input dialogs). See ATTRIBUTION.md.
-import javax.swing.*;
-import java.io.PrintStream;
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
+// Note (Mac): run it with `java -XstartOnFirstThread`; a Mac opens windows only on the program's first thread, and Java starts main on another.
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import java.nio.file.*;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        PrintStream out = new PrintStream(System.out, true, "UTF-8");
-        JFrame frame = new JFrame("Insert values");
-        frame.setLayout(null);
-        frame.setBounds(100, 100, 360, 180);
-        JLabel stringLabel = new JLabel("Enter a String");
-        stringLabel.setBounds(10, 10, 110, 24);
-        JTextField stringField = new JTextField();
-        stringField.setBounds(130, 10, 200, 24);
-        JLabel numberLabel = new JLabel("Enter an Integer");
-        numberLabel.setBounds(10, 46, 110, 24);
-        JSpinner numberField = new JSpinner(new SpinnerNumberModel(0, 0, 80000, 1));
-        numberField.setBounds(130, 46, 200, 24);
-        JButton ok = new JButton("Ok");
-        ok.setBounds(130, 86, 80, 28);
-        frame.add(stringLabel);
-        frame.add(stringField);
-        frame.add(numberLabel);
-        frame.add(numberField);
-        frame.add(ok);
-        SwingUtilities.invokeAndWait(() -> frame.setVisible(true));
-        out.println("Window created");
+    static final ValueLayout.OfInt INT = ValueLayout.JAVA_INT;
+    static final AddressLayout POINTER = ValueLayout.ADDRESS;
+    static final Linker LINKER = Linker.nativeLinker();
+    static final SymbolLookup WEBVIEW = library();
 
-        // The program fills the controls itself (no human at the keyboard).
-        SwingUtilities.invokeAndWait(() -> {
-            stringField.setText("Hello, World");
-            numberField.setValue(75000);
-        });
+    // verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+    static SymbolLookup library() {
+        String path = System.getenv("EXAMPLE_LIBRARY");
+        return SymbolLookup.libraryLookup(path != null ? path : System.mapLibraryName("webview"), Arena.global());
+    }
 
-        // Keep the window on screen for about one second.
-        Thread.sleep(1000);
+    static MethodHandle function(String name, MemoryLayout result, MemoryLayout... parameters) {
+        return LINKER.downcallHandle(WEBVIEW.find(name).orElseThrow(), FunctionDescriptor.of(result, parameters));
+    }
 
-        // Read the controls back.
-        String[] string = new String[1];
-        int[] number = new int[1];
-        SwingUtilities.invokeAndWait(() -> {
-            string[0] = stringField.getText();
-            number[0] = (Integer) numberField.getValue();
-        });
-        out.println("String entered: " + string[0]);
-        out.println("Integer entered: " + number[0]);
+    static final MethodHandle CREATE = function("webview_create", POINTER, INT, POINTER);
+    static final MethodHandle DESTROY = function("webview_destroy", INT, POINTER);
+    static final MethodHandle RUN = function("webview_run", INT, POINTER);
+    static final MethodHandle TERMINATE = function("webview_terminate", INT, POINTER);
+    static final MethodHandle SET_TITLE = function("webview_set_title", INT, POINTER, POINTER);
+    static final MethodHandle SET_SIZE = function("webview_set_size", INT, POINTER, INT, INT, INT);
+    static final MethodHandle BIND = function("webview_bind", INT, POINTER, POINTER, POINTER, POINTER);
+    static final MethodHandle INIT = function("webview_init", INT, POINTER, POINTER);
+    static final MethodHandle SET_HTML = function("webview_set_html", INT, POINTER, POINTER);
 
-        SwingUtilities.invokeAndWait(frame::dispose);
-        out.println("Window closed");
+    // The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+    static void submit(MemorySegment id, MemorySegment arguments, MemorySegment window) {
+        String all = arguments.reinterpret(Long.MAX_VALUE).getString(0);
+        String[] parts = all.substring(2, all.length() - 2).split("\",\"", 2);
+        System.out.println("String entered: " + parts[1]);
+        System.out.println("Integer entered: " + Integer.parseInt(parts[0]));
+        try {
+            TERMINATE.invoke(window);
+        } catch (Throwable e) { // an error must not pass through the library's code
+            System.out.println(e);
+        }
+    }
+
+    public static void main(String[] args) throws Throwable {
+        String html = Files.readString(Path.of("rsc/index.html"));
+        MethodHandle target = MethodHandles.lookup().findStatic(Main.class, "submit",
+            MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class, MemorySegment.class));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment submit = LINKER.upcallStub(target, FunctionDescriptor.ofVoid(POINTER, POINTER, POINTER), arena);
+            MemorySegment window = (MemorySegment) CREATE.invokeExact(0, MemorySegment.NULL);
+            if (window.address() == 0) {
+                System.out.println("Window not created");
+                System.exit(1);
+            }
+            SET_TITLE.invoke(window, arena.allocateFrom("Input Example"));
+            SET_SIZE.invoke(window, 400, 300, 0);
+            BIND.invoke(window, arena.allocateFrom("uiSubmit"), submit, window);
+            INIT.invoke(window, arena.allocateFrom("window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });"));
+            SET_HTML.invoke(window, arena.allocateFrom(html));
+            System.out.println("Window created");
+            RUN.invoke(window); // until submit ends it
+            DESTROY.invoke(window);
+        }
+        System.out.println("Window closed");
     }
 }

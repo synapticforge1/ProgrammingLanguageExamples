@@ -1,83 +1,61 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Transliterated from main_c.c (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Win32 controls through P/Invoke (D67; fsi cannot reference Windows Forms without a machine-specific path);
-// the program fills the fields itself, reads them back and closes the window after about one second.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
 open System
-open System.Diagnostics
+open System.IO
+open System.Reflection
 open System.Runtime.InteropServices
-open System.Text
 
-[<Struct; StructLayout(LayoutKind.Sequential)>]
-type Msg =
-    val mutable hwnd: nativeint
-    val mutable message: uint32
-    val mutable wParam: unativeint
-    val mutable lParam: nativeint
-    val mutable time: uint32
-    val mutable x: int
-    val mutable y: int
-    val mutable priv: uint32
+type Callback = delegate of nativeint * nativeint * nativeint -> unit
 
-[<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-extern nativeint CreateWindowExW(uint32 ex, string cls, string text, uint32 style, int x, int y, int w, int h, nativeint parent, nativeint menu, nativeint inst, nativeint param)
-[<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-extern bool SetWindowTextW(nativeint h, string text)
-[<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-extern int GetWindowTextW(nativeint h, StringBuilder buf, int n)
-[<DllImport("user32.dll")>]
-extern bool ShowWindow(nativeint h, int cmd)
-[<DllImport("user32.dll")>]
-extern bool DestroyWindow(nativeint h)
-[<DllImport("user32.dll")>]
-extern bool PeekMessageW(Msg& m, nativeint h, uint32 lo, uint32 hi, uint32 remove)
-[<DllImport("user32.dll")>]
-extern bool TranslateMessage(Msg& m)
-[<DllImport("user32.dll")>]
-extern nativeint DispatchMessageW(Msg& m)
-[<DllImport("user32.dll")>]
-extern uint32 MsgWaitForMultipleObjects(uint32 n, nativeint handles, bool all, uint32 ms, uint32 mask)
+[<DllImport("webview")>]
+extern nativeint webview_create(int debug, nativeint parent)
+[<DllImport("webview")>]
+extern int webview_destroy(nativeint window)
+[<DllImport("webview")>]
+extern int webview_run(nativeint window)
+[<DllImport("webview")>]
+extern int webview_terminate(nativeint window)
+[<DllImport("webview")>]
+extern int webview_set_title(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string title)
+[<DllImport("webview")>]
+extern int webview_set_size(nativeint window, int width, int height, int hint)
+[<DllImport("webview")>]
+extern int webview_bind(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string name, Callback f, nativeint argument)
+[<DllImport("webview")>]
+extern int webview_init(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string script)
+[<DllImport("webview")>]
+extern int webview_set_html(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string html)
 
-let WS_CHILD = 0x40000000u
-let WS_VISIBLE = 0x10000000u
-let WS_BORDER = 0x00800000u
-let WS_OVERLAPPEDWINDOW = 0x00CF0000u
-let ES_AUTOHSCROLL = 0x80u
-let ES_NUMBER = 0x2000u
+// verify.ts gives the path of the library it built; otherwise .NET looks for it by name.
+let load (name: string) =
+    let path = match Environment.GetEnvironmentVariable "EXAMPLE_LIBRARY" with null -> name | p -> p
+    match NativeLibrary.TryLoad path with
+    | true, library -> library
+    | _ -> 0n
+NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), DllImportResolver(fun name _ _ -> load name))
 
-let make style cls text x y w h parent =
-    CreateWindowExW(0u, cls, text, style, x, y, w, h, parent, 0n, 0n, 0n)
+// The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+let submit = Callback(fun _ arguments window ->
+    let all = Marshal.PtrToStringUTF8 arguments
+    let parts = all.Substring(2, all.Length - 4).Split("\",\"", 2)
+    printfn "String entered: %s" parts[1]
+    printfn "Integer entered: %d" (int parts[0])
+    webview_terminate window |> ignore)
 
-let readBack h =
-    let sb = StringBuilder(256)
-    GetWindowTextW(h, sb, 256) |> ignore
-    sb.ToString()
-
-let child = WS_CHILD ||| WS_VISIBLE
-let win = make (WS_OVERLAPPEDWINDOW ||| WS_VISIBLE) "STATIC" "Insert values" 100 100 360 180 0n
-make child "STATIC" "Insert a string" 10 14 110 22 win |> ignore
-let entry = make (child ||| WS_BORDER ||| ES_AUTOHSCROLL) "EDIT" "" 130 10 200 24 win
-make child "STATIC" "Insert 75000" 10 50 110 22 win |> ignore
-let spin = make (child ||| WS_BORDER ||| ES_NUMBER) "EDIT" "" 130 46 200 24 win
-make child "BUTTON" "Ok" 130 86 80 28 win |> ignore
+let html = File.ReadAllText "rsc/index.html"
+let window = webview_create (0, 0n)
+if window = 0n then
+    printfn "Window not created"
+    exit 1
+webview_set_title (window, "Input Example") |> ignore
+webview_set_size (window, 400, 300, 0) |> ignore
+webview_bind (window, "uiSubmit", submit, window) |> ignore
+webview_init (window, "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });") |> ignore
+webview_set_html (window, html) |> ignore
 printfn "Window created"
-
-// The program fills the controls itself (no human at the keyboard).
-SetWindowTextW(entry, "Hello, World") |> ignore
-SetWindowTextW(spin, "75000") |> ignore
-ShowWindow(win, 5) |> ignore
-
-// Keep the window on screen and serviced for about one second.
-let clock = Stopwatch.StartNew()
-while clock.ElapsedMilliseconds < 1000L do
-    let mutable m = Msg()
-    while PeekMessageW(&m, 0n, 0u, 0u, 1u) do
-        TranslateMessage(&m) |> ignore
-        DispatchMessageW(&m) |> ignore
-    MsgWaitForMultipleObjects(0u, 0n, false, 20u, 0x04FFu) |> ignore
-
-// Read the controls back.
-printfn "String entered: %s" (readBack entry)
-printfn "Integer entered: %d" (int (readBack spin))
-
-DestroyWindow(win) |> ignore
+webview_run window |> ignore // until submit ends it
+webview_destroy window |> ignore
+GC.KeepAlive submit // the library held only a pointer to it
 printfn "Window closed"

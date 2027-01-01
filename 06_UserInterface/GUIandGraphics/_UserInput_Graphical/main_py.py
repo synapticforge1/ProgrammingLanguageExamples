@@ -1,105 +1,46 @@
-# /// script
-# requires-python = "==3.12.*"
-# dependencies = ["toga>=0.4.0"]
-# ///
 # Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D67): once the page is up the program fills its two fields itself, reads them back, prints the check
-# lines and exits after about a second (it had no submit handler and waited for a person).
-
-import toga
-from toga.constants import WindowState
-from toga.style import Pack
-import os
+# Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+# The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
+# Changed (D100): uses the webview library like the other languages (it used the package toga).
+import ctypes
 import json
-import asyncio
+import os
+import sys
+from ctypes import CFUNCTYPE, c_char_p, c_int, c_void_p
 
-class UniversalWindowManager(toga.App):
-    def startup(self):
-        # Initialize the main window and WebView
-        self.main_window = toga.MainWindow(title="Universal Window Manager", size=(800, 600))
-        self.browser = toga.WebView(style=Pack(flex=1))
-        
-        # Resolve the path to your universal HTML
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        file_path = os.path.join(script_dir, "rsc", "index.html")
-        
-        if os.path.exists(file_path):
-            with open(file_path, "r", encoding="utf-8") as f:
-                # set_content allows relative pathing for assets in rsc/
-                self.browser.set_content(f"file:///{os.path.dirname(file_path)}/", f.read())
+# verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+NAMES = {"win32": "webview.dll", "darwin": "libwebview.dylib"}
+webview = ctypes.CDLL(os.environ.get("EXAMPLE_LIBRARY") or NAMES.get(sys.platform, "libwebview.so"))
+Callback = CFUNCTYPE(None, c_char_p, c_char_p, c_void_p)
+webview.webview_create.restype = c_void_p
+webview.webview_create.argtypes = [c_int, c_void_p]
+webview.webview_destroy.argtypes = webview.webview_run.argtypes = webview.webview_terminate.argtypes = [c_void_p]
+webview.webview_set_title.argtypes = webview.webview_init.argtypes = webview.webview_set_html.argtypes = [c_void_p, c_char_p]
+webview.webview_set_size.argtypes = [c_void_p, c_int, c_int, c_int]
+webview.webview_bind.argtypes = [c_void_p, c_char_p, Callback, c_void_p]
 
-        self.main_window.content = self.browser
-        self.main_window.show()
 
-    def on_running(self):
-        """Trigger the native bridge initialization once the app is running."""
-        asyncio.create_task(self.establish_bridge())
-        asyncio.create_task(self.drive())
+@Callback
+def submit(_id, arguments, window):
+    """The page's arguments arrive as a JSON list."""
+    number, text = json.loads(arguments)
+    print("String entered:", text)
+    print("Integer entered:", int(number))
+    webview.webview_terminate(window)
 
-    async def drive(self):
-        """Do what a user would: type a string and 75000 into the fields, read them back, close after a second."""
-        await asyncio.sleep(1.5)
-        self.browser.evaluate_javascript(
-            "document.getElementById('numInput').value = '75000';"
-            " document.getElementById('strInput').value = 'Hello, World'")
-        await asyncio.sleep(1.0)
-        info = await self.browser.evaluate_javascript(
-            "JSON.stringify([document.getElementById('strInput').value, document.getElementById('numInput').value])")
-        string, number = json.loads(info)
-        print("Window created")
-        print(f"String entered: {string}")
-        print(f"Integer entered: {int(number)}")
-        print("Window closed", flush=True)
-        self.exit()
 
-    async def establish_bridge(self):
-        # Allow the WebView2 engine a moment to initialize
-        await asyncio.sleep(0.5)
-        try:
-            # Connect directly to the native Windows WebView2 event
-            native_webview = self.browser._impl.native
-            native_webview.WebMessageReceived += self._raw_message_handler
-            
-            # Inject universal JS functions to bridge to the Python backend
-            injection = """
-            (function() {
-                const send = (a) => {
-                    if (window.chrome?.webview) {
-                        window.chrome.webview.postMessage(JSON.stringify({action: a}));
-                    }
-                };
-                window.uiMaximize = () => send('maximize');
-                window.uiMinimize = () => send('minimize');
-                window.uiTerminate = () => send('terminate');
-            })();
-            """
-            self.browser.evaluate_javascript(injection)
-        except Exception:
-            pass 
-
-    def _raw_message_handler(self, sender, args):
-        """Process messages received from the JavaScript bridge."""
-        try:
-            message = args.TryGetWebMessageAsString()
-            data = json.loads(message)
-            action = data.get("action")
-            
-            if action == "maximize":
-                # Toggle window state between Maximized and Normal
-                if self.main_window.state == WindowState.MAXIMIZED:
-                    self.main_window.state = WindowState.NORMAL
-                else:
-                    self.main_window.state = WindowState.MAXIMIZED
-            elif action == "minimize":
-                self.main_window.state = WindowState.MINIMIZED #
-            elif action == "terminate":
-                self.exit() #
-        except Exception:
-            pass
-
-def main():
-    return UniversalWindowManager("Universal Window Manager", "org.example.windowmanager")
-
-if __name__ == "__main__":
-    main().main_loop()
+with open("rsc/index.html", encoding="utf-8") as file:
+    html = file.read()
+window = webview.webview_create(0, None)
+if not window:
+    sys.exit("Window not created")
+webview.webview_set_title(window, b"Input Example")
+webview.webview_set_size(window, 400, 300, 0)
+webview.webview_bind(window, b"uiSubmit", submit, window)
+webview.webview_init(window, b"window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });")
+webview.webview_set_html(window, html.encode())
+print("Window created")
+webview.webview_run(window)  # until submit ends it
+webview.webview_destroy(window)
+print("Window closed")

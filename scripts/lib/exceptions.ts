@@ -11,17 +11,24 @@
 //   as EXAMPLE_BUILD_DIR (a /mnt/ path in WSL) and the system's name (e.g. mac-arm64) as EXAMPLE_SYSTEM.
 // systemLibrary: a C library that must be installed on the system (D98), found with pkg-config. verify links the compiled
 //   languages with it; programs that load it at run time get its path as EXAMPLE_LIBRARY.
+// webview: the programs use the webview library (D100). verify builds it from ThirdParty/webview for each system and hands it
+//   to the languages in the same way as a systemLibrary.
+// webviewSource: a C++ source in the folder that becomes part of that library (Objective-C++ on a Mac).
+// notOn: languages that cannot run on one system (mac, win or linux), with the reason; verify reports "not-on-<system>",
+//   which counts as passing (D85, D100).
 // host: a command prefix for each language's last (run) step, e.g. ["{build}/host.exe"] (D37, D45).
 // Keys are folder paths relative to the repository, with forward slashes.
 export type Exception = {
   timeout?: number; exempt?: Record<string, string>; noExpected?: string; prebuild?: string[][]; host?: string[];
   library?: { source: string; name: string }; // D85
   systemLibrary?: string; // D98
+  webview?: boolean; webviewSource?: string; notOn?: Record<string, Record<string, string>>; // D100
   args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
-  pyScript?: boolean; // D68: run main_py with `pixi run --script` (its PEP 723 block: PyPI packages, requires-python)
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
   c3Opt?: Record<string, string>; // D90: the C3 optimization level on a system (e.g. mac-arm64) where -O2 does not work
 };
+const WEBVIEW = { webview: true, notOn: { mac: {
+  dart: "a window must run on the program's first thread on a Mac, and Dart runs main() on another one (D100)" } } };
 const NO_WINDOW = {
   wasm: "WASI preview 1 has no window or GUI API (D63, D69)",
   grain: "Grain runs on WASI: no window or GUI API (D63, D69)", nu: "Nu has no FFI and no GUI toolkit (D63, D69)",
@@ -35,15 +42,14 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "30_ProgrammingLanguageComponents/StackTraces": { perLang: true, c3Opt: { "mac-arm64": "-O1" } },
   // D89: how each language itself divides, rounds and prints.
   ...Object.fromEntries(["no_round", "rounded"].map(t => ["01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/" + t, { perLang: true }])),
-  // D67/D68: GUI tasks. WASI has no windows and Nu has no FFI (D63); toga is on PyPI only, so py runs with `pixi run --script` (D68).
+  // D67, D100: GUI tasks. WASI has no windows and Nu has no FFI (D63).
   "06_UserInterface/GUIandGraphics/OpenGL": { exempt: { ...NO_WINDOW } },
-  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, pyScript: true },
-  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true },
-  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true },
-  "06_UserInterface/GUIandGraphics/WindowManagement": { pyScript: true, exempt: { ...NO_WINDOW,
-    swift: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
-    vala: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
-    mojo: "WSLg's window manager ignores minimize, move and unmaximize requests (D69; owner 2026-12-18: file kept)" } },
+  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
+  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
+  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, ...WEBVIEW },
+  "06_UserInterface/GUIandGraphics/WindowManagement": { exempt: { ...NO_WINDOW }, webview: true, webviewSource: "window.cc",
+    notOn: { ...WEBVIEW.notOn, linux: Object.fromEntries(["swift", "vala", "mojo"].map(l => [l,
+      "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)"])) } },
   // D64: input tasks get their arguments or keyboard input from verify.
   "06_UserInterface/Console/Command-LineArguments": { args: ["-c", "alpha beta", "-h", "gamma"] },
   "06_UserInterface/Console/Menu_text": { stdin: "stdin.txt" },

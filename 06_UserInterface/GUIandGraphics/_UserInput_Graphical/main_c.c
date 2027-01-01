@@ -1,52 +1,52 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Adapted from the Rosetta Code C solution (GFDL 1.3), updated for Windows (D67: Win32 controls instead of GTK). See ATTRIBUTION.md.
-// The window, its two labels, two entry fields and OK button follow the RC layout. The program fills the fields
-// itself, reads them back, prints what it read and closes the window after about one second.
-#include <windows.h>
+// Written for this collection from the task description. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#pragma comment(lib, "user32")
+#include "webview.h"
 
-static HWND make(DWORD style, const wchar_t *cls, const wchar_t *text, int x, int y, int w, int h, HWND parent)
+static char *read_file(const char *path)
 {
-  return CreateWindowExW(0, cls, text, style, x, y, w, h, parent, NULL, NULL, NULL);
+  FILE *f = fopen(path, "rb");
+  if (!f) { printf("Cannot read %s\n", path); exit(1); }
+  fseek(f, 0, SEEK_END);
+  long size = ftell(f);
+  rewind(f);
+  char *text = malloc((size_t)size + 1);
+  if (!text) { printf("Out of memory\n"); exit(1); }
+  size_t n = fread(text, 1, (size_t)size, f);
+  text[n] = '\0';
+  fclose(f);
+  return text;
+}
+
+/* The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser. */
+static void submit(const char *id, const char *arguments, void *window)
+{
+  (void)id;
+  int number = atoi(arguments + 2);
+  const char *text = strstr(arguments, "\",\"") + 3;
+  printf("String entered: %.*s\n", (int)strlen(text) - 2, text);
+  printf("Integer entered: %d\n", number);
+  webview_terminate(window);
 }
 
 int main(void)
 {
-  const DWORD child = WS_CHILD | WS_VISIBLE;
-  HWND win = make(WS_OVERLAPPEDWINDOW | WS_VISIBLE, L"STATIC", L"Insert values", 100, 100, 360, 180, NULL);
-  make(child, L"STATIC", L"Insert a string", 10, 14, 110, 22, win);
-  HWND entry = make(child | WS_BORDER | ES_AUTOHSCROLL, L"EDIT", L"", 130, 10, 200, 24, win);
-  make(child, L"STATIC", L"Insert 75000", 10, 50, 110, 22, win);
-  HWND spin = make(child | WS_BORDER | ES_NUMBER, L"EDIT", L"", 130, 46, 200, 24, win);
-  make(child, L"BUTTON", L"Ok", 130, 86, 80, 28, win);
+  char *html = read_file("rsc/index.html");
+  webview_t window = webview_create(0, NULL);
+  if (!window) { printf("Window not created\n"); return 1; }
+  webview_set_title(window, "Input Example");
+  webview_set_size(window, 400, 300, WEBVIEW_HINT_NONE);
+  webview_bind(window, "uiSubmit", submit, window);
+  webview_init(window, "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });");
+  webview_set_html(window, html);
   printf("Window created\n");
-
-  // The program fills the controls itself (no human at the keyboard).
-  SetWindowTextW(entry, L"Hello, World");
-  SetWindowTextW(spin, L"75000");
-  ShowWindow(win, SW_SHOW);
-
-  // Keep the window on screen and serviced for about one second.
-  ULONGLONG end = GetTickCount64() + 1000;
-  while (GetTickCount64() < end) {
-    MSG msg;
-    while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
-    MsgWaitForMultipleObjects(0, NULL, FALSE, 20, QS_ALLINPUT);
-  }
-
-  // Read the controls back.
-  wchar_t c[256], n[64];
-  GetWindowTextW(entry, c, 256);
-  GetWindowTextW(spin, n, 64);
-  int v = _wtoi(n);
-  printf("String entered: %ls\n", c);
-  printf("Integer entered: %d\n", v);
-
-  DestroyWindow(win);
+  webview_run(window); /* until submit ends it */
+  webview_destroy(window);
   printf("Window closed\n");
-  fflush(stdout);
+  free(html);
   return 0;
 }

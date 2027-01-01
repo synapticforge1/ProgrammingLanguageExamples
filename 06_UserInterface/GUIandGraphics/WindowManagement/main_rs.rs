@@ -1,117 +1,105 @@
-#! rsxtk csrun
----
-[dependencies]
-wry = "0.58"
-tao = "0.38"
----
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
-// Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D67): after start-up the window is hidden, shown, minimized, restored, maximized, restored, moved and resized, each step printed from a read-back, and it closes itself after a second; title is now "Universal Window Manager" and the HTML path is rsc/index.html (was /rsc/index.html).
-// Changed (D99): tao 0.38 and wry 0.58 (older versions of tao have a known security problem).
-use std::{fs, sync::Arc, time::{Duration, Instant}};
-use tao::{
-    dpi::{PhysicalPosition, PhysicalSize},
-    event::{Event, StartCause, WindowEvent},
-    event_loop::{ControlFlow, EventLoop},
-    platform::windows::WindowExtWindows,
-    window::WindowBuilder,
-};
-use wry::WebViewBuilder;
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The page calls runSteps, which does everything once, and then closes the window. The buttons of the page work too.
+// Changed (D100): uses the webview library like the other languages (it used the crates tao and wry).
+use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::ptr::null_mut;
 
-#[link(name = "user32")]
-unsafe extern "system" {
-    fn IsWindow(hwnd: isize) -> i32;
-    fn DestroyWindow(hwnd: isize) -> i32;
+type Window = *mut c_void;
+type Callback = extern "C" fn(id: *const c_char, arguments: *const c_char, window: Window);
+
+#[link(name = "webview")]
+unsafe extern "C" {
+    fn webview_create(debug: c_int, parent: *mut c_void) -> Window;
+    fn webview_destroy(window: Window) -> c_int;
+    fn webview_run(window: Window) -> c_int;
+    fn webview_terminate(window: Window) -> c_int;
+    fn webview_set_title(window: Window, title: *const c_char) -> c_int;
+    fn webview_set_size(window: Window, width: c_int, height: c_int, hint: c_int) -> c_int;
+    fn webview_bind(window: Window, name: *const c_char, function: Callback, argument: *mut c_void) -> c_int;
+    fn webview_init(window: Window, script: *const c_char) -> c_int;
+    fn webview_set_html(window: Window, html: *const c_char) -> c_int;
+    fn webview_get_window(window: Window) -> *mut c_void;
+    fn webview_eval(window: Window, script: *const c_char) -> c_int;
+    // These functions are in window.cc, which verify.ts builds into the library.
+    fn window_visible(handle: *mut c_void) -> c_int;
+    fn window_minimized(handle: *mut c_void) -> c_int;
+    fn window_maximized(handle: *mut c_void) -> c_int;
+    fn window_x(handle: *mut c_void) -> c_int;
+    fn window_y(handle: *mut c_void) -> c_int;
+    fn window_width(handle: *mut c_void) -> c_int;
+    fn window_height(handle: *mut c_void) -> c_int;
+    fn window_exists(handle: *mut c_void) -> c_int;
+    fn window_hide(handle: *mut c_void);
+    fn window_show(handle: *mut c_void);
+    fn window_minimize(handle: *mut c_void);
+    fn window_maximize(handle: *mut c_void);
+    fn window_restore(handle: *mut c_void);
+    fn window_move(handle: *mut c_void, x: c_int, y: c_int);
+    fn window_resize(handle: *mut c_void, width: c_int, height: c_int);
 }
 
-fn tf(b: bool) -> &'static str {
-    if b { "true" } else { "false" }
+// Does each thing once and prints what the system then reports.
+extern "C" fn run_steps(_id: *const c_char, _arguments: *const c_char, window: Window) {
+    unsafe {
+        let handle = webview_get_window(window);
+        window_hide(handle);
+        println!("Window hidden: visible={}", window_visible(handle) != 0);
+        window_show(handle);
+        println!("Window shown: visible={}", window_visible(handle) != 0);
+        window_minimize(handle);
+        println!("Window minimized: minimized={}", window_minimized(handle) != 0);
+        window_restore(handle);
+        println!("Window restored: minimized={} maximized={}", window_minimized(handle) != 0, window_maximized(handle) != 0);
+        window_maximize(handle);
+        println!("Window maximized: maximized={}", window_maximized(handle) != 0);
+        window_restore(handle);
+        println!("Window restored: minimized={} maximized={}", window_minimized(handle) != 0, window_maximized(handle) != 0);
+        window_move(handle, 100, 80);
+        println!("Window moved: x={} y={}", window_x(handle), window_y(handle));
+        window_resize(handle, 640, 480);
+        println!("Window resized: width={} height={}", window_width(handle), window_height(handle));
+        webview_eval(window, c"setTimeout(uiTerminate, 1000)".as_ptr());
+    }
 }
 
-fn main() -> wry::Result<()> {
-    let event_loop = EventLoop::new();
-    
-    // Pure Rust: Window created through tao's safe abstractions
-    let window = Arc::new(
-        WindowBuilder::new()
-            .with_title("Universal Window Manager")
-            .with_inner_size(tao::dpi::LogicalSize::new(800.0, 600.0))
-            .build(&event_loop)
-            .unwrap(),
-    );
+// The three buttons of the page.
+extern "C" fn maximize(_id: *const c_char, _arguments: *const c_char, window: Window) {
+    unsafe {
+        let handle = webview_get_window(window);
+        if window_maximized(handle) != 0 { window_restore(handle) } else { window_maximize(handle) }
+    }
+}
 
-    let html = fs::read_to_string("rsc/index.html").expect("HTML file missing");
+extern "C" fn minimize(_id: *const c_char, _arguments: *const c_char, window: Window) {
+    unsafe { window_minimize(webview_get_window(window)) };
+}
 
-    let script = r#"
-        window.uiMaximize = () => window.ipc.postMessage("max");
-        window.uiMinimize = () => window.ipc.postMessage("min");
-        window.uiTerminate = () => window.ipc.postMessage("quit");
-    "#;
+extern "C" fn terminate(_id: *const c_char, _arguments: *const c_char, window: Window) {
+    unsafe { webview_terminate(window) };
+}
 
-    let w = Arc::clone(&window);
-    let webview = WebViewBuilder::new()
-        .with_initialization_script(script)
-        .with_html(html)
-        .with_ipc_handler(move |msg| match msg.body().as_str() {
-            "max" => w.set_maximized(!w.is_maximized()),
-            "min" => w.set_minimized(true),
-            "quit" => std::process::exit(0),
-            _ => {}
-        })
-        .build(&window)?; // Safe borrow of the window handle
-
-    // D67: do the window actions for real, print what was read back, close after a second.
-    let hwnd = window.hwnd() as isize;
-    let mut state = Some((window, webview));
-    let mut deadline: Option<Instant> = None;
-    event_loop.run(move |event, _, control_flow| {
-        *control_flow = match deadline {
-            Some(d) => ControlFlow::WaitUntil(d),
-            None => ControlFlow::Wait,
-        };
-        match event {
-            Event::NewEvents(StartCause::Init) => {
-                let window = &state.as_ref().unwrap().0;
-                println!("Window created: {}", window.title());
-
-                window.set_visible(false);
-                println!("Window hidden: visible={}", tf(window.is_visible()));
-
-                window.set_visible(true);
-                println!("Window shown: visible={}", tf(window.is_visible()));
-
-                window.set_minimized(true);
-                println!("Window minimized: minimized={}", tf(window.is_minimized()));
-
-                window.set_minimized(false);
-                println!("Window restored: minimized={} maximized={}", tf(window.is_minimized()), tf(window.is_maximized()));
-
-                window.set_maximized(true);
-                println!("Window maximized: maximized={}", tf(window.is_maximized()));
-
-                window.set_maximized(false);
-                println!("Window restored: minimized={} maximized={}", tf(window.is_minimized()), tf(window.is_maximized()));
-
-                window.set_outer_position(PhysicalPosition::new(100, 80));
-                let p = window.outer_position().unwrap();
-                println!("Window moved: x={} y={}", p.x, p.y);
-
-                window.set_inner_size(PhysicalSize::new(640, 480));
-                let s = window.inner_size();
-                println!("Window resized: width={} height={}", s.width, s.height);
-
-                deadline = Some(Instant::now() + Duration::from_secs(1));
-                *control_flow = ControlFlow::WaitUntil(deadline.unwrap());
-            }
-            Event::NewEvents(StartCause::ResumeTimeReached { .. })
-            | Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
-                // Drop the webview and the window, destroy the native window, then ask Windows whether it still exists.
-                state.take();
-                unsafe { DestroyWindow(hwnd) };
-                println!("Window closed: exists={}", tf(unsafe { IsWindow(hwnd) } != 0));
-                *control_flow = ControlFlow::Exit;
-            }
-            _ => {}
+fn main() {
+    let html = CString::new(std::fs::read_to_string("rsc/index.html").expect("cannot read rsc/index.html")).unwrap();
+    unsafe {
+        let window = webview_create(0, null_mut());
+        if window.is_null() {
+            println!("Window not created");
+            std::process::exit(1);
         }
-    });
+        webview_set_title(window, c"Universal Window Manager".as_ptr());
+        webview_set_size(window, 800, 600, 0);
+        webview_bind(window, c"runSteps".as_ptr(), run_steps, window);
+        webview_bind(window, c"uiMaximize".as_ptr(), maximize, window);
+        webview_bind(window, c"uiMinimize".as_ptr(), minimize, window);
+        webview_bind(window, c"uiTerminate".as_ptr(), terminate, window);
+        webview_init(window, c"window.addEventListener('DOMContentLoaded', () => setTimeout(runSteps, 500));".as_ptr());
+        webview_set_html(window, html.as_ptr());
+        println!("Window created: Universal Window Manager");
+        let handle = webview_get_window(window);
+        webview_run(window); // until terminate ends it
+        webview_destroy(window);
+        println!("Window closed: exists={}", window_exists(handle) != 0);
+    }
 }

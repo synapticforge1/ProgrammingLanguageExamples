@@ -59,7 +59,31 @@ function systemLibrary(name: string) {
     .find(f => new RegExp(`^lib${name}(-\\d+)?\\.(so|dylib|dll)$`).test(basename(f)));
   return { compile: include ? ["-I" + include] : [], link: [...(dir ? ["-L" + dir] : []), "-l" + name], dir, shared: shared ?? name };
 }
-const LIB = EXC.systemLibrary ? systemLibrary(EXC.systemLibrary) : null;
+/** D100: the webview library, which verify builds from ThirdParty/webview into the system's build folder. */
+const WEBVIEW_SOURCE = join(REPO, "ThirdParty", "webview");
+const WEBVIEW_FILE = isWin ? "webview.dll" : process.platform === "darwin" ? "libwebview.dylib" : "libwebview.so";
+function webviewLibrary() {
+  const dir = systemDir(HOST_SYSTEM);
+  return { compile: ["-I" + WEBVIEW_SOURCE], link: ["-L" + dir, "-lwebview"], dir, shared: join(dir, WEBVIEW_FILE) };
+}
+// Linux: GTK and WebKitGTK must be installed (Ubuntu: apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config).
+const GTK = "$(pkg-config --cflags --libs gtk+-3.0 webkit2gtk-4.1)";
+const WSL_LIB = () => EXC.webview ? ` -L'${wslPath(systemDir(WSL_SYSTEM))}' -lwebview` : "";
+function webviewSteps(): Step[] {
+  const out = join(systemDir(HOST_SYSTEM), WEBVIEW_FILE), source = join(WEBVIEW_SOURCE, "webview.cc");
+  const extra = EXC.webviewSource ? [EXC.webviewSource] : [];
+  const flags = ["-shared", "-O2", "-std=c++14", "-w", "-DWEBVIEW_BUILD_SHARED"];
+  if (isWin) return [["zig", "c++", ...flags, "-I" + join(WEBVIEW_SOURCE, "webview2"), source, ...extra,
+    ...["advapi32", "ole32", "shell32", "shlwapi", "user32", "version"].map(l => "-l" + l), "-o", out],
+    ...(systems.has(WSL_SYSTEM) ? [wsl(`c++ ${flags.join(" ")} -fPIC '${wslPath(source)}' ${extra.join(" ")} ${GTK} -ldl -o "$EXAMPLE_LIBRARY"`)] : [])];
+  if (process.platform === "darwin") return [["zig", "c++", ...flags, source, ...(extra.length ? ["-x", "objective-c++", ...extra, "-framework", "Cocoa"] : []),
+    "-framework", "WebKit", "-install_name", out, "-o", out]];
+  return [["sh", "-c", `c++ ${flags.join(" ")} -fPIC '${source}' ${extra.join(" ")} ${GTK} -ldl -o '${out}'`]];
+}
+const LIB = EXC.systemLibrary ? systemLibrary(EXC.systemLibrary) : EXC.webview ? webviewLibrary() : null;
+const LIB_NAME = EXC.systemLibrary ?? "webview";
+// D100: a Mac lets only the program's first thread open a window; Java runs main() there only when asked.
+const FIRST_THREAD = EXC.webview && process.platform === "darwin" ? ["-XstartOnFirstThread"] : [];
 const LIB_FLAGS = LIB ? [...LIB.compile, ...LIB.link] : [];
 
 type Step = string[];
@@ -74,16 +98,13 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // D85: TinyGo's own macOS library has no dlopen, so in a folder with a C library the Mac's loader resolves it at start.
   tinygo: f => [["tinygo", "build", ...(EXC.library && HOST_SYSTEM.startsWith("mac-") ? ['-ldflags=-extldflags "-undefined dynamic_lookup"'] : []),
                  ...(LIB?.dir ? [`-ldflags=-extldflags "-L${LIB.dir}"`] : []), "-o", exe("tinygo"), f], [exe("tinygo")]],
-  kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
-  java:  f => [["java", f]],
-  // D68: a folder with pyScript runs the file with `pixi run --script`, which reads its PEP 723 block (PyPI packages,
-  // requires-python); `pixi exec` only installs conda-forge packages.
-  py:    f => EXC.pyScript ? [["pixi", "run", "--quiet", "--script", f]]
-                       : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
+  kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", ...FIRST_THREAD, "-jar", join(BUILD, "kt.jar")]],
+  java:  f => [["java", ...FIRST_THREAD, f]],
+  py:    f => [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f, ...(LIB ? ["-lc", ...LIB_FLAGS] : [])]],
   swift: f => !isWin ? [[SWIFTC, "-O", f, ...(LIB?.link ?? []), "-o", exe("swift")], [exe("swift")]] :
-    [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
+    [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}'${WSL_LIB()} -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
@@ -94,7 +115,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],
   // D26: C3, Odin and D build to an exe in the build dir that stays until clean.ts (see D15 on the antivirus).
-  c3:    f => [["c3c", "-q", "compile-run", EXC.c3Opt?.[HOST_SYSTEM] ?? "-O2", f, ...(LIB ? [...(LIB.dir ? ["-L", LIB.dir] : []), "-l", EXC.systemLibrary!] : []), "-o", join(BUILD, "c3")]],
+  c3:    f => [["c3c", "-q", "compile-run", EXC.c3Opt?.[HOST_SYSTEM] ?? "-O2", f, ...(LIB ? [...(LIB.dir ? ["-L", LIB.dir] : []), "-l", LIB_NAME] : []), "-o", join(BUILD, "c3")]],
   odin:  f => [["odin", "build", f, "-file", "-o:speed", ...(LIB?.dir ? ["-extra-linker-flags:-L" + LIB.dir] : []), "-out:" + exe("odin")], [exe("odin")]],
   d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), ...(LIB?.link ?? []).map(o => "-L" + o), f], [exe("d")]],
   fsx:   f => [[DOTNET, "fsi", "--quiet", f]],
@@ -106,8 +127,8 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
   vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA, ...VALA_SPEED, ...LIB_FLAGS].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
-    [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
-                   `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA, ...VALA_SPEED].map(o => "-X " + o).join(" ")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
+    [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib:$LD_LIBRARY_PATH; ` +
+                   `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA, ...VALA_SPEED].map(o => "-X " + o).join(" ")}${WSL_LIB().replace(/ -/g, " -X -")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
 
 function grainSteps(f: string): Step[] {
@@ -118,8 +139,10 @@ function grainSteps(f: string): Step[] {
 
 /** A command run by bash inside WSL Ubuntu, in the example folder, with the variables run() sets elsewhere. */
 function wsl(cmd: string): Step {
+  // D100: where Swift, Vala and Mojo find the webview library that was built for WSL.
+  const dir = wslPath(systemDir(WSL_SYSTEM)), lib = EXC.webview ? `export EXAMPLE_LIBRARY='${dir}/libwebview.so' LD_LIBRARY_PATH='${dir}'; ` : "";
   return ["wsl.exe", "-d", "Ubuntu", "-e", "bash", "-lc",
-    `export RC_OFFLINE=1 EXAMPLE_BUILD_DIR='${wslPath(systemDir(WSL_SYSTEM))}' EXAMPLE_SYSTEM=${WSL_SYSTEM}; cd '${wslPath(folder)}' && ${cmd}`];
+    `export RC_OFFLINE=1 EXAMPLE_BUILD_DIR='${wslPath(systemDir(WSL_SYSTEM))}' EXAMPLE_SYSTEM=${WSL_SYSTEM}; ${lib}cd '${wslPath(folder)}' && ${cmd}`];
 }
 
 // Python: PEP 723 inline "dependencies" become pixi --spec entries (conda-forge names usually match PyPI names).
@@ -142,13 +165,7 @@ function rustSteps(f: string): Step[] {
   writeFileSync(join(proj, "Cargo.toml"), manifest + "\n\n[workspace]\n");
   writeFileSync(join(proj, "src", "main.rs"), fm ? src.slice(fm[0].length) : src);
   const tgt = join(BUILD, "rs-target");
-  // D67: a windows-gnu webview build (wry) loads WebView2Loader.dll at run time; its build script leaves the DLL in
-  // build/ under out/x64, so copy it next to the exe (Windows looks in the exe's folder first).
-  const copyDll = `const fs=require("fs"),p=require("path"),b=${JSON.stringify(join(tgt, "release", "build"))};` +
-    `const f=fs.existsSync(b)?fs.readdirSync(b,{recursive:true}).map(String).find(x=>/[\\\\/]out[\\\\/]x64[\\\\/]WebView2Loader\\.dll$/.test(x)):null;` +
-    `if(f)fs.copyFileSync(p.join(b,f),p.join(b,"..","WebView2Loader.dll"));`;
   return [["cargo", "build", "-q", "--release", "--manifest-path", join(proj, "Cargo.toml"), "--target-dir", tgt],
-          ...(isWin ? [[process.execPath, "-e", copyDll]] : []),
           [join(tgt, "release", "example" + (isWin ? ".exe" : ""))]];
 }
 
@@ -169,7 +186,9 @@ async function run(step: Step, input?: string, live = false) {
     EXAMPLE_BUILD_DIR: systemDir(HOST_SYSTEM), EXAMPLE_SYSTEM: HOST_SYSTEM,
     // D98: cgo and rustc take the flags from here; programs that load the library at run time get its path.
     ...(LIB && { EXAMPLE_LIBRARY: LIB.shared, CGO_CFLAGS: LIB.compile.join(" "), CGO_LDFLAGS: LIB.link.join(" "),
-      ...(LIB.dir && { RUSTFLAGS: "-L native=" + LIB.dir }) }) } as Record<string, string | undefined>;
+      ...(LIB.dir && { RUSTFLAGS: "-L native=" + LIB.dir }) }),
+    // D100: the linked programs look for the library that verify built in these places.
+    ...(EXC.webview && (isWin ? { PATH: LIB!.dir + ";" + process.env.PATH } : { LD_LIBRARY_PATH: LIB!.dir })) } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     // DOTNET_CLI_UI_LANGUAGE (VS Code sets it) makes `dotnet fsi` add --preferreduilang to the script's arguments.
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root|dotnet_cli_ui_language)$/i.test(k)) delete env[k];
@@ -209,7 +228,7 @@ function libraryStep(lib: { source: string; name: string }, system: string): Ste
   return ["zig", "cc", ...cross, "-shared", ...(system.startsWith("win-") ? [] : ["-fPIC"]), "-O2", lib.source, "-o", out];
 }
 // D45: build what the folder's programs need (a C library, a host) before any language runs.
-for (const step of [...(EXC.prebuild ?? []).map(fill), ...(EXC.library ? [...systems].map(s => libraryStep(EXC.library!, s)) : [])]) {
+for (const step of [...(EXC.prebuild ?? []).map(fill), ...(EXC.library ? [...systems].map(s => libraryStep(EXC.library!, s)) : []), ...(EXC.webview ? webviewSteps() : [])]) {
   const r = await run(step);
   if (r.code !== 0) { console.error(`prebuild failed: ${step.join(" ")}\n${r.out}${r.err}`); process.exit(1); }
 }
@@ -219,6 +238,8 @@ for (const lang of Object.keys(LANG_FILES)) {
   if (!file) { results[lang] = { status: "missing" }; continue; }
   const f = join(folder, file);
   if (EXC.exempt?.[lang] && !only.includes(lang)) { results[lang] = { status: "exempt", output: EXC.exempt[lang] }; continue; }
+  const notHere = EXC.notOn?.[systemOf(lang).split("-")[0]]?.[lang];
+  if (notHere && !only.includes(lang)) { results[lang] = { status: "not-on-" + systemOf(lang), output: notHere }; continue; }
   let last: Awaited<ReturnType<typeof run>> | undefined, failed = false;
   const steps = STEPS[lang](f);
   // D37/D45: a host runs the program; it wraps the last (run) step. A "@cwd=" marker stays first.
@@ -256,5 +277,5 @@ writeFileSync(join(BUILD, "result.json"), JSON.stringify({ folder: basename(fold
 if (process.env.VERIFY_SHOW !== "0")
   for (const [l, r] of Object.entries(results)) if (r.status !== "missing")
     console.log(`\n----- ${l} [${r.status}] -----\n${(r.output ?? "").trimEnd()}${r.error ? "\n[stderr]\n" + r.error.trimEnd() : ""}`);
-const bad = Object.values(results).filter(r => !["pass", "missing", "exempt"].includes(r.status)).length;
+const bad = Object.values(results).filter(r => !["pass", "missing", "exempt"].includes(r.status) && !r.status.startsWith("not-on-")).length;
 process.exit(bad ? 1 : 0);

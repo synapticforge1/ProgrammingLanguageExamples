@@ -1,73 +1,81 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window through dart:ffi; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+// Note (Mac): it cannot open its window there. A Mac opens windows only on the program's first thread, and Dart starts main on another.
+import 'dart:convert';
 import 'dart:ffi';
+import 'dart:io';
 
-final user32 = DynamicLibrary.open('user32.dll');
-final kernel32 = DynamicLibrary.open('kernel32.dll');
+typedef Window = Pointer<Void>;
+typedef NativeCallback = Void Function(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window);
 
-final localAlloc = kernel32.lookupFunction<Pointer<Void> Function(Uint32, IntPtr), Pointer<Void> Function(int, int)>('LocalAlloc');
-final sleep = kernel32.lookupFunction<Void Function(Uint32), void Function(int)>('Sleep');
-final createWindowEx = user32.lookupFunction<
-    Pointer<Void> Function(Uint32, Pointer<Void>, Pointer<Void>, Uint32, Int32, Int32, Int32, Int32, Pointer<Void>, Pointer<Void>, Pointer<Void>, Pointer<Void>),
-    Pointer<Void> Function(int, Pointer<Void>, Pointer<Void>, int, int, int, int, int, Pointer<Void>, Pointer<Void>, Pointer<Void>, Pointer<Void>)>('CreateWindowExW');
-final createMenu = user32.lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>('CreateMenu');
-final createPopupMenu = user32.lookupFunction<Pointer<Void> Function(), Pointer<Void> Function()>('CreatePopupMenu');
-final appendMenu = user32.lookupFunction<Int32 Function(Pointer<Void>, Uint32, IntPtr, Pointer<Void>), int Function(Pointer<Void>, int, int, Pointer<Void>)>('AppendMenuW');
-final setMenu = user32.lookupFunction<Int32 Function(Pointer<Void>, Pointer<Void>), int Function(Pointer<Void>, Pointer<Void>)>('SetMenu');
-final getMenuItemCount = user32.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>('GetMenuItemCount');
-final getMenuString = user32.lookupFunction<Int32 Function(Pointer<Void>, Uint32, Pointer<Uint16>, Int32, Uint32), int Function(Pointer<Void>, int, Pointer<Uint16>, int, int)>('GetMenuStringW');
-final showWindow = user32.lookupFunction<Int32 Function(Pointer<Void>, Int32), int Function(Pointer<Void>, int)>('ShowWindow');
-final postMessage = user32.lookupFunction<Int32 Function(Pointer<Void>, Uint32, IntPtr, IntPtr), int Function(Pointer<Void>, int, int, int)>('PostMessageW');
-final peekMessage = user32.lookupFunction<Int32 Function(Pointer<Uint8>, Pointer<Void>, Uint32, Uint32, Uint32), int Function(Pointer<Uint8>, Pointer<Void>, int, int, int)>('PeekMessageW');
-final destroyWindow = user32.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>('DestroyWindow');
-final isWindow = user32.lookupFunction<Int32 Function(Pointer<Void>), int Function(Pointer<Void>)>('IsWindow');
+// verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+final webview = DynamicLibrary.open(Platform.environment['EXAMPLE_LIBRARY'] ??
+    (Platform.isWindows ? 'webview.dll' : Platform.isMacOS ? 'libwebview.dylib' : 'libwebview.so'));
+final create = webview.lookupFunction<Window Function(Int, Window), Window Function(int, Window)>('webview_create');
+final destroy = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_destroy');
+final run = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_run');
+final terminate = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_terminate');
+final setSize = webview
+    .lookupFunction<Int Function(Window, Int, Int, Int), int Function(Window, int, int, int)>('webview_set_size');
+final bind = webview.lookupFunction<
+    Int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window),
+    int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window)>('webview_bind');
+typedef NativeSetText = Int Function(Window, Pointer<Uint8>);
+typedef SetText = int Function(Window, Pointer<Uint8>);
+final setTitle = webview.lookupFunction<NativeSetText, SetText>('webview_set_title');
+final init = webview.lookupFunction<NativeSetText, SetText>('webview_init');
+final setHtml = webview.lookupFunction<NativeSetText, SetText>('webview_set_html');
 
-// zero-terminated UTF-16 copy of an ASCII string in memory from LocalAlloc
-Pointer<Void> wide(String s) {
-  final p = localAlloc(0x40, (s.length + 1) * 2);
-  final w = p.cast<Uint16>();
-  for (var i = 0; i < s.length; i++) {
-    w[i] = s.codeUnitAt(i);
-  }
-  return p;
+final c = Platform.isWindows ? DynamicLibrary.open('msvcrt.dll') : DynamicLibrary.process();
+final malloc = c.lookupFunction<Pointer<Uint8> Function(Size), Pointer<Uint8> Function(int)>('malloc');
+
+// A copy of a text as C wants it: UTF-8 with a zero at the end. It stays until the program ends.
+Pointer<Uint8> cText(String text) {
+  final bytes = utf8.encode(text);
+  final copy = malloc(bytes.length + 1);
+  copy.asTypedList(bytes.length + 1).setAll(0, [...bytes, 0]);
+  return copy;
 }
 
-String menuString(Pointer<Void> popup, int id) {
-  final buf = localAlloc(0x40, 128).cast<Uint16>();
-  final n = getMenuString(popup, id, buf, 64, 0);
-  return String.fromCharCodes([for (var i = 0; i < n; i++) buf[i]]);
+String dartText(Pointer<Uint8> text) {
+  var length = 0;
+  while (text[length] != 0) {
+    length++;
+  }
+  return utf8.decode(text.asTypedList(length));
+}
+
+// The page's arguments arrive as a JSON list.
+void printLine(Pointer<Uint8> id, Pointer<Uint8> arguments, Window unused) {
+  print(jsonDecode(dartText(arguments))[0]);
+}
+
+void submit(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  print('You chose : ${jsonDecode(dartText(arguments))[0]}');
+  terminate(window);
 }
 
 void main() {
-  final labels = ['1: fee fie', '2: huff and puff', '3: mirror mirror', '4: tick tock', '5: Exit'];
-  final hwnd = createWindowEx(0, wide('STATIC'), wide('M E N U'), 0x10CF0000, 100, 100, 500, 450, nullptr, nullptr, nullptr, nullptr);
-  final bar = createMenu();
-  final popup = createPopupMenu();
-  for (var i = 0; i < 5; i++) {
-    appendMenu(popup, 0, i + 1, wide(labels[i]));
+  final html = File('rsc/index.html').readAsStringSync();
+  final window = create(0, nullptr);
+  if (window == nullptr) {
+    print('Window not created');
+    exit(1);
   }
-  appendMenu(bar, 0x10, popup.address, wide('M E N U'));
-  setMenu(hwnd, bar);
-  showWindow(hwnd, 5);
+  final lineCallback = NativeCallable<NativeCallback>.isolateLocal(printLine);
+  final callback = NativeCallable<NativeCallback>.isolateLocal(submit);
+  setTitle(window, cText('M E N U'));
+  setSize(window, 500, 450, 0);
+  bind(window, cText('printLine'), lineCallback.nativeFunction, window);
+  bind(window, cText('uiSubmit'), callback.nativeFunction, window);
+  init(window, cText("window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });"));
+  setHtml(window, cText(html));
   print('Window created: M E N U');
-
-  print('Menu items: ${getMenuItemCount(popup)}');
-  for (var i = 1; i <= 5; i++) {
-    print(menuString(popup, i));
-  }
-
-  // choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-  postMessage(hwnd, 0x0111, 3, 0);
-  final msg = localAlloc(0x40, 48).cast<Uint8>();
-  while (true) {
-    if (peekMessage(msg, nullptr, 0, 0, 1) != 0 && msg.cast<Uint32>()[2] == 0x0111) break;
-  }
-  final id = msg.elementAt(16).cast<Int64>().value;
-  final text = menuString(popup, id);
-  print('Menu item invoked: $id');
-  print('You chose : ${text.substring(3)}');
-
-  sleep(1000);
-  destroyWindow(hwnd);
-  print(isWindow(hwnd) != 0 ? 'Window open' : 'Window closed');
+  run(window); // until submit ends it
+  destroy(window);
+  lineCallback.close();
+  callback.close();
+  print('Window closed');
 }

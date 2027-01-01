@@ -1,52 +1,40 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Written for this collection from the task description (Rosetta Code has no Swift solution; D67: a real X11 window in WSL (WSLg), calling libX11 through dlopen because Swift here has no GUI toolkit and no X11 headers). Task text: GFDL 1.3. See ATTRIBUTION.md.
-import Glibc
+// Transliterated from main_c.c (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
+import Foundation
 
-guard let x11 = dlopen("libX11.so.6", RTLD_NOW) else {
+typealias Window = UnsafeMutableRawPointer
+typealias Callback = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>, Window?) -> Void
+@_silgen_name("webview_create") func webview_create(_ debug: CInt, _ parent: Window?) -> Window?
+@_silgen_name("webview_destroy") func webview_destroy(_ window: Window) -> CInt
+@_silgen_name("webview_run") func webview_run(_ window: Window) -> CInt
+@_silgen_name("webview_terminate") func webview_terminate(_ window: Window?) -> CInt
+@_silgen_name("webview_set_title") func webview_set_title(_ window: Window, _ title: UnsafePointer<CChar>) -> CInt
+@_silgen_name("webview_set_size") func webview_set_size(_ window: Window, _ width: CInt, _ height: CInt, _ hint: CInt) -> CInt
+@_silgen_name("webview_bind")
+func webview_bind(_ window: Window, _ name: UnsafePointer<CChar>, _ function: Callback, _ argument: Window?) -> CInt
+@_silgen_name("webview_init") func webview_init(_ window: Window, _ script: UnsafePointer<CChar>) -> CInt
+@_silgen_name("webview_set_html") func webview_set_html(_ window: Window, _ html: UnsafePointer<CChar>) -> CInt
+
+guard let html = try? String(contentsOfFile: "rsc/index.html", encoding: .utf8) else {
+    print("Cannot read rsc/index.html")
+    exit(1)
+}
+guard let window = webview_create(0, nil) else {
     print("Window not created")
-    exit(0)
+    exit(1)
 }
-func load<T>(_ name: String, _ type: T.Type) -> T {
-    return unsafeBitCast(dlsym(x11, name), to: type)
-}
-
-typealias Display = OpaquePointer
-let XOpenDisplay = load("XOpenDisplay", (@convention(c) (UnsafePointer<CChar>?) -> Display?).self)
-let XDefaultRootWindow = load("XDefaultRootWindow", (@convention(c) (Display) -> UInt).self)
-let XCreateSimpleWindow = load("XCreateSimpleWindow", (@convention(c) (Display, UInt, Int32, Int32, UInt32, UInt32, UInt32, UInt, UInt) -> UInt).self)
-let XStoreName = load("XStoreName", (@convention(c) (Display, UInt, UnsafePointer<CChar>) -> Int32).self)
-let XFetchName = load("XFetchName", (@convention(c) (Display, UInt, UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> Int32).self)
-let XMapWindow = load("XMapWindow", (@convention(c) (Display, UInt) -> Int32).self)
-let XSync = load("XSync", (@convention(c) (Display, Int32) -> Int32).self)
-let XDestroyWindow = load("XDestroyWindow", (@convention(c) (Display, UInt) -> Int32).self)
-let XGetWindowAttributes = load("XGetWindowAttributes", (@convention(c) (Display, UInt, UnsafeMutableRawPointer) -> Int32).self)
-let XSetErrorHandler = load("XSetErrorHandler", (@convention(c) (@convention(c) (OpaquePointer?, OpaquePointer?) -> Int32) -> UnsafeRawPointer?).self)
-let XCloseDisplay = load("XCloseDisplay", (@convention(c) (Display) -> Int32).self)
-
-// Asking about a destroyed window raises BadWindow; the handler records it.
-var badWindow = false
-_ = XSetErrorHandler({ _, _ in badWindow = true; return 0 })
-
-guard let display = XOpenDisplay(nil) else {
-    print("Window not created")
-    exit(0)
-}
-let win = XCreateSimpleWindow(display, XDefaultRootWindow(display), 100, 100, 400, 300, 0, 0, 0xFFFFFF)
-_ = XStoreName(display, win, "Hello")
-_ = XMapWindow(display, win)
-_ = XSync(display, 0)
-
-var name: UnsafeMutablePointer<CChar>? = nil
-_ = XFetchName(display, win, &name)
-print("Window created: " + (name.map { String(cString: $0) } ?? ""))
-
-// keep the window open for about a second
-usleep(1_000_000)
-
-_ = XDestroyWindow(display, win)   // the window goes away
-_ = XSync(display, 0)
-let attrs = UnsafeMutableRawPointer.allocate(byteCount: 256, alignment: 8)
-_ = XGetWindowAttributes(display, win, attrs)
-_ = XSync(display, 0)
-print(badWindow ? "Window closed" : "Window still open")
-_ = XCloseDisplay(display)
+_ = webview_set_title(window, "Hello")
+_ = webview_set_size(window, 800, 600, 0)
+// The page's arguments arrive as a JSON list, here ["..."].
+_ = webview_bind(window, "closeWindow", { _, arguments, window in
+    print("The page shows: \(String(cString: arguments).dropFirst(2).dropLast(2))")
+    _ = webview_terminate(window)
+}, window)
+_ = webview_init(window, "window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));")
+_ = webview_set_html(window, html)
+print("Window created: Hello")
+_ = webview_run(window) // until the page closes it
+_ = webview_destroy(window)
+print("Window closed")

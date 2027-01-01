@@ -1,76 +1,62 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Written for this collection from the task description (the Rosetta Code Go solutions need GTK, SDL or x11 bindings, which this toolchain lacks; D67: a real window through the Win32 API). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
 package main
+
+/*
+#cgo LDFLAGS: -lwebview
+typedef void (*callback)(const char *id, const char *arguments, void *window);
+void *webview_create(int debug, void *parent);
+int webview_destroy(void *window);
+int webview_run(void *window);
+int webview_terminate(void *window);
+int webview_set_title(void *window, const char *title);
+int webview_set_size(void *window, int width, int height, int hint);
+int webview_bind(void *window, const char *name, callback function, void *argument);
+int webview_init(void *window, const char *script);
+int webview_set_html(void *window, const char *html);
+void closeWindow(char *id, char *arguments, void *window); // the Go function below
+*/
+import "C"
 
 import (
 	"fmt"
+	"os"
 	"runtime"
-	"syscall"
-	"time"
 	"unsafe"
 )
 
-var (
-	user32 = syscall.NewLazyDLL("user32.dll")
-
-	createWindowEx = user32.NewProc("CreateWindowExW")
-	getWindowText  = user32.NewProc("GetWindowTextW")
-	peekMessage    = user32.NewProc("PeekMessageW")
-	translateMsg   = user32.NewProc("TranslateMessage")
-	dispatchMsg    = user32.NewProc("DispatchMessageW")
-	sendMessage    = user32.NewProc("SendMessageW")
-	isWindow       = user32.NewProc("IsWindow")
-)
-
-type msg struct {
-	hwnd    uintptr
-	message uint32
-	wParam  uintptr
-	lParam  uintptr
-	time    uint32
-	x, y    int32
+// The page's arguments arrive as a JSON list, here ["..."].
+//
+//export closeWindow
+func closeWindow(id, arguments *C.char, window unsafe.Pointer) {
+	text := C.GoString(arguments)
+	fmt.Println("The page shows:", text[2:len(text)-2])
+	C.webview_terminate(window)
 }
 
-func init() {
-	// a window belongs to the thread that created it: keep this goroutine on one OS thread
-	runtime.LockOSThread()
-}
+// Keep main on the program's first thread: windows belong to one thread, on a Mac to the first.
+func init() { runtime.LockOSThread() }
 
 func main() {
-	const wsOverlappedWindow = 0x00CF0000
-	const wsVisible = 0x10000000
-	// STATIC is a system window class; DefWindowProc answers WM_CLOSE by destroying the window.
-	class, _ := syscall.UTF16PtrFromString("STATIC")
-	name, _ := syscall.UTF16PtrFromString("Hello")
-	win, _, _ := createWindowEx.Call(0, uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(name)),
-		wsOverlappedWindow|wsVisible, 100, 100, 400, 300, 0, 0, 0, 0)
-	if win == 0 {
+	html, err := os.ReadFile("rsc/index.html")
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	window := C.webview_create(0, nil)
+	if window == nil {
 		fmt.Println("Window not created")
-		return
+		os.Exit(1)
 	}
-	title := make([]uint16, 64)
-	n, _, _ := getWindowText.Call(win, uintptr(unsafe.Pointer(&title[0])), 64)
-	fmt.Println("Window created:", syscall.UTF16ToString(title[:n]))
-
-	// keep the window open for about a second, handling its messages
-	end := time.Now().Add(time.Second)
-	var m msg
-	for time.Now().Before(end) {
-		for {
-			r, _, _ := peekMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0, 1)
-			if r == 0 {
-				break
-			}
-			translateMsg.Call(uintptr(unsafe.Pointer(&m)))
-			dispatchMsg.Call(uintptr(unsafe.Pointer(&m)))
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-
-	sendMessage.Call(win, 0x0010, 0, 0) // WM_CLOSE: the request to close
-	if r, _, _ := isWindow.Call(win); r != 0 {
-		fmt.Println("Window still open")
-	} else {
-		fmt.Println("Window closed")
-	}
+	C.webview_set_title(window, C.CString("Hello"))
+	C.webview_set_size(window, 800, 600, 0)
+	C.webview_bind(window, C.CString("closeWindow"), C.callback(C.closeWindow), window)
+	C.webview_init(window, C.CString("window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));"))
+	C.webview_set_html(window, C.CString(string(html)))
+	fmt.Println("Window created: Hello")
+	C.webview_run(window) // until closeWindow ends it
+	C.webview_destroy(window)
+	fmt.Println("Window closed")
 }

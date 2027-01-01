@@ -1,106 +1,130 @@
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
-// Transliterated from main_c.c (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Win32 API through dart:ffi, on the predefined STATIC window class; D67: the window closes itself after a second.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The page calls runSteps, which does everything once, and then closes the window. The buttons of the page work too.
+// Note (Mac): it cannot open its window there. A Mac opens windows only on the program's first thread, and Dart starts main on another.
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
-final user32 = DynamicLibrary.open('user32.dll');
-final kernel32 = DynamicLibrary.open('kernel32.dll');
-final crt = DynamicLibrary.open('msvcrt.dll');
+typedef Window = Pointer<Void>;
+typedef NativeCallback = Void Function(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window);
 
-final malloc = crt.lookupFunction<Pointer Function(IntPtr), Pointer Function(int)>('malloc');
-final free = crt.lookupFunction<Void Function(Pointer), void Function(Pointer)>('free');
+// verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+final webview = DynamicLibrary.open(Platform.environment['EXAMPLE_LIBRARY'] ??
+    (Platform.isWindows ? 'webview.dll' : Platform.isMacOS ? 'libwebview.dylib' : 'libwebview.so'));
+final create = webview.lookupFunction<Window Function(Int, Window), Window Function(int, Window)>('webview_create');
+final destroy = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_destroy');
+final run = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_run');
+final terminate = webview.lookupFunction<Int Function(Window), int Function(Window)>('webview_terminate');
+final setSize = webview
+    .lookupFunction<Int Function(Window, Int, Int, Int), int Function(Window, int, int, int)>('webview_set_size');
+final bind = webview.lookupFunction<
+    Int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window),
+    int Function(Window, Pointer<Uint8>, Pointer<NativeFunction<NativeCallback>>, Window)>('webview_bind');
+typedef NativeSetText = Int Function(Window, Pointer<Uint8>);
+typedef SetText = int Function(Window, Pointer<Uint8>);
+final setTitle = webview.lookupFunction<NativeSetText, SetText>('webview_set_title');
+final init = webview.lookupFunction<NativeSetText, SetText>('webview_init');
+final setHtml = webview.lookupFunction<NativeSetText, SetText>('webview_set_html');
+final getWindow = webview.lookupFunction<Window Function(Window), Window Function(Window)>('webview_get_window');
+final evaluate = webview.lookupFunction<NativeSetText, SetText>('webview_eval');
+// These functions are in window.cc, which verify.ts builds into the library.
+final windowVisible = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_visible');
+final windowMinimized = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_minimized');
+final windowMaximized = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_maximized');
+final windowX = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_x');
+final windowY = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_y');
+final windowWidth = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_width');
+final windowHeight = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_height');
+final windowExists = webview.lookupFunction<Int Function(Window), int Function(Window)>('window_exists');
+final hide = webview.lookupFunction<Void Function(Window), void Function(Window)>('window_hide');
+final show = webview.lookupFunction<Void Function(Window), void Function(Window)>('window_show');
+final minimize = webview.lookupFunction<Void Function(Window), void Function(Window)>('window_minimize');
+final maximize = webview.lookupFunction<Void Function(Window), void Function(Window)>('window_maximize');
+final restore = webview.lookupFunction<Void Function(Window), void Function(Window)>('window_restore');
+final move = webview.lookupFunction<Void Function(Window, Int, Int), void Function(Window, int, int)>('window_move');
+final resize = webview.lookupFunction<Void Function(Window, Int, Int), void Function(Window, int, int)>('window_resize');
 
-final createWindow = user32.lookupFunction<
-    IntPtr Function(Uint32, Pointer, Pointer, Uint32, Int32, Int32, Int32, Int32, IntPtr, IntPtr, IntPtr, IntPtr),
-    int Function(int, Pointer, Pointer, int, int, int, int, int, int, int, int, int)>('CreateWindowExW');
-final showWindow = user32.lookupFunction<Int32 Function(IntPtr, Int32), int Function(int, int)>('ShowWindow');
-final updateWindow = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('UpdateWindow');
-final moveWindow = user32.lookupFunction<Int32 Function(IntPtr, Int32, Int32, Int32, Int32, Int32), int Function(int, int, int, int, int, int)>('MoveWindow');
-final getWindowRect = user32.lookupFunction<Int32 Function(IntPtr, Pointer), int Function(int, Pointer)>('GetWindowRect');
-final isWindowVisible = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsWindowVisible');
-final isIconic = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsIconic');
-final isZoomed = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsZoomed');
-final isWindow = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsWindow');
-final destroyWindow = user32.lookupFunction<Int32 Function(IntPtr), int Function(int)>('DestroyWindow');
-final peekMessage = user32.lookupFunction<Int32 Function(Pointer, IntPtr, Uint32, Uint32, Uint32), int Function(Pointer, int, int, int, int)>('PeekMessageW');
-final translateMessage = user32.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>('TranslateMessage');
-final dispatchMessage = user32.lookupFunction<IntPtr Function(Pointer), int Function(Pointer)>('DispatchMessageW');
+final c = Platform.isWindows ? DynamicLibrary.open('msvcrt.dll') : DynamicLibrary.process();
+final malloc = c.lookupFunction<Pointer<Uint8> Function(Size), Pointer<Uint8> Function(int)>('malloc');
 
-const wsOverlappedWindow = 0x00CF0000;
-const swHide = 0, swMaximize = 3, swShow = 5, swMinimize = 6, swRestore = 9;
-
-Pointer wide(String s) {
-  final units = s.codeUnits;
-  final p = malloc((units.length + 1) * 2);
-  final a = p.cast<Uint16>().asTypedList(units.length + 1);
-  for (var i = 0; i < units.length; i++) {
-    a[i] = units[i];
-  }
-  a[units.length] = 0;
-  return p;
+// A copy of a text as C wants it: UTF-8 with a zero at the end. It stays until the program ends.
+Pointer<Uint8> cText(String text) {
+  final bytes = utf8.encode(text);
+  final copy = malloc(bytes.length + 1);
+  copy.asTypedList(bytes.length + 1).setAll(0, [...bytes, 0]);
+  return copy;
 }
 
-void pump(Pointer msg) {
-  while (peekMessage(msg, 0, 0, 0, 1) != 0) {
-    translateMessage(msg);
-    dispatchMessage(msg);
+String dartText(Pointer<Uint8> text) {
+  var length = 0;
+  while (text[length] != 0) {
+    length++;
   }
+  return utf8.decode(text.asTypedList(length));
 }
 
-String tf(int n) => n != 0 ? 'true' : 'false';
+// Does each thing once and prints what the system then reports.
+void runSteps(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  final handle = getWindow(window);
+  hide(handle);
+  print('Window hidden: visible=${windowVisible(handle) != 0}');
+  show(handle);
+  print('Window shown: visible=${windowVisible(handle) != 0}');
+  minimize(handle);
+  print('Window minimized: minimized=${windowMinimized(handle) != 0}');
+  restore(handle);
+  print('Window restored: minimized=${windowMinimized(handle) != 0} maximized=${windowMaximized(handle) != 0}');
+  maximize(handle);
+  print('Window maximized: maximized=${windowMaximized(handle) != 0}');
+  restore(handle);
+  print('Window restored: minimized=${windowMinimized(handle) != 0} maximized=${windowMaximized(handle) != 0}');
+  move(handle, 100, 80);
+  print('Window moved: x=${windowX(handle)} y=${windowY(handle)}');
+  resize(handle, 640, 480);
+  print('Window resized: width=${windowWidth(handle)} height=${windowHeight(handle)}');
+  evaluate(window, cText('setTimeout(uiTerminate, 1000)'));
+}
+
+// The three buttons of the page.
+void uiMaximize(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  final handle = getWindow(window);
+  windowMaximized(handle) != 0 ? restore(handle) : maximize(handle);
+}
+
+void uiMinimize(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  minimize(getWindow(window));
+}
+
+void uiTerminate(Pointer<Uint8> id, Pointer<Uint8> arguments, Window window) {
+  terminate(window);
+}
 
 void main() {
-  final className = wide('STATIC');
-  final title = wide('Universal Window Manager');
-  final msg = malloc(48);
-  final rect = malloc(16);
-  final r = rect.cast<Int32>().asTypedList(4);
-
-  final hwnd = createWindow(0, className, title, wsOverlappedWindow, 0, 0, 400, 300, 0, 0, 0, 0);
-  if (hwnd == 0) {
-    print('Window creation failed');
-    return;
+  final html = File('rsc/index.html').readAsStringSync();
+  final window = create(0, nullptr);
+  if (window == nullptr) {
+    print('Window not created');
+    exit(1);
   }
-  showWindow(hwnd, swShow);
-  updateWindow(hwnd);
-  pump(msg);
+  final callbacks = {
+    'runSteps': NativeCallable<NativeCallback>.isolateLocal(runSteps),
+    'uiMaximize': NativeCallable<NativeCallback>.isolateLocal(uiMaximize),
+    'uiMinimize': NativeCallable<NativeCallback>.isolateLocal(uiMinimize),
+    'uiTerminate': NativeCallable<NativeCallback>.isolateLocal(uiTerminate),
+  };
+  setTitle(window, cText('Universal Window Manager'));
+  setSize(window, 800, 600, 0);
+  callbacks.forEach((name, callback) => bind(window, cText(name), callback.nativeFunction, window));
+  init(window, cText("window.addEventListener('DOMContentLoaded', () => setTimeout(runSteps, 500));"));
+  setHtml(window, cText(html));
   print('Window created: Universal Window Manager');
-
-  showWindow(hwnd, swHide);
-  print('Window hidden: visible=${tf(isWindowVisible(hwnd))}');
-
-  showWindow(hwnd, swShow);
-  print('Window shown: visible=${tf(isWindowVisible(hwnd))}');
-
-  showWindow(hwnd, swMinimize);
-  print('Window minimized: minimized=${tf(isIconic(hwnd))}');
-
-  showWindow(hwnd, swRestore);
-  print('Window restored: minimized=${tf(isIconic(hwnd))} maximized=${tf(isZoomed(hwnd))}');
-
-  showWindow(hwnd, swMaximize);
-  print('Window maximized: maximized=${tf(isZoomed(hwnd))}');
-
-  showWindow(hwnd, swRestore);
-  print('Window restored: minimized=${tf(isIconic(hwnd))} maximized=${tf(isZoomed(hwnd))}');
-
-  moveWindow(hwnd, 100, 80, 400, 300, 1);
-  getWindowRect(hwnd, rect);
-  print('Window moved: x=${r[0]} y=${r[1]}');
-
-  moveWindow(hwnd, 100, 80, 640, 480, 1);
-  getWindowRect(hwnd, rect);
-  print('Window resized: width=${r[2] - r[0]} height=${r[3] - r[1]}');
-
-  pump(msg);
-  sleep(const Duration(seconds: 1));
-
-  destroyWindow(hwnd);
-  pump(msg);
-  print('Window closed: exists=${tf(isWindow(hwnd))}');
-  free(className);
-  free(title);
-  free(msg);
-  free(rect);
+  final handle = getWindow(window);
+  run(window); // until uiTerminate ends it
+  destroy(window);
+  for (final callback in callbacks.values) {
+    callback.close();
+  }
+  print('Window closed: exists=${windowExists(handle) != 0}');
 }

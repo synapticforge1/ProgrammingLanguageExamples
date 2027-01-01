@@ -142,12 +142,13 @@ Allocator: `init.gpa` or `init.arena.allocator()`. When unsure of an API, grep Z
 - Where WASI preview 1 cannot do the task (threads, timers, GUI, network), write the closest faithful
   single-threaded version and say so in the header.
 
-## GUI and Python-from-PyPI (W14, 2026-12-16)
-- `pyScript` folders (D68) run main_py with `pixi run --script` (pixi 0.87), which installs the PEP 723 block's PyPI
-  packages and Python version; it writes nothing beside the script. toga 0.6.0 installs this way on Python 3.12.
+## GUI (W14, 2026-12-16; D100, 2027-01-01)
+- The four window folders of 06 use the webview library: `webview: true` in exceptions.ts makes verify build it from
+  `ThirdParty/webview` and link it, or give its path as EXAMPLE_LIBRARY. `webviewSource` adds a C++ file of the folder to it.
+  A bound function gets the page's arguments as a JSON list; pass the window as its last argument, so no global is needed.
+  To test a program without a window (Dart on a Mac), point EXAMPLE_LIBRARY at a stand-in library that calls the bound functions.
 - WSLg works for Swift and Vala windows: no GTK or X11 headers in WSL, so programs dlopen libX11.so.6, libGL.so.1
   or libgtk-3.so.0. WSLg's window manager ignores minimize and move requests (D69).
-- Rust webview programs (wry, windows-gnu) need WebView2Loader.dll beside the exe; verify copies it from the
-  build's out/x64. The TypeScript ones use webview-bun, which brings its own library.
-- TinyGo cannot load DLLs (`syscall.LoadLibrary` is a todo): GUI folders have a main_tinygo.go using cgo and
+- The TypeScript window programs use webview-bun, which brings its own copy of the webview library.
+- TinyGo cannot load DLLs (`syscall.LoadLibrary` is a todo): OpenGL has a main_tinygo.go using cgo and
   LoadLibrary/GetProcAddress.

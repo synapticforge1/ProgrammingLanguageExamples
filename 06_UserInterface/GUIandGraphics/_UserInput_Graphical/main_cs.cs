@@ -1,38 +1,52 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Transliterated from main_c.c (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Windows Forms controls (D67); the program fills the fields itself, reads them back and closes the window
-// after about one second.
-#:property TargetFramework=net10.0-windows
-#:property UseWindowsForms=true
-#:property EnableWindowsTargeting=true
-#:property PublishAot=false
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
+using System.Reflection;
+using System.Runtime.InteropServices;
 
-using System;
-using System.Diagnostics;
-using System.Windows.Forms;
+// verify.ts gives the path of the library it built; otherwise .NET looks for it by name.
+NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), (name, _, _) =>
+    NativeLibrary.TryLoad(Environment.GetEnvironmentVariable("EXAMPLE_LIBRARY") ?? name, out nint library) ? library : 0);
 
-var win = new Form { Text = "Insert values", StartPosition = FormStartPosition.Manual, Left = 100, Top = 100, Width = 360, Height = 180 };
-win.Controls.Add(new Label { Text = "Insert a string", Left = 10, Top = 14, Width = 110 });
-var entry = new TextBox { Left = 130, Top = 10, Width = 200 };
-win.Controls.Add(entry);
-win.Controls.Add(new Label { Text = "Insert 75000", Left = 10, Top = 50, Width = 110 });
-var spin = new NumericUpDown { Left = 130, Top = 46, Width = 200, Minimum = 0, Maximum = 80000 };
-win.Controls.Add(spin);
-win.Controls.Add(new Button { Text = "Ok", Left = 130, Top = 86, Width = 80 });
-win.Show();
+string html = File.ReadAllText("rsc/index.html");
+nint window = Webview.Create(0, 0);
+if (window == 0) { Console.WriteLine("Window not created"); return 1; }
+
+// The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+Webview.Callback submit = (_, arguments, w) =>
+{
+    string[] parts = Marshal.PtrToStringUTF8(arguments)![2..^2].Split("\",\"", 2);
+    Console.WriteLine($"String entered: {parts[1]}");
+    Console.WriteLine($"Integer entered: {int.Parse(parts[0])}");
+    Webview.Terminate(w);
+};
+Webview.SetTitle(window, "Input Example");
+Webview.SetSize(window, 400, 300, 0);
+Webview.Bind(window, "uiSubmit", submit, window);
+Webview.Init(window, "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });");
+Webview.SetHtml(window, html);
 Console.WriteLine("Window created");
-
-// The program fills the controls itself (no human at the keyboard).
-entry.Text = "Hello, World";
-spin.Value = 75000;
-
-// Keep the window on screen and serviced for about one second.
-var clock = Stopwatch.StartNew();
-while (clock.ElapsedMilliseconds < 1000) { Application.DoEvents(); System.Threading.Thread.Sleep(10); }
-
-// Read the controls back.
-Console.WriteLine($"String entered: {entry.Text}");
-Console.WriteLine($"Integer entered: {(int)spin.Value}");
-
-win.Close();
+Webview.Run(window); // until submit ends it
+Webview.Destroy(window);
+GC.KeepAlive(submit); // the library held only a pointer to it
 Console.WriteLine("Window closed");
+return 0;
+
+static class Webview
+{
+    public delegate void Callback(nint id, nint arguments, nint window);
+    [DllImport("webview", EntryPoint = "webview_create")] public static extern nint Create(int debug, nint parent);
+    [DllImport("webview", EntryPoint = "webview_destroy")] public static extern int Destroy(nint window);
+    [DllImport("webview", EntryPoint = "webview_run")] public static extern int Run(nint window);
+    [DllImport("webview", EntryPoint = "webview_terminate")] public static extern int Terminate(nint window);
+    [DllImport("webview", EntryPoint = "webview_set_title")]
+    public static extern int SetTitle(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string title);
+    [DllImport("webview", EntryPoint = "webview_set_size")] public static extern int SetSize(nint window, int width, int height, int hint);
+    [DllImport("webview", EntryPoint = "webview_bind")]
+    public static extern int Bind(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, Callback function, nint argument);
+    [DllImport("webview", EntryPoint = "webview_init")]
+    public static extern int Init(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string script);
+    [DllImport("webview", EntryPoint = "webview_set_html")]
+    public static extern int SetHtml(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string html);
+}
