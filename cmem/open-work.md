@@ -12,14 +12,14 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | W17 | 01_Mathematics | 101 | Done 2026-12-31 on the Mac: 24/24 in every folder |
 | E1 | 13 folders (01, 08, 20, 22, 31) | 13 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | N1 | category folders | 19 | Later (owner, 2026-12-16): renumber the categories to run in order without gaps; no renames until the owner says |
-| P1 | every example folder | 381 | W8-W17 are done, so it can start when the owner says: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
+| P1 | every example folder | 382 | W8-W17 are done, so it can start when the owner says: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 | B1 | `Benchmarks/Microbenchmarks-master` | 1 | Last, after P1 (owner, 2026-12-31): moved out of 33 into `Benchmarks/`; the owner has another purpose for it; leave its files as they are until then |
-| S1 | `33_.../SpeedTest` | 4 | Speed tests in all languages (D94). NarcissisticNumbers done; next Runge-Kutta, Gaussian elimination, pi digits; see below |
+| S1 | `33_.../SpeedTest` | 4 | Speed tests in all languages (D94). NarcissisticNumbers and Runge-Kutta done; next Gaussian elimination, pi digits; see below |
 
 ## S1: speed tests (started 2026-12-31)
 
-To settle with the owner: verify builds V and Vala, and the C# of Looping and Calc_N, without optimization, so their times are not
-comparable with the other compiled languages (NarcissisticNumbers/RESULTS.md lists both).
+Each topic: a plain form, the same method tuned, and a restructured form, all with the same results. Ask the owner whether the Python
+programs may use NumPy (the rule is standard library only; the owner's old Gaussian elimination has both forms).
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
 

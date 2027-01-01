@@ -328,3 +328,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   quicksort, nine Runge-Kutta files, the beam moment leftovers (with Moment_c.zig) and pidigits.ts.
 - 2026-12-31, D94: move-in merged to main and deleted; Microbenchmarks moved to `Benchmarks/`. SpeedTest/NarcissisticNumbers, 24/24 on
   the Mac (TypeScript also in Node), written by three agents, verified and timed again alone (RESULTS.md).
+- 2027-01-01, SpeedTest/Runge-Kutta (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md); V, Vala and C# speed
+  tests are built with optimization (D95) and Looping, Calc_N and NarcissisticNumbers passed again in those three languages.

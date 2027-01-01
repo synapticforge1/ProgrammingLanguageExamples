@@ -12,7 +12,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **ARM and RISC-V: integer division by zero does not trap.** x64 raises an error; ARM gives 0 and RISC-V gives -1. | C and C++ raise the signal themselves on those CPUs | [DetectDivisionByZero](01_Mathematics/FloatingPointAndAccuracy/DetectDivisionByZero) |
-| **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in Go, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | Go: `float64(a * b)` forces the rounding. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
+| **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in C, C++, Go, Mojo, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | C and C++: `#pragma STDC FP_CONTRACT OFF`. Go: `float64(a * b)` forces the rounding. Mojo: `--fp-mode contract=off`. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
 | **A C `long` is 4 bytes on Windows and 8 on macOS and 64-bit Linux;** Python's `array('l')` follows it, and `array('u')` takes 2 bytes per character on Windows and 4 elsewhere. By design. | Expected outputs per system | [VariableSize_Get](30_ProgrammingLanguageComponents/VariableSize_Get) |
 | **Plain `char` in C and C++ is unsigned on ARM and RISC-V Linux,** so it cannot hold -1, and a loop that stores `fgetc` in a `char` never sees `EOF`. On x64, Windows and macOS it is signed. By design. | `signed char`, or `int` for `fgetc` | [Soundex](22_EncodingAndCompression/Soundex) |
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
@@ -63,6 +63,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Java: `getAverage()` of no values is 0.0,** not NaN. By design. | Test `getCount()` first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 | **C#: a single-file program is built without optimization** (.NET 10), about 3 times slower in number loops. By design. | `#:property Optimize=true` at the top | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 | **C#: a method starts as quickly compiled, slow code** and is replaced after about 100 ms (.NET 10), so a short busy program may never reach the fast code. By design. | `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` on the busy methods | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **F# 10: `MethodImplOptions.AggressiveOptimization` is ignored without a warning,** so a busy function that is called often stays slow for the first 100 ms. | `let inline`, so that the work is one long loop | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **F# 10: `pown` on `int64` is slow,** about 5 times slower than a multiplication loop in a busy search. | Known; the code says so | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### C3 0.8.7
@@ -101,6 +102,12 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
 | **Small helper functions are costly in a busy loop** (also in hand-written WebAssembly, wasmtime 51): 2 to 3 times slower. | Write the few steps inside the loop | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
+### Julia 1.13
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`sqrt` of a negative number is an error,** and that check keeps a loop from using vector instructions: it took twice as long. By design. | `Base.sqrt_llvm`, which has no check, where the numbers are never negative | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
+
 ### Mojo 1.2
 
 | What happens | What the examples do | Example |
@@ -123,6 +130,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
 | **Floats inside a list or table show 2 decimals:** `print [0.1111111111111111]` shows `0.11`. By design. | Print each value by itself | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **`into string` drops the `.0`** of a whole float; string interpolation keeps it. | Use interpolation | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
+| **`$list ++= [$x]` copies the whole list,** so adding values one by one takes quadratic time: 40,000 took 5.7 seconds. | `generate`, or build the list in one pass | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |
 
@@ -172,7 +180,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **The `json` module is gone.** Changed in 0.5.3. | `x.json2` | [JSON](03_FilesAndDataFormats/JSON) |
 | **A whole number above 2,147,483,647 needs a type,** although `int` is 64 bits wide: `n := 7800000000` does not compile. | A float, or `i64(7800000000)` | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 | **`?&Node[int]{...}` is rejected.** Changed in 0.5.3. | Give a plain `&Node[int]{...}` | [Singly-linked list](08_DataStructures/Singly-linkedList_ElementDefinition) |
-| **`v` builds without optimization unless told to:** the speed test ran 3 to 6 times faster with `-prod`. By design. | Both times are listed | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
+| **`v` builds without optimization unless told to:** the speed test ran 3 to 6 times faster with `-prod`. By design. | Build the speed tests with `-prod` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 
 ### Vala 0.56
 
@@ -184,7 +192,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 | **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 | **`a[f()]++` calls `f()` twice,** once to read and once to write, so a function that changes something gives wrong results without an error. `a[f()] += 1` calls it once. Bug. | Call the function first | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
-| **`valac` builds without optimization unless told to:** the speed test ran 2 to 5 times faster with `-X -O2`. By design. | Both times are listed | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
+| **`valac` builds without optimization unless told to:** the speed test ran 2 to 5 times faster with `-X -O2`. By design. | Build the speed tests with `-X -O2` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 
 ### WebAssembly (WASI preview 1)
 

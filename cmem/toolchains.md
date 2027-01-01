@@ -59,7 +59,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
   `std::math::bigint` mod_pow crashes in 0.8.7 (access violation in barrett_reduction): write square-and-multiply with
   `%` instead (20 RSA-Encryption).
   `list.set(j + 1, x)` with an `int` index needs a cast to `sz`.
-- F# 10: `List.concat` rejects an array of ResizeArray; use `Seq.concat |> List.ofSeq`.
+- F# 10: `AggressiveOptimization` is dropped silently (use `let inline`); `List.concat` rejects an array of ResizeArray; use `Seq.concat |> List.ofSeq`.
 - Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `%` and big division fail past 64
   bits (use 32-bit limbs; 20 RSA-Encryption); `List.sort(compare=f, l)` with a named
   argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.
@@ -82,13 +82,15 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - .NET: verify runs scoop dotnet-sdk-lts's `dotnet.exe` directly (`DOTNET` in `scripts/lib/paths.ts`, `PLE_DOTNET_ROOT`
   overrides). The .NET 11 SDK (scoop dotnet-sdk) was removed 2026-12-11; its `dotnet11` shim is broken. Plain `dotnet`
   (Program Files) has runtimes only, no SDK.
-- Mojo 1.2.0: the fixed array is `Array[T, n](fill=...)`, without an import; `InlineArray` is gone.
+- Mojo 1.2.0: where last digits count, the entrypoint line is `mojo --fp-mode contract=off ${SCRIPT}`; the fixed array is `Array[T, n](fill=...)`, without an import; `InlineArray` is gone.
+- Speed tests (folders below `33_.../SpeedTest/`, D95): verify adds `-prod` for V and `-X -O2` for Vala; C# files carry
+  `#:property Optimize=true`.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
   From V 0.5.3 `int` is 64 bits wide: write `int(i32(x))` to read a 32-bit value that can be negative.
   Also from 0.5.3: the `json` module is gone (`x.json2`: `json2.encode`, `json2.decode`); a line that starts with `+` or `-` at
   the same indentation is a new statement (`+ a * b` is dropped silently); `const x := 1` fails, write `=`. V runs a function named
   `cleanup` (and `init`) by itself: do not give one to `at_exit`.
-- Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
+- Nu: top-level statements; `++=` copies the list (use `generate`); `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   print with `print`. From Nu 0.118 ranges only count up: `7..0` is empty without an error, so write `(0..7 | reverse)`
   (0.117 counted downward); `from csv` gives strings, so add `into int`. Read stdin with `^findstr "^"` on Windows and
   `^cat` elsewhere, chosen by `$nu.os-info.name`. Floats within 2.2e-16 compare as equal
