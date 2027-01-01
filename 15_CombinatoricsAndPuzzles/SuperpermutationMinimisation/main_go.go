@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code Go solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 )
 
 const maxN = 7
@@ -179,12 +181,15 @@ func main() {
 
 	fmt.Println("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
 	weights := map[string]float64{}
+	runtimes := map[string]time.Duration{}
 	for _, a := range algos {
 		fmt.Printf("\n###\n### %s\n###\n", a.name)
 		fmt.Printf("\n%s\n\n", a.doc)
 		weight := 1.0
 		for n := 1; n <= maxN; n++ {
+			start := time.Now()
 			l := len(a.fn(n))
+			runtimes[a.name] += time.Since(start)
 			r := float64(l) / float64(longest[n])
 			wt := r * r
 			fmt.Printf("  For N=%d: SP length %5d Max: %5d Weight: %5.2f\n", n, l, longest[n], wt)
@@ -193,11 +198,18 @@ func main() {
 		weight = 1 / math.Pow(weight, 1.0/maxN)
 		fmt.Printf("%*s Overall Weight: %5.2f\n", 29, "", weight)
 		weights[a.name] = weight
+		fmt.Fprintf(os.Stderr, "  %s: %.1f seconds\n", a.name, runtimes[a.name].Seconds())
 	}
 
 	fmt.Println("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
 	sort.SliceStable(algos, func(i, j int) bool { return weights[algos[i].name] > weights[algos[j].name] })
 	for _, a := range algos {
 		fmt.Printf("%12s (%.3f)\n", a.name, weights[a.name])
+	}
+
+	fmt.Fprintln(os.Stderr, "\n###\n### Algorithms ordered by shortest runtime first\n###")
+	sort.SliceStable(algos, func(i, j int) bool { return runtimes[algos[i].name] < runtimes[algos[j].name] })
+	for _, a := range algos {
+		fmt.Fprintf(os.Stderr, "%12s (%.3f)\n", a.name, runtimes[a.name].Seconds())
 	}
 }

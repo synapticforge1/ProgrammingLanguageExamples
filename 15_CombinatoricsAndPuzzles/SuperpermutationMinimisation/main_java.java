@@ -1,5 +1,6 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code Java solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import java.util.*;
 import java.util.function.IntFunction;
 
@@ -133,12 +134,15 @@ public class Main {
 
         System.out.println("Generate a short Superpermutation of n characters A... as a string using various algorithms.");
         Map<String, Double> weights = new HashMap<>();
+        Map<String, Double> runtimes = new HashMap<>();
         for (Algo a : algos) {
             System.out.printf("%n###%n### %s%n###%n", a.name());
             System.out.printf("%n%s%n%n", a.doc());
-            double weight = 1.0;
+            double weight = 1.0, runtime = 0.0;
             for (int n = 1; n <= MAXN; n++) {
+                long start = System.nanoTime();
                 int len = a.func().apply(n).length();
+                runtime += (System.nanoTime() - start) / 1e9;
                 double r = (double) len / (double) longest[n];
                 double wt = r * r;
                 System.out.printf("  For N=%d: SP length %5d Max: %5d Weight: %5.2f%n", n, len, longest[n], wt);
@@ -147,10 +151,16 @@ public class Main {
             weight = 1.0 / Math.pow(weight, 1.0 / MAXN);
             System.out.printf("%29s Overall Weight: %5.2f%n", "", weight);
             weights.put(a.name(), weight);
+            System.err.printf("  %s: %.1f seconds%n", a.name(), runtime);
+            runtimes.put(a.name(), runtime);
         }
 
         System.out.printf("%n###%n### Algorithms ordered by shortest superpermutations first%n###%n");
         algos.sort((x, y) -> Double.compare(weights.get(y.name()), weights.get(x.name())));
         for (Algo a : algos) System.out.printf("%12s (%.3f)%n", a.name(), weights.get(a.name()));
+
+        System.err.printf("%n###%n### Algorithms ordered by shortest runtime first%n###%n");
+        algos.sort((x, y) -> Double.compare(runtimes.get(x.name()), runtimes.get(y.name())));
+        for (Algo a : algos) System.err.printf("%12s (%.3f)%n", a.name(), runtimes.get(a.name()));
     }
 }

@@ -1,6 +1,8 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code C++ solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -156,13 +158,16 @@ int main()
     }
 
     std::printf("Generate a short Superpermutation of n characters A... as a string using various algorithms.\n");
-    std::vector<std::pair<std::string, double>> weights;
+    std::vector<std::pair<std::string, double>> weights, runtimes;
     for (const auto &algo : algos) {
         std::printf("\n###\n### %s\n###\n", algo.name);
         std::printf("\n%s\n\n", algo.doc);
-        double weight = 1.0;
+        double weight = 1.0, runtime = 0.0;
         for (int n = 1; n <= MAXN; n++) {
-            long len = (long)algo.func(n).size();
+            const auto start = std::chrono::steady_clock::now();
+            const std::string sp = algo.func(n);
+            runtime += std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+            long len = (long)sp.size();
             double r = (double)len / (double)longest[n];
             double wt = r * r;
             std::printf("  For N=%d: SP length %5ld Max: %5ld Weight: %5.2f\n", n, len, longest[n], wt);
@@ -171,10 +176,18 @@ int main()
         weight = 1.0 / std::pow(weight, 1.0 / MAXN);
         std::printf("%*s Overall Weight: %5.2f\n", 29, "", weight);
         weights.emplace_back(algo.name, weight);
+        std::fflush(stdout);
+        std::fprintf(stderr, "  %s: %.1f seconds\n", algo.name, runtime);
+        runtimes.emplace_back(algo.name, runtime);
     }
 
     std::printf("\n###\n### Algorithms ordered by shortest superpermutations first\n###\n");
     std::stable_sort(weights.begin(), weights.end(), [](const auto &a, const auto &b) { return a.second > b.second; });
     for (const auto &[name, w] : weights) std::printf("%12s (%.3f)\n", name.c_str(), w);
+    std::fflush(stdout);
+
+    std::fprintf(stderr, "\n###\n### Algorithms ordered by shortest runtime first\n###\n");
+    std::stable_sort(runtimes.begin(), runtimes.end(), [](const auto &a, const auto &b) { return a.second < b.second; });
+    for (const auto &[name, t] : runtimes) std::fprintf(stderr, "%12s (%.3f)\n", name.c_str(), t);
     return 0;
 }

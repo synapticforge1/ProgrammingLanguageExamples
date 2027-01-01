@@ -1,5 +1,6 @@
 # Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 # Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D102): the run times go to stderr, as in the other languages.
 const MAXN = 7
 
 # All arrangements of 0..<n by position, in lexicographic order (like itertools.permutations(range(n))).
@@ -132,11 +133,14 @@ def main [] {
 
     print "Generate a short Superpermutation of n characters A... as a string using various algorithms."
     mut weights = []
+    mut runtimes = []
     for a in $algos {
         print $"\n###\n### ($a.name)\n###"
         print $"\n($a.doc)\n"
         mut weight = 1.0
+        mut runtime = 0sec
         for n in 1..$MAXN {
+            let start = (date now)
             let sp = (match $a.name {
                 "s_perm0" => { s-perm0 $n }
                 "s_perm1" => { s-perm1 $n }
@@ -144,6 +148,7 @@ def main [] {
                 "s_perm3_max" => { s-perm3 $n 1 }
                 _ => { s-perm3 $n (-1) }
             })
+            $runtime = $runtime + ((date now) - $start)
             let len = ($sp | str length)
             let mx = ($longest | get $n)
             let r = ($len | into float) / ($mx | into float)
@@ -154,10 +159,18 @@ def main [] {
         $weight = 1.0 / ($weight ** (1.0 / $MAXN))
         print $"(pad-left '' 29) Overall Weight: (pad-left ($weight | into string --decimals 2) 5)"
         $weights = ($weights | append { name: $a.name, weight: $weight })
+        let seconds = $runtime / 1sec
+        print -e $"  ($a.name): ($seconds | into string --decimals 1) seconds"
+        $runtimes = ($runtimes | append { name: $a.name, seconds: $seconds })
     }
 
     print "\n###\n### Algorithms ordered by shortest superpermutations first\n###"
     for w in ($weights | sort-by weight --reverse) {
         print $"(pad-left $w.name 12) \(($w.weight | into string --decimals 3)\)"
+    }
+
+    print -e "\n###\n### Algorithms ordered by shortest runtime first\n###"
+    for r in ($runtimes | sort-by seconds) {
+        print -e $"(pad-left $r.name 12) \(($r.seconds | into string --decimals 3)\)"
     }
 }

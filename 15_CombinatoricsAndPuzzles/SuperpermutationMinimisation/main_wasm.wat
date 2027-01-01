@@ -1,20 +1,25 @@
 ;; Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 ;; Transliterated from main_py.py (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 ;; WebAssembly text format using WASI for output. Run: wasmtime run main_wasm.wat  (or wat2wasm first)
+;; Changed (D102): the run times go to stderr, as in the other languages.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
+  (import "wasi_snapshot_preview1" "clock_time_get"
+    (func $clock_time_get (param i32 i64 i32) (result i32)))
 
   (memory (export "memory") 4)
 
   ;; Memory layout:
   ;;   0..7      iovec for fd_write        8..11     bytes written
-  ;;   256..1149 text constants (below)    4096..    output buffer (flushed once at the end)
+  ;;   16..23    clock_time_get result
+  ;;   256..1227 text constants (below)    4096..    output buffer (flushed after each algorithm and at the end)
   ;;   32768     all permutations of A..: 8-byte records, the first n bytes used
   ;;   80000     the superpermutation under construction (40000 bytes)
   ;;   120000    one flag byte per permutation (to find / taken)
   ;;   126000    trial permutations (up to 720 records)
   ;;   132000    used[] flags, 132016 cur[] chars, 132032 buf[], 133000 weights (5 x f64), 133100 order (5 x i32)
+  ;;   133200    run times in seconds (5 x f64)
   (global $ALL i32 (i32.const 32768))
   (global $SP i32 (i32.const 80000))
   (global $FLAGS i32 (i32.const 120000))
@@ -24,6 +29,7 @@
   (global $BUF i32 (i32.const 132032))
   (global $WEIGHTS i32 (i32.const 133000))
   (global $ORDER i32 (i32.const 133100))
+  (global $RUNTIMES i32 (i32.const 133200))
 
   (global $out (mut i32) (i32.const 4096))
   (global $n (mut i32) (i32.const 0))        ;; characters in use
@@ -54,6 +60,8 @@
   (data (i32.const 795) "Uses algorithm of concatenating all perms in order first-last-nextfirst-\0anextlast... if not already part of concatenation.")
   (data (i32.const 917) "Uses algorithm of concatenating all perms in order first,\0anext_with_MOST_chars_in_same_position_as_last_n_chars, ...")
   (data (i32.const 1033) "Uses algorithm of concatenating all perms in order first,\0anext_with_LEAST_chars_in_same_position_as_last_n_chars, ...")
+  (data (i32.const 1160) " seconds\0a")
+  (data (i32.const 1170) "\0a###\0a### Algorithms ordered by shortest runtime first\0a###\0a")
 
   ;; ---- output helpers ----
   (func $putc (param $c i32)
@@ -124,11 +132,16 @@
     (call $putc (i32.const 46))
     (call $put_digits (i64.rem_u (local.get $scaled) (local.get $scale)) (local.get $d)))
 
-  (func $flush
+  (func $flush (param $fd i32)   ;; 1 = stdout, 2 = stderr
     (i32.store (i32.const 0) (i32.const 4096))
     (i32.store (i32.const 4) (i32.sub (global.get $out) (i32.const 4096)))
-    (drop (call $fd_write (i32.const 1) (i32.const 0) (i32.const 1) (i32.const 8)))
+    (drop (call $fd_write (local.get $fd) (i32.const 0) (i32.const 1) (i32.const 8)))
     (global.set $out (i32.const 4096)))
+
+  ;; the monotonic clock (id 1) in nanoseconds
+  (func $now (result i64)
+    (drop (call $clock_time_get (i32.const 1) (i64.const 1) (i32.const 16)))
+    (i64.load (i32.const 16)))
 
   ;; ---- permutations ----
 
@@ -434,9 +447,56 @@
         (br $l)))
     (f64.div (f64.add (local.get $lo) (local.get $hi)) (f64.const 2)))
 
+  ;; The algorithms with their value in vals, one per line: the largest first if sign is 1, the smallest first if it is -1.
+  (func $put_ranking (param $vals i32) (param $sign f64)
+    (local $a i32) (local $i i32) (local $j i32) (local $t i32)
+    ;; order = the indexes, sorted (stable insertion sort)
+    (local.set $i (i32.const 0))
+    (block $init
+      (loop $il
+        (br_if $init (i32.ge_u (local.get $i) (i32.const 5)))
+        (i32.store (i32.add (global.get $ORDER) (i32.shl (local.get $i) (i32.const 2))) (local.get $i))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $il)))
+    (local.set $i (i32.const 1))
+    (block $sorted
+      (loop $so
+        (br_if $sorted (i32.ge_u (local.get $i) (i32.const 5)))
+        (local.set $j (local.get $i))
+        (block $ins
+          (loop $in
+            (br_if $ins (i32.eqz (local.get $j)))
+            (br_if $ins
+              (i32.eqz (f64.gt
+                (f64.mul (local.get $sign) (f64.load (i32.add (local.get $vals)
+                  (i32.shl (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))) (i32.const 3)))))
+                (f64.mul (local.get $sign) (f64.load (i32.add (local.get $vals)
+                  (i32.shl (i32.load (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))) (i32.const 3))))))))
+            (local.set $t (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))))
+            (i32.store (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))
+              (i32.load (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))))
+            (i32.store (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))
+              (local.get $t))
+            (local.set $j (i32.sub (local.get $j) (i32.const 1)))
+            (br $in)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $so)))
+    (local.set $i (i32.const 0))
+    (block $pr
+      (loop $pl
+        (br_if $pr (i32.ge_u (local.get $i) (i32.const 5)))
+        (local.set $a (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $i) (i32.const 2)))))
+        (call $put_pad (i32.sub (i32.const 12) (call $name_len (local.get $a))))
+        (call $put_name (local.get $a))
+        (call $put_str (i32.const 515) (i32.const 2))
+        (call $put_fixed (f64.load (i32.add (local.get $vals) (i32.shl (local.get $a) (i32.const 3)))) (i32.const 3) (i32.const 0))
+        (call $put_str (i32.const 517) (i32.const 2))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $pl))))
+
   (func $main (export "_start")
     (local $a i32) (local $n i32) (local $len i64) (local $mx i64) (local $r f64) (local $wt f64)
-    (local $weight f64) (local $i i32) (local $j i32) (local $t i32)
+    (local $weight f64) (local $start i64) (local $runtime f64)
     (call $put_str (i32.const 256) (i32.const 93))
     (block $algos
       (loop $al
@@ -447,11 +507,15 @@
         (call $put_doc (local.get $a))
         (call $put_str (i32.const 364) (i32.const 2))
         (local.set $weight (f64.const 1))
+        (local.set $runtime (f64.const 0))
         (local.set $n (i32.const 1))
         (block $ns
           (loop $nl
             (br_if $ns (i32.gt_u (local.get $n) (i32.const 7)))
+            (local.set $start (call $now))
             (call $run_algo (local.get $a) (local.get $n))
+            (local.set $runtime (f64.add (local.get $runtime)
+              (f64.div (f64.convert_i64_s (i64.sub (call $now) (local.get $start))) (f64.const 1e9))))
             (local.set $len (i64.extend_i32_u (global.get $splen)))
             (local.set $mx (call $longest (local.get $n)))
             (local.set $r (f64.div (f64.convert_i64_s (local.get $len)) (f64.convert_i64_s (local.get $mx))))
@@ -473,52 +537,23 @@
         (call $put_fixed (local.get $weight) (i32.const 2) (i32.const 5))
         (call $putc (i32.const 10))
         (f64.store (i32.add (global.get $WEIGHTS) (i32.shl (local.get $a) (i32.const 3))) (local.get $weight))
+        (f64.store (i32.add (global.get $RUNTIMES) (i32.shl (local.get $a) (i32.const 3))) (local.get $runtime))
+        (call $flush (i32.const 1))
+        ;; the run time, to stderr
+        (call $put_pad (i32.const 2))
+        (call $put_name (local.get $a))
+        (call $putc (i32.const 58))
+        (call $putc (i32.const 32))
+        (call $put_fixed (local.get $runtime) (i32.const 1) (i32.const 0))
+        (call $put_str (i32.const 1160) (i32.const 9))
+        (call $flush (i32.const 2))
         (local.set $a (i32.add (local.get $a) (i32.const 1)))
         (br $al)))
 
     (call $put_str (i32.const 447) (i32.const 68))
-    ;; order = indexes sorted by weight, largest first (stable insertion sort)
-    (local.set $i (i32.const 0))
-    (block $init
-      (loop $il
-        (br_if $init (i32.ge_u (local.get $i) (i32.const 5)))
-        (i32.store (i32.add (global.get $ORDER) (i32.shl (local.get $i) (i32.const 2))) (local.get $i))
-        (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $il)))
-    (local.set $i (i32.const 1))
-    (block $sorted
-      (loop $so
-        (br_if $sorted (i32.ge_u (local.get $i) (i32.const 5)))
-        (local.set $j (local.get $i))
-        (block $ins
-          (loop $in
-            (br_if $ins (i32.eqz (local.get $j)))
-            (br_if $ins
-              (i32.eqz (f64.gt
-                (f64.load (i32.add (global.get $WEIGHTS)
-                  (i32.shl (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))) (i32.const 3))))
-                (f64.load (i32.add (global.get $WEIGHTS)
-                  (i32.shl (i32.load (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))) (i32.const 3)))))))
-            (local.set $t (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))))
-            (i32.store (i32.add (global.get $ORDER) (i32.shl (local.get $j) (i32.const 2)))
-              (i32.load (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))))
-            (i32.store (i32.add (global.get $ORDER) (i32.shl (i32.sub (local.get $j) (i32.const 1)) (i32.const 2)))
-              (local.get $t))
-            (local.set $j (i32.sub (local.get $j) (i32.const 1)))
-            (br $in)))
-        (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $so)))
-    (local.set $i (i32.const 0))
-    (block $pr
-      (loop $pl
-        (br_if $pr (i32.ge_u (local.get $i) (i32.const 5)))
-        (local.set $a (i32.load (i32.add (global.get $ORDER) (i32.shl (local.get $i) (i32.const 2)))))
-        (call $put_pad (i32.sub (i32.const 12) (call $name_len (local.get $a))))
-        (call $put_name (local.get $a))
-        (call $put_str (i32.const 515) (i32.const 2))
-        (call $put_fixed (f64.load (i32.add (global.get $WEIGHTS) (i32.shl (local.get $a) (i32.const 3)))) (i32.const 3) (i32.const 0))
-        (call $put_str (i32.const 517) (i32.const 2))
-        (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $pl)))
-    (call $flush))
+    (call $put_ranking (global.get $WEIGHTS) (f64.const 1))
+    (call $flush (i32.const 1))
+    (call $put_str (i32.const 1170) (i32.const 58))
+    (call $put_ranking (global.get $RUNTIMES) (f64.const -1))
+    (call $flush (i32.const 2)))
 )

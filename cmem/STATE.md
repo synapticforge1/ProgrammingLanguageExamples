@@ -4,7 +4,7 @@ Updated: 2027-01-01, after the output review (D102); every category is done
 
 ## Version
 - Released: nothing; `main` holds the collection since 2026-12-31; the speed tests (`speedtest-languages`) were merged 2027-01-01
-- Working branch: none; start a new one from `main` for the next change (`dart-webview`, D101 and D102, was merged 2027-01-01)
+- Working branch: none; start a new one from `main` for the next change (`superperm-times`, D102, was merged 2027-01-01)
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).

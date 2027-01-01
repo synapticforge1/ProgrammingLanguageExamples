@@ -1,5 +1,7 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
@@ -144,16 +146,21 @@ for (int n = 0; n <= MAXN; n++)
 }
 
 Console.Out.NewLine = "\n";
+Console.Error.NewLine = "\n";
 Console.WriteLine("Generate a short Superpermutation of n characters A... as a string using various algorithms.");
 var weights = new List<(string Name, double Weight)>();
+var runtimes = new List<(string Name, double Seconds)>();
 foreach (var (name, doc, func) in algos)
 {
     Console.WriteLine($"\n###\n### {name}\n###");
     Console.WriteLine($"\n{doc}\n");
     double weight = 1.0;
+    var watch = new Stopwatch();
     for (int n = 1; n <= MAXN; n++)
     {
+        watch.Start();
         int len = func(n).Length;
+        watch.Stop();
         double r = (double)len / longest[n];
         double wt = r * r;
         Console.WriteLine($"  For N={n}: SP length {len,5} Max: {longest[n],5} Weight: {wt.ToString("F2", inv),5}");
@@ -162,8 +169,15 @@ foreach (var (name, doc, func) in algos)
     weight = 1.0 / Math.Pow(weight, 1.0 / MAXN);
     Console.WriteLine($"{"",29} Overall Weight: {weight.ToString("F2", inv),5}");
     weights.Add((name, weight));
+    double seconds = watch.Elapsed.TotalSeconds;
+    Console.Error.WriteLine($"  {name}: {seconds.ToString("F1", inv)} seconds");
+    runtimes.Add((name, seconds));
 }
 
 Console.WriteLine("\n###\n### Algorithms ordered by shortest superpermutations first\n###");
 foreach (var (name, w) in weights.OrderByDescending(x => x.Weight))
     Console.WriteLine($"{name,12} ({w.ToString("F3", inv)})");
+
+Console.Error.WriteLine("\n###\n### Algorithms ordered by shortest runtime first\n###");
+foreach (var (name, t) in runtimes.OrderBy(x => x.Seconds))
+    Console.Error.WriteLine($"{name,12} ({t.ToString("F3", inv)})");

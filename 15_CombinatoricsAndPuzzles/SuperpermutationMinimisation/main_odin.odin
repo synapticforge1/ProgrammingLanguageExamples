@@ -1,11 +1,13 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_go.go (Rosetta Code has no Odin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 package main
 
 import "core:fmt"
 import "core:math"
 import "core:os"
 import "core:strings"
+import "core:time"
 
 MAXN :: 7
 
@@ -174,6 +176,7 @@ main :: proc() {
 		longest[n] = f * n
 	}
 	weight: [len(algos)]f64
+	runtime: [len(algos)]f64
 
 	fmt.println("Generate a short Superpermutation of n characters A... as a string using various algorithms.")
 	for algo, a in algos {
@@ -181,7 +184,9 @@ main :: proc() {
 		fmt.printf("\n%s\n\n", algo.doc)
 		weight[a] = 1.0
 		for n in 1 ..= MAXN {
+			start := time.tick_now()
 			length := algo.func(n)
+			runtime[a] += time.duration_seconds(time.tick_since(start))
 			r := f64(length) / f64(longest[n])
 			wt := r * r
 			fmt.printf("  For N=%d: SP length %5d Max: %5d Weight: %5.2f\n", n, length, longest[n], wt)
@@ -189,6 +194,7 @@ main :: proc() {
 		}
 		weight[a] = 1.0 / math.pow(weight[a], 1.0 / MAXN)
 		fmt.printf("%29s Overall Weight: %5.2f\n", "", weight[a])
+		fmt.eprintf("  %s: %.1f seconds\n", algo.name, runtime[a])
 	}
 
 	fmt.println("\n###\n### Algorithms ordered by shortest superpermutations first\n###")
@@ -200,5 +206,16 @@ main :: proc() {
 	}
 	for i in order {
 		fmt.printf("%12s (%.3f)\n", algos[i].name, weight[i])
+	}
+
+	fmt.eprintln("\n###\n### Algorithms ordered by shortest runtime first\n###")
+	order = {0, 1, 2, 3, 4}
+	for i in 1 ..< len(order) {
+		for j := i; j > 0 && runtime[order[j]] < runtime[order[j - 1]]; j -= 1 {
+			order[j], order[j - 1] = order[j - 1], order[j]
+		}
+	}
+	for i in order {
+		fmt.eprintf("%12s (%.3f)\n", algos[i].name, runtime[i])
 	}
 }

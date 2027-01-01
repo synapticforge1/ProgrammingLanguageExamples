@@ -37,8 +37,8 @@ Every language of an example must print the same. Examples with random numbers a
 and only the random values may differ. Done on the Mac (D102): 372 folders compare all languages with one expected output; 12 have
 one per language, and their difference is the subject. The random examples use fixed sequences, so they print the same.
 stderr was compared in the 20 folders where many languages write to it, and made the same.
-Left: in `SuperpermutationMinimisation` only Python, Rust, TypeScript and Mojo write times to stderr (ask the owner);
-`WriteToWindowsEventLog` can only be compared on Windows.
+`SuperpermutationMinimisation` prints its run times in all 24 languages (owner, 2027-01-01).
+Left: `WriteToWindowsEventLog` can only be compared on Windows.
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
 

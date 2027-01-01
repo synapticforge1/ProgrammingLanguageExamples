@@ -1,6 +1,8 @@
 // Rosetta Code: Superpermutation minimisation - https://rosettacode.org/wiki/Superpermutation_minimisation
 // Transliterated from main_py.py (the Rosetta Code V solution implements a different algorithm). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D102): the run times go to stderr, as in the other languages.
 import math
+import time
 
 const maxn = 7
 
@@ -175,12 +177,15 @@ fn main() {
 
 	println('Generate a short Superpermutation of n characters A... as a string using various algorithms.')
 	mut weights := []f64{len: algos.len}
+	mut runtimes := []f64{len: algos.len}
 	for ai, a in algos {
 		println('\n###\n### ${a.name}\n###')
 		println('\n${a.doc}\n')
 		mut weight := 1.0
 		for n in 1 .. maxn + 1 {
+			sw := time.new_stopwatch()
 			len := a.func(n).len
+			runtimes[ai] += sw.elapsed().seconds()
 			r := f64(len) / f64(longest[n])
 			wt := r * r
 			println('  For N=${n}: SP length ${len:5} Max: ${longest[n]:5} Weight: ${wt:5.2f}')
@@ -189,6 +194,7 @@ fn main() {
 		weight = 1.0 / math.pow(weight, 1.0 / f64(maxn))
 		println('${' ':29} Overall Weight: ${weight:5.2f}')
 		weights[ai] = weight
+		eprintln('  ${a.name}: ${runtimes[ai]:.1f} seconds')
 	}
 
 	println('\n###\n### Algorithms ordered by shortest superpermutations first\n###')
@@ -202,5 +208,18 @@ fn main() {
 	}
 	for k in order {
 		println('${algos[k].name:12} (${weights[k]:.3f})')
+	}
+
+	eprintln('\n###\n### Algorithms ordered by shortest runtime first\n###')
+	order = [0, 1, 2, 3, 4]
+	for i in 1 .. order.len {
+		mut j := i
+		for j > 0 && runtimes[order[j]] < runtimes[order[j - 1]] {
+			order[j], order[j - 1] = order[j - 1], order[j]
+			j--
+		}
+	}
+	for k in order {
+		eprintln('${algos[k].name:12} (${runtimes[k]:.3f})')
 	}
 }
