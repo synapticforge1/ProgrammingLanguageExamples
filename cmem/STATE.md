@@ -1,6 +1,6 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2027-01-01, after the second speed test in all languages (D94); every category is done
+Updated: 2027-01-01, after the third speed test in all languages (D94); every category is done
 
 ## Version
 - Released: nothing; `main` holds the collection since 2026-12-31 (`move-in` merged and deleted; a fast-forward, no merge commit)
@@ -8,7 +8,7 @@ Updated: 2027-01-01, after the second speed test in all languages (D94); every c
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
-- 382 example folders in 19 categories, all complete in 24 languages (the last two are the speed tests of D94).
+- 383 example folders in 19 categories, all complete in 24 languages (the last three are the speed tests of D94).
 - Checked on Windows (all outside 01) and on a Mac, mac-arm64 (all outside 06; Windows-only parts: open-work.md). 01 was
   only run on the Mac. RISC-V Ubuntu is a new target (D88), not run yet.
 - Quirks of languages and systems are listed in `KNOWN-ISSUES.md` (D87). Outputs that differ per system: D89.

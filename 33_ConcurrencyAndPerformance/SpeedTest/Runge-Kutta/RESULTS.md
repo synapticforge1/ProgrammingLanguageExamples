@@ -34,7 +34,7 @@ One start value, y(0) = 1:
 | Mojo | 21.8 | 18.0 | 0.001 | 18.0 | 0.9 |
 | Nu | 3846.3 | 1319.3 | 0.895 | 1384.4 | 1160.8 |
 | Odin | 22.9 | 18.6 | 0.001 | 18.3 | 0.9 |
-| Python | 197.4 | 111.9 | 0.052 | 113.0 | 91.4 |
+| Python (side by side with NumPy) | 197.4 | 111.9 | 0.052 | 113.0 | 5.7 |
 | Rust | 21.8 | 18.1 | 0.001 | 17.9 | 0.9 |
 | Swift | 22.2 | 18.1 | 0.002 | 17.9 | 0.9 |
 | TypeScript (Bun) | 22.4 | 20.7 | 0.095 | 24.5 | 2.1 |
@@ -53,7 +53,9 @@ What the numbers show:
 - **How to get there depends on the language.** C, C++, C3, D, Odin, Rust, Swift, V, Vala, Java and Kotlin turn the plain loop into
   vector instructions. Zig, Mojo, C#, F# and WebAssembly name the vectors in the code. Julia needs a square root without a check.
   Go, TinyGo, Dart, Grain and TypeScript use no vectors and still gain 6 to 12 times.
-- **In Python and Nu the order hardly matters,** because running the program itself takes most of the time.
+- **In Python the order matters because of NumPy,** which works on all values in one call, in compiled code. The same order in
+  plain Python takes 91.4 ms, hardly less than one by one.
+- **In Nu the order hardly matters,** because running the program itself takes most of the time.
 - **Changing the method wins by far.** Extrapolation calls the slope 570 times instead of 4,000,000 times and ends slightly closer to
   the exact answer: 133 units in the last place instead of 171. Python needs 0.05 ms for it, C 18 ms for the million steps.
 - Java and Kotlin compile while they run: in a separate test, Java's first side-by-side run took 4.5 ms and its second 0.9 ms.

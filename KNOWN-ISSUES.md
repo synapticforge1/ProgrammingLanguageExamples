@@ -65,6 +65,8 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **C#: a method starts as quickly compiled, slow code** and is replaced after about 100 ms (.NET 10), so a short busy program may never reach the fast code. By design. | `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` on the busy methods | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 | **F# 10: `MethodImplOptions.AggressiveOptimization` is ignored without a warning,** so a busy function that is called often stays slow for the first 100 ms. | `let inline`, so that the work is one long loop | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **F# 10: `pown` on `int64` is slow,** about 5 times slower than a multiplication loop in a busy search. | Known; the code says so | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **F# 10: loading a vector from an array checks the array bounds every time,** which made a busy loop 1.7 times slower. | `Vector.LoadUnsafe` with a reference to the first number | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
+| **Java 25 and Kotlin: a loop that reads eight arrays at once is not turned into vector instructions,** but one that reads four is. | Two passes of four rows | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 
 ### C3 0.8.7
 
@@ -101,6 +103,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A float in a `let mut` variable uses more memory with every new value:** 8 million additions took about 550 MB, against 42 MB with an array cell. | Keep the sum in an array cell | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
 | **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
 | **Small helper functions are costly in a busy loop** (also in hand-written WebAssembly, wasmtime 51): 2 to 3 times slower. | Write the few steps inside the loop | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **A function marked `@unsafe` does not count references,** so the program stops with "Reference count of zero" after it calls normal functions with arrays or other objects. By design. | Only normal functions touch objects; `@unsafe` ones get memory addresses as numbers | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 
 ### Julia 1.13
 
@@ -116,6 +119,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`exp()`, `exp2()` and `**` with a fractional power are right to only about 11 digits:** `exp(2.0)` gives 7.389056098936909, not 7.38905609893065. Whole powers, `log`, `sin`, `cos` and `tan` matched the C library. | Print fewer digits. For more, call the C library: `external_call["exp", Float64](x)` | [Chi-squared test](01_Mathematics/Statistics/VerifyDistributionUniformity-Chi-SquaredTest) |
 | **`var q, r = f()` does not compile when `f` returns lists,** because a list is not copied implicitly. | Index the tuple | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 | **`%` and `//` are about twice as slow on `Int` as on `UInt`** in a busy loop, because they round down for negative numbers. By design. | `UInt` for values that are never negative | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **Indexing a `List` in a busy loop is slow:** the same loop through `unsafe_ptr()` was 5 times faster. | The plain form keeps the `List`, the fast one uses the pointer | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 
 ### Nu 0.118
 
@@ -132,6 +136,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`into string` drops the `.0`** of a whole float; string interpolation keeps it. | Use interpolation | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
 | **`$list ++= [$x]` copies the whole list,** so adding values one by one takes quadratic time: 40,000 took 5.7 seconds. | `generate`, or build the list in one pass | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
+| **The default value of a closure parameter must be a constant,** so it cannot come from a variable. | Pass the value in | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |
 
 ### Odin 2026-12

@@ -1,0 +1,309 @@
+// Rosetta Code: Gaussian elimination - https://rosettacode.org/wiki/Gaussian_elimination
+// Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Solves 500 equations with 500 unknowns. Each equation is a row of numbers, and the last number is its right-hand side.
+// The textbook form clears one column at a time, so it goes through the whole remaining matrix 500 times. The fastest form is the
+// best one found for this language: a library, or clearing eight columns at a time, which goes through the matrix only 63 times.
+// The results go to stdout, the times to stderr.
+// Grain boxes every Float64, so the fastest form copies the numbers to plain memory and works on raw floats there, in the unsafe
+// WasmF64 module. The time includes the copying. An unsafe function does not count references, so only normal functions touch the
+// arrays; addresses go between the two kinds as Numbers.
+module Main
+
+from "array" include Array
+from "bytes" include Bytes
+from "float64" include Float64
+from "int64" include Int64
+from "number" include Number
+from "string" include String
+from "wasi/file" include File
+from "runtime/dataStructures" include DataStructures
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/wasmf64" include WasmF64
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/wasi" include Wasi
+
+use Float64.{ (+) as add, (-) as sub, (*) as mul, (/) as div, (>) as more, (<) as less, abs, fromNumber as float }
+
+// n rows of n + 1 whole numbers from -1000 to 1000. The answers are 1, 2, ... 10, 1, 2, ...
+let equations = n => {
+  let mut seed = 1
+  Array.init(n, i => {
+    let row = Array.make(n + 1, 0.0d)
+    let mut total = 0
+    for (let mut j = 0; j < n; j += 1) {
+      seed = seed * 48271 % 2147483647
+      let number = seed % 2001 - 1000
+      row[j] = float(number)
+      total += number * (j % 10 + 1)
+    }
+    row[n] = float(total)
+    row
+  })
+}
+
+// Swaps the row with the largest number in column k with row k. This keeps rounding errors small.
+let pivot = (rows, k) => {
+  let mut best = k
+  for (let mut i = k + 1; i < Array.length(rows); i += 1) {
+    if (more(abs(rows[i][k]), abs(rows[best][k]))) best = i
+  }
+  let row = rows[k]
+  rows[k] = rows[best]
+  rows[best] = row
+}
+
+// Clears one column at a time, then finds the answers from the last one to the first.
+let rowByRow = rows => {
+  let n = Array.length(rows)
+  for (let mut k = 0; k < n; k += 1) {
+    pivot(rows, k)
+    let top = rows[k]
+    for (let mut i = k + 1; i < n; i += 1) {
+      let row = rows[i]
+      let factor = div(row[k], top[k])
+      for (let mut j = k + 1; j <= n; j += 1) {
+        row[j] = sub(row[j], mul(factor, top[j]))
+      }
+    }
+  }
+  let x = Array.make(n, 0.0d)
+  for (let mut i = n - 1; i >= 0; i -= 1) {
+    let row = rows[i]
+    let mut rest = row[n]
+    for (let mut j = i + 1; j < n; j += 1) {
+      rest = sub(rest, mul(row[j], x[j]))
+    }
+    x[i] = div(rest, row[i])
+  }
+  x
+}
+
+// The address of the number in row i and column j; a row has w numbers of 8 bytes.
+@unsafe
+let at = (a: WasmI32, w: WasmI32, i: WasmI32, j: WasmI32) => {
+  use WasmI32.{ (+), (*), (<<) }
+  a + (i * w + j << 3n)
+}
+
+// As pivot, for plain memory: swaps the numbers from column `start` on.
+@unsafe
+let rawPivot = (a: WasmI32, n: WasmI32, k: WasmI32, start: WasmI32) => {
+  use WasmI32.{ (+), (<), (==) }
+  let w = n + 1n
+  let mut best = k
+  let mut most = WasmF64.abs(WasmF64.load(at(a, w, k, k), 0n))
+  let mut i = k + 1n
+  while (i < n) {
+    let number = WasmF64.abs(WasmF64.load(at(a, w, i, k), 0n))
+    if (WasmF64.(>)(number, most)) {
+      most = number
+      best = i
+    }
+    i += 1n
+  }
+  if (!(best == k)) {
+    let mut p = at(a, w, k, start)
+    let mut q = at(a, w, best, start)
+    let end = at(a, w, k, w)
+    while (p < end) {
+      let number = WasmF64.load(p, 0n)
+      WasmF64.store(p, WasmF64.load(q, 0n), 0n)
+      WasmF64.store(q, number, 0n)
+      p += 8n
+      q += 8n
+    }
+  }
+}
+
+// row -= factor * top, for the numbers from `row` to before `end`
+@unsafe
+let subtract = (row: WasmI32, top: WasmI32, factor: WasmF64, end: WasmI32) => {
+  use WasmF64.{ (-), (*), load, store }
+  let mut p = row
+  let mut q = top
+  while (WasmI32.(<)(p, end)) {
+    store(p, load(p, 0n) - factor * load(q, 0n), 0n)
+    p = WasmI32.(+)(p, 8n)
+    q = WasmI32.(+)(q, 8n)
+  }
+}
+
+// Takes eight rows from one, each times its factor. The factors stand just before the numbers at `row`; the eight rows start at
+// `top` and lie `size` bytes apart.
+@unsafe
+let subtractEight = (row: WasmI32, top: WasmI32, size: WasmI32, end: WasmI32) => {
+  use WasmF64.{ (-), (*), load, store }
+  let f = WasmI32.(-)(row, 64n)
+  let f0 = load(f, 0n)
+  let f1 = load(f, 8n)
+  let f2 = load(f, 16n)
+  let f3 = load(f, 24n)
+  let f4 = load(f, 32n)
+  let f5 = load(f, 40n)
+  let f6 = load(f, 48n)
+  let f7 = load(f, 56n)
+  let two = WasmI32.(+)(size, size)
+  let mut p = row
+  let mut t0 = top
+  while (WasmI32.(<)(p, end)) {
+    let t1 = WasmI32.(+)(t0, size)
+    let t2 = WasmI32.(+)(t0, two)
+    let t3 = WasmI32.(+)(t1, two)
+    let t4 = WasmI32.(+)(t2, two)
+    let t5 = WasmI32.(+)(t3, two)
+    let t6 = WasmI32.(+)(t4, two)
+    let t7 = WasmI32.(+)(t5, two)
+    let half = load(p, 0n) - f0 * load(t0, 0n) - f1 * load(t1, 0n) - f2 * load(t2, 0n) - f3 * load(t3, 0n)
+    store(p, half - f4 * load(t4, 0n) - f5 * load(t5, 0n) - f6 * load(t6, 0n) - f7 * load(t7, 0n), 0n)
+    p = WasmI32.(+)(p, 8n)
+    t0 = WasmI32.(+)(t0, 8n)
+  }
+}
+
+// Clears eight columns at a time.
+@unsafe
+let eliminate = (a: WasmI32, n: WasmI32) => {
+  use WasmI32.{ (+), (<), (*) }
+  let w = n + 1n
+  let mut first = 0n
+  while (first < n) {
+    let last = if (first + 8n < n) first + 8n else n
+    // Clear the eight columns by themselves, and keep each factor in the place that it cleared.
+    let mut k = first
+    while (k < last) {
+      rawPivot(a, n, k, first)
+      let mut i = k + 1n
+      while (i < n) {
+        let p = at(a, w, i, k)
+        let factor = WasmF64.(/)(WasmF64.load(p, 0n), WasmF64.load(at(a, w, k, k), 0n))
+        WasmF64.store(p, factor, 0n)
+        subtract(p + 8n, at(a, w, k, k + 1n), factor, at(a, w, i, last))
+        i += 1n
+      }
+      k += 1n
+    }
+    // Bring the rest of the eight rows up to date, then subtract all eight from each row below.
+    let mut i = first + 1n
+    while (i < last) {
+      k = first
+      while (k < i) {
+        subtract(at(a, w, i, last), at(a, w, k, last), WasmF64.load(at(a, w, i, k), 0n), at(a, w, i, w))
+        k += 1n
+      }
+      i += 1n
+    }
+    while (i < n) {
+      subtractEight(at(a, w, i, last), at(a, w, first, last), w * 8n, at(a, w, i, w))
+      i += 1n
+    }
+    first = last
+  }
+}
+
+// Finds the answers from the last one to the first.
+@unsafe
+let rawAnswers = (a: WasmI32, n: WasmI32, x: WasmI32) => {
+  use WasmI32.{ (+), (-), (<), (<<), (>=) }
+  use WasmF64.{ (-) as minus, (*) as times, (/) as over, load, store }
+  let w = n + 1n
+  let mut i = n - 1n
+  while (i >= 0n) {
+    let mut rest = load(at(a, w, i, n), 0n)
+    let mut j = i + 1n
+    while (j < n) {
+      rest = minus(rest, times(load(at(a, w, i, j), 0n), load(x + (j << 3n), 0n)))
+      j += 1n
+    }
+    store(x + (i << 3n), over(rest, load(at(a, w, i, i), 0n)), 0n)
+    i -= 1n
+  }
+}
+
+@unsafe
+let solveRaw = (a, n, x) => {
+  use WasmI32.{ (>>) }
+  let rawA = WasmI32.fromGrain(a) >> 1n
+  let rawN = WasmI32.fromGrain(n) >> 1n
+  eliminate(rawA, rawN)
+  rawAnswers(rawA, rawN, WasmI32.fromGrain(x) >> 1n)
+}
+
+@unsafe
+let allocate = bytes => DataStructures.tagSimpleNumber(Memory.malloc(WasmI32.(>>)(WasmI32.fromGrain(bytes), 1n)))
+
+@unsafe
+let release = address => Memory.free(WasmI32.(>>)(WasmI32.fromGrain(address), 1n))
+
+// Copies a row to plain memory. An array has its length at byte 4 and the addresses of its elements from byte 8 on; a boxed
+// Float64 holds its number 8 bytes after its start.
+@unsafe
+let copyRow = (row: Array<Float64>, address) => {
+  use WasmI32.{ (+), (<), (<<), (>>) }
+  let elements = WasmI32.fromGrain(row)
+  let to = WasmI32.fromGrain(address) >> 1n
+  let count = WasmI32.load(elements, 4n)
+  let mut j = 0n
+  while (j < count) {
+    WasmF64.store(to + (j << 3n), WasmF64.load(WasmI32.load(elements + (j << 2n), 8n), 8n), 0n)
+    j += 1n
+  }
+  ignore(row)
+}
+
+@unsafe
+let load = address => {
+  let number = WasmF64.load(WasmI32.(>>)(WasmI32.fromGrain(address), 1n), 0n)
+  WasmI32.toGrain(DataStructures.newFloat64(number)): Float64
+}
+
+// Copies the numbers to plain memory, clears eight columns at a time, and copies the answers back.
+let eightColumns = rows => {
+  let n = Array.length(rows)
+  let a = allocate(n * (n + 1) * 8)
+  for (let mut i = 0; i < n; i += 1) {
+    copyRow(rows[i], a + i * (n + 1) * 8)
+  }
+  let raw = allocate(n * 8)
+  solveRaw(a, n, raw)
+  let x = Array.init(n, i => load(raw + i * 8))
+  release(raw)
+  release(a)
+  x
+}
+
+// The monotonic clock in microseconds.
+@unsafe
+let now = () => {
+  let time = Memory.malloc(8n)
+  Wasi.clock_time_get(Wasi._CLOCK_MONOTONIC, 1000N, time)
+  let ns: Int64 = WasmI32.toGrain(DataStructures.newInt64(WasmI64.load(time, 0n)))
+  Memory.free(time)
+  Int64.toNumber(Int64.(/)(ns, 1000L))
+}
+
+// A positive whole number of 1 / scale parts, with its decimals; scale is a power of ten.
+let decimals = (n, scale) =>
+  toString(Number.trunc(n / scale)) ++ "." ++ String.slice(1, toString(n % scale + scale))
+
+let report = (name, n, solve) => {
+  let rows = equations(n)
+  let start = now()
+  let x = solve(rows)
+  let us = now() - start
+  let mut total = 0.0d
+  let mut worst = 0.0d
+  for (let mut i = 0; i < n; i += 1) {
+    total = add(total, x[i])
+    let error = abs(sub(x[i], float(i % 10 + 1)))
+    if (more(error, worst)) worst = error
+  }
+  let title = name ++ ", " ++ toString(n) ++ " equations: "
+  let sum = decimals(Number.trunc(Float64.toNumber(add(mul(total, 1.0e6d), 0.5d))), 1000000)
+  let verdict = if (less(worst, 1.0e-9d)) "below" else "NOT below"
+  print(title ++ "sum of the answers = " ++ sum ++ ", largest error " ++ verdict ++ " 0.000000001")
+  ignore(File.fdWrite(File.stderr, Bytes.fromString(title ++ decimals(us, 1000) ++ " ms\n")))
+}
+
+report("Row by row", 500, rowByRow)
+report("Fastest form", 500, eightColumns)

@@ -8,7 +8,7 @@ Task descriptions, and any code adapted or translated from Rosetta Code task pag
 Rosetta Code contributors. Each page's history tab lists them.
 
 Every example folder that is based on a Rosetta Code task has an `ATTRIBUTION.md` file linking to the
-task page it implements. 366 folders are attributed this way.
+task page it implements. 367 folders are attributed this way.
 
 ## Licences in this repository
 
@@ -403,6 +403,7 @@ The Benchmarks/Microbenchmarks-master folder is third-party code. Its own LICENS
 | `32_OSSystemAndInterop/Unix_ls` | [Unix/ls](https://rosettacode.org/wiki/Unix/ls) |
 | `32_OSSystemAndInterop/UseAnotherLanguageToCallAFunction` | [Use another language to call a function](https://rosettacode.org/wiki/Use_another_language_to_call_a_function) |
 | `32_OSSystemAndInterop/WriteToWindowsEventLog` | [Write to Windows event log](https://rosettacode.org/wiki/Write_to_Windows_event_log) |
+| `33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination` | [Gaussian elimination](https://rosettacode.org/wiki/Gaussian_elimination) |
 | `33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers` | [Narcissistic decimal number](https://rosettacode.org/wiki/Narcissistic_decimal_number) |
 | `33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta` | [Runge-Kutta method](https://rosettacode.org/wiki/Runge-Kutta_method) |
 | `33_ConcurrencyAndPerformance/SynchronousConcurrency` | [Synchronous concurrency](https://rosettacode.org/wiki/Synchronous_concurrency) |

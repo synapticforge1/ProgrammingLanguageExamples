@@ -330,3 +330,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   the Mac (TypeScript also in Node), written by three agents, verified and timed again alone (RESULTS.md).
 - 2027-01-01, SpeedTest/Runge-Kutta (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md); V, Vala and C# speed
   tests are built with optimization (D95) and Looping, Calc_N and NarcissisticNumbers passed again in those three languages.
+- 2027-01-01, SpeedTest/GaussianElimination (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md). NumPy in its
+  Python program and in Runge-Kutta's (D96); faer, nalgebra and Math.NET measured and not used.

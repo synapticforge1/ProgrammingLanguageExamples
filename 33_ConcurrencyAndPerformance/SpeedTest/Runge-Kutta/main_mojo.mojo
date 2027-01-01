@@ -92,12 +92,12 @@ def one_by_one(mut ys: List[Float64], steps: Int):
 def one_step[width: Int](mut ys: List[Float64], i: Int, t: Float64, h: Float64):
     var half = h / 2
     var mid = t + half
-    var y = ys.unsafe_ptr().load[width=width](i)
+    var y = ys.unsafe_ptr().unsafe_load[width=width](i)
     var a = t * sqrt(y)
     var b = mid * sqrt(y + half * a)
     var c = mid * sqrt(y + half * b)
     var d = (t + h) * sqrt(y + h * c)
-    ys.unsafe_ptr().store(i, y + (h / 6) * (a + 2 * (b + c) + d))
+    ys.unsafe_ptr().unsafe_store(i, y + (h / 6) * (a + 2 * (b + c) + d))
 
 
 # Takes every start value one step further, then does the next step. The values do not depend on each other, so a SIMD value
