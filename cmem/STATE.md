@@ -4,7 +4,7 @@ Updated: 2026-12-31, after the speed test merge (D93); every category is done
 
 ## Version
 - Released: nothing; `main` has GitHub's initial commit only
-- Working branch: `move-in` (created 2026-12-09; the moved collection is committed there, not pushed)
+- Working branch: `move-in` (created 2026-12-09; the moved collection is there; on GitHub since 2026-12-31, not merged)
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
