@@ -238,3 +238,9 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D95 (2027-01-01): speed tests are built with optimization** (owner). For every folder below `33_.../SpeedTest/`, verify builds V
   with `-prod` and Vala with `-X -O2`; the C# programs there ask for it themselves (`#:property Optimize=true`). Other folders are
   built as before.
+- **D96 (2027-01-01): speed tests may use any method or module that measures faster** (owner), in every language, so also outside the
+  standard library (Python: NumPy). Measure it against the language's own best form and keep it only if it wins. Other folders keep
+  the rule of toolchains.md (standard library only in new files).
+- **D97 (2027-01-01): VS Code's Code Runner runs the examples through verify** (owner). `bun scripts/verify.ts --run <file>` builds and
+  runs one `main_` file as verify does, with its output live and no comparison. `.vscode/settings.json` is not in git; toolchains.md
+  has its content.

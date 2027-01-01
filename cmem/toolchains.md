@@ -17,7 +17,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |
 | rs | Rust nightly 1.101 (Mac: 1.102) | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
-| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
+| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, Apple's `/usr/bin/swiftc` (swiftly's may be too old) |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off` (Vala: `-X`), or fused multiply-add changes the last digits; Go: `float64(a * b)` |
 | ts | Bun 1.5, Node 22 (D92) | `bun run`; with `VERIFY_TS=node`: `node --experimental-strip-types` |
@@ -31,6 +31,21 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | fsx | F# 10 (.NET 10 LTS, D30) | `<sdk>/dotnet.exe fsi --quiet main_fsx.fsx` |
 | mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block); on a Mac, the same with `pixi` on PATH |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
+
+## Running one file, and VS Code's Code Runner (D97)
+
+`bun scripts/verify.ts --run <folder>/main_<lang>.<ext>`. For the run button, `.vscode/settings.json` in the repository root (open that
+folder in VS Code):
+
+```json
+{
+  "code-runner.executorMapByGlob": {
+    "main_*.{c,cpp,c3,cs,d,dart,fsx,go,gr,java,jl,kt,mojo,nu,odin,py,rs,swift,ts,v,vala,wat,zig}":
+      "bun \"$workspaceRoot/scripts/verify.ts\" --run $fullFileName"
+  },
+  "code-runner.runInTerminal": true
+}
+```
 
 ## Systems and native libraries (D85)
 
@@ -76,7 +91,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
   plain `char` is unsigned on ARM and RISC-V Linux, so -1 needs `signed char`. Check from any system:
   `zig cc -target riscv64-linux-gnu -std=c17 -fsyntax-only main_c.c` (a "failed to rename" line only means no object was made).
   Run it from a scratch folder: on macOS it leaves an empty `a.out` in the current one.
-- Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
+- Python, Julia, Dart, TypeScript: standard library only in new files, except speed tests (D96) (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.
 - C#: top-level statements; a `static` local function declared before use is fine. First build takes 10-20 s. A rebuild prints warnings to stdout, so verify builds first.
 - .NET: verify runs scoop dotnet-sdk-lts's `dotnet.exe` directly (`DOTNET` in `scripts/lib/paths.ts`, `PLE_DOTNET_ROOT`

@@ -2,6 +2,8 @@
 // Build and run every main_<lang> file in an example folder; compare stdout with expected_output.txt.
 // usage: bun scripts/verify.ts <exampleFolder> [lang ...]
 //   langs: c cpp dart go kt java py rs zig swift cs v ts wasm jl nu vala c3 odin d fsx mojo grain tinygo
+// usage: bun scripts/verify.ts --run <exampleFolder>/main_<lang>.<ext>
+//   builds and runs one program in the same way, shows its output as it comes and compares nothing (for an editor; D97).
 //   VERIFY_SHOW=0 prints only the summary line; VERIFY_TIMEOUT=<seconds> per step (default 90).
 // Owner-approved per-folder exceptions (a longer timeout, exempt languages, prebuild steps, a host, arguments and
 // stdin) are in
@@ -12,13 +14,16 @@
 // read their saved page). Swift, Vala and Mojo are compiled and run inside WSL (Ubuntu) on Windows, and with the
 // machine's own swiftc, valac and pixi elsewhere.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
-import { join, resolve, basename, relative } from "node:path";
+import { join, resolve, basename, dirname, relative } from "node:path";
 import { BUILD_ROOT, LANG_FILES, REPO, LDC2, DOTNET, DOTNET_ROOT, folderKey, langFile } from "./lib/paths.ts";
 import { EXCEPTIONS } from "./lib/exceptions.ts";
 
-if (!process.argv[2]) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]"); process.exit(2); }
-const folder = resolve(process.argv[2]);
-const only = process.argv.slice(3);
+const RUN = process.argv[2] === "--run"; // D97
+const target = process.argv[RUN ? 3 : 2];
+if (!target) { console.error("usage: bun scripts/verify.ts <exampleFolder> [lang ...]\n       bun scripts/verify.ts --run <file>"); process.exit(2); }
+const folder = RUN ? dirname(resolve(target)) : resolve(target);
+const only = RUN ? Object.keys(LANG_FILES).filter(l => LANG_FILES[l] === basename(target)) : process.argv.slice(3);
+if (RUN && !only.length) { console.error(`${basename(target)} is not the main file of a language: ${Object.values(LANG_FILES).join(" ")}`); process.exit(2); }
 const KEY = folderKey(folder);
 const BUILD = join(BUILD_ROOT, KEY);
 mkdirSync(BUILD, { recursive: true });
@@ -42,6 +47,8 @@ const NO_FMA = ARCH === "x64" ? [] : ["-ffp-contract=off"];
 // D95: V and Vala build without optimization unless asked; a speed test asks, or its times say nothing about the language.
 const SPEED_TEST = relative(REPO, folder).replace(/\\/g, "/").startsWith("33_ConcurrencyAndPerformance/SpeedTest/");
 const V_SPEED = SPEED_TEST ? ["-prod"] : [], VALA_SPEED = SPEED_TEST ? ["-O2"] : [];
+// On a Mac, Apple's own compiler: another Swift on PATH (swiftly) may be too old for the system's SDK.
+const SWIFTC = process.platform === "darwin" ? "/usr/bin/swiftc" : "swiftc";
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
 
 type Step = string[];
@@ -64,7 +71,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
                        : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
   zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
-  swift: f => !isWin ? [["swiftc", "-O", f, "-o", exe("swift")], [exe("swift")]] :
+  swift: f => !isWin ? [[SWIFTC, "-O", f, "-o", exe("swift")], [exe("swift")]] :
     [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
@@ -142,7 +149,8 @@ function killTree(pid: number) {
   kids.forEach(killTree);
 }
 
-async function run(step: Step, input?: string) {
+/** live: the program uses this terminal itself, and has no time limit. */
+async function run(step: Step, input?: string, live = false) {
   const cwd = step[0].startsWith("@cwd=") ? step[0].slice(5) : folder;
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
@@ -153,6 +161,7 @@ async function run(step: Step, input?: string) {
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root|dotnet_cli_ui_language)$/i.test(k)) delete env[k];
     if (DOTNET_ROOT) env.DOTNET_ROOT = DOTNET_ROOT;
   }
+  if (live) return { code: await Bun.spawn(cmd, { cwd, stdio: ["inherit", "inherit", "inherit"], env }).exited, out: "", err: "", timedOut: false };
   const p = Bun.spawn(cmd, { cwd, stdin: input ? Bun.file(input) : "ignore", stdout: "pipe", stderr: "pipe", env });
   let timedOut = false; // a crash also ends with a signal, so only the timer decides
   const timer = setTimeout(() => { timedOut = true; killTree(p.pid); }, TIMEOUT);
@@ -209,6 +218,13 @@ for (const lang of Object.keys(LANG_FILES)) {
     // Mojo: pixi run --script would read flags like -c as its own; "--" hands the rest to the script.
     if (inWsl(lang)) s[s.length - 1] += (lang === "mojo" ? " --" : "") + " " + EXC.args.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
     else s.push(...(["c", "cpp", "zig", "cs", "c3", "fsx", "nu", "mojo"].includes(lang) ? ["--"] : []), ...EXC.args);
+  }
+  if (RUN) {
+    for (const step of steps.slice(0, -1)) {
+      const r = await run(step);
+      if (r.code !== 0) { console.error(r.out + r.err); process.exit(1); }
+    }
+    process.exit((await run(steps[steps.length - 1], undefined, true)).code);
   }
   for (const [i, step] of steps.entries()) {
     last = await run(step, EXC.stdin && i === steps.length - 1 ? join(folder, EXC.stdin) : undefined);
