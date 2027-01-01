@@ -22,6 +22,10 @@ Starts only when every folder holds its faithful ports in all 24 languages. Then
 2. Write a `speedOptimized/` subfolder: one program per language with the same output, not based on the Rosetta Code
    code, using everything the language offers to give the fastest time and the lowest RAM use.
 
+Models for step 2 (owner, 2026-12-31): `33_.../SpeedTest/SpeedTest_NarcissiticNumbers` holds slow, medium and fast versions that
+show how to restructure a program for speed. `SpeedTest_pidigits` (GMP calls that change numbers in place) and
+`SpeedTest_GaussianElimination` (library solvers) are useful too.
+
 To settle with the owner when P1 starts: where expected_output.txt, data files and ATTRIBUTION.md live; how verify
 and the scripts find the subfolders; how time and peak RAM are measured and reported; how the owner's own files and
 benchmarks (D19, D23) are handled.

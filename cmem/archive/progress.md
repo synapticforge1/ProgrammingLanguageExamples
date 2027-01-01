@@ -324,3 +324,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
 - 2026-12-31, speed test merge (D93, on the Mac): `_SpeedTest` merged into `SpeedTest`, 11 old copies deleted after they were
   read. Six topics became examples (24/24 each, TypeScript also in Node). The owner's interpolation search divided 0 by 0 when
   the range shrank to equal ends; fixed, with a `[4]` test case, and 60,000 random lists then gave no wrong result.
+  Then 19 more old files that newer programs cover were deleted after they were read: binary and linear search, insertion sort,
+  quicksort, nine Runge-Kutta files, the beam moment leftovers (with Moment_c.zig) and pidigits.ts.

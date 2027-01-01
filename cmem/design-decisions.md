@@ -229,3 +229,5 @@ The rules these produce are stated in working-rules.md; this file says why.
   finished examples, and the old copies of them are gone. Topics that had no example become examples of their own, not Rosetta Code
   tasks (header as D19): ExponentialSearch, FibonacciSearch, InterpolationSearch, JumpSearch and BucketSort in 10, BeamMoment in
   01/General. Changes D19, which left the old folder alone.
+  Old files go where a newer program covers them (owner). Kept: other methods, languages outside the 24, and speed techniques.
+  Never delete `SpeedTest_NarcissiticNumbers`: it shows how to restructure code so that a language runs as fast as it can (P1).

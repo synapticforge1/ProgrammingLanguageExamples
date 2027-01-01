@@ -19,7 +19,7 @@ No compiled binaries are committed: examples are built outside the repository by
 
 ## The Computer Language Benchmarks Game
 
-- Where: `33_ConcurrencyAndPerformance/SpeedTest/SpeedTest_pidigits/` (`pidigits.jl`, `pidigits.js`, `pidigits.ts`);
+- Where: `33_ConcurrencyAndPerformance/SpeedTest/SpeedTest_pidigits/` (`pidigits.jl`, `pidigits.js`);
   each file names its contributors in its opening comment.
 - Source: <https://salsa.debian.org/benchmarksgame-team/benchmarksgame/>
 - Licence: the Revised BSD license, as published at
@@ -50,10 +50,3 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSE
 WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
-
-## Generated code
-
-- `33_ConcurrencyAndPerformance/SpeedTest/SpeedTest_moment/Moment_c.zig` is the output of `zig translate-c` on
-  the old `moment_c.c` (now `01_Mathematics/General/BeamMoment/main_c.c`), translated against the macOS SDK headers (Apple's libc, BSD-derived). Besides
-  the program it holds extern declarations, constants and one-line macro helpers from those headers (such as
-  `__sputc` from `stdio.h`); no compiled library code.
