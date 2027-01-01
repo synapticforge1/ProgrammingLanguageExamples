@@ -1,8 +1,11 @@
 // Rosetta Code: Textonyms - https://rosettacode.org/wiki/Textonyms
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
 // run from the terminal
-import { join } from "jsr:@std/path@1.1.3";
-import { exists } from "jsr:@std/fs@1.0.20";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import process from "node:process";
 
 const CH2NUM: Record<string, string> = {};
 "abc def ghi jkl mno pqrs tuv wxyz".split(' ').forEach((chars, index) => {
@@ -12,19 +15,19 @@ const CH2NUM: Record<string, string> = {};
 });
 
 const SHOWN_PATH = "rsc/unixdict.txt";
-const LOCAL_PATH = join(Deno.cwd(), "rsc", "unixdict.txt");
+const LOCAL_PATH = join(process.cwd(), "rsc", "unixdict.txt");
 
 async function getWords(path: string): Promise<string[]> {
-    if (!(await exists(path))) {
+    if (!existsSync(path)) {
         console.error(`%cError: Could not find file at ${path}`, "color: red");
         return [];
     }
-    const text = await Deno.readTextFile(path);
+    const text = await readFile(path, "utf8");
     return text.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
 const words = await getWords(LOCAL_PATH);
-if (words.length === 0) Deno.exit(1);
+if (words.length === 0) process.exit(1);
 
 const wordSet = new Set(words);
 const num2words: Map<string, string[]> = new Map();

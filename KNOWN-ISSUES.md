@@ -151,7 +151,10 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **`toISOString()` gives the UTC date:** for a date made at local midnight, that is the day before in time zones east of UTC. By design. | Format the date in local time | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
-| **`Math.max(...list)` fails on long lists,** because every item becomes an argument: in Deno 2.9 it works with 125,000 items and overflows the stack with 130,000. By design. | Known; the list has 100,000 items | [Statistics-NormalDistribution](01_Mathematics/Statistics/Statistics-NormalDistribution) |
+| **`Math.max(...list)` fails on long lists,** because every item becomes an argument: Node 22 works with 100,000 items and overflows the stack with 120,000; Bun 1.5 works with 500,000. By design. | Known; the list has 100,000 items | [Statistics-NormalDistribution](01_Mathematics/Statistics/Statistics-NormalDistribution) |
+| **Node only strips types:** an `enum` or `constructor(public x: number)` is an error, and so are decorators. Bun runs all three. | Constant objects and declared fields; an `enum` or decorator only where the task is about it | [NamingConventions](30_ProgrammingLanguageComponents/NamingConventions), [Metaprogramming](30_ProgrammingLanguageComponents/Metaprogramming) |
+| **Node 22 has no `import.meta.main`:** the value is undefined, so the program prints nothing and reports no error. | Call `main()` directly | [WordleComparison](12_TextProcessingAndWordGames/WordleComparison) |
+| **Node 22 cannot call native libraries;** Bun can, with `bun:ffi`. | `bun:ffi`, and a fallback in Node | [CallFunctionFromSharedLibrary](32_OSSystemAndInterop/CallFunctionFromSharedLibrary) |
 
 ### V 0.5.3
 

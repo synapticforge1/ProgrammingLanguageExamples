@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D82): works in a fresh work_ts/ folder (removed at the end, retrying because Windows can briefly hold a deleted file) and prints only the file's lines, relative to it.
 // Changed: writes the task's format (%.3g, a tab, %.5g, no column padding: toPrecision keeps trailing zeros, so formatG builds the %g form), no longer prints the y list, and uses the current folder instead of npm:current-module-paths.
-// @ts-ignore
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 import * as fs from 'node:fs';
 
 // Windows can briefly hold a deleted file, so removal retries.
@@ -59,7 +59,4 @@ async function main() {
     await removeWork(work);
 }
 
-// @ts-ignore
-if (import.meta.main) {
-    main();
-}
+main();

@@ -1,6 +1,8 @@
 // Rosetta Code: Plot coordinate pairs - https://rosettacode.org/wiki/Plot_coordinate_pairs
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D16): plots the task's data and writes plot.svg instead of opening a Deno webview.
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFileSync } from "node:fs";
 
 // 1. Generate Data (y held as integer tenths so all arithmetic is integer)
 const xData: number[] = Array.from({ length: 10 }, (_, i) => i);
@@ -27,5 +29,5 @@ px.forEach((a, i) => lines.push(`<circle cx="${a}" cy="${py[i]}" r="3" fill="red
 lines.push("</svg>");
 
 // 3. Output
-Deno.writeTextFileSync("plot.svg", lines.join("\n") + "\n");
+writeFileSync("plot.svg", lines.join("\n") + "\n");
 console.log(`Wrote plot.svg with ${xData.length} points`);

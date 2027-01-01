@@ -1,6 +1,8 @@
 // Original example from this collection (not a Rosetta Code task): SHA1Vault
 // Existing TypeScript version from this collection (written before the 18-language conversion).
-import { encodeHex } from "jsr:@std/encoding@1.0.10/hex";
+// Changed (D92): Node's standard library replaces Deno's.
+import { Buffer } from "node:buffer";
+import process from "node:process";
 
 async function sha1Xor(data: Uint8Array, key: string): Promise<Uint8Array> {
   const enc = new TextEncoder();
@@ -14,7 +16,7 @@ async function runVault(text = "Default Secret Message", key = "standard-key") {
   const enc = new TextEncoder();
   
   const encrypted = await sha1Xor(enc.encode(text), key);
-  const hexOut = encodeHex(encrypted);
+  const hexOut = Buffer.from(encrypted).toString("hex");
   
   const decrypted = await sha1Xor(encrypted, key);
   
@@ -23,5 +25,5 @@ async function runVault(text = "Default Secret Message", key = "standard-key") {
   console.log(`Decrypted: ${new TextDecoder().decode(decrypted)}`);
 }
 
-const args = Deno.args.filter(a => a !== "run" && !a.endsWith(".ts"));
+const args = process.argv.slice(2).filter(a => a !== "run" && !a.endsWith(".ts"));
 await runVault(args.length > 0 ? args.join(" ") : undefined);

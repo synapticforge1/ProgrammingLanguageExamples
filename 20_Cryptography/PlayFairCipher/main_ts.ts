@@ -1,15 +1,22 @@
 // Rosetta Code: Playfair cipher - https://rosettacode.org/wiki/Playfair_cipher
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D18): the keyword, the Q option and the plain text are fixed (the task's example) instead of read from the terminal.
-enum PlayfairOption {
-        NO_Q,
-        I_EQUALS_J
-    }
+// Changed (D92): fields are declared in the class body and a constant object replaces the enum, because Node only strips types.
+const PlayfairOption = {
+    NO_Q: 0,
+    I_EQUALS_J: 1,
+} as const;
+type PlayfairOption = (typeof PlayfairOption)[keyof typeof PlayfairOption];
     
     class Playfair {
         private table: string[][] = Array(5).fill(null).map(() => Array(5).fill(''));
     
-        constructor(private keyword: string, private pfo: PlayfairOption) {
+        private keyword: string;
+        private pfo: PlayfairOption;
+
+        constructor(keyword: string, pfo: PlayfairOption) {
+            this.keyword = keyword;
+            this.pfo = pfo;
             this.initTable();
         }
     

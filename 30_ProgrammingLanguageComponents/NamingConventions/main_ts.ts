@@ -2,6 +2,7 @@
 // Transliterated from main_java.java (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 const SOLAR_DIAMETER = 1390000;
 
+// Note (Node 22): an enum needs node --experimental-transform-types; Bun runs it directly.
 enum Planet { Mercury, Venus, Earth, Mars }
 
 interface Printable { print(): void }

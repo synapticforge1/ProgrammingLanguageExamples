@@ -2,31 +2,57 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): a missing date prints as None and a missing mean as nan, as in main_py.py; dates no longer shift by a day east of UTC.
 // @ts-ignore
-import { format, parse } from 'npm:date-fns@4.4.0';
+import { format, parse } from 'date-fns';
 
 class Patient {
+    patientId: number;
+    lastName: string;
+
     constructor(
-        public patientId: number,
-        public lastName: string
-    ) {}
+        patientId: number,
+        lastName: string,
+    ) {
+        this.patientId = patientId;
+        this.lastName = lastName;
+    }
 }
 
 class Visit {
+    patientId: number;
+    visitDate: Date | null;
+    score: number | null;
+
     constructor(
-        public patientId: number,
-        public visitDate: Date | null,
-        public score: number | null
-    ) {}
+        patientId: number,
+        visitDate: Date | null,
+        score: number | null,
+    ) {
+        this.patientId = patientId;
+        this.visitDate = visitDate;
+        this.score = score;
+    }
 }
 
 class Result {
+    patientId: number;
+    lastName: string;
+    maxVisitDate: Date | null;
+    sumScore: number;
+    meanScore: number;
+
     constructor(
-        public patientId: number,
-        public lastName: string,
-        public maxVisitDate: Date | null,
-        public sumScore: number,
-        public meanScore: number
-    ) {}
+        patientId: number,
+        lastName: string,
+        maxVisitDate: Date | null,
+        sumScore: number,
+        meanScore: number,
+    ) {
+        this.patientId = patientId;
+        this.lastName = lastName;
+        this.maxVisitDate = maxVisitDate;
+        this.sumScore = sumScore;
+        this.meanScore = meanScore;
+    }
 
     toString(): string {
         // Note (time zone east of UTC): parse() gives midnight local time, and toISOString() would print the day before in UTC,

@@ -2,8 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D74): the coefficients print as [b0 b1 b2] with 4 decimals. The inverse of X'X loses digits (condition number about
 // 2e6), and which digits differ by algorithm, CPU and library; those shown are the same in all of them.
-// @ts-ignore: module
-import { abs } from 'npm:mathjs@15.3.0';
+// Changed (D92): built-in functions replace the npm package.
 
 function main() {
     const height = [1.47, 1.50, 1.52, 1.55, 1.57, 1.60, 1.63,
@@ -47,11 +46,11 @@ function inverse(matrix: number[][]): number[][] {
     }
 
     for (let i = 0; i < n; i++) {
-        let maxElement = abs(augmentedMatrix[i][i]);
+        let maxElement = Math.abs(augmentedMatrix[i][i]);
         let maxRow = i;
         for (let k = i + 1; k < n; k++) {
-            if (abs(augmentedMatrix[k][i]) > maxElement) {
-                maxElement = abs(augmentedMatrix[k][i]);
+            if (Math.abs(augmentedMatrix[k][i]) > maxElement) {
+                maxElement = Math.abs(augmentedMatrix[k][i]);
                 maxRow = k;
             }
         }

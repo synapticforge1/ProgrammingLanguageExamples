@@ -2,6 +2,9 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given (the tests moved from the program to rsc/input.txt).
 // Changed: the caret column used pos.length (the rest of the line); it is now startpos.length - pos.length, as in main_c.c.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFileSync } from 'node:fs';
+import process from 'node:process';
 import * as readline from 'readline';
 
 const AT = (char: string): boolean => {
@@ -82,10 +85,8 @@ const parse = (source: string): void => {
 };
 
 const main = (): void => {
-    // @ts-ignore Deno
-    const path: string = Deno.args.length > 0 ? Deno.args[0] : "rsc/input.txt";
-    // @ts-ignore Deno
-    const text: string = Deno.readTextFileSync(path);
+    const path: string = process.argv.slice(2).length > 0 ? process.argv.slice(2)[0] : "rsc/input.txt";
+    const text: string = readFileSync(path, 'utf8');
     for (const line of text.split(/\r?\n/)) {
         if (line.length > 0) parse(line);
     }

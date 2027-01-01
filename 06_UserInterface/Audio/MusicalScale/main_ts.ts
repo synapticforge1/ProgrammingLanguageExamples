@@ -1,6 +1,10 @@
 // Rosetta Code: Musical scale - https://rosettacode.org/wiki/Musical_scale
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D66): writes the scale to scale.wav in EXAMPLE_BUILD_DIR instead of playing it through the jsr:@mutefish/web-audio-api
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFileSync } from "node:fs";
+import process from "node:process";
+
 //   AudioContext (oscillator and timers), uses the equal-temperament frequencies from A4 = 440 Hz, and prints each note, the sample count and the WAV size.
 
 const FS = 44100;
@@ -41,8 +45,8 @@ function main() {
   let pos = 44;
   for (const p of parts) for (const s of p) { v.setInt16(pos, s, true); pos += 2; }
 
-  const dir = Deno.env.get("EXAMPLE_BUILD_DIR");
-  if (dir) Deno.writeFileSync(`${dir}/scale.wav`, wav);
+  const dir = process.env.EXAMPLE_BUILD_DIR;
+  if (dir) writeFileSync(`${dir}/scale.wav`, wav);
   console.log(`Samples: ${total}`);
   console.log(`WAV bytes: ${wav.length}`);
 }

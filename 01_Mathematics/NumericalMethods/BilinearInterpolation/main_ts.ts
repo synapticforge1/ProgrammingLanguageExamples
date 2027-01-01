@@ -1,14 +1,19 @@
 // Rosetta Code: Bilinear interpolation - https://rosettacode.org/wiki/Bilinear_interpolation
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D84): reads the plain-text PPM rsc/test_image.ppm (20x20, made for this collection) instead of a JPEG and writes test_image_larger.ppm; the small RawImage type with readPpm and writePpm replaces sharp, so scale() is no longer async, the printed line gives the size and a checksum of all output values, and an error ends the program with exit code 1.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFileSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+
 // The new size, 32, is a power of two, so every interpolated value is exact in single and double precision and cutting it to an integer gives the same result everywhere.
-import currentModulePaths from 'npm:current-module-paths@1.1.3'
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 interface RawImage { width: number; height: number; data: Uint8Array; }
 
 // A plain-text PPM: P3, width, height, 255, then r g b per pixel.
 function readPpm(path: string): RawImage {
-    const fields = Deno.readTextFileSync(path).trim().split(/\s+/);
+    const fields = readFileSync(path, 'utf8').trim().split(/\s+/);
     return { width: Number(fields[1]), height: Number(fields[2]), data: Uint8Array.from(fields.slice(4), Number) };
 }
 
@@ -17,7 +22,7 @@ function writePpm(path: string, image: RawImage): void {
     for (let y = 0; y < image.height; y++) {
         text += image.data.slice(y * image.width * 3, (y + 1) * image.width * 3).join(' ') + '\n';
     }
-    Deno.writeTextFileSync(path, text);
+    writeFileSync(path, text);
 }
 
 function checksum(image: RawImage): number {
@@ -79,14 +84,13 @@ function scale(image: RawImage, scale_x: number, scale_y: number): RawImage {
 
 (function main() {
     try {
-        const __dirname = currentModulePaths(import.meta.url);
-        const cwd = __dirname;
-        const image = readPpm(cwd.__dirname+'/rsc/test_image.ppm');
+        const cwd = dirname(fileURLToPath(import.meta.url));
+        const image = readPpm(cwd+'/rsc/test_image.ppm');
         const image2 = scale(image, 1.6, 1.6);
-        writePpm(cwd.__dirname+'/test_image_larger.ppm', image2);
+        writePpm(cwd+'/test_image_larger.ppm', image2);
         console.log(`Wrote test_image_larger.ppm: ${image2.width}x${image2.height}, checksum ${checksum(image2)}`);
     } catch (error) {
         console.error("An error occurred:", error);
-        Deno.exit(1);
+        process.exit(1);
     }
 })();

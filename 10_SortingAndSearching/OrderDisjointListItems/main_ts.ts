@@ -1,5 +1,6 @@
 // Rosetta Code: Order disjoint list items - https://rosettacode.org/wiki/Order_disjoint_list_items
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 function orderDisjointListItems<T>(data: T[], items: T[]): void {
   const itemIndices: number[] = [];
   const uniqueItems = Array.from(new Set(items));
@@ -22,35 +23,32 @@ function orderDisjointListItems<T>(data: T[], items: T[]): void {
   }
 }
 
-// @ts-ignore
-if (import.meta.main) {
-  const testCases: [string[], string[]][] = [
-    ["the cat sat on the mat".split(" "), "mat cat".split(" ")],
-    ["the cat sat on the mat".split(" "), "cat mat".split(" ")],
-    ["ABCABCABC".split(""), "CACA".split("")],
-    ["ABCABDABE".split(""), "EADA".split("")],
-    ["AB".split(""), "B".split("")],
-    ["AB".split(""), "BA".split("")],
-    ["ABBA".split(""), "BA".split("")],
-    ["".split(""), "".split("")],
-    ["A".split(""), "A".split("")],
-    ["AB".split(""), "".split("")],
-    ["ABBA".split(""), "AB".split("")],
-    ["ABAB".split(""), "AB".split("")],
-    ["ABAB".split(""), "BABA".split("")],
-    ["ABCCBA".split(""), "ACAC".split("")],
-    ["ABCCBA".split(""), "CACA".split("")],
-  ];
+const testCases: [string[], string[]][] = [
+  ["the cat sat on the mat".split(" "), "mat cat".split(" ")],
+  ["the cat sat on the mat".split(" "), "cat mat".split(" ")],
+  ["ABCABCABC".split(""), "CACA".split("")],
+  ["ABCABDABE".split(""), "EADA".split("")],
+  ["AB".split(""), "B".split("")],
+  ["AB".split(""), "BA".split("")],
+  ["ABBA".split(""), "BA".split("")],
+  ["".split(""), "".split("")],
+  ["A".split(""), "A".split("")],
+  ["AB".split(""), "".split("")],
+  ["ABBA".split(""), "AB".split("")],
+  ["ABAB".split(""), "AB".split("")],
+  ["ABAB".split(""), "BABA".split("")],
+  ["ABCCBA".split(""), "ACAC".split("")],
+  ["ABCCBA".split(""), "CACA".split("")],
+];
 
-  for (let [data, items] of testCases) {
-    const dataStr = data.join(" ");
-    const itemsStr = items.join(" ");
+for (let [data, items] of testCases) {
+  const dataStr = data.join(" ");
+  const itemsStr = items.join(" ");
     
-    // Formatting to match: Data M: %-24r Order N: %-9r -> M' %r
-    const part1 = `Data M: '${dataStr}'`.padEnd(32);
-    const part2 = `Order N: '${itemsStr}'`.padEnd(18);
+  // Formatting to match: Data M: %-24r Order N: %-9r -> M' %r
+  const part1 = `Data M: '${dataStr}'`.padEnd(32);
+  const part2 = `Order N: '${itemsStr}'`.padEnd(18);
     
-    orderDisjointListItems(data, items);
-    console.log(`${part1} ${part2} -> M' '${data.join(" ")}'`);
-  }
+  orderDisjointListItems(data, items);
+  console.log(`${part1} ${part2} -> M' '${data.join(" ")}'`);
 }

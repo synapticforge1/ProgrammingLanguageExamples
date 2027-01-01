@@ -1,0 +1,20 @@
+{
+  "name": "programming-language-examples",
+  "private": true,
+  "type": "module",
+  "description": "npm packages that some TypeScript examples import. Bun fetches them by itself; for Node, run npm install once.",
+  "dependencies": {
+    "big-integer": "1.6.52",
+    "bigint-crypto-utils": "3.3.0",
+    "csv-parse": "7.0.3",
+    "date-fns": "4.4.0",
+    "decimal.js": "10.6.0",
+    "mathjs": "15.3.0",
+    "ml-levenberg-marquardt": "5.1.0",
+    "ml-matrix": "6.15.1",
+    "regression": "2.0.1",
+    "word-wrap": "1.2.5",
+    "xmlbuilder2": "5.1.5",
+    "xmldom": "0.6.0"
+  }
+}

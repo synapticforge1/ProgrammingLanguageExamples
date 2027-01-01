@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: the output follows main_py.py (the standard, D5): each line is the result then the expected result, written True or False (show) instead of true or false.
 // @ts-ignore: module resolution error
-import { matrix, det, subset, index, row} from "npm:mathjs@15.3.0";
+import { matrix, det, subset, index, row} from "mathjs";
 
 function show(got: boolean, expected: boolean) {
   console.log(got ? "True" : "False", expected ? "True" : "False");

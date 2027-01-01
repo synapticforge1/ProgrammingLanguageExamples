@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: prints the vector as "[0.0, -5.0, 5.0]" (a whole number gets ".0", like Python's list), to match main_py.py.
 //@ts-ignore
-import { add, subtract, Matrix, matrix, multiply, dot} from 'npm:mathjs@15.3.0';
+import { add, subtract, Matrix, matrix, multiply, dot} from 'mathjs';
 
 function LinePlaneCollision(planeNormal: Matrix, planePoint: Matrix, rayDirection: Matrix, rayPoint: Matrix, epsilon: number = 1e-6): Matrix {
     const ndotu = dot(planeNormal, rayDirection);

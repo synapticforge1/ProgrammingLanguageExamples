@@ -1,6 +1,8 @@
 // Rosetta Code: Sutherland-Hodgman polygon clipping - https://rosettacode.org/wiki/Sutherland-Hodgman_polygon_clipping
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D16): prints the clipped polygon's vertices (each value rounded to 14 significant digits, D74) and writes plot.svg (subject blue, clip polygon red, result green) instead of opening a slint window; the slint and path imports are gone.
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFileSync } from "node:fs";
 
 class SutherlandHodgman {
     public subject = [[50, 150], [200, 50], [350, 150], [350, 300], [250, 300], [200, 250], [150, 350], [100, 250], [100, 200]];
@@ -89,5 +91,5 @@ const lines = [
     `<path d="${toSvgPath(sh.result)}" fill="green" fill-opacity="0.4" stroke="green" stroke-width="1"/>`,
     `</svg>`,
 ];
-Deno.writeTextFileSync("plot.svg", lines.join("\n") + "\n");
+writeFileSync("plot.svg", lines.join("\n") + "\n");
 console.log("Wrote plot.svg");

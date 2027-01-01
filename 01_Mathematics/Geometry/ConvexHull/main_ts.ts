@@ -1,7 +1,14 @@
 // Rosetta Code: Convex hull - https://rosettacode.org/wiki/Convex_hull
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
 class Point implements Comparable<Point> {
-    constructor(public readonly x: number, public readonly y: number) {}
+    readonly x: number;
+    readonly y: number;
+
+    constructor(x: number, y: number) {
+        this.x = x;
+        this.y = y;
+    }
 
     compareTo(other: Point): number {
         return this.x - other.x;

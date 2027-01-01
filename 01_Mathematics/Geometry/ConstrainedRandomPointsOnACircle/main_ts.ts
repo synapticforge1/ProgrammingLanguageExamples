@@ -2,6 +2,8 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D84): writes the 31x31 grid (one pixel per cell, magenta on black) as the plain-text PPM circle.ppm instead of a 600x600 canvas PNG.
 // Changed (D29): the points come from the shared minstd generator (state starts at 1, state = state * 48271 mod 2147483647, index = state mod 404) instead of Math.random.
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFileSync } from "node:fs";
 
 const points: [number, number][] = [];
 for (let y = -15; y <= 15; y++) {
@@ -26,5 +28,5 @@ let distinct = 0;
 for (const row of grid) {
     lines.push(row.map((v) => { distinct += v; return v ? "255 0 255" : "0 0 0"; }).join(" "));
 }
-Deno.writeTextFileSync("circle.ppm", lines.join("\n") + "\n");
+writeFileSync("circle.ppm", lines.join("\n") + "\n");
 console.log(`Wrote circle.ppm with ${distinct} distinct points`);

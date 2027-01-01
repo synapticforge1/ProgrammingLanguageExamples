@@ -1,10 +1,16 @@
 // Rosetta Code: Fast Fourier transform - https://rosettacode.org/wiki/Fast_Fourier_transform
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore: no-check
-import { cos, sin } from 'npm:mathjs@15.3.0';
+// Changed (D92): built-in functions replace the npm package.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
 
 class Complex {
-    constructor(public real: number, public imag: number) {}
+    real: number;
+    imag: number;
+
+    constructor(real: number, imag: number) {
+        this.real = real;
+        this.imag = imag;
+    }
 
     plus(other: Complex): Complex {
         return new Complex(this.real + other.real, this.imag + other.imag);
@@ -35,7 +41,7 @@ function fft(x: number[]): Complex[] {
 
     const T = Array(N / 2).fill(null).map((_, k) => {
         const angle = -2 * Math.PI * k / N;
-        return new Complex(cos(angle), sin(angle)).times(odd[k]);
+        return new Complex(Math.cos(angle), Math.sin(angle)).times(odd[k]);
     });
 
     return [

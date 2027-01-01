@@ -1,5 +1,7 @@
 // Rosetta Code: Word search - https://rosettacode.org/wiki/Word_search
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
 
 // Shared generator (same in every language of this example): 32-bit LCG, fixed seed.
 let state = 12345;
@@ -32,8 +34,7 @@ class Grid {
 async function readWords(filename: string): Promise<string[]> {
     const maxLen = Math.max(N_ROWS, N_COLS);
     try {
-        // @ts-ignore
-        const text = await Deno.readTextFile(filename);
+        const text = await readFile(filename, "utf8");
         
         const words = text.split(/\r?\n/)
             .map((line: string) => {

@@ -2,6 +2,7 @@
 // Transliterated from main_kt.kt (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // TypeScript's conventional metaprogramming: decorators (they rewrite a method when the class is defined) and
 // conditional/mapped types (the compiler computes types, which are erased at run time).
+// Note (Node 22): Node cannot run decorators in a .ts file (syntax error); Bun can.
 function logged<This, Args extends unknown[], R>(f: (this: This, ...a: Args) => R, ctx: ClassMethodDecoratorContext) {
   return function (this: This, ...a: Args): R {
     const r = f.call(this, ...a);

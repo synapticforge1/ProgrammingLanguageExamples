@@ -1,9 +1,15 @@
 // Rosetta Code: Combinations - https://rosettacode.org/wiki/Combinations
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
 class Combinations {
     private combination: number[];
 
-    constructor(private m: number, private n: number) {
+    private m: number;
+    private n: number;
+
+    constructor(m: number, n: number) {
+        this.m = m;
+        this.n = n;
         this.combination = new Array(m);
         this.generate(0);
     }

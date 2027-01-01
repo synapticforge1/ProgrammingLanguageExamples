@@ -31,7 +31,7 @@ function uniform(): number {
         Math.pow(data.reduce((sum, value) => sum + value, 0) / size, 2)
     );
 
-    // Note (Deno 2.9): Math.max(...data) passes every value as an argument, which overflows the stack from about 130,000 values.
+    // Note (Node 22, Bun 1.5): Math.max(...data) passes every value as an argument; too many overflow the stack, in Node at 120,000.
     console.log(`Sample mean = ${mn.toFixed(9)}; Stddev = ${sd.toFixed(9)}; max = ${Math.max(...data).toFixed(9)}; min = ${Math.min(...data).toFixed(9)} for ${size} values`);
 
     // Histogram calculation

@@ -2,8 +2,10 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D67): a script injected into the page reads the menu back, clicks item 3 and closes the window after
 // about a second; the program prints the check lines instead of showing a MessageBox.
+// Changed (D92): Node's standard library replaces Deno's.
 import { Webview } from "jsr:@webview/webview@0.9.0";
-import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
+import { Buffer } from "node:buffer";
+import { readFile } from "node:fs/promises";
 
 const wv = new Webview();
 wv.title = "M E N U";
@@ -26,8 +28,8 @@ wv.init(`window.addEventListener("load", () => {
 });`);
 
 // Read the file and convert to Base64 to force it to show up
-const htmlContent = await Deno.readTextFile("rsc\\index.html");
-const base64Html = encodeBase64(htmlContent);
+const htmlContent = await readFile("rsc\\index.html", "utf8");
+const base64Html = Buffer.from(htmlContent).toString("base64");
 wv.navigate(`data:text/html;base64,${base64Html}`);
 
 wv.run();

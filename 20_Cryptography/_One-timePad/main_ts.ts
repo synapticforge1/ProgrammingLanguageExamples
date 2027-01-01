@@ -1,6 +1,9 @@
 // Rosetta Code: One-time pad - https://rosettacode.org/wiki/One-time_pad
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D36): rewritten as a fixed, non-interactive demo on the task's example pad; the menu version is in git history.
+// Changed (D92): Node's standard library replaces Deno's.
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+
 const PAD = "rsc/pad.1tp"; // the task's Wikipedia example pad (never changed)
 const COPY = "otp_demo.1tp"; // temporary working copy, deleted at the end
 const MESSAGE = "SEND MORE MONEY TO THE OLD MILL AT NOON";
@@ -19,13 +22,13 @@ function shift(text: string, key: string, sign: number): string {
 }
 
 function readLines(path: string): string[] {
-  const lines = Deno.readTextFileSync(path).split("\n");
+  const lines = readFileSync(path, "utf8").split("\n");
   lines.pop(); // text after the final newline
   return lines;
 }
 
 function writeLines(path: string, lines: string[]): void {
-  Deno.writeTextFileSync(path, lines.join("\n") + "\n");
+  writeFileSync(path, lines.join("\n") + "\n");
 }
 
 // Use the next unused pad line: return its index and mark it used with '-'.
@@ -39,7 +42,7 @@ function useKey(lines: string[]): number {
   throw new Error("pad is all used up");
 }
 
-Deno.copyFileSync(PAD, COPY);
+copyFileSync(PAD, COPY);
 let lines = readLines(COPY);
 const used = lines.filter((l) => l.startsWith("-")).length;
 console.log(`Pad copy ${COPY}: ${lines.length} lines, ${used} used`);
@@ -64,5 +67,5 @@ lines = readLines(COPY);
 key = letters(lines[idx]).slice(0, cipher.length);
 console.log(`Decrypted  : ${shift(cipher, key, -1)}`);
 
-Deno.removeSync(COPY);
+rmSync(COPY);
 console.log("Pad copy deleted.");

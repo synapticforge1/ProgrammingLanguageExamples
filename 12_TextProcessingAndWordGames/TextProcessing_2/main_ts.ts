@@ -1,13 +1,13 @@
 // Rosetta Code: Text processing/2 - https://rosettacode.org/wiki/Text_processing/2
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { join, fromFileUrl, dirname } from "jsr:@std/path";
-// @ts-ignore
-import { TextLineStream } from "jsr:@std/streams/text-line-stream";
+// Changed (D92): Node's standard library replaces Deno's.
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { open } from "node:fs/promises";
 
 async function main() {
   // Get the directory of the current file (equivalent to os.path.dirname)
-  const __dirname = dirname(fromFileUrl(import.meta.url));
+  const __dirname = dirname(fileURLToPath(import.meta.url));
   const filePath = join(__dirname, "/rsc/readings.txt");
 
   let count = 0;
@@ -16,15 +16,9 @@ async function main() {
   const dateMap = new Map<string, number>();
 
   try {
-    // @ts-ignore
-    const file = await Deno.open(filePath);
-    
-    // Pipe the file stream through a decoder and a line-splitter
-    const lineStream = file.readable
-      .pipeThrough(new TextDecoderStream())
-      .pipeThrough(new TextLineStream());
+    const file = await open(filePath);
 
-    for await (const line of lineStream) {
+    for await (const line of file.readLines()) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       
@@ -75,7 +69,4 @@ async function main() {
   }
 }
 
-// @ts-ignore
-if (import.meta.main) {
-  main();
-}
+main();

@@ -1,6 +1,9 @@
 // Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Existing TypeScript version from this collection (written before the 18-language conversion).
 // Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
+// Changed (D92): Node's standard library replaces Deno's.
+import process from "node:process";
+
 /**
  * SortSpeedDemons.ts - Stack-Safe Ultimate Hybrid
  */
@@ -202,7 +205,7 @@ for (const scene of scenarios) {
   }
 
   for (const [si, size] of sizes.entries()) {
-    if (!agree[si]) { console.log(`MISMATCH in ${scene} ${size}`); Deno.exit(1); }
+    if (!agree[si]) { console.log(`MISMATCH in ${scene} ${size}`); process.exit(1); }
     const r = first[si];
     let sum = 0;
     for (let i = 0; i < size; i++) sum += r[i];

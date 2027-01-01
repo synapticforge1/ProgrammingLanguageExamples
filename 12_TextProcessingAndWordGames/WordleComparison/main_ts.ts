@@ -1,5 +1,6 @@
 // Rosetta Code: Wordle comparison - https://rosettacode.org/wiki/Wordle_comparison
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 // wordle.ts
 
 type Dict<K extends string | number | symbol, V> = Record<K, V>;
@@ -70,5 +71,4 @@ const main = () => {
   pairs.forEach(tg => console.log(wordleReport(...tg)));
 };
 
-// @ts-ignore
-if (import.meta.main) main();
+main();

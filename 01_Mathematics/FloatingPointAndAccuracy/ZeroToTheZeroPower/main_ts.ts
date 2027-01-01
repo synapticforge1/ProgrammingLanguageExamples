@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): Decimal 0 ** 0 now prints <Exception raised> as the Python version does (decimal.js returns 1).
 // @ts-ignore
-import Decimal from "npm:decimal.js@10.6.0";
+import Decimal from "decimal.js";
 
 function zeroPowerZero(): void {
     // We use strings to represent these to ensure we can identify the 'intent'

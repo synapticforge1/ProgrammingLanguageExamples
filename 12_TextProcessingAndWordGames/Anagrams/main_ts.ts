@@ -1,16 +1,17 @@
 // Rosetta Code: Anagrams - https://rosettacode.org/wiki/Anagrams
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { join, dirname, fromFileUrl } from "jsr:@std/path";
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 async function findAnagrams(): Promise<void> {
   try {
-    const scriptPath = fromFileUrl(import.meta.url);
+    const scriptPath = fileURLToPath(import.meta.url);
     const scriptDir = dirname(scriptPath);
     const filePath = join(scriptDir, "rsc", "unixdict.txt");
 
-    // @ts-ignore
-    const text = await Deno.readTextFile(filePath);
+    const text = await readFile(filePath, "utf8");
     // filter(word: string) fixes the first linting error
     const words: string[] = text.split(/\r?\n/).filter((word: string) => word.trim().length > 0);
 

@@ -1,5 +1,8 @@
 // Rosetta Code: Ordered words - https://rosettacode.org/wiki/Ordered_words
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
+
 // main.ts
 
 interface OrderedResult {
@@ -11,8 +14,7 @@ async function main() {
   const filePath = "./rsc/unixdict.txt";
 
   try {
-    // @ts-ignore
-    const text = await Deno.readTextFile(filePath);
+    const text = await readFile(filePath, "utf8");
     const words: string[] = text.split(/\s+/);
 
     const isOrdered = (w: string): boolean => 
@@ -33,8 +35,7 @@ async function main() {
 
     console.log(result.words.join("\n"));
   } catch (err: unknown) {
-     // @ts-ignore
-    if (err instanceof Deno.errors.NotFound) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
       console.error(`Error: The file was not found at ${filePath}`);
     } else if (err instanceof Error) {
       console.error("An error occurred:", err.message);

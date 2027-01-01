@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): wrap options indent "" and trim true, matching main_py.py (word-wrap indented each line by two spaces and kept trailing spaces).
 // @ts-ignore
-import wrap from "npm:word-wrap@1.2.5";
+import wrap from "word-wrap";
 
 const txt = `Reformat the single paragraph in 'text' to fit in lines of no more
 than 'width' columns, and return a new string containing the entire

@@ -67,7 +67,10 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
   v:     f => [["v", ...NO_FMA.flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
-  ts:    f => [["deno", "run", "-A", f]],
+  // D92: Bun runs the TypeScript examples; VERIFY_TS=node checks them in Node (type stripping is its default from 22.18 on).
+  // A folder with tsDeno still needs Deno until it is ported.
+  ts:    f => [EXC.tsDeno ? ["deno", "run", "-A", f]
+             : process.env.VERIFY_TS === "node" ? ["node", "--no-warnings", "--experimental-strip-types", f] : ["bun", "run", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],

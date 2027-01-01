@@ -20,14 +20,25 @@ class Address {
     static nextId = 0;
     public id: number;
 
+    name: string;
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+
     constructor(
-        public name: string,
-        public street = "",
-        public city = "",
-        public state = "",
-        public zipCode = "",
-        autoId = true
+        name: string,
+        street = "",
+        city = "",
+        state = "",
+        zipCode = "",
+        autoId = true,
     ) {
+        this.name = name;
+        this.street = street;
+        this.city = city;
+        this.state = state;
+        this.zipCode = zipCode;
         if (autoId) {
             Address.nextId += 1;
             this.id = Address.nextId;

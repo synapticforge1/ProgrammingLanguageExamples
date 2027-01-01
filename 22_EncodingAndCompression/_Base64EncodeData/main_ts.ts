@@ -1,12 +1,16 @@
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from 'node:fs/promises';
+import process from 'node:process';
+
 (async function main() {
   try {
     let uint8Array: Uint8Array | undefined;
-    if (!Deno.env.get('RC_OFFLINE') && !Deno.args.includes('--offline')) {
+    if (!process.env.RC_OFFLINE && !process.argv.slice(2).includes('--offline')) {
       try {
-        // 1. Fetch the icon using Deno's native fetch
+        // 1. Fetch the icon using the built-in fetch
         const response = await fetch('http://rosettacode.org/favicon.ico');
 
         if (!response.ok) {
@@ -23,11 +27,11 @@
       }
     }
     if (uint8Array === undefined) {
-      uint8Array = await Deno.readFile('rsc/favicon.ico');
+      uint8Array = await readFile('rsc/favicon.ico');
     }
 
     // 4. Encode to Base64
-    // We can use Deno's standard library or the built-in btoa for small/medium files
+    // The built-in btoa is enough for small/medium files
     const base64String = btoa(String.fromCharCode(...uint8Array));
 
     // Print the result

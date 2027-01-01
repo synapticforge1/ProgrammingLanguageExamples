@@ -1,7 +1,13 @@
 // Rosetta Code: Singly-linked list/Element insertion - https://rosettacode.org/wiki/Singly-linked_list/Element_insertion
 // Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class LinkedList<T> {
-  constructor(public value: T, public next: LinkedList<T> | null = null) {}
+  value: T;
+  next: LinkedList<T> | null;
+
+  constructor(value: T, next: LinkedList<T> | null = null) {
+    this.value = value;
+    this.next = next;
+  }
 
   insertAfter(searchValue: T, nodeToInsert: LinkedList<T>): void {
     if (this.value == searchValue) {

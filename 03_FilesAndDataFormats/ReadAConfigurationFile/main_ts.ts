@@ -1,15 +1,20 @@
 // Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: SEEDSREMOVED is read like the Python (it printed as an unexpected key); a list prints as ['a', 'b'] like the Python.
-// @ts-ignore
+// Changed (D92): Node's standard library replaces Deno's.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
+import process from "node:process";
 import * as fs from 'node:fs';
-// @ts-ignore
 import * as path from 'node:path';
 
 type ConfigValue = string | boolean | string[];
 
 class Configuration {
-    constructor(public map: Map<string, ConfigValue>) {}
+    map: Map<string, ConfigValue>;
+
+    constructor(map: Map<string, ConfigValue>) {
+        this.map = map;
+    }
 
     get fullName(): string {
         return (this.map.get('Full Name') as string) || "";
@@ -93,7 +98,6 @@ function main(args: string[]): void {
 }
 
 // Runtime-agnostic argument handling
-// @ts-ignore
-const args = typeof Deno !== 'undefined' ? Deno.args : (typeof process !== 'undefined' ? process.argv.slice(2) : []);
+const args = process.argv.slice(2);
 
 main(args);

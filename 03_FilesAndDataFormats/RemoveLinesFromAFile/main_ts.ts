@@ -1,8 +1,10 @@
 // Rosetta Code: Remove lines from a file - https://rosettacode.org/wiki/Remove_lines_from_a_file
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D82): works on a copy of rsc/input_original.txt in a fresh work_ts/ folder (removed at the end), prints the name input.txt and no path, so the example folder stays unchanged. Retries removal (Windows can briefly hold a deleted file).
-// @ts-ignore
-import { existsSync } from "jsr:@std/fs@1";
+// Changed (D92): Node's standard library replaces Deno's.
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import process from "node:process";
 
 /**
  * Removes a specific range of lines from a file.
@@ -22,8 +24,7 @@ async function removeLines(
     return;
   }
 
-  // @ts-ignore
-  const content = await Deno.readTextFile(fileName);
+  const content = await readFile(fileName, "utf8");
   const lines = content.split(/\r?\n/);
   const size = lines.length;
 
@@ -42,15 +43,13 @@ async function removeLines(
   lines.splice(startLine - 1, n);
   const text = lines.join("\n");
 
-  // @ts-ignore
-  await Deno.writeTextFile(fileName, text);
+  await writeFile(fileName, text);
 }
 
 // @ts-ignore
 async function removeWork(work: string): Promise<void> {
   for (let i = 0; i < 50; i++) {
-    // @ts-ignore
-    await Deno.remove(work, { recursive: true }).catch(() => {});
+    await rm(work, { recursive: true }).catch(() => {});
     if (!existsSync(work)) return;
     await new Promise((r) => setTimeout(r, 20));
   }
@@ -70,24 +69,20 @@ async function printFile(fileName: string, message: string): Promise<void> {
     return;
   }
 
-  // @ts-ignore
-  const content = await Deno.readTextFile(fileName);
+  const content = await readFile(fileName, "utf8");
   console.log(`\nContents of ${baseName(fileName)} ${message}:`);
   console.log(content.trim());
 }
 
 async function main() {
   // Accepts a CLI argument, or works on a copy of the input in work_ts/ (D82)
-  // @ts-ignore
-  const arg = Deno.args[0];
+  const arg = process.argv.slice(2)[0];
   const work = "work_ts";
   const fileArg = arg || work + "/input.txt";
   if (!arg) {
     await removeWork(work);
-    // @ts-ignore
-    await Deno.mkdir(work, { recursive: true });
-    // @ts-ignore
-    await Deno.copyFile("rsc/input_original.txt", fileArg);
+    await mkdir(work, { recursive: true });
+    await copyFile("rsc/input_original.txt", fileArg);
   }
   
   await printFile(fileArg, "before removal");
@@ -98,7 +93,4 @@ async function main() {
   }
 }
 
-// @ts-ignore
-if (import.meta.main) {
-  main();
-}
+main();

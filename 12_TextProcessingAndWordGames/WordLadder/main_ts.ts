@@ -1,20 +1,21 @@
 // Rosetta Code: Word ladder - https://rosettacode.org/wiki/Word_ladder
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { join, dirname, fromFileUrl } from "jsr:@std/path";
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
-const scriptDir = dirname(fromFileUrl(import.meta.url));
+const scriptDir = dirname(fileURLToPath(import.meta.url));
 const dicoPath = join(scriptDir, "rsc", "unixdict.txt");
 
 async function loadAndBuildMap(path: string) {
   let data = ""; // Initialize to fix ts(2454)
   try {
-    // @ts-ignore
-    data = await Deno.readTextFile(path);
+    data = await readFile(path, "utf8");
   } catch (_err) {
     console.error(`Error: Could not read file at ${path}`);
-    // @ts-ignore
-    Deno.exit(1);
+    process.exit(1);
   }
 
   const words = data.split("\n")

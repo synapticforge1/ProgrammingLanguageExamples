@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D74): every value is rounded to 14 significant digits (fmt), because the last digits depend on the math library. Changed: the output follows main_py.py (the standard, D5), with the same second (3 x 2) matrix, and the sign flip of the old file (multiply by -1) is replaced by one convention that every language shares: singular values descending, the first component of each column of U larger than 1e-9 in size is positive (the same column of V flips with it).
 //@ts-ignore
-import { Matrix, SingularValueDecomposition } from 'npm:ml-matrix@6.15.1';
+import { Matrix, SingularValueDecomposition } from 'ml-matrix';
 
 // 14 significant digits (D74), shortest form with a ".0" on whole numbers, like Python's repr (the values here are never exact ties)
 function fmt(x: number): string {

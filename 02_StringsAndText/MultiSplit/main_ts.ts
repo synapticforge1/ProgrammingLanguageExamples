@@ -1,6 +1,7 @@
 // Rosetta Code: Multisplit - https://rosettacode.org/wiki/Multisplit
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): prints Python's list format (single-quoted strings, parenthesised pairs) instead of JSON, to match main_py.py.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 type Match = string | [number, number];
 
 function multisplit(text: string, sep: string[]): Match[] {
@@ -40,7 +41,5 @@ function show(ms: Match[]): string {
 }
 
 // Main execution
-if (import.meta.main) {
-  console.log(show(multisplit("a!===b=!=c", ["==", "!=", "="])));
-  console.log(show(multisplit("a!===b=!=c", ["!=", "==", "="])));
-}
+console.log(show(multisplit("a!===b=!=c", ["==", "!=", "="])));
+console.log(show(multisplit("a!===b=!=c", ["!=", "==", "="])));

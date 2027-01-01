@@ -1,8 +1,8 @@
 // Rosetta Code: Dijkstra's algorithm - https://rosettacode.org/wiki/Dijkstra's_algorithm
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): the graph is directed as the task specifies (the reverse edges were removed), and the path prints as a Python-style list.
-// @ts-ignore
-import { assertEquals } from "jsr:@std/assert";
+// Changed (D92): Node's standard library replaces Deno's.
+import { strictEqual } from "node:assert";
 
 type Edge = {
   start: string;
@@ -22,7 +22,7 @@ class Graph {
   }
 
   dijkstra(source: string, dest: string): string[] {
-    assertEquals(this.vertices.has(source), true);
+    strictEqual(this.vertices.has(source), true);
 
     const dist: Map<string, number> = new Map(
       Array.from(this.vertices).map((vertex) => [vertex, Infinity])

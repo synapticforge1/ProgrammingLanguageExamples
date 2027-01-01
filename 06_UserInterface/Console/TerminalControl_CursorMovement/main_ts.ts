@@ -1,6 +1,8 @@
 // Rosetta Code: Terminal control/Cursor movement - https://rosettacode.org/wiki/Terminal_control/Cursor_movement
 // Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D17): the file held the Ackermann C code (a placeholder); it now does this task.
+import process from "node:process";
+
 const ESC = "\x1b";
 const MAXX = 80; // fallback screen size (D65)
 const MAXY = 24;
@@ -28,4 +30,4 @@ moveLineEnd();
 movePageHome();
 movePageEnd();
 out += "\n";
-await Deno.stdout.write(new TextEncoder().encode(out));
+process.stdout.write(out);

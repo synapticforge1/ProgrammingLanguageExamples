@@ -1,9 +1,10 @@
 // Rosetta Code: Word wheel - https://rosettacode.org/wiki/Word_wheel
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { join } from "jsr:@std/path";
-// @ts-ignore
-import { exists } from "jsr:@std/fs";
+// Changed (D92): Node's standard library replaces Deno's.
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import process from "node:process";
 
 const GRID = `
 N 	D 	E
@@ -12,16 +13,14 @@ E 	L 	W
 `;
 
 async function getWords(): Promise<string[]> {
-        // @ts-ignore
-  const filePath = join(Deno.cwd(), "rsc", "unixdict.txt");
+  const filePath = join(process.cwd(), "rsc", "unixdict.txt");
   
-  if (!(await exists(filePath))) {
+  if (!existsSync(filePath)) {
     console.error(`Error: File not found at ${filePath}`);
     return [];
   }
 
-  // @ts-ignore
-  const content = await Deno.readTextFile(filePath);
+  const content = await readFile(filePath, "utf8");
   return content
     .toLowerCase()
     .split(/\s+/)

@@ -1,6 +1,7 @@
 // Rosetta Code: Test integerness - https://rosettacode.org/wiki/Test_integerness
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: prints True/False like main_py.py (which decides expected_output.txt, D5), not a console.log array.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
 // Python-style True/False
 const py = (b: boolean): string => (b ? "True" : "False");
 
@@ -18,7 +19,13 @@ function isint(n: number | bigint | Complex): boolean {
       
       // Complex number class
       class Complex {
-        constructor(public real: number, public imag: number) {}
+        real: number;
+        imag: number;
+
+        constructor(real: number, imag: number) {
+            this.real = real;
+            this.imag = imag;
+        }
       }
       
       console.log("[" + [1.0, 2, new Complex(3.0, 0.0), 4.1, new Complex(3, 4), new Complex(5.6, 0)].map(isint).map(py).join(", ") + "]");

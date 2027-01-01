@@ -1,5 +1,8 @@
 // Rosetta Code: Burrows–Wheeler transform - https://rosettacode.org/wiki/Burrows%E2%80%93Wheeler_transform
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
+import process from "node:process";
+
 const STX = '\u0002';
 const ETX = '\u0003';
 
@@ -44,8 +47,7 @@ function makePrintable(s: string): string {
     for (const test of tests) {
         const t = makePrintable(test);
         console.log(t);
-        // @ts-ignore
-        Deno.stdout.writeSync(new TextEncoder().encode(" --> "));
+        process.stdout.write(" --> ");
         try {
             const r = bwt(test);
             const t = makePrintable(r);

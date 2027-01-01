@@ -3,6 +3,10 @@
 // Changed: with no argument it reads rsc/config.txt (the task's file), so verify needs no arguments.
 // Changed (D82): copies the file into a fresh work_ts/ folder, updates it there in place, prints it back and removes work_ts/ (retries removal: Windows can briefly hold a deleted file).
 // Changed: a final newline in the file no longer adds an empty line to the output (the Python and Rust versions read line by line).
+// Changed (D92): Node's standard library replaces Deno's.
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import process from "node:process";
+
 // config_manager.ts
 
 const DISABLED_PREFIX = ';';
@@ -48,8 +52,7 @@ class Config {
   }
 
   async parseFile(fname: string) {
-    // @ts-ignore
-    const text = await Deno.readTextFile(fname);
+    const text = await readFile(fname, "utf8");
     const lines = text.split(/\r?\n/);
     if (lines[lines.length - 1] === "") lines.pop(); // a final newline ends the last line, it does not start another
     this.parseLines(lines);
@@ -111,40 +114,30 @@ class Config {
 }
 
 // --- Main Execution ---
-// @ts-ignore
-if (import.meta.main) {
-  const cfg = new Config();
-  const work = "work_ts";
+const cfg = new Config();
+const work = "work_ts";
 
-  // Remove the work folder, retrying (Windows can briefly hold a deleted file).
-  const removeWork = async () => {
-    for (let i = 0; i < 50; i++) {
-      // @ts-ignore
-      try { await Deno.remove(work, { recursive: true }); } catch { /* retry */ }
-      let there = true;
-      // @ts-ignore
-      try { await Deno.stat(work); } catch (e) { there = !(e instanceof Deno.errors.NotFound); }
-      if (!there) return;
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    // @ts-ignore
-    await Deno.remove(work, { recursive: true });
-  };
-  await removeWork();
-  // @ts-ignore
-  await Deno.mkdir(work, { recursive: true });
-  // @ts-ignore
-  await Deno.copyFile(Deno.args.length > 0 ? Deno.args[0] : "rsc/config.txt", work + "/config.txt");
-  await cfg.parseFile(work + "/config.txt");
+// Remove the work folder, retrying (Windows can briefly hold a deleted file).
+const removeWork = async () => {
+  for (let i = 0; i < 50; i++) {
+    try { await rm(work, { recursive: true }); } catch { /* retry */ }
+    let there = true;
+    try { await stat(work); } catch (e) { there = !((e as NodeJS.ErrnoException).code === "ENOENT"); }
+    if (!there) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  await rm(work, { recursive: true });
+};
+await removeWork();
+await mkdir(work, { recursive: true });
+await copyFile(process.argv.slice(2).length > 0 ? process.argv.slice(2)[0] : "rsc/config.txt", work + "/config.txt");
+await cfg.parseFile(work + "/config.txt");
 
-  cfg.disableOption("needspeeling");
-  cfg.enableOption("seedsremoved");
-  cfg.enableOption("numberofbananas", "1024");
-  cfg.enableOption("numberofstrawberries", "62000");
+cfg.disableOption("needspeeling");
+cfg.enableOption("seedsremoved");
+cfg.enableOption("numberofbananas", "1024");
+cfg.enableOption("numberofstrawberries", "62000");
 
-  // @ts-ignore
-  await Deno.writeTextFile(work + "/config.txt", cfg.toString() + "\n");
-  // @ts-ignore
-  console.log((await Deno.readTextFile(work + "/config.txt")).replace(/\n$/, ""));
-  await removeWork();
-}
+await writeFile(work + "/config.txt", cfg.toString() + "\n");
+console.log((await readFile(work + "/config.txt", "utf8")).replace(/\n$/, ""));
+await removeWork();

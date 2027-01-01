@@ -217,5 +217,10 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D90 (2026-12-31): StackTraces in C3 is built with `-O1` on macOS** (owner), through `c3Opt` in exceptions.ts. With `-O2`
   the trace ends after its first frame there. The last frame is `main` on macOS and `_$main` on Windows, hence an
   `expected_output.c3.mac-arm64.txt`.
-- **D91 (2026-12-31): every `npm:` import names an exact version** (owner), so a new release cannot change a result. They are
-  the versions in use that day, each run on the Mac.
+- **D91 (2026-12-31): npm packages have exact versions** (owner), so a new release of them cannot change a result: 12 packages in
+  `package.json` at the root. Bun fetches them by itself; Node needs `npm install` once.
+- **D92 (2026-12-31): TypeScript uses Node's standard library and no Deno library** (owner; Deno compatibility is not wanted).
+  verify runs Bun, and `VERIFY_TS=node` checks Node. No `Deno.*`, `jsr:` or `npm:`. For Node's type stripping also no `enum`,
+  parameter properties or `import.meta.main`. In Node alone these cannot pass: Metaprogramming (decorators) and NamingConventions
+  (`enum`), which show those features; StackTraces (extra frames); CallFunctionFromSharedLibrary (`bun:ffi`; Node has no FFI, so its
+  fallback runs). Folders with `tsDeno` in exceptions.ts wait for a port (open-work.md).

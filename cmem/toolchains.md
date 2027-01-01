@@ -20,7 +20,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off` (Vala: `-X`), or fused multiply-add changes the last digits; Go: `float64(a * b)` |
-| ts | Deno 2.9 | `deno run -A` |
+| ts | Bun 1.5, Node 22 (D92) | `bun run`; with `VERIFY_TS=node`: `node --experimental-strip-types` |
 | wasm | wabt + wasmtime | `wat2wasm`, then `wasmtime run --dir .` (WASI preview 1) |
 | jl | Julia 1.13 | `julia --startup-file=no` |
 | nu | Nu 0.118 | `nu --no-config-file` |

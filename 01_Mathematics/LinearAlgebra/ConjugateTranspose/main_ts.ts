@@ -1,6 +1,7 @@
 // Rosetta Code: Conjugate transpose - https://rosettacode.org/wiki/Conjugate_transpose
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: the output follows main_py.py (the standard, D5): numbers print as "%g%+gj" (6 significant digits, "-0" for a negative zero), booleans print as True and False, the fields of a matrix are right-aligned to one width, and the second row of the third matrix is (0-0.707107j, 0+0.707107j) as in main_py.py.
+// Changed (D92): fields are declared in the class body, because Node only strips types.
 // C printf "%g" with 6 significant digits (the values here are never exact ties); plus = always show a sign ("%+g")
 function fmtG(x: number, plus: boolean): string {
     const sign = (x < 0 || Object.is(x, -0)) ? "-" : (plus ? "+" : "");
@@ -15,7 +16,13 @@ function fmtG(x: number, plus: boolean): string {
 const cstr = (c: Complex): string => fmtG(c.re, false) + fmtG(c.im, true) + "j";
 
 class Complex {
-    constructor(public re: number, public im: number) {}
+    re: number;
+    im: number;
+
+    constructor(re: number, im: number) {
+        this.re = re;
+        this.im = im;
+    }
 
     conjugate(): Complex {
         return new Complex(this.re, -this.im);

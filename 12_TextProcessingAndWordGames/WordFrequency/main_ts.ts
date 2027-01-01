@@ -1,10 +1,12 @@
 // Rosetta Code: Word frequency - https://rosettacode.org/wiki/Word_frequency
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
+
 const lesMisFile = "rsc/les_mis_135-0.txt";
 
 async function countWords(fname: string): Promise<Map<string, number>> {
-  // @ts-ignore
-  const text = await Deno.readTextFile(fname);
+  const text = await readFile(fname, "utf8");
   // Match all word sequences: letters, digits and underscore (Unicode-aware, like Python's \w)
   const words = text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [];
   

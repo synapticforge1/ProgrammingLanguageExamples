@@ -1,6 +1,6 @@
 // Rosetta Code: Continued fraction - https://rosettacode.org/wiki/Continued_fraction
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-import { Decimal } from 'npm:decimal.js@10.4.3';
+import { Decimal } from 'decimal.js';
 
 Decimal.set({ precision: 55 });
 

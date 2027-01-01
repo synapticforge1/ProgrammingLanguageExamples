@@ -1,6 +1,9 @@
 // Rosetta Code: Morse code - https://rosettacode.org/wiki/Morse_code
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D32): prints the codes, writes morse.wav (integer samples) and prints a checksum instead of playing it with PowerShell.
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFile } from "node:fs/promises";
+
 const E_MS = 50;
 const FREQ = 1280;
 const SAMPLE_RATE = 44100;
@@ -83,6 +86,6 @@ for (const word of message.toUpperCase().split(" ")) {
 console.log(codes);
 
 const wavData = encodeWav(fullAudio);
-await Deno.writeFile("morse.wav", wavData);
+await writeFile("morse.wav", wavData);
 const sum = wavData.reduce((acc, b) => acc + b, 0);
 console.log(`Wrote morse.wav: ${wavData.length} bytes, checksum ${sum}`);

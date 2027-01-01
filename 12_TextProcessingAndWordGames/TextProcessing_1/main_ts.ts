@@ -1,9 +1,11 @@
 // Rosetta Code: Text processing/1 - https://rosettacode.org/wiki/Text_processing/1
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { join, fromFileUrl, dirname } from "jsr:@std/path";
-// @ts-ignore
-import { existsSync } from "jsr:@std/fs";
+// Changed (D92): Node's standard library replaces Deno's.
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 // toFixed rounds an exact tie (such as 1.0625) up; Python, C and the expected output round it to even.
 function f3(value: number): string {
@@ -16,17 +18,15 @@ function f3(value: number): string {
   return value.toFixed(3);
 }
 
-const __dirname = dirname(fromFileUrl(import.meta.url));
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const filePath = join(__dirname, "rsc/readings.txt");
 
 if (!existsSync(filePath)) {
   console.error(`Error: ${filePath} not found.`);
-  // @ts-ignore
-  Deno.exit(1);
+  process.exit(1);
 }
 
-// @ts-ignore
-const content = await Deno.readTextFile(filePath);
+const content = await readFile(filePath, "utf8");
 const lines = content.split(/\r?\n/);
 const rx = /\s+/;
 

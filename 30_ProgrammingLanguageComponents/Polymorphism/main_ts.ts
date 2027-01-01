@@ -1,7 +1,13 @@
 // Rosetta Code: Polymorphism - https://rosettacode.org/wiki/Polymorphism
 // Transliterated from main_py.py (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 class Point {
-  constructor(public x: number = 0, public y: number = 0) {}
+  x: number;
+  y: number;
+
+  constructor(x: number = 0, y: number = 0) {
+    this.x = x;
+    this.y = y;
+  }
   getX(): number { return this.x; }
   getY(): number { return this.y; }
   setX(x: number): void { this.x = x; }
@@ -12,8 +18,11 @@ class Point {
 }
 
 class Circle extends Point {
-  constructor(x: number = 0, y: number = 0, public radius: number = 1) {
+  radius: number;
+
+  constructor(x: number = 0, y: number = 0, radius: number = 1) {
     super(x, y);
+    this.radius = radius;
   }
   static fromPoint(p: Point, radius: number = 1): Circle {
     return new Circle(p.x, p.y, radius);

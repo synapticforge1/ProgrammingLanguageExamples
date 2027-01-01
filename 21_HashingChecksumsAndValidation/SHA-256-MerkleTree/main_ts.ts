@@ -1,34 +1,24 @@
 // Rosetta Code: SHA-256 Merkle tree - https://rosettacode.org/wiki/SHA-256_Merkle_tree
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-import { parseArgs } from "jsr:@std/cli@1.0.22/parse-args";
-import { iterateReader } from "jsr:@std/io@0.225.2/iterate-reader";
+// Changed (D92): Node's standard library replaces Deno's.
+import { createReadStream } from "node:fs";
+import { parseArgs } from "node:util";
 
-const args = parseArgs(Deno.args, {
-  string: ["block-size"],
-  default: { "block-size": 1024 },
+const { values, positionals } = parseArgs({
+  options: { "block-size": { type: "string", default: "1024" } },
+  allowPositionals: true,
 });
 
-const filename = args._[0] as string | undefined;
-const blockSize = Number(args["block-size"]);
+const filename = positionals[0] ?? "rsc/title.png"; // no argument: the task's image
+const blockSize = Number(values["block-size"]);
 
 async function main() {
-  let source: AsyncIterable<Uint8Array>;
-
-  if (filename) {
-    // Open the specified file
-    const file = await Deno.open(filename, { read: true });
-    source = iterateReader(file, { bufSize: blockSize });
-  } else {
-    // No argument: the task's rsc/title.png
-    const file = await Deno.open("rsc/title.png", { read: true });
-    source = iterateReader(file, { bufSize: blockSize });
-  }
+  const source = createReadStream(filename, { highWaterMark: blockSize });
 
   const stack: [number, Uint8Array][] = [];
 
   for await (const block of source) {
-    // Use type assertion 'as ArrayBuffer' to satisfy BufferSource
-    const hashBuffer = await crypto.subtle.digest("SHA-256", block.buffer as ArrayBuffer);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", block);
     const hash = new Uint8Array(hashBuffer);
     stack.push([0, hash]);
 

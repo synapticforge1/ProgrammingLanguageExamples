@@ -1,5 +1,6 @@
 // Rosetta Code: Ordered partitions - https://rosettacode.org/wiki/Ordered_partitions
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 // partitions.ts
 
 /**
@@ -76,5 +77,4 @@ function main() {
   );
 }
 
-// @ts-ignore
-if (import.meta.main) main();
+main();

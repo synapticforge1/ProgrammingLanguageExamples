@@ -2,11 +2,19 @@
 // Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D17): the file was a placeholder holding the Ackermann C code; replaced with a Tree traversal example.
 class BinaryTree {
+  value: number;
+  left: BinaryTree | null;
+  right: BinaryTree | null;
+
   constructor(
-    public value: number,
-    public left: BinaryTree | null = null,
-    public right: BinaryTree | null = null,
-  ) {}
+    value: number,
+    left: BinaryTree | null = null,
+    right: BinaryTree | null = null,
+  ) {
+    this.value = value;
+    this.left = left;
+    this.right = right;
+  }
 
   preorder(f: (v: number) => void): void { this.walk(f, ["this", "left", "right"]); }
   inorder(f: (v: number) => void): void { this.walk(f, ["left", "this", "right"]); }

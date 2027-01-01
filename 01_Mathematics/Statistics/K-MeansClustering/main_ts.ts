@@ -2,6 +2,8 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D29, D84): random values come from the shared minstd generator (state starts at 1) instead of Math.random; writes the plain-text PPM files origin.ppm and clusters.ppm (colour values 0 to 9) instead of PNG files, so it needs no JSR module, and prints size and checksum of each.
 // Changed: a normal value is the sum of 12 uniform values minus 6 (no log and cos), and each coordinate is rounded to 1/16, so no result depends on the last bits of a number; prints the two tables that main_py.py prints.
+// Changed (D92): Node's standard library replaces Deno's.
+import { writeFile } from "node:fs/promises";
 
 interface R2 { x: number; y: number; }
 interface R2C extends R2 { c: number; }
@@ -128,8 +130,7 @@ async function vis(ec: ECParam, data: R2C[], filename: string): Promise<void> {
   }
   const checksum = buffer.reduce((total, v) => (total * 31 + v) % 1000003, 0);
 
-  // @ts-ignore: Deno namespace
-  await Deno.writeTextFile(filename, text);
+  await writeFile(filename, text);
   console.log(`Wrote ${filename}: ${width}x${height}, checksum ${checksum}`);
 }
 

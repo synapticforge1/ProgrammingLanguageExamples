@@ -1,5 +1,6 @@
 // Rosetta Code: Vigenère cipher - https://rosettacode.org/wiki/Vigen%C3%A8re_cipher
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 /**
  * Vigenere encryption and decryption
  */
@@ -40,14 +41,12 @@ export function decrypt(message: string, key: string): string {
 }
 
 // Demonstration
-if (import.meta.main) {
-  const text = "Beware the Jabberwock, my son! The jaws that bite, the claws that catch!";
-  const key = "VIGENERECIPHER";
+const text = "Beware the Jabberwock, my son! The jaws that bite, the claws that catch!";
+const key = "VIGENERECIPHER";
 
-  const encr = encrypt(text, key);
-  const decr = decrypt(encr, key);
+const encr = encrypt(text, key);
+const decr = decrypt(encr, key);
 
-  console.log(text);
-  console.log(`Encrypted: ${encr}`);
-  console.log(`Decrypted: ${decr}`);
-}
+console.log(text);
+console.log(`Encrypted: ${encr}`);
+console.log(`Decrypted: ${decr}`);

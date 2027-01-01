@@ -1,5 +1,8 @@
 // Rosetta Code: Wordiff - https://rosettacode.org/wiki/Wordiff
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFileSync } from "node:fs";
+
 const WORDS_PATH = "rsc/words.txt";
 
 // Interactive game, run with a fixed script so the output is the same every time: the players'
@@ -19,8 +22,7 @@ const wordRegexp = /^[a-z]{3,}$/;
 
 function loadDictionary(fname: string): Set<string> {
   try {
-    // @ts-ignore
-    const data = Deno.readTextFileSync(fname);
+    const data = readFileSync(fname, "utf8");
     return new Set(
       data.split("\n")
         // Added ': string' type annotations to fix linting errors

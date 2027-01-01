@@ -1,8 +1,7 @@
-#! deno run
+#!/usr/bin/env bun
 
 var st = performance.now();
 for (var i = 1; i < 100000+1; i++){
-  var text = new TextEncoder().encode(i+" ")
-  Deno.writeAllSync(Deno.stdout,text);}
+  process.stdout.write(i+" ");}
 console.log(" ");
 console.log(performance.now()-st+" ms");

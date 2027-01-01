@@ -1,9 +1,13 @@
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Changed (D67): after 0.5 s the window is hidden, shown, minimized, restored, maximized, restored, moved and resized through user32, each step printed from a read-back, and it closes itself after a second (Deno.exit(0) at the end, because the bound callbacks kept the process alive).
+// Changed (D67): after 0.5 s the window is hidden, shown, minimized, restored, maximized, restored, moved and resized through user32, each step printed from a read-back, and it closes itself after a second (process.exit(0) at the end, because the bound callbacks kept the process alive).
+// Changed (D92): Node's standard library replaces Deno's.
 import { Webview } from "jsr:@webview/webview@0.9.0";
-import { join, fromFileUrl, dirname } from "jsr:@std/path@1.1.3";
-import { encodeBase64 } from "jsr:@std/encoding@1.0.10/base64";
+import { Buffer } from "node:buffer";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 // Windows API Constants
 const SW_MINIMIZE = 6;
@@ -31,9 +35,9 @@ const user32 = Deno.dlopen("user32.dll", {
   "GetWindowRect": { parameters: ["pointer", "buffer"], result: "bool" },
 });
 
-const __dirname = dirname(fromFileUrl(import.meta.url));
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const htmlPath = join(__dirname, "rsc\\index.html");
-const htmlContent = await Deno.readTextFile(htmlPath);
+const htmlContent = await readFile(htmlPath, "utf8");
 
 const wv = new Webview();
 const title = "Universal Window Manager";
@@ -102,9 +106,9 @@ wv.bind("uiSelfTest", () => {
 // Deno timers do not run while wv.run() blocks, so the waits are in the page: self-test after 0.5 s, close 1 s later.
 wv.init("setTimeout(async () => { try { await window.uiSelfTest(); } finally { setTimeout(() => window.uiTerminate(), 1000); } }, 500);");
 
-const b64 = encodeBase64(new TextEncoder().encode(htmlContent));
+const b64 = Buffer.from(htmlContent).toString("base64");
 wv.navigate(`data:text/html;base64,${b64}`);
 
 wv.run();
 console.log(`Window closed: exists=${tf(user32.symbols.IsWindow(hwnd))}`);
-Deno.exit(0); // the bound callbacks keep Deno alive after the window is gone
+process.exit(0); // the bound callbacks keep Deno alive after the window is gone

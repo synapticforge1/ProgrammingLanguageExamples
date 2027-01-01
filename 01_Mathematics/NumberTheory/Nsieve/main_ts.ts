@@ -1,7 +1,7 @@
 // Original benchmark from this collection (not a Rosetta Code task): Nsieve
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// @ts-ignore
-import { parse } from "https://deno.land/std/flags/mod.ts";
+// Changed (D92): Node's standard library replaces Deno's.
+import process from "node:process";
 
 function nsieve(n: number): void {
   let count = 0;
@@ -19,14 +19,9 @@ function nsieve(n: number): void {
   console.log(`Primes up to ${n.toString().padStart(8)} ${count.toString().padStart(8)}`);
 }
 
-// @ts-ignore
-if (import.meta.main) {
-  // @ts-ignore
-  const args = parse(Deno.args);
-  const n = args._[0] ? Number(args._[0]) : 4;
+const n = process.argv[2] ? Number(process.argv[2]) : 4;
   
-  for (let i = 0; i < 3; i++) {
-    nsieve(10000 << (n - i));
-  }
+for (let i = 0; i < 3; i++) {
+  nsieve(10000 << (n - i));
 }
 

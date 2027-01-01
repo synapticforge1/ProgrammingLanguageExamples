@@ -1,18 +1,28 @@
 // Rosetta Code: Sort an outline at every level - https://rosettacode.org/wiki/Sort_an_outline_at_every_level
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-enum Sort {
-  ASCENDING = 1,
-  DESCENDING = 2,
-}
+// Changed (D92): fields are declared in the class body and a constant object replaces the enum, because Node only strips types.
+const Sort = {
+    ASCENDING: 1,
+    DESCENDING: 2,
+} as const;
+type Sort = (typeof Sort)[keyof typeof Sort];
 
 class OutlineEntry {
   children: OutlineEntry[] = [];
 
+  text: string;
+  level: number;
+  parent: OutlineEntry | null;
+
   constructor(
-    public text: string,
-    public level: number,
-    public parent: OutlineEntry | null
-  ) {}
+    text: string,
+    level: number,
+    parent: OutlineEntry | null,
+  ) {
+    this.text = text;
+    this.level = level;
+    this.parent = parent;
+  }
 
   // Mirroring Python sort logic
   sort(sortType: Sort, level: number): OutlineEntry {
@@ -40,7 +50,13 @@ class OutlineEntry {
 }
 
 class Outline {
-  constructor(public root: OutlineEntry, public baseIndent: string) {}
+  root: OutlineEntry;
+  baseIndent: string;
+
+  constructor(root: OutlineEntry, baseIndent: string) {
+    this.root = root;
+    this.baseIndent = baseIndent;
+  }
 
   sort(sortType: Sort): Outline {
     this.root.sort(sortType, 0);

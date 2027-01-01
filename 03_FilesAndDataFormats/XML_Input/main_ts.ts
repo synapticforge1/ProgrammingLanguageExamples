@@ -1,7 +1,8 @@
 // Rosetta Code: XML/Input - https://rosettacode.org/wiki/XML/Input
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D92): main runs directly; import.meta.main needs Node 24.
 // @ts-ignore
-import { DOMParser } from 'npm:xmldom@0.6.0';
+import { DOMParser } from 'xmldom';
 
 const xml = `
 <Students>
@@ -15,19 +16,16 @@ const xml = `
 </Students>
 `;
 
-// @ts-ignore
-if(import.meta.main) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(xml, 'text/xml');
-    const nList = doc.getElementsByTagName('Student');
+const parser = new DOMParser();
+const doc = parser.parseFromString(xml, 'text/xml');
+const nList = doc.getElementsByTagName('Student');
     
-    for (let i = 0; i < nList.length; i++) {
-        const node = nList.item(i);
-        if (node.nodeType === 1) { // 1 is ELEMENT_NODE
-            // deno-lint-ignore no-explicit-any
-            const element = node as any;
-            const name = element.getAttribute('Name');
-            console.log(name);
-        }
+for (let i = 0; i < nList.length; i++) {
+    const node = nList.item(i);
+    if (node.nodeType === 1) { // 1 is ELEMENT_NODE
+        // deno-lint-ignore no-explicit-any
+        const element = node as any;
+        const name = element.getAttribute('Name');
+        console.log(name);
     }
 }

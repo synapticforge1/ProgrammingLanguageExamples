@@ -1,5 +1,7 @@
 // Rosetta Code: Yahoo! search interface - https://rosettacode.org/wiki/Yahoo!_search_interface
 // Written for this collection from the task description (the Rosetta Code page could not be retrieved). Task text: GFDL 1.3. See ATTRIBUTION.md.
+import { readFileSync } from "node:fs";
+
 // Yahoo! now answers scripts with 403/bot checks and no longer uses this markup, so the live site is not used:
 // page N of the search is read from the saved sample page rsc/yahoo_results_p<N>.html.
 function fix(x: string): string {
@@ -7,17 +9,30 @@ function fix(x: string): string {
 }
 
 class YahooResult {
-  constructor(public title: string, public content: string, public url: string) {}
+  title: string;
+  content: string;
+  url: string;
+
+  constructor(title: string, content: string, url: string) {
+    this.title = title;
+    this.content = content;
+    this.url = url;
+  }
 }
 
 class YahooSearch {
   url: string;
   content: string;
 
-  constructor(public query: string, public page = 1) {
+  query: string;
+  page: number;
+
+  constructor(query: string, page = 1) {
+    this.query = query;
+    this.page = page;
     // the live URL this page would have been fetched from (not used, see above)
     this.url = `http://search.yahoo.com/search?p=${query}&b=${(page - 1) * 10 + 1}`;
-    this.content = Deno.readTextFileSync(`rsc/yahoo_results_p${page}.html`);
+    this.content = readFileSync(`rsc/yahoo_results_p${page}.html`, "utf8");
   }
 
   get searchResults(): YahooResult[] {

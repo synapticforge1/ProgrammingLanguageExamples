@@ -2,10 +2,12 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D82): works on a copy of rsc/simdb.csv in a fresh work_ts/ folder (removed at the end, removal retries because Windows can briefly hold a deleted file) and prints the database name without its path; the old path join with a leading slash found no file.
 // Changed: new pl and pt commands and -D/--date (the date may be entered by hand) so the output matches main_py.py; -f takes two values (key value) as in Python; fields print like Python's dict; the exit, missing-argument and empty-database messages are Python's; verify feeds stdin.txt, so stdin is read whole (as D75) and the prompt has no trailing newline.
-// @ts-ignore
-import { parseArgs } from "jsr:@std/cli/parse-args";
-// @ts-ignore
-import { parse as parseCsv, stringify as stringifyCsv } from "jsr:@std/csv";
+// Changed (D92): Node's standard library replaces Deno's.
+import { copyFileSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import process from "node:process";
+import { text } from "node:stream/consumers";
+import { parseArgs } from "node:util";
 
 // Renamed from 'Record' to 'DbEntry' to avoid conflict with built-in Record<K, V>
 interface DbEntry {
@@ -19,18 +21,59 @@ interface DbEntry {
 const workDir = "work_ts";
 const dbName = "work_ts/simdb.csv";
 
+// --- CSV ---
+/** Split CSV text into rows; a quoted field may hold commas, line breaks and doubled quotes. */
+function parseCsv(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], field = "", quoted = false;
+  const endRow = () => { if (row.length > 0 || field !== "") rows.push([...row, field]); row = []; field = ""; };
+  for (let i = 0; i < csv.length; i++) {
+    const c = csv[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (csv[i + 1] === '"') { field += c; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n") endRow();
+    else if (c !== "\r") field += c;
+  }
+  endRow();
+  return rows;
+}
+
+function stringifyCsv(rows: string[][]): string {
+  const quote = (f: string) => /[",\r\n]/.test(f) ? `"${f.replaceAll('"', '""')}"` : f;
+  return rows.map((row) => row.map(quote).join(",") + "\r\n").join("");
+}
+
+// --- OPTIONS ---
+function parseOptions(args: string[]): any {
+  const { values, positionals } = parseArgs({
+    args,
+    strict: false, // an unknown option is not an error
+    options: {
+      description: { type: "string", short: "d" },
+      tag: { type: "string", short: "t" },
+      date: { type: "string", short: "D" },
+      interactive: { type: "boolean", short: "i" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  for (const key of ["description", "tag", "date"]) if (values[key] === true) values[key] = ""; // option without a value
+  return { ...values, _: positionals };
+}
+
 function printEntry(entry: DbEntry) {
   console.log(`\nDate: ${entry.date}\nTag: ${entry.tag}\nDesc: ${entry.description}\nFields: ${entry.fields}`);
 }
 
 async function readDb(): Promise<DbEntry[]> {
   try {
-    // @ts-ignore
-    const text = await Deno.readTextFile(dbName);
-    return parseCsv(text, { columns: ["description", "tag", "fields", "date"] }) as DbEntry[];
+    const rows = parseCsv(await readFile(dbName, "utf8"));
+    return rows.map(([description, tag, fields, date]) => ({ description, tag, fields, date }));
   } catch (err) {
-    // @ts-ignore
-    if (err instanceof Deno.errors.NotFound) return [];
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
   }
 }
@@ -47,9 +90,8 @@ async function doAdd(args: any) {
   const date = args.D || args.date || new Date().toISOString();
   const newRow = [description, tag, fieldsText, date];
   
-  const csvLine = stringifyCsv([newRow], { headers: false });
-  // @ts-ignore
-  await Deno.writeTextFile(dbName, csvLine, { append: true });
+  const csvLine = stringifyCsv([newRow]);
+  await writeFile(dbName, csvLine, { flag: "a" });
   console.log("Added record to simdb.csv");
 }
 
@@ -87,14 +129,13 @@ async function doRemove(args: any) {
   const records = await readDb();
   const filtered = records.filter(r => r.description !== desc);
   
-  const csvContent = stringifyCsv(filtered.map(r => [r.description, r.tag, r.fields, r.date]), { headers: false });
-  // @ts-ignore
-  await Deno.writeTextFile(dbName, csvContent);
+  const csvContent = stringifyCsv(filtered.map(r => [r.description, r.tag, r.fields, r.date]));
+  await writeFile(dbName, csvContent);
   console.log(`Removed records matching "${desc}"`);
 }
 
 function showHelp(isInteractive: boolean) {
-  const usage = isInteractive ? "simdb> [command] [options]" : "deno run -A main.ts [command] [options]";
+  const usage = isInteractive ? "simdb> [command] [options]" : "main_ts.ts [command] [options]";
   console.log(`
 Usage: ${usage}
 
@@ -132,7 +173,7 @@ async function runLogic(cmd: string, args: any): Promise<boolean> {
   return true;
 }
 
-// -f takes two values (key value), repeated: pull the pairs out before parseArgs sees the tokens
+// -f takes two values (key value), repeated: pull the pairs out before parseOptions sees the tokens
 function splitFields(tokens: string[]): { rest: string[]; fieldPairs: string[][] } {
   const rest: string[] = [], fieldPairs: string[][] = [];
   for (let i = 0; i < tokens.length; i++) {
@@ -145,10 +186,10 @@ function splitFields(tokens: string[]): { rest: string[]; fieldPairs: string[][]
 async function startInteractive() {
   console.log("--- SimDB Interactive Mode (Type 'exit' to quit) ---");
   // piped stdin arrives in one chunk, so read it whole and take one line per prompt
-  const lines = (await new Response(Deno.stdin.readable).text()).split(/\r?\n/);
+  const lines = (await text(process.stdin)).split(/\r?\n/);
   let next = 0;
   while (true) {
-    Deno.stdout.writeSync(new TextEncoder().encode("\nsimdb> "));
+    process.stdout.write("\nsimdb> ");
     const input = lines[next++];
     if (input === undefined) break;
     if (!input.trim()) continue;
@@ -159,10 +200,7 @@ async function startInteractive() {
 
     const cmd = parts[0];
     const { rest, fieldPairs } = splitFields(parts.slice(1));
-    const subArgs = parseArgs(rest, {
-      string: ["description", "tag", "date"],
-      alias: { d: "description", t: "tag", D: "date" },
-    });
+    const subArgs = parseOptions(rest);
     (subArgs as any).fieldPairs = fieldPairs;
 
     try {
@@ -186,39 +224,28 @@ async function startInteractive() {
 function removeWork() {
   for (let i = 0; i < 50; i++) {
     try {
-      // @ts-ignore
-      Deno.removeSync(workDir, { recursive: true });
+      rmSync(workDir, { recursive: true });
     } catch (_e) { /* missing, or still held: check below */ }
     let there = true;
     try {
-      // @ts-ignore
-      Deno.statSync(workDir);
+      statSync(workDir);
     } catch (e) {
-      // @ts-ignore
-      there = !(e instanceof Deno.errors.NotFound);
+      there = !((e as NodeJS.ErrnoException).code === "ENOENT");
     }
     if (!there) return;
     // @ts-ignore
     const t = Date.now();
     while (Date.now() - t < 20) { /* wait 20 ms */ }
   }
-  // @ts-ignore
-  Deno.removeSync(workDir, { recursive: true });
+  rmSync(workDir, { recursive: true });
 }
 
 removeWork();
-// @ts-ignore
-Deno.mkdirSync(workDir, { recursive: true });
-// @ts-ignore
-Deno.copyFileSync("rsc/simdb.csv", dbName);
+mkdirSync(workDir, { recursive: true });
+copyFileSync("rsc/simdb.csv", dbName);
 try {
-  // @ts-ignore
-  const { rest, fieldPairs } = splitFields(Deno.args);
-  const args: any = parseArgs(rest, {
-    boolean: ["interactive", "help"],
-    string: ["description", "tag", "date"],
-    alias: { i: "interactive", h: "help", d: "description", t: "tag", D: "date" },
-  });
+  const { rest, fieldPairs } = splitFields(process.argv.slice(2));
+  const args: any = parseOptions(rest);
   args.fieldPairs = fieldPairs;
   if (args.interactive) {
     await startInteractive();

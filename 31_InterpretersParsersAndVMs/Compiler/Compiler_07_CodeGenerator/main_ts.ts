@@ -2,18 +2,21 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given (the file is read whole, since the readline version produced no output from a file).
 // Changed: a leaf value keeps its spaces ("count is: " was cut at the first space), so the string pool matches the other languages.
+// Changed (D92): a constant object replaces the enum, because Node only strips types.
 import * as fs from 'fs';
 
-enum NodeType {
-    Ident, String, Integer, Sequence, If, Prtc, Prts, Prti, While,
-    Assign, Negate, Not, Mul, Div, Mod, Add, Sub, Lss, Leq,
-    Gtr, Geq, Eql, Neq, And, Or
-}
+const NodeType = {
+    Ident: 0, String: 1, Integer: 2, Sequence: 3, If: 4, Prtc: 5, Prts: 6, Prti: 7, While: 8,
+    Assign: 9, Negate: 10, Not: 11, Mul: 12, Div: 13, Mod: 14, Add: 15, Sub: 16, Lss: 17, Leq: 18,
+    Gtr: 19, Geq: 20, Eql: 21, Neq: 22, And: 23, Or: 24,
+} as const;
+type NodeType = (typeof NodeType)[keyof typeof NodeType];
 
-enum OpCode {
-    FETCH, STORE, PUSH, ADD, SUB, MUL, DIV, MOD, LT, GT, LE, GE, EQ, NE, AND, OR, NEG, NOT,
-    JMP, JZ, PRTC, PRTS, PRTI, HALT
-}
+const OpCode = {
+    FETCH: 0, STORE: 1, PUSH: 2, ADD: 3, SUB: 4, MUL: 5, DIV: 6, MOD: 7, LT: 8, GT: 9, LE: 10, GE: 11, EQ: 12, NE: 13, AND: 14, OR: 15, NEG: 16, NOT: 17,
+    JMP: 18, JZ: 19, PRTC: 20, PRTS: 21, PRTI: 22, HALT: 23,
+} as const;
+type OpCode = (typeof OpCode)[keyof typeof OpCode];
 
 const allSyms: { [key: string]: NodeType } = {
     "Identifier": NodeType.Ident, "String": NodeType.String,
@@ -69,12 +72,22 @@ function bytesToInt(bstr: number[]): number {
 }
 
 class Node {
+    nodeType: NodeType;
+    left: Node | null;
+    right: Node | null;
+    value: string | number | null;
+
     constructor(
-        public nodeType: NodeType,
-        public left: Node | null = null,
-        public right: Node | null = null,
-        public value: string | number | null = null
-    ) {}
+        nodeType: NodeType,
+        left: Node | null = null,
+        right: Node | null = null,
+        value: string | number | null = null,
+    ) {
+        this.nodeType = nodeType;
+        this.left = left;
+        this.right = right;
+        this.value = value;
+    }
 }
 
 function makeNode(oper: NodeType, left: Node, right: Node | null = null): Node {

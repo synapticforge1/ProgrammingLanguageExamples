@@ -1,8 +1,9 @@
 // Rosetta Code: Search in paragraph's text - https://rosettacode.org/wiki/Search_in_paragraph's_text
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: the data path uses forward slashes (rsc/Traceback.txt) so it also works in WSL and on Linux.
-// @ts-ignore
-import { join } from "jsr:@std/path";
+// Changed (D92): Node's standard library replaces Deno's.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 // 1. Fix for: Property 'dirname' does not exist on type 'ImportMeta'
 // We cast to 'any' or a custom interface to satisfy the compiler
@@ -11,8 +12,7 @@ const __dirname = (import.meta as any).dirname;
 if (__dirname) {
   try {
     const filePath = join(__dirname, "rsc/Traceback.txt");
-    // @ts-ignore
-    const rawText = await Deno.readTextFile(filePath);
+    const rawText = await readFile(filePath, "utf8");
     const paragraphs = rawText.split("\n\n");
 
     for (const p of paragraphs) {

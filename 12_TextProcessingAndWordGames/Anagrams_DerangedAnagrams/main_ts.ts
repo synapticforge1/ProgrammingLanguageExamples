@@ -1,5 +1,7 @@
 // Rosetta Code: Anagrams/Deranged anagrams - https://rosettacode.org/wiki/Anagrams/Deranged_anagrams
 // Adapted from the Rosetta Code JavaScript solution (GFDL 1.3), rewritten in TypeScript (Rosetta Code has no TypeScript solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+import { readFileSync } from 'node:fs';
+
 function findAnagrams(wordList: string[]): Map<string, string[]> {
     const anagrams = new Map<string, string[]>();
     for (const word of wordList) {
@@ -40,5 +42,5 @@ function findLongestDerangedPair(danas: string[][]): string[] {
     return longestPair;
 }
 
-const wordList = Deno.readTextFileSync('rsc/unixdict.txt').split(/\s+/);
+const wordList = readFileSync('rsc/unixdict.txt', 'utf8').split(/\s+/);
 console.log(findLongestDerangedPair(findDerangedAnagrams(findAnagrams(wordList))).join(' '));

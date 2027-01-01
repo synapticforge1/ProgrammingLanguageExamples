@@ -1,12 +1,14 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given. Also: loadCode reads the whole file (readline question() returned nothing on a file, so it printed "empty line") and splits on any whitespace.
+// Changed (D92): a constant object replaces the enum, because Node only strips types.
 import * as fs from 'fs';
 
-enum Opcode {
-    FETCH, STORE, PUSH, ADD, SUB, MUL, DIV, MOD, LT, GT, LE, GE, EQ, NE, AND, OR, NEG, NOT,
-    JMP, JZ, PRTC, PRTS, PRTI, HALT
-}
+const Opcode = {
+    FETCH: 0, STORE: 1, PUSH: 2, ADD: 3, SUB: 4, MUL: 5, DIV: 6, MOD: 7, LT: 8, GT: 9, LE: 10, GE: 11, EQ: 12, NE: 13, AND: 14, OR: 15, NEG: 16, NOT: 17,
+    JMP: 18, JZ: 19, PRTC: 20, PRTS: 21, PRTI: 22, HALT: 23,
+} as const;
+type Opcode = (typeof Opcode)[keyof typeof Opcode];
 
 const codeMap: { [key: string]: Opcode } = {
     "fetch": Opcode.FETCH,

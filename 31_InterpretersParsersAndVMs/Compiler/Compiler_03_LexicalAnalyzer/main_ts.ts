@@ -1,15 +1,17 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given; the whole file is read at once (the readline loop lost the line and column count across lines and comments); the output columns match the task output (name padded to 14, one space, then the value; a string keeps its \n escape).
+// Changed (D92): a constant object replaces the enum, because Node only strips types.
 import * as fs from 'node:fs';
 
 // following two must remain in the same order
-enum TokenType {
-    EOI, Mul, Div, Mod, Add, Sub, Negate, Not, Lss, Leq, Gtr,
-    Geq, Eq, Neq, Assign, And, Or, If, Else, While, Print,
-    Putc, Lparen, Rparen, Lbrace, Rbrace, Semi, Comma, Ident,
-    Integer, String
-}
+const TokenType = {
+    EOI: 0, Mul: 1, Div: 2, Mod: 3, Add: 4, Sub: 5, Negate: 6, Not: 7, Lss: 8, Leq: 9, Gtr: 10,
+    Geq: 11, Eq: 12, Neq: 13, Assign: 14, And: 15, Or: 16, If: 17, Else: 18, While: 19, Print: 20,
+    Putc: 21, Lparen: 22, Rparen: 23, Lbrace: 24, Rbrace: 25, Semi: 26, Comma: 27, Ident: 28,
+    Integer: 29, String: 30,
+} as const;
+type TokenType = (typeof TokenType)[keyof typeof TokenType];
 
 const allSyms = ["End_of_input", "Op_multiply", "Op_divide", "Op_mod", "Op_add", "Op_subtract",
     "Op_negate", "Op_not", "Op_less", "Op_lessequal", "Op_greater", "Op_greaterequal",
