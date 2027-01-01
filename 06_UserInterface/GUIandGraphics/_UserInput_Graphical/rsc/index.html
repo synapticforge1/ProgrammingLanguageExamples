@@ -16,32 +16,12 @@
         <button id="submitBtn">Submit</button>
     </div>
 
-    <script src="qrc:///qtwebchannel/qwebchannel.js"></script> <script>
-        const submitBtn = document.getElementById('submitBtn');
-
-        // Logic for Submit
-        submitBtn.onclick = function() {
+    <script>
+        // The program provides uiSubmit through the webview library.
+        document.getElementById('submitBtn').onclick = function() {
             const num = document.getElementById('numInput').value || "0";
             const str = document.getElementById('strInput').value || "";
-
-            if (window.pythonBridge) {
-                // Python/PyQt6 path
-                window.pythonBridge.uiSubmit(num.toString(), str);
-            } else if (window.uiSubmit) {
-                // Deno/Rust path
-                window.uiSubmit(num.toString(), str);
-            } else {
-                alert("Backend bridge not ready yet.");
-            }
-        };
-
-        // Initialize PyQt6 WebChannel if present
-        window.onload = function() {
-            if (typeof qt !== 'undefined') {
-                new QWebChannel(qt.webChannelTransport, function (channel) {
-                    window.pythonBridge = channel.objects.pythonBridge;
-                });
-            }
+            window.uiSubmit(num, str);
         };
     </script>
 </body>

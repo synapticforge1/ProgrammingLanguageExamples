@@ -1,96 +1,51 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Transliterated from main_c.c (Rosetta Code has no C3 solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Win32 controls through extern functions (D67); the program fills the fields itself, reads them back and closes
-// the window after about one second.
-module userinput;
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
 import std::io;
 
-alias Hwnd = void*;
-struct Msg {
-	Hwnd hwnd;
-	uint message;
-	usz wparam;
-	sz lparam;
-	uint time;
-	int x;
-	int y;
-	uint private;
-}
+alias Callback = fn void(ZString id, ZString arguments, void* window);
+extern fn void* webview_create(CInt debug, void* parent);
+extern fn CInt webview_destroy(void* window);
+extern fn CInt webview_run(void* window);
+extern fn CInt webview_terminate(void* window);
+extern fn CInt webview_set_title(void* window, ZString title);
+extern fn CInt webview_set_size(void* window, CInt width, CInt height, CInt hint);
+extern fn CInt webview_bind(void* window, ZString name, Callback function, void* argument);
+extern fn CInt webview_init(void* window, ZString script);
+extern fn CInt webview_set_html(void* window, ZString html);
 
-extern fn Hwnd create_window(uint ex, ushort* cls, ushort* text, uint style, int x, int y, int w, int h, Hwnd parent, Hwnd menu, Hwnd inst, Hwnd param) @cname("CreateWindowExW");
-extern fn int set_text(Hwnd h, ushort* text) @cname("SetWindowTextW");
-extern fn int get_text(Hwnd h, ushort* buf, int n) @cname("GetWindowTextW");
-extern fn int show_window(Hwnd h, int cmd) @cname("ShowWindow");
-extern fn int destroy_window(Hwnd h) @cname("DestroyWindow");
-extern fn int peek_message(Msg* m, Hwnd h, uint lo, uint hi, uint remove) @cname("PeekMessageW");
-extern fn int translate_message(Msg* m) @cname("TranslateMessage");
-extern fn sz dispatch_message(Msg* m) @cname("DispatchMessageW");
-extern fn uint msg_wait(uint n, void* handles, int all, uint ms, uint mask) @cname("MsgWaitForMultipleObjects");
-extern fn uint tick_count() @cname("GetTickCount");
+const char[*] HTML = $embed("rsc/index.html");
 
-const uint WS_CHILD = 0x40000000;
-const uint WS_VISIBLE = 0x10000000;
-const uint WS_BORDER = 0x00800000;
-const uint WS_OVERLAPPEDWINDOW = 0x00CF0000;
-const uint ES_AUTOHSCROLL = 0x80;
-const uint ES_NUMBER = 0x2000;
-
-fn ushort[] wide(String s)
+// The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+fn void submit(ZString id, ZString arguments, void* window)
 {
-	ushort[] out = mem::talloc_array(ushort, s.len + 1);
-	foreach (i, c : s) out[i] = (ushort)c;
-	out[s.len] = 0;
-	return out;
-}
-
-fn Hwnd make(uint style, String cls, String text, int x, int y, int w, int h, Hwnd parent)
-{
-	return create_window(0, wide(cls).ptr, wide(text).ptr, style, x, y, w, h, parent, null, null, null);
-}
-
-fn String read_back(Hwnd h)
-{
-	ushort[256] buf;
-	int n = get_text(h, &buf, 256);
-	char[] out = mem::talloc_array(char, (usz)n + 1);
-	for (int i = 0; i < n; i++) out[i] = (char)buf[i];
-	return (String)out[:n];
+	String all = arguments.str_view();
+	if (try middle = all.index_of("\",\""))
+	{
+		io::printfn("String entered: %s", all[middle + 3 : all.len - middle - 5]);
+		io::printfn("Integer entered: %d", all[2 : middle - 2].to_int() ?? 0);
+	}
+	webview_terminate(window);
 }
 
 fn int main()
 {
-	uint child = WS_CHILD | WS_VISIBLE;
-	Hwnd win = make(WS_OVERLAPPEDWINDOW | WS_VISIBLE, "STATIC", "Insert values", 100, 100, 360, 180, null);
-	make(child, "STATIC", "Insert a string", 10, 14, 110, 22, win);
-	Hwnd entry = make(child | WS_BORDER | ES_AUTOHSCROLL, "EDIT", "", 130, 10, 200, 24, win);
-	make(child, "STATIC", "Insert 75000", 10, 50, 110, 22, win);
-	Hwnd spin = make(child | WS_BORDER | ES_NUMBER, "EDIT", "", 130, 46, 200, 24, win);
-	make(child, "BUTTON", "Ok", 130, 86, 80, 28, win);
-	io::printn("Window created");
-
-	// The program fills the controls itself (no human at the keyboard).
-	set_text(entry, wide("Hello, World").ptr);
-	set_text(spin, wide("75000").ptr);
-	show_window(win, 5);
-
-	// Keep the window on screen and serviced for about one second.
-	uint start = tick_count();
-	while (tick_count() - start < 1000)
+	void* window = webview_create(0, null);
+	if (!window)
 	{
-		Msg msg;
-		while (peek_message(&msg, null, 0, 0, 1) != 0)
-		{
-			translate_message(&msg);
-			dispatch_message(&msg);
-		}
-		msg_wait(0, null, 0, 20, 0x04FF);
+		io::printn("Window not created");
+		return 1;
 	}
-
-	// Read the controls back.
-	io::printfn("String entered: %s", read_back(entry));
-	io::printfn("Integer entered: %d", read_back(spin).to_int()!!);
-
-	destroy_window(win);
+	String html = (String)HTML[..];
+	webview_set_title(window, "Input Example");
+	webview_set_size(window, 400, 300, 0);
+	webview_bind(window, "uiSubmit", &submit, window);
+	webview_init(window, "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });");
+	webview_set_html(window, html.zstr_tcopy());
+	io::printn("Window created");
+	webview_run(window); // until submit ends it
+	webview_destroy(window);
 	io::printn("Window closed");
 	return 0;
 }

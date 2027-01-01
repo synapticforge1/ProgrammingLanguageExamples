@@ -31,29 +31,10 @@
     </div>
 
     <script>
-        // Use a generic name for the bridge across all platforms
+        // The program provides uiSubmit through the webview library.
         function send(val) {
             document.getElementById('main-menu-btn').classList.remove('active');
-
-            // 1. Rust (Wry)
-            if (window.ipc && window.ipc.postMessage) {
-                window.ipc.postMessage(val);
-            }
-            
-            // 2. TypeScript (Deno)
-            if (window.uiSubmit) {
-                window.uiSubmit(val);
-            }
-            
-            // 3. Python (PyQt6 Bridge)
-            if (window.pythonBridge) {
-                window.pythonBridge.uiSubmit(val);
-            }
-        }
-
-        // Python specific initialization (triggered by Python side)
-        function initPythonBridge(channel) {
-            window.pythonBridge = channel.objects.pythonBridge;
+            window.uiSubmit(val);
         }
 
         window.onclick = function(e) {

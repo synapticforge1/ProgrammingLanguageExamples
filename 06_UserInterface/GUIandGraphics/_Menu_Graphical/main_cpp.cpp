@@ -1,42 +1,48 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window and menu bar; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
-#include <windows.h>
-#include <cstdio>
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+#include <fstream>
+#include <iterator>
+#include <print>
 #include <string>
+#include <string_view>
+#define WEBVIEW_SHARED // use the built library, not the code in the header
+#define WEBVIEW_HEADER
+#include "webview.h"
 
-#pragma comment(lib, "user32")
+// The page's arguments arrive as a JSON list, here ["..."].
+std::string_view first(const char *arguments)
+{
+  std::string_view text{arguments};
+  return text.substr(2, text.size() - 4);
+}
 
-int main() {
-    const wchar_t *labels[] = { L"1: fee fie", L"2: huff and puff", L"3: mirror mirror", L"4: tick tock", L"5: Exit" };
-    HWND hwnd = CreateWindowExW(0, L"STATIC", L"M E N U", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
-                                100, 100, 500, 450, nullptr, nullptr, nullptr, nullptr);
-    HMENU bar = CreateMenu(), popup = CreatePopupMenu();
-    for (int i = 0; i < 5; i++) AppendMenuW(popup, MF_STRING, i + 1, labels[i]);
-    AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(popup), L"M E N U");
-    SetMenu(hwnd, bar);
-    ShowWindow(hwnd, SW_SHOW);
-    std::printf("Window created: M E N U\n");
+void print_line(const char *, const char *arguments, void *)
+{
+  std::println("{}", first(arguments));
+}
 
-    std::printf("Menu items: %d\n", GetMenuItemCount(popup));
-    for (int i = 1; i <= 5; i++) {
-        wchar_t text[64];
-        GetMenuStringW(popup, i, text, 64, MF_BYCOMMAND);
-        std::printf("%ls\n", text);
-    }
+void submit(const char *, const char *arguments, void *window)
+{
+  std::println("You chose : {}", first(arguments));
+  webview_terminate(window);
+}
 
-    // choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-    PostMessageW(hwnd, WM_COMMAND, 3, 0);
-    MSG msg;
-    for (;;) {
-        if (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE) && msg.message == WM_COMMAND) break;
-    }
-    wchar_t text[64];
-    GetMenuStringW(popup, static_cast<UINT>(msg.wParam), text, 64, MF_BYCOMMAND);
-    std::printf("Menu item invoked: %d\n", static_cast<int>(msg.wParam));
-    std::printf("You chose : %ls\n", text + 3);
-
-    Sleep(1000);
-    DestroyWindow(hwnd);
-    std::printf(IsWindow(hwnd) ? "Window open\n" : "Window closed\n");
-    return 0;
+int main()
+{
+  std::ifstream file{"rsc/index.html"};
+  std::string html{std::istreambuf_iterator<char>{file}, {}};
+  webview_t window = webview_create(0, nullptr);
+  if (!window) { std::println("Window not created"); return 1; }
+  webview_set_title(window, "M E N U");
+  webview_set_size(window, 500, 450, WEBVIEW_HINT_NONE);
+  webview_bind(window, "printLine", print_line, window);
+  webview_bind(window, "uiSubmit", submit, window);
+  webview_init(window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });");
+  webview_set_html(window, html.c_str());
+  std::println("Window created: M E N U");
+  webview_run(window); // until submit ends it
+  webview_destroy(window);
+  std::println("Window closed");
 }

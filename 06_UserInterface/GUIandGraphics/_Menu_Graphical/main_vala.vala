@@ -1,92 +1,64 @@
-/* Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
- * Written for this collection from the task description (D67: a real GTK 3 window under WSLg, with libgtk-3 loaded by dlopen because the GTK headers are not installed; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md. */
+// Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+// Transliterated from main_c.c (Rosetta Code has no Vala solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+[CCode (has_target = false)]
+delegate void Callback (string id, string arguments, void* window);
+[CCode (cname = "webview_create")]
+extern void* webview_create (int debug, void* parent);
+[CCode (cname = "webview_destroy")]
+extern int webview_destroy (void* window);
+[CCode (cname = "webview_run")]
+extern int webview_run (void* window);
+[CCode (cname = "webview_terminate")]
+extern int webview_terminate (void* window);
+[CCode (cname = "webview_set_title")]
+extern int webview_set_title (void* window, string title);
+[CCode (cname = "webview_set_size")]
+extern int webview_set_size (void* window, int width, int height, int hint);
+[CCode (cname = "webview_bind")]
+extern int webview_bind (void* window, string name, Callback function, void* argument);
+[CCode (cname = "webview_init")]
+extern int webview_init (void* window, string script);
+[CCode (cname = "webview_set_html")]
+extern int webview_set_html (void* window, string html);
 
-[CCode (has_target = false)] delegate int InitCheckFn (void* argc, void* argv);
-[CCode (has_target = false)] delegate void* WindowNewFn (int type);
-[CCode (has_target = false)] delegate void SetTitleFn (void* w, string title);
-[CCode (has_target = false)] delegate void SetSizeFn (void* w, int a, int b);
-[CCode (has_target = false)] delegate void* NewFn ();
-[CCode (has_target = false)] delegate void* NewLabelFn (string label);
-[CCode (has_target = false)] delegate void TwoFn (void* a, void* b);
-[CCode (has_target = false)] delegate unowned string? GetLabelFn (void* item);
-[CCode (has_target = false)] delegate void OneFn (void* a);
-[CCode (has_target = false)] delegate void* OnePtrFn (void* a);
-[CCode (has_target = false)] delegate uint LengthFn (void* list);
-[CCode (has_target = false)] delegate void ActivateCb (void* item, void* data);
-[CCode (has_target = false)] delegate ulong ConnectFn (void* inst, string signal, ActivateCb cb, void* data, void* destroy, int flags);
-[CCode (has_target = false)] delegate int IterationFn (void* context, int may_block);
-
-[CCode (cheader_filename = "dlfcn.h")] extern void* dlopen (string file, int flags);
-[CCode (cheader_filename = "dlfcn.h")] extern void* dlsym (void* handle, string name);
-
-int chosen = 0;
-
-void on_activate (void* item, void* data) {
-    chosen = (int) (long) data;
+// The page's arguments arrive as a JSON list, here ["..."].
+string first (string arguments) {
+    return arguments.substring (2, arguments.length - 4);
 }
 
-void* load (void* lib, string name) {
-    return dlsym (lib, name);
+void print_line (string id, string arguments, void* unused) {
+    print ("%s\n", first (arguments));
 }
 
-void main () {
-    void* gtk = dlopen ("libgtk-3.so.0", 2);
-    InitCheckFn init_check = (InitCheckFn) load (gtk, "gtk_init_check");
-    WindowNewFn window_new = (WindowNewFn) load (gtk, "gtk_window_new");
-    SetTitleFn set_title = (SetTitleFn) load (gtk, "gtk_window_set_title");
-    SetSizeFn set_size = (SetSizeFn) load (gtk, "gtk_window_set_default_size");
-    NewFn menu_bar_new = (NewFn) load (gtk, "gtk_menu_bar_new");
-    NewFn menu_new = (NewFn) load (gtk, "gtk_menu_new");
-    NewLabelFn item_new = (NewLabelFn) load (gtk, "gtk_menu_item_new_with_label");
-    TwoFn shell_append = (TwoFn) load (gtk, "gtk_menu_shell_append");
-    TwoFn set_submenu = (TwoFn) load (gtk, "gtk_menu_item_set_submenu");
-    GetLabelFn get_label = (GetLabelFn) load (gtk, "gtk_menu_item_get_label");
-    OneFn activate = (OneFn) load (gtk, "gtk_menu_item_activate");
-    TwoFn container_add = (TwoFn) load (gtk, "gtk_container_add");
-    OnePtrFn get_children = (OnePtrFn) load (gtk, "gtk_container_get_children");
-    LengthFn list_length = (LengthFn) load (gtk, "g_list_length");
-    OneFn show_all = (OneFn) load (gtk, "gtk_widget_show_all");
-    OneFn destroy = (OneFn) load (gtk, "gtk_widget_destroy");
-    ConnectFn connect = (ConnectFn) load (gtk, "g_signal_connect_data");
-    IterationFn iteration = (IterationFn) load (gtk, "g_main_context_iteration");
+void submit (string id, string arguments, void* window) {
+    print ("You chose : %s\n", first (arguments));
+    webview_terminate (window);
+}
 
-    if (init_check (null, null) == 0) {
-        print ("no display\n");
-        return;
+int main () {
+    string html;
+    try {
+        FileUtils.get_contents ("rsc/index.html", out html);
+    } catch (FileError e) {
+        print ("%s\n", e.message);
+        return 1;
     }
-    string[] labels = { "1: fee fie", "2: huff and puff", "3: mirror mirror", "4: tick tock", "5: Exit" };
-    void* window = window_new (0);
-    set_title (window, "M E N U");
-    set_size (window, 500, 450);
-    void* bar = menu_bar_new ();
-    void* popup = menu_new ();
-    void*[] items = {};
-    for (int i = 0; i < 5; i++) {
-        void* item = item_new (labels[i]);
-        connect (item, "activate", on_activate, (void*) (long) (i + 1), null, 0);
-        shell_append (popup, item);
-        items += item;
+    void* window = webview_create (0, null);
+    if (window == null) {
+        print ("Window not created\n");
+        return 1;
     }
-    void* top = item_new ("M E N U");
-    set_submenu (top, popup);
-    shell_append (bar, top);
-    container_add (window, bar);
-    show_all (window);
-    while (iteration (null, 0) != 0) { }
+    webview_set_title (window, "M E N U");
+    webview_set_size (window, 500, 450, 0);
+    webview_bind (window, "printLine", print_line, window);
+    webview_bind (window, "uiSubmit", submit, window);
+    webview_init (window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });");
+    webview_set_html (window, html);
     print ("Window created: M E N U\n");
-
-    print ("Menu items: %u\n", list_length (get_children (popup)));
-    for (int i = 0; i < 5; i++) print ("%s\n", get_label (items[i]));
-
-    /* choose item 3 as the user would: activate it */
-    activate (items[2]);
-    while (iteration (null, 0) != 0) { }
-    string text = get_label (items[chosen - 1]);
-    print ("Menu item invoked: %d\n", chosen);
-    print ("You chose : %s\n", text.substring (3));
-
-    Thread.usleep (1000000);
-    destroy (window);
-    while (iteration (null, 0) != 0) { }
+    webview_run (window); // until submit ends it
+    webview_destroy (window);
     print ("Window closed\n");
+    return 0;
 }

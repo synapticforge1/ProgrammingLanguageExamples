@@ -1,51 +1,59 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Transliterated from main_cs.cs (Rosetta Code has no F# solution; D67: the Win32 API through P/Invoke, because fsi has no Windows Forms reference). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
 open System
-open System.Diagnostics
+open System.IO
+open System.Reflection
 open System.Runtime.InteropServices
-open System.Text
-open System.Threading
 
-module Native =
-    [<DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)>]
-    extern IntPtr CreateWindowExW(uint32 ex, string cls, string name, uint32 style, int x, int y, int w, int h,
-                                  IntPtr parent, IntPtr menu, IntPtr inst, IntPtr param)
+type Callback = delegate of nativeint * nativeint * nativeint -> unit
 
-    [<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-    extern int GetWindowTextW(IntPtr win, StringBuilder buf, int n)
+[<DllImport("webview")>]
+extern nativeint webview_create(int debug, nativeint parent)
+[<DllImport("webview")>]
+extern int webview_destroy(nativeint window)
+[<DllImport("webview")>]
+extern int webview_run(nativeint window)
+[<DllImport("webview")>]
+extern int webview_terminate(nativeint window)
+[<DllImport("webview")>]
+extern int webview_set_title(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string title)
+[<DllImport("webview")>]
+extern int webview_set_size(nativeint window, int width, int height, int hint)
+[<DllImport("webview")>]
+extern int webview_bind(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string name, Callback f, nativeint argument)
+[<DllImport("webview")>]
+extern int webview_init(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string script)
+[<DllImport("webview")>]
+extern int webview_set_html(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string html)
 
-    [<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-    extern bool PeekMessageW(byte[] msg, IntPtr win, uint32 lo, uint32 hi, uint32 remove)
+// verify.ts gives the path of the library it built; otherwise .NET looks for it by name.
+let load (name: string) =
+    let path = match Environment.GetEnvironmentVariable "EXAMPLE_LIBRARY" with null -> name | p -> p
+    match NativeLibrary.TryLoad path with
+    | true, library -> library
+    | _ -> 0n
+NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), DllImportResolver(fun name _ _ -> load name))
 
-    [<DllImport("user32.dll")>]
-    extern bool TranslateMessage(byte[] msg)
+// The page's arguments arrive as a JSON list, here ["..."].
+let closeWindow = Callback(fun _ arguments window ->
+    let text = Marshal.PtrToStringUTF8 arguments
+    printfn "The page shows: %s" (text.Substring(2, text.Length - 4))
+    webview_terminate window |> ignore)
 
-    [<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-    extern IntPtr DispatchMessageW(byte[] msg)
-
-    [<DllImport("user32.dll", CharSet = CharSet.Unicode)>]
-    extern IntPtr SendMessageW(IntPtr win, uint32 msg, IntPtr wParam, IntPtr lParam)
-
-    [<DllImport("user32.dll")>]
-    extern bool IsWindow(IntPtr win)
-
-// STATIC is a system window class; DefWindowProc answers WM_CLOSE by destroying the window.
-let win = Native.CreateWindowExW(0u, "STATIC", "Hello", 0x10CF0000u, 100, 100, 400, 300, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero)
-if win = IntPtr.Zero then
+let html = File.ReadAllText "rsc/index.html"
+let window = webview_create (0, 0n)
+if window = 0n then
     printfn "Window not created"
-else
-    let title = StringBuilder(64)
-    Native.GetWindowTextW(win, title, 64) |> ignore
-    printfn "Window created: %s" (title.ToString())
-
-    // keep the window open for about a second, handling its messages
-    let msg : byte[] = Array.zeroCreate 48
-    let sw = Stopwatch.StartNew()
-    while sw.ElapsedMilliseconds < 1000L do
-        while Native.PeekMessageW(msg, IntPtr.Zero, 0u, 0u, 1u) do
-            Native.TranslateMessage(msg) |> ignore
-            Native.DispatchMessageW(msg) |> ignore
-        Thread.Sleep 10
-
-    Native.SendMessageW(win, 0x0010u, IntPtr.Zero, IntPtr.Zero) |> ignore   // WM_CLOSE: the request to close
-    printfn "%s" (if Native.IsWindow win then "Window still open" else "Window closed")
+    exit 1
+webview_set_title (window, "Hello") |> ignore
+webview_set_size (window, 800, 600, 0) |> ignore
+webview_bind (window, "closeWindow", closeWindow, window) |> ignore
+webview_init (window, "window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));") |> ignore
+webview_set_html (window, html) |> ignore
+printfn "Window created: Hello"
+webview_run window |> ignore // until closeWindow ends it
+webview_destroy window |> ignore
+GC.KeepAlive closeWindow // the library held only a pointer to it
+printfn "Window closed"

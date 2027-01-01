@@ -1,75 +1,52 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window through V C interop; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
-#include <windows.h>
-#flag windows -luser32
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+import os
 
-fn C.CreateWindowExW(u32, &u16, &u16, u32, int, int, int, int, voidptr, voidptr, voidptr, voidptr) voidptr
-fn C.CreateMenu() voidptr
-fn C.CreatePopupMenu() voidptr
-fn C.AppendMenuW(voidptr, u32, u64, &u16) int
-fn C.SetMenu(voidptr, voidptr) int
-fn C.GetMenuItemCount(voidptr) int
-fn C.GetMenuStringW(voidptr, u32, &u16, int, u32) int
-fn C.ShowWindow(voidptr, int) int
-fn C.PostMessageW(voidptr, u32, u64, i64) int
-fn C.PeekMessageW(voidptr, voidptr, u32, u32, u32) int
-fn C.DestroyWindow(voidptr) int
-fn C.IsWindow(voidptr) int
-fn C.Sleep(u32)
+#flag -lwebview
+#include "webview.h"
 
-struct Msg {
-mut:
-	hwnd    voidptr
-	message u32
-	wparam  u64
-	lparam  i64
-	time    u32
-	x       int
-	y       int
+fn C.webview_create(debug i32, parent voidptr) voidptr
+fn C.webview_destroy(window voidptr) i32
+fn C.webview_run(window voidptr) i32
+fn C.webview_terminate(window voidptr) i32
+fn C.webview_set_title(window voidptr, title &char) i32
+fn C.webview_set_size(window voidptr, width i32, height i32, hint i32) i32
+fn C.webview_bind(window voidptr, name &char, function voidptr, argument voidptr) i32
+fn C.webview_init(window voidptr, script &char) i32
+fn C.webview_set_html(window voidptr, html &char) i32
+
+// The page's arguments arrive as a JSON list, here ["..."].
+fn first(arguments &char) string {
+	text := unsafe { cstring_to_vstring(arguments) }
+	return text[2..text.len - 2]
 }
 
-fn menu_string(popup voidptr, id u32) string {
-	buf := [64]u16{}
-	n := C.GetMenuStringW(popup, id, &buf[0], 64, 0)
-	return unsafe { string_from_wide2(&buf[0], n) }
+fn print_line(_id &char, arguments &char, _unused voidptr) {
+	println(first(arguments))
+}
+
+fn submit(_id &char, arguments &char, window voidptr) {
+	println('You chose : ${first(arguments)}')
+	C.webview_terminate(window)
 }
 
 fn main() {
-	labels := ['1: fee fie', '2: huff and puff', '3: mirror mirror', '4: tick tock', '5: Exit']
-	hwnd := C.CreateWindowExW(0, 'STATIC'.to_wide(), 'M E N U'.to_wide(), 0x10CF0000, 100, 100, 500, 450, unsafe { nil },
-		unsafe { nil }, unsafe { nil }, unsafe { nil })
-	bar := C.CreateMenu()
-	popup := C.CreatePopupMenu()
-	for i, l in labels {
-		C.AppendMenuW(popup, 0, u64(i + 1), l.to_wide())
+	html := os.read_file('rsc/index.html')!
+	window := C.webview_create(0, unsafe { nil })
+	if window == unsafe { nil } {
+		println('Window not created')
+		exit(1)
 	}
-	C.AppendMenuW(bar, 0x10, u64(popup), 'M E N U'.to_wide())
-	C.SetMenu(hwnd, bar)
-	C.ShowWindow(hwnd, 5)
+	C.webview_set_title(window, c'M E N U')
+	C.webview_set_size(window, 500, 450, 0)
+	C.webview_bind(window, c'printLine', print_line, window)
+	C.webview_bind(window, c'uiSubmit', submit, window)
+	C.webview_init(window, c"window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });")
+	C.webview_set_html(window, &char(html.str))
 	println('Window created: M E N U')
-
-	println('Menu items: ${C.GetMenuItemCount(popup)}')
-	for i in 1 .. 6 {
-		println(menu_string(popup, u32(i)))
-	}
-
-	// choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-	C.PostMessageW(hwnd, 0x0111, 3, 0)
-	mut msg := Msg{}
-	for {
-		if C.PeekMessageW(&msg, unsafe { nil }, 0, 0, 1) != 0 && msg.message == 0x0111 {
-			break
-		}
-	}
-	text := menu_string(popup, u32(msg.wparam))
-	println('Menu item invoked: ${msg.wparam}')
-	println('You chose : ${text[3..]}')
-
-	C.Sleep(1000)
-	C.DestroyWindow(hwnd)
-	if C.IsWindow(hwnd) != 0 {
-		println('Window open')
-	} else {
-		println('Window closed')
-	}
+	C.webview_run(window) // until submit ends it
+	C.webview_destroy(window)
+	println('Window closed')
 }

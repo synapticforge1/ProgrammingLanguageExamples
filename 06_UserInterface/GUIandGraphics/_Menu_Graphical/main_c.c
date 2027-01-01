@@ -1,42 +1,57 @@
-/* Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
- * Written for this collection from the task description (D67: a real Win32 window and menu bar; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md. */
-#include <windows.h>
+// Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
+// Written for this collection from the task description. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include "webview.h"
 
-#pragma comment(lib, "user32")
+static char *read_file(const char *path)
+{
+  FILE *f = fopen(path, "rb");
+  if (!f) { printf("Cannot read %s\n", path); exit(1); }
+  fseek(f, 0, SEEK_END);
+  long size = ftell(f);
+  rewind(f);
+  char *text = malloc((size_t)size + 1);
+  if (!text) { printf("Out of memory\n"); exit(1); }
+  size_t n = fread(text, 1, (size_t)size, f);
+  text[n] = '\0';
+  fclose(f);
+  return text;
+}
 
-int main(void) {
-    const wchar_t *labels[] = { L"1: fee fie", L"2: huff and puff", L"3: mirror mirror", L"4: tick tock", L"5: Exit" };
-    HWND hwnd = CreateWindowExW(0, L"STATIC", L"M E N U", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
-                                100, 100, 500, 450, NULL, NULL, NULL, NULL);
-    HMENU bar = CreateMenu(), popup = CreatePopupMenu();
-    for (int i = 0; i < 5; i++) AppendMenuW(popup, MF_STRING, i + 1, labels[i]);
-    AppendMenuW(bar, MF_POPUP, (UINT_PTR)popup, L"M E N U");
-    SetMenu(hwnd, bar);
-    ShowWindow(hwnd, SW_SHOW);
-    printf("Window created: M E N U\n");
+/* The page's arguments arrive as a JSON list, here ["..."]. */
+static void print_line(const char *id, const char *arguments, void *unused)
+{
+  (void)id;
+  (void)unused;
+  printf("%.*s\n", (int)strlen(arguments) - 4, arguments + 2);
+}
 
-    printf("Menu items: %d\n", GetMenuItemCount(popup));
-    for (int i = 1; i <= 5; i++) {
-        wchar_t text[64];
-        GetMenuStringW(popup, i, text, 64, MF_BYCOMMAND);
-        printf("%ls\n", text);
-    }
+static void submit(const char *id, const char *arguments, void *window)
+{
+  (void)id;
+  printf("You chose : %.*s\n", (int)strlen(arguments) - 4, arguments + 2);
+  webview_terminate(window);
+}
 
-    /* choose item 3 as the user would: the menu sends WM_COMMAND with the item id */
-    PostMessageW(hwnd, WM_COMMAND, 3, 0);
-    MSG msg;
-    for (;;) {
-        if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE) && msg.message == WM_COMMAND) break;
-    }
-    wchar_t text[64];
-    GetMenuStringW(popup, (UINT)msg.wParam, text, 64, MF_BYCOMMAND);
-    printf("Menu item invoked: %d\n", (int)msg.wParam);
-    printf("You chose : %ls\n", text + 3);
-
-    Sleep(1000);
-    DestroyWindow(hwnd);
-    printf(IsWindow(hwnd) ? "Window open\n" : "Window closed\n");
-    return 0;
+int main(void)
+{
+  char *html = read_file("rsc/index.html");
+  webview_t window = webview_create(0, NULL);
+  if (!window) { printf("Window not created\n"); return 1; }
+  webview_set_title(window, "M E N U");
+  webview_set_size(window, 500, 450, WEBVIEW_HINT_NONE);
+  webview_bind(window, "printLine", print_line, window);
+  webview_bind(window, "uiSubmit", submit, window);
+  webview_init(window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });");
+  webview_set_html(window, html);
+  printf("Window created: M E N U\n");
+  webview_run(window); /* until submit ends it */
+  webview_destroy(window);
+  printf("Window closed\n");
+  free(html);
+  return 0;
 }

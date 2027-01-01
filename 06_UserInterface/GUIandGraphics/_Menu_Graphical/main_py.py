@@ -1,116 +1,50 @@
-# /// script
-# requires-python = "==3.12.*"
-# dependencies = ["toga>=0.4.0"]
-# ///
 # Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-# Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Changed (D67): after the bridge is up the program reads the menu back, clicks item 3 itself, prints the check
-# lines instead of showing the dialog, and exits after about a second.
-
-import toga
-from toga.constants import WindowState
-from toga.style import Pack
-import os
+# Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+# The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+# Changed (D100): uses the webview library like the other languages (it used the package toga).
+import ctypes
 import json
-import asyncio
+import os
+import sys
+from ctypes import CFUNCTYPE, c_char_p, c_int, c_void_p
 
-class UniversalWindowManager(toga.App):
-    def startup(self):
-        self.main_window = toga.MainWindow(title="Universal Window Manager", size=(800, 600))
-        self.browser = toga.WebView(style=Pack(flex=1))
-        
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        file_path = os.path.join(script_dir, "rsc", "index.html")
-        
-        if os.path.exists(file_path):
-            with open(file_path, "r", encoding="utf-8") as f:
-                self.browser.set_content(f"file:///{os.path.dirname(file_path)}/", f.read())
+# verify.ts gives the path of the library it built; otherwise the system looks for it by name.
+NAMES = {"win32": "webview.dll", "darwin": "libwebview.dylib"}
+webview = ctypes.CDLL(os.environ.get("EXAMPLE_LIBRARY") or NAMES.get(sys.platform, "libwebview.so"))
+Callback = CFUNCTYPE(None, c_char_p, c_char_p, c_void_p)
+webview.webview_create.restype = c_void_p
+webview.webview_create.argtypes = [c_int, c_void_p]
+webview.webview_destroy.argtypes = webview.webview_run.argtypes = webview.webview_terminate.argtypes = [c_void_p]
+webview.webview_set_title.argtypes = webview.webview_init.argtypes = webview.webview_set_html.argtypes = [c_void_p, c_char_p]
+webview.webview_set_size.argtypes = [c_void_p, c_int, c_int, c_int]
+webview.webview_bind.argtypes = [c_void_p, c_char_p, Callback, c_void_p]
 
-        self.main_window.content = self.browser
-        self.main_window.show()
 
-    def on_running(self):
-        asyncio.create_task(self.establish_bridge())
-        asyncio.create_task(self.drive())
+@Callback
+def print_line(_id, arguments, _unused):
+    """The page's arguments arrive as a JSON list."""
+    print(json.loads(arguments)[0])
 
-    async def drive(self):
-        """Do what a user would: read the menu, choose item 3, then close the window after a second."""
-        await asyncio.sleep(1.5)
-        info = await self.browser.evaluate_javascript(
-            "JSON.stringify([document.getElementById('main-menu-btn').firstChild.textContent.trim(),"
-            " ...[...document.querySelectorAll('.dropdown-item')].map(e => e.textContent)])")
-        title, *items = json.loads(info)
-        print(f"Window created: {title}")
-        print(f"Menu items: {len(items)}")
-        for item in items:
-            print(item)
-        print("Menu item invoked: 3", flush=True)
-        self.browser.evaluate_javascript("document.querySelectorAll('.dropdown-item')[2].click()")
-        await asyncio.sleep(1.0)
-        self.exit()
 
-    async def establish_bridge(self):
-        await asyncio.sleep(0.5)
-        try:
-            native_webview = self.browser._impl.native
-            # Note: We keep the native event binding simple
-            native_webview.WebMessageReceived += self._raw_message_handler
-            
-            injection = """
-            (function() {
-                const send = (a, v = null) => {
-                    if (window.chrome?.webview) {
-                        window.chrome.webview.postMessage(JSON.stringify({action: a, value: v}));
-                    }
-                };
-                window.uiMaximize = () => send('maximize');
-                window.uiMinimize = () => send('minimize');
-                window.uiTerminate = () => send('terminate');
-                window.uiSubmit = (val) => send('alert', val); 
-            })();
-            """
-            self.browser.evaluate_javascript(injection)
-        except Exception:
-            pass 
+@Callback
+def submit(_id, arguments, window):
+    print("You chose :", json.loads(arguments)[0])
+    webview.webview_terminate(window)
 
-    def _raw_message_handler(self, sender, args):
-        """Dispatches the message to an async handler to allow for awaited dialogs."""
-        try:
-            message = args.TryGetWebMessageAsString()
-            data = json.loads(message)
-            # Schedule the async processing on the main event loop
-            asyncio.create_task(self.handle_action_async(data))
-        except Exception as e:
-            print(f"Error dispatching message: {e}")
 
-    async def handle_action_async(self, data):
-        """The actual logic where we can now safely 'await' dialogs."""
-        action = data.get("action")
-        value = data.get("value")
-        
-        if action == "alert":
-            print(f"You chose : {value}", flush=True)
-            if value == "Exit":
-                self.exit()
-                
-        elif action == "maximize":
-            if self.main_window.state == WindowState.MAXIMIZED:
-                self.main_window.state = WindowState.NORMAL
-            else:
-                self.main_window.state = WindowState.MAXIMIZED
-                
-        elif action == "minimize":
-            self.main_window.state = WindowState.MINIMIZED
-            
-        elif action == "terminate":
-            await self.main_window.dialog(
-                toga.InfoDialog("Exit", "Goodbye!")
-            )
-            self.exit()
-
-def main():
-    return UniversalWindowManager("Universal Window Manager", "org.example.windowmanager")
-
-if __name__ == "__main__":
-    main().main_loop()
-    print("Window closed")
+with open("rsc/index.html", encoding="utf-8") as file:
+    html = file.read()
+window = webview.webview_create(0, None)
+if not window:
+    sys.exit("Window not created")
+webview.webview_set_title(window, b"M E N U")
+webview.webview_set_size(window, 500, 450, 0)
+webview.webview_bind(window, b"printLine", print_line, window)
+webview.webview_bind(window, b"uiSubmit", submit, window)
+webview.webview_init(window, b"window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });")
+webview.webview_set_html(window, html.encode())
+print("Window created: M E N U")
+webview.webview_run(window)  # until submit ends it
+webview.webview_destroy(window)
+print("Window closed")

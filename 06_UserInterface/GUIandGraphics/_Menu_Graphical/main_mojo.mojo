@@ -1,5 +1,5 @@
 # Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-# Transliterated from main_swift.swift (Rosetta Code has no Mojo solution for a GUI menu). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Transliterated from main_c.c (Rosetta Code has no Mojo solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # /// conda-script
 # channels = ["https://conda.modular.com/max", "conda-forge"]
 # entrypoint = "mojo ${SCRIPT}"
@@ -7,10 +7,11 @@
 # [dependencies]
 # mojo = "==1.2.0"
 # /// end-conda-script
-# D81: a real GTK 3 window under WSLg; libgtk-3 is loaded with std.ffi.OwnedDLHandle and called directly, as the Swift and Vala versions do. Mojo has no global variables, so the "activate" callback writes the chosen number through the address passed as its data argument.
+# Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+# The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
 from std.ffi import OwnedDLHandle
-from std.memory import alloc, dealloc, Layout, UnsafePointer
-from std.time import sleep
+from std.memory import UnsafePointer
+from std.os import getenv
 
 
 def cstr(s: String) -> List[UInt8]:
@@ -19,81 +20,50 @@ def cstr(s: String) -> List[UInt8]:
     return b^
 
 
-# data points at a record of two Ints: the address of the "chosen" cell and this item's number
-def on_activate(item: Int, data: Int) abi("C"):
-    var rec = UnsafePointer[Int, MutAnyOrigin](unsafe_from_address=data)
-    var cell = UnsafePointer[Int, MutAnyOrigin](unsafe_from_address=rec[0])
-    cell[] = rec[1]
+def library() raises -> OwnedDLHandle:
+    """Verify.ts gives the path of the library it built; otherwise the system looks for it by name."""
+    return OwnedDLHandle(getenv("EXAMPLE_LIBRARY", "libwebview.so"))
 
 
-def read_cstr(addr: Int) -> String:
-    var p = UnsafePointer[UInt8, MutAnyOrigin](unsafe_from_address=addr)
-    var bytes = List[UInt8]()
-    var i = 0
-    while p[i] != 0:
-        bytes.append(p[i])
-        i += 1
-    return String(unsafe_from_utf8=bytes)
+# The page's arguments arrive as a JSON list, here ["..."].
+def first(arguments: Int) -> String:
+    var text = String(unsafe_from_utf8_ptr=UnsafePointer[UInt8, MutAnyOrigin](unsafe_from_address=arguments))
+    return text.replace('["', "").replace('"]', "")
+
+
+def print_line(id: Int, arguments: Int, unused: Int) abi("C"):
+    print(first(arguments))
+
+
+def submit(id: Int, arguments: Int, window: Int) abi("C"):
+    print("You chose :", first(arguments))
+    try:
+        _ = library().call["webview_terminate", Int32](window)
+    except:
+        print("The library is gone")
 
 
 def main() raises:
-    var gtk = OwnedDLHandle("libgtk-3.so.0")
-
-    def pump(gtk: OwnedDLHandle):
-        while gtk.call["g_main_context_iteration", Int32](0, Int32(0)) != 0:
-            pass
-
-    if gtk.call["gtk_init_check", Int32](0, 0) == 0:
-        print("no display")
+    var html: String
+    with open("rsc/index.html", "r") as file:
+        html = file.read()
+    var webview = library()
+    var window = webview.call["webview_create", Int](Int32(0), Int(0))
+    if window == 0:
+        print("Window not created")
         return
-
-    var labels: List[String] = [
-        "1: fee fie", "2: huff and puff", "3: mirror mirror", "4: tick tock", "5: Exit",
-    ]
-    var window = gtk.call["gtk_window_new", Int](Int32(0))
-    gtk.call["gtk_window_set_title"](window, cstr("M E N U").unsafe_ptr())
-    gtk.call["gtk_window_set_default_size"](window, Int32(500), Int32(450))
-    var bar = gtk.call["gtk_menu_bar_new", Int]()
-    var popup = gtk.call["gtk_menu_new", Int]()
-
-    var chosen = alloc(Layout[Int](count=1))
-    var cell = chosen.unsafe_ptr()
-    cell[unsafe_offset=0] = 0
-    var recs = alloc(Layout[Int](count=10))
-    var rp = recs.unsafe_ptr()
-    var items = List[Int]()
-    var signal = cstr("activate")
-    for i in range(len(labels)):
-        rp[unsafe_offset=2 * i] = Int(cell)
-        rp[unsafe_offset=2 * i + 1] = i + 1
-        var item = gtk.call["gtk_menu_item_new_with_label", Int](cstr(labels[i]).unsafe_ptr())
-        _ = gtk.call["g_signal_connect_data", UInt](
-            item, signal.unsafe_ptr(), on_activate, Int(rp) + 16 * i, 0, Int32(0)
-        )
-        gtk.call["gtk_menu_shell_append"](popup, item)
-        items.append(item)
-    var top = gtk.call["gtk_menu_item_new_with_label", Int](cstr("M E N U").unsafe_ptr())
-    gtk.call["gtk_menu_item_set_submenu"](top, popup)
-    gtk.call["gtk_menu_shell_append"](bar, top)
-    gtk.call["gtk_container_add"](window, bar)
-    gtk.call["gtk_widget_show_all"](window)
-    pump(gtk)
+    var title = cstr("M E N U")
+    var line_name = cstr("printLine")
+    var name = cstr("uiSubmit")
+    var script = cstr("window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });")
+    var page = cstr(html)
+    _ = webview.call["webview_set_title", Int32](window, title.unsafe_ptr())
+    _ = webview.call["webview_set_size", Int32](window, Int32(500), Int32(450), Int32(0))
+    _ = webview.call["webview_bind", Int32](window, line_name.unsafe_ptr(), print_line, Int(0))
+    _ = webview.call["webview_bind", Int32](window, name.unsafe_ptr(), submit, window)
+    _ = webview.call["webview_init", Int32](window, script.unsafe_ptr())
+    _ = webview.call["webview_set_html", Int32](window, page.unsafe_ptr())
     print("Window created: M E N U")
-
-    print("Menu items:", gtk.call["g_list_length", UInt32](gtk.call["gtk_container_get_children", Int](popup)))
-    for item in items:
-        print(read_cstr(gtk.call["gtk_menu_item_get_label", Int](item)))
-
-    # choose item 3 as the user would: activate it
-    gtk.call["gtk_menu_item_activate"](items[2])
-    pump(gtk)
-    var text = read_cstr(gtk.call["gtk_menu_item_get_label", Int](items[cell[unsafe_offset=0] - 1]))
-    print("Menu item invoked:", cell[unsafe_offset=0])
-    print("You chose :", String(text[byte=3:]))
-
-    sleep(1.0)
-    gtk.call["gtk_widget_destroy"](window)
-    pump(gtk)
+    _ = webview.call["webview_run", Int32](window)  # until submit ends it
+    _ = webview.call["webview_destroy", Int32](window)
     print("Window closed")
-    dealloc(chosen^)
-    dealloc(recs^)

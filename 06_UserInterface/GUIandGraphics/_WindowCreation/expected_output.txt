@@ -1,2 +1,3 @@
 Window created: Hello
+The page shows: Window Created Successfully
 Window closed

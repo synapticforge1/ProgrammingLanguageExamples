@@ -1,57 +1,40 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Adapted from the Rosetta Code C++ solution (GFDL 1.3), updated for Windows (D67: Win32 controls instead of Qt). See ATTRIBUTION.md.
-// The RC class EntryWidget (a string label and field, a number label and field) becomes a Win32 window with the same
-// controls. The program fills the fields itself, reads them back, prints what it read and closes after about one second.
-#include <windows.h>
-#include <cstdio>
-#include <cstdlib>
-#pragma comment(lib, "user32")
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
+#include <fstream>
+#include <iterator>
+#include <print>
+#include <string>
+#include <string_view>
+#define WEBVIEW_SHARED // use the built library, not the code in the header
+#define WEBVIEW_HEADER
+#include "webview.h"
 
-class EntryWidget {
-public:
-  HWND win, stringinput, numberinput;
+// The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+void submit(const char *, const char *arguments, void *window)
+{
+  std::string text{arguments};
+  const auto middle = text.find("\",\"");
+  const int number = std::stoi(text.substr(2, middle - 2));
+  std::println("String entered: {}", text.substr(middle + 3, text.size() - middle - 5));
+  std::println("Integer entered: {}", number);
+  webview_terminate(window);
+}
 
-  EntryWidget() {
-    const DWORD child = WS_CHILD | WS_VISIBLE;
-    win = make(WS_OVERLAPPEDWINDOW | WS_VISIBLE, L"STATIC", L"Insert values", 100, 100, 360, 180, nullptr);
-    make(child, L"STATIC", L"Enter a string!", 10, 14, 110, 22, win);
-    stringinput = make(child | WS_BORDER | ES_AUTOHSCROLL, L"EDIT", L"", 130, 10, 200, 24, win);
-    make(child, L"STATIC", L"Enter a number!", 10, 50, 110, 22, win);
-    numberinput = make(child | WS_BORDER | ES_NUMBER, L"EDIT", L"0", 130, 46, 200, 24, win);
-  }
-
-private:
-  static HWND make(DWORD style, const wchar_t *cls, const wchar_t *text, int x, int y, int w, int h, HWND parent) {
-    return CreateWindowExW(0, cls, text, style, x, y, w, h, parent, nullptr, nullptr, nullptr);
-  }
-};
-
-int main() {
-  EntryWidget theWidget;
-  std::printf("Window created\n");
-
-  // The program fills the controls itself (no human at the keyboard).
-  SetWindowTextW(theWidget.stringinput, L"Hello, World");
-  SetWindowTextW(theWidget.numberinput, L"75000");
-  ShowWindow(theWidget.win, SW_SHOW);
-
-  // Keep the window on screen and serviced for about one second.
-  ULONGLONG end = GetTickCount64() + 1000;
-  while (GetTickCount64() < end) {
-    MSG msg;
-    while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
-    MsgWaitForMultipleObjects(0, nullptr, FALSE, 20, QS_ALLINPUT);
-  }
-
-  // Read the controls back.
-  wchar_t c[256], n[64];
-  GetWindowTextW(theWidget.stringinput, c, 256);
-  GetWindowTextW(theWidget.numberinput, n, 64);
-  std::printf("String entered: %ls\n", c);
-  std::printf("Integer entered: %d\n", _wtoi(n));
-
-  DestroyWindow(theWidget.win);
-  std::printf("Window closed\n");
-  std::fflush(stdout);
-  return 0;
+int main()
+{
+  std::ifstream file{"rsc/index.html"};
+  std::string html{std::istreambuf_iterator<char>{file}, {}};
+  webview_t window = webview_create(0, nullptr);
+  if (!window) { std::println("Window not created"); return 1; }
+  webview_set_title(window, "Input Example");
+  webview_set_size(window, 400, 300, WEBVIEW_HINT_NONE);
+  webview_bind(window, "uiSubmit", submit, window);
+  webview_init(window, "window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });");
+  webview_set_html(window, html.c_str());
+  std::println("Window created");
+  webview_run(window); // until submit ends it
+  webview_destroy(window);
+  std::println("Window closed");
 }

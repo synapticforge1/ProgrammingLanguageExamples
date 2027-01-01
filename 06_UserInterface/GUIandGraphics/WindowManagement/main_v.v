@@ -1,101 +1,99 @@
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
-// Transliterated from main_c.c (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Win32 API through V's C interop, on the predefined STATIC window class; D67: the window closes itself after a second.
-import time
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The page calls runSteps, which does everything once, and then closes the window. The buttons of the page work too.
+import os
 
-#flag windows -luser32
-#include <windows.h>
+#flag -lwebview
+#include "webview.h"
+#include "@DIR/window.h"
 
-@[typedef]
-struct C.RECT {
-mut:
-	left   int
-	top    int
-	right  int
-	bottom int
+fn C.webview_create(debug i32, parent voidptr) voidptr
+fn C.webview_destroy(window voidptr) i32
+fn C.webview_run(window voidptr) i32
+fn C.webview_terminate(window voidptr) i32
+fn C.webview_set_title(window voidptr, title &char) i32
+fn C.webview_set_size(window voidptr, width i32, height i32, hint i32) i32
+fn C.webview_bind(window voidptr, name &char, function voidptr, argument voidptr) i32
+fn C.webview_init(window voidptr, script &char) i32
+fn C.webview_set_html(window voidptr, html &char) i32
+fn C.webview_get_window(window voidptr) voidptr
+fn C.webview_eval(window voidptr, script &char) i32
+// These functions are in window.cc, which verify.ts builds into the library.
+fn C.window_visible(handle voidptr) i32
+fn C.window_minimized(handle voidptr) i32
+fn C.window_maximized(handle voidptr) i32
+fn C.window_x(handle voidptr) i32
+fn C.window_y(handle voidptr) i32
+fn C.window_width(handle voidptr) i32
+fn C.window_height(handle voidptr) i32
+fn C.window_exists(handle voidptr) i32
+fn C.window_hide(handle voidptr)
+fn C.window_show(handle voidptr)
+fn C.window_minimize(handle voidptr)
+fn C.window_maximize(handle voidptr)
+fn C.window_restore(handle voidptr)
+fn C.window_move(handle voidptr, x i32, y i32)
+fn C.window_resize(handle voidptr, width i32, height i32)
+
+// Does each thing once and prints what the system then reports.
+fn run_steps(_id &char, _arguments &char, window voidptr) {
+	handle := C.webview_get_window(window)
+	C.window_hide(handle)
+	println('Window hidden: visible=${C.window_visible(handle) != 0}')
+	C.window_show(handle)
+	println('Window shown: visible=${C.window_visible(handle) != 0}')
+	C.window_minimize(handle)
+	println('Window minimized: minimized=${C.window_minimized(handle) != 0}')
+	C.window_restore(handle)
+	println('Window restored: minimized=${C.window_minimized(handle) != 0} maximized=${C.window_maximized(handle) != 0}')
+	C.window_maximize(handle)
+	println('Window maximized: maximized=${C.window_maximized(handle) != 0}')
+	C.window_restore(handle)
+	println('Window restored: minimized=${C.window_minimized(handle) != 0} maximized=${C.window_maximized(handle) != 0}')
+	C.window_move(handle, 100, 80)
+	println('Window moved: x=${C.window_x(handle)} y=${C.window_y(handle)}')
+	C.window_resize(handle, 640, 480)
+	println('Window resized: width=${C.window_width(handle)} height=${C.window_height(handle)}')
+	C.webview_eval(window, c'setTimeout(uiTerminate, 1000)')
 }
 
-@[typedef]
-struct C.MSG {
-	hwnd voidptr
-}
-
-fn C.CreateWindowExA(dwExStyle u32, lpClassName &char, lpWindowName &char, dwStyle u32, x int, y int, w int, h int, parent voidptr, menu voidptr, inst voidptr, param voidptr) voidptr
-fn C.ShowWindow(hwnd voidptr, cmd int) int
-fn C.UpdateWindow(hwnd voidptr) int
-fn C.MoveWindow(hwnd voidptr, x int, y int, w int, h int, repaint int) int
-fn C.GetWindowRect(hwnd voidptr, r &C.RECT) int
-fn C.IsWindowVisible(hwnd voidptr) int
-fn C.IsIconic(hwnd voidptr) int
-fn C.IsZoomed(hwnd voidptr) int
-fn C.IsWindow(hwnd voidptr) int
-fn C.DestroyWindow(hwnd voidptr) int
-fn C.PeekMessageA(msg &C.MSG, hwnd voidptr, min u32, max u32, remove u32) int
-fn C.TranslateMessage(msg &C.MSG) int
-fn C.DispatchMessageA(msg &C.MSG) isize
-
-const ws_overlappedwindow = u32(0x00CF0000)
-const sw_hide = 0
-const sw_maximize = 3
-const sw_show = 5
-const sw_minimize = 6
-const sw_restore = 9
-
-fn pump() {
-	msg := C.MSG{}
-	for C.PeekMessageA(&msg, unsafe { nil }, 0, 0, 1) != 0 {
-		C.TranslateMessage(&msg)
-		C.DispatchMessageA(&msg)
+// The three buttons of the page.
+fn maximize(_id &char, _arguments &char, window voidptr) {
+	handle := C.webview_get_window(window)
+	if C.window_maximized(handle) != 0 {
+		C.window_restore(handle)
+	} else {
+		C.window_maximize(handle)
 	}
 }
 
-fn tf(n int) string {
-	return if n != 0 { 'true' } else { 'false' }
+fn minimize(_id &char, _arguments &char, window voidptr) {
+	C.window_minimize(C.webview_get_window(window))
+}
+
+fn terminate(_id &char, _arguments &char, window voidptr) {
+	C.webview_terminate(window)
 }
 
 fn main() {
-	hwnd := C.CreateWindowExA(0, c'STATIC', c'Universal Window Manager', ws_overlappedwindow, 0, 0, 400, 300,
-		unsafe { nil }, unsafe { nil }, unsafe { nil }, unsafe { nil })
-	if hwnd == unsafe { nil } {
-		println('Window creation failed')
-		return
+	html := os.read_file('rsc/index.html')!
+	window := C.webview_create(0, unsafe { nil })
+	if window == unsafe { nil } {
+		println('Window not created')
+		exit(1)
 	}
-	C.ShowWindow(hwnd, sw_show)
-	C.UpdateWindow(hwnd)
-	pump()
+	C.webview_set_title(window, c'Universal Window Manager')
+	C.webview_set_size(window, 800, 600, 0)
+	C.webview_bind(window, c'runSteps', run_steps, window)
+	C.webview_bind(window, c'uiMaximize', maximize, window)
+	C.webview_bind(window, c'uiMinimize', minimize, window)
+	C.webview_bind(window, c'uiTerminate', terminate, window)
+	C.webview_init(window, c"window.addEventListener('DOMContentLoaded', () => setTimeout(runSteps, 500));")
+	C.webview_set_html(window, &char(html.str))
 	println('Window created: Universal Window Manager')
-
-	C.ShowWindow(hwnd, sw_hide)
-	println('Window hidden: visible=${tf(C.IsWindowVisible(hwnd))}')
-
-	C.ShowWindow(hwnd, sw_show)
-	println('Window shown: visible=${tf(C.IsWindowVisible(hwnd))}')
-
-	C.ShowWindow(hwnd, sw_minimize)
-	println('Window minimized: minimized=${tf(C.IsIconic(hwnd))}')
-
-	C.ShowWindow(hwnd, sw_restore)
-	println('Window restored: minimized=${tf(C.IsIconic(hwnd))} maximized=${tf(C.IsZoomed(hwnd))}')
-
-	C.ShowWindow(hwnd, sw_maximize)
-	println('Window maximized: maximized=${tf(C.IsZoomed(hwnd))}')
-
-	C.ShowWindow(hwnd, sw_restore)
-	println('Window restored: minimized=${tf(C.IsIconic(hwnd))} maximized=${tf(C.IsZoomed(hwnd))}')
-
-	mut r := C.RECT{}
-	C.MoveWindow(hwnd, 100, 80, 400, 300, 1)
-	C.GetWindowRect(hwnd, &r)
-	println('Window moved: x=${r.left} y=${r.top}')
-
-	C.MoveWindow(hwnd, 100, 80, 640, 480, 1)
-	C.GetWindowRect(hwnd, &r)
-	println('Window resized: width=${r.right - r.left} height=${r.bottom - r.top}')
-
-	pump()
-	time.sleep(1 * time.second)
-
-	C.DestroyWindow(hwnd)
-	pump()
-	println('Window closed: exists=${tf(C.IsWindow(hwnd))}')
+	handle := C.webview_get_window(window)
+	C.webview_run(window) // until terminate ends it
+	C.webview_destroy(window)
+	println('Window closed: exists=${C.window_exists(handle) != 0}')
 }

@@ -1,60 +1,54 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window through P/Invoke; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
-using System;
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
+using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Text;
 
-Console.OutputEncoding = new UTF8Encoding(false);
-string[] labels = { "1: fee fie", "2: huff and puff", "3: mirror mirror", "4: tick tock", "5: Exit" };
-IntPtr hwnd = Win.CreateWindowExW(0, "STATIC", "M E N U", 0x10CF0000, 100, 100, 500, 450, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-IntPtr bar = Win.CreateMenu(), popup = Win.CreatePopupMenu();
-for (int i = 0; i < 5; i++) Win.AppendMenuW(popup, 0, (UIntPtr)(i + 1), labels[i]);
-Win.AppendMenuW(bar, 0x10, (UIntPtr)(ulong)popup, "M E N U");
-Win.SetMenu(hwnd, bar);
-Win.ShowWindow(hwnd, 5);
+// verify.ts gives the path of the library it built; otherwise .NET looks for it by name.
+NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), (name, _, _) =>
+    NativeLibrary.TryLoad(Environment.GetEnvironmentVariable("EXAMPLE_LIBRARY") ?? name, out nint library) ? library : 0);
+
+string html = File.ReadAllText("rsc/index.html");
+nint window = Webview.Create(0, 0);
+if (window == 0) { Console.WriteLine("Window not created"); return 1; }
+
+// The page's arguments arrive as a JSON list, here ["..."].
+static string First(nint arguments) => Marshal.PtrToStringUTF8(arguments)![2..^2];
+Webview.Callback printLine = (_, arguments, _) => Console.WriteLine(First(arguments));
+Webview.Callback submit = (_, arguments, w) =>
+{
+    Console.WriteLine($"You chose : {First(arguments)}");
+    Webview.Terminate(w);
+};
+Webview.SetTitle(window, "M E N U");
+Webview.SetSize(window, 500, 450, 0);
+Webview.Bind(window, "printLine", printLine, window);
+Webview.Bind(window, "uiSubmit", submit, window);
+Webview.Init(window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });");
+Webview.SetHtml(window, html);
 Console.WriteLine("Window created: M E N U");
+Webview.Run(window); // until submit ends it
+Webview.Destroy(window);
+GC.KeepAlive(printLine); // the library held only pointers to them
+GC.KeepAlive(submit);
+Console.WriteLine("Window closed");
+return 0;
 
-Console.WriteLine($"Menu items: {Win.GetMenuItemCount(popup)}");
-for (uint i = 1; i <= 5; i++) Console.WriteLine(MenuString(popup, i));
-
-// choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-Win.PostMessageW(hwnd, 0x0111, (UIntPtr)3, IntPtr.Zero);
-Win.MSG msg;
-while (true)
+static class Webview
 {
-    if (Win.PeekMessageW(out msg, IntPtr.Zero, 0, 0, 1) && msg.message == 0x0111) break;
-}
-string text = MenuString(popup, (uint)msg.wParam);
-Console.WriteLine($"Menu item invoked: {(uint)msg.wParam}");
-Console.WriteLine($"You chose : {text.Substring(3)}");
-
-Win.Sleep(1000);
-Win.DestroyWindow(hwnd);
-Console.WriteLine(Win.IsWindow(hwnd) ? "Window open" : "Window closed");
-
-static string MenuString(IntPtr popup, uint id)
-{
-    var sb = new StringBuilder(64);
-    Win.GetMenuStringW(popup, id, sb, 64, 0);
-    return sb.ToString();
-}
-
-static class Win
-{
-    [StructLayout(LayoutKind.Sequential)]
-    public struct MSG { public IntPtr hwnd; public uint message; public UIntPtr wParam; public IntPtr lParam; public uint time; public int x, y; }
-
-    [DllImport("user32", CharSet = CharSet.Unicode)] public static extern IntPtr CreateWindowExW(uint ex, string cls, string name, uint style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr inst, IntPtr param);
-    [DllImport("user32")] public static extern IntPtr CreateMenu();
-    [DllImport("user32")] public static extern IntPtr CreatePopupMenu();
-    [DllImport("user32", CharSet = CharSet.Unicode)] public static extern bool AppendMenuW(IntPtr menu, uint flags, UIntPtr id, string text);
-    [DllImport("user32")] public static extern bool SetMenu(IntPtr hwnd, IntPtr menu);
-    [DllImport("user32")] public static extern int GetMenuItemCount(IntPtr menu);
-    [DllImport("user32", CharSet = CharSet.Unicode)] public static extern int GetMenuStringW(IntPtr menu, uint id, StringBuilder text, int max, uint flags);
-    [DllImport("user32")] public static extern bool ShowWindow(IntPtr hwnd, int cmd);
-    [DllImport("user32")] public static extern bool PostMessageW(IntPtr hwnd, uint msg, UIntPtr w, IntPtr l);
-    [DllImport("user32")] public static extern bool PeekMessageW(out MSG msg, IntPtr hwnd, uint min, uint max, uint remove);
-    [DllImport("user32")] public static extern bool DestroyWindow(IntPtr hwnd);
-    [DllImport("user32")] public static extern bool IsWindow(IntPtr hwnd);
-    [DllImport("kernel32")] public static extern void Sleep(uint ms);
+    public delegate void Callback(nint id, nint arguments, nint window);
+    [DllImport("webview", EntryPoint = "webview_create")] public static extern nint Create(int debug, nint parent);
+    [DllImport("webview", EntryPoint = "webview_destroy")] public static extern int Destroy(nint window);
+    [DllImport("webview", EntryPoint = "webview_run")] public static extern int Run(nint window);
+    [DllImport("webview", EntryPoint = "webview_terminate")] public static extern int Terminate(nint window);
+    [DllImport("webview", EntryPoint = "webview_set_title")]
+    public static extern int SetTitle(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string title);
+    [DllImport("webview", EntryPoint = "webview_set_size")] public static extern int SetSize(nint window, int width, int height, int hint);
+    [DllImport("webview", EntryPoint = "webview_bind")]
+    public static extern int Bind(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, Callback function, nint argument);
+    [DllImport("webview", EntryPoint = "webview_init")]
+    public static extern int Init(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string script);
+    [DllImport("webview", EntryPoint = "webview_set_html")]
+    public static extern int SetHtml(nint window, [MarshalAs(UnmanagedType.LPUTF8Str)] string html);
 }

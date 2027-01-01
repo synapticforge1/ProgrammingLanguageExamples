@@ -1,50 +1,43 @@
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
-// Written for this collection from the task description (Rosetta Code has no Zig solution; D67: a real window through the Win32 API). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// After a second the page calls closeWindow with its heading: the program prints it and closes the window.
 const std = @import("std");
 
-// STATIC is a system window class; DefWindowProc answers WM_CLOSE by destroying the window.
-extern "user32" fn CreateWindowExW(ex: u32, class: [*:0]const u16, name: [*:0]const u16, style: u32, x: i32, y: i32, cx: i32, cy: i32, parent: ?*anyopaque, menu: ?*anyopaque, inst: ?*anyopaque, param: ?*anyopaque) callconv(.winapi) ?*anyopaque;
-extern "user32" fn GetWindowTextW(h: ?*anyopaque, buf: [*]u16, n: i32) callconv(.winapi) i32;
-extern "user32" fn PeekMessageW(msg: *Msg, h: ?*anyopaque, lo: u32, hi: u32, remove: u32) callconv(.winapi) i32;
-extern "user32" fn TranslateMessage(msg: *const Msg) callconv(.winapi) i32;
-extern "user32" fn DispatchMessageW(msg: *const Msg) callconv(.winapi) isize;
-extern "user32" fn SendMessageW(h: ?*anyopaque, m: u32, wp: usize, lp: isize) callconv(.winapi) isize;
-extern "user32" fn IsWindow(h: ?*anyopaque) callconv(.winapi) i32;
-extern "kernel32" fn GetTickCount64() callconv(.winapi) u64;
-extern "kernel32" fn Sleep(ms: u32) callconv(.winapi) void;
+const Callback = *const fn (id: [*:0]const u8, arguments: [*:0]const u8, window: ?*anyopaque) callconv(.c) void;
+extern fn webview_create(debug: c_int, parent: ?*anyopaque) ?*anyopaque;
+extern fn webview_destroy(window: *anyopaque) c_int;
+extern fn webview_run(window: *anyopaque) c_int;
+extern fn webview_terminate(window: ?*anyopaque) c_int;
+extern fn webview_set_title(window: *anyopaque, title: [*:0]const u8) c_int;
+extern fn webview_set_size(window: *anyopaque, width: c_int, height: c_int, hint: c_int) c_int;
+extern fn webview_bind(window: *anyopaque, name: [*:0]const u8, function: Callback, argument: ?*anyopaque) c_int;
+extern fn webview_init(window: *anyopaque, script: [*:0]const u8) c_int;
+extern fn webview_set_html(window: *anyopaque, html: [*:0]const u8) c_int;
+extern fn printf(format: [*:0]const u8, ...) c_int;
 
-const Msg = extern struct { hwnd: ?*anyopaque, message: u32, wParam: usize, lParam: isize, time: u32, x: i32, y: i32 };
+const html = @embedFile("rsc/index.html");
 
-pub fn main(init: std.process.Init) !void {
-    var buf: [4096]u8 = undefined;
-    var fw: std.Io.File.Writer = .init(.stdout(), init.io, &buf);
-    const out = &fw.interface;
+// The page's arguments arrive as a JSON list, here ["..."].
+fn closeWindow(_: [*:0]const u8, arguments: [*:0]const u8, window: ?*anyopaque) callconv(.c) void {
+    const text = std.mem.span(arguments);
+    _ = printf("The page shows: %.*s\n", @as(c_int, @intCast(text.len - 4)), text.ptr + 2);
+    _ = webview_terminate(window);
+}
 
-    const WS_OVERLAPPEDWINDOW: u32 = 0x00CF0000;
-    const WS_VISIBLE: u32 = 0x10000000;
-    const win = CreateWindowExW(0, std.unicode.utf8ToUtf16LeStringLiteral("STATIC"), std.unicode.utf8ToUtf16LeStringLiteral("Hello"), WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 400, 300, null, null, null, null);
-    if (win == null) {
-        try out.print("Window not created\n", .{});
-        try out.flush();
-        return;
-    }
-    var title: [64]u16 = undefined;
-    const n: usize = @intCast(GetWindowTextW(win, &title, 64));
-    try out.print("Window created: {f}\n", .{std.unicode.fmtUtf16Le(title[0..n])});
-    try out.flush();
-
-    // keep the window open for about a second, handling its messages
-    const end = GetTickCount64() + 1000;
-    var msg: Msg = undefined;
-    while (GetTickCount64() < end) {
-        while (PeekMessageW(&msg, null, 0, 0, 1) != 0) {
-            _ = TranslateMessage(&msg);
-            _ = DispatchMessageW(&msg);
-        }
-        Sleep(10);
-    }
-
-    _ = SendMessageW(win, 0x0010, 0, 0); // WM_CLOSE: the request to close
-    try out.print("{s}\n", .{if (IsWindow(win) != 0) "Window still open" else "Window closed"});
-    try out.flush();
+pub fn main() u8 {
+    const window = webview_create(0, null) orelse {
+        _ = printf("Window not created\n");
+        return 1;
+    };
+    _ = webview_set_title(window, "Hello");
+    _ = webview_set_size(window, 800, 600, 0);
+    _ = webview_bind(window, "closeWindow", closeWindow, window);
+    _ = webview_init(window, "window.addEventListener('DOMContentLoaded', () => setTimeout(() => closeWindow(document.querySelector('h1').textContent), 1000));");
+    _ = webview_set_html(window, html);
+    _ = printf("Window created: Hello\n");
+    _ = webview_run(window); // until closeWindow ends it
+    _ = webview_destroy(window);
+    _ = printf("Window closed\n");
+    return 0;
 }

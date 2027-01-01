@@ -1,76 +1,64 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window through P/Invoke; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
 open System
+open System.IO
+open System.Reflection
 open System.Runtime.InteropServices
-open System.Text
 
-[<Struct; StructLayout(LayoutKind.Sequential)>]
-type MSG =
-    val mutable hwnd: nativeint
-    val mutable message: uint32
-    val mutable wParam: unativeint
-    val mutable lParam: nativeint
-    val mutable time: uint32
-    val mutable x: int
-    val mutable y: int
+type Callback = delegate of nativeint * nativeint * nativeint -> unit
 
-module Win =
-    [<DllImport("user32", CharSet = CharSet.Unicode)>]
-    extern nativeint CreateWindowExW(uint32 ex, string cls, string name, uint32 style, int x, int y, int w, int h, nativeint parent, nativeint menu, nativeint inst, nativeint param)
-    [<DllImport("user32")>]
-    extern nativeint CreateMenu()
-    [<DllImport("user32")>]
-    extern nativeint CreatePopupMenu()
-    [<DllImport("user32", CharSet = CharSet.Unicode)>]
-    extern bool AppendMenuW(nativeint menu, uint32 flags, unativeint id, string text)
-    [<DllImport("user32")>]
-    extern bool SetMenu(nativeint hwnd, nativeint menu)
-    [<DllImport("user32")>]
-    extern int GetMenuItemCount(nativeint menu)
-    [<DllImport("user32", CharSet = CharSet.Unicode)>]
-    extern int GetMenuStringW(nativeint menu, uint32 id, StringBuilder text, int max, uint32 flags)
-    [<DllImport("user32")>]
-    extern bool ShowWindow(nativeint hwnd, int cmd)
-    [<DllImport("user32")>]
-    extern bool PostMessageW(nativeint hwnd, uint32 msg, unativeint w, nativeint l)
-    [<DllImport("user32")>]
-    extern bool PeekMessageW(MSG& msg, nativeint hwnd, uint32 min, uint32 max, uint32 remove)
-    [<DllImport("user32")>]
-    extern bool DestroyWindow(nativeint hwnd)
-    [<DllImport("user32")>]
-    extern bool IsWindow(nativeint hwnd)
-    [<DllImport("kernel32")>]
-    extern void Sleep(uint32 ms)
+[<DllImport("webview")>]
+extern nativeint webview_create(int debug, nativeint parent)
+[<DllImport("webview")>]
+extern int webview_destroy(nativeint window)
+[<DllImport("webview")>]
+extern int webview_run(nativeint window)
+[<DllImport("webview")>]
+extern int webview_terminate(nativeint window)
+[<DllImport("webview")>]
+extern int webview_set_title(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string title)
+[<DllImport("webview")>]
+extern int webview_set_size(nativeint window, int width, int height, int hint)
+[<DllImport("webview")>]
+extern int webview_bind(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string name, Callback f, nativeint argument)
+[<DllImport("webview")>]
+extern int webview_init(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string script)
+[<DllImport("webview")>]
+extern int webview_set_html(nativeint window, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string html)
 
-Console.OutputEncoding <- UTF8Encoding(false)
-let menuString (popup: nativeint) (id: uint32) =
-    let sb = StringBuilder(64)
-    Win.GetMenuStringW(popup, id, sb, 64, 0u) |> ignore
-    sb.ToString()
+// verify.ts gives the path of the library it built; otherwise .NET looks for it by name.
+let load (name: string) =
+    let path = match Environment.GetEnvironmentVariable "EXAMPLE_LIBRARY" with null -> name | p -> p
+    match NativeLibrary.TryLoad path with
+    | true, library -> library
+    | _ -> 0n
+NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), DllImportResolver(fun name _ _ -> load name))
 
-let labels = [| "1: fee fie"; "2: huff and puff"; "3: mirror mirror"; "4: tick tock"; "5: Exit" |]
-let hwnd = Win.CreateWindowExW(0u, "STATIC", "M E N U", 0x10CF0000u, 100, 100, 500, 450, 0n, 0n, 0n, 0n)
-let bar = Win.CreateMenu()
-let popup = Win.CreatePopupMenu()
-for i in 0 .. 4 do Win.AppendMenuW(popup, 0u, unativeint (i + 1), labels.[i]) |> ignore
-Win.AppendMenuW(bar, 0x10u, unativeint popup, "M E N U") |> ignore
-Win.SetMenu(hwnd, bar) |> ignore
-Win.ShowWindow(hwnd, 5) |> ignore
+// The page's arguments arrive as a JSON list, here ["..."].
+let first (arguments: nativeint) =
+    let text = Marshal.PtrToStringUTF8 arguments
+    text.Substring(2, text.Length - 4)
+let printLine = Callback(fun _ arguments _ -> printfn "%s" (first arguments))
+let submit = Callback(fun _ arguments window ->
+    printfn "You chose : %s" (first arguments)
+    webview_terminate window |> ignore)
+
+let html = File.ReadAllText "rsc/index.html"
+let window = webview_create (0, 0n)
+if window = 0n then
+    printfn "Window not created"
+    exit 1
+webview_set_title (window, "M E N U") |> ignore
+webview_set_size (window, 500, 450, 0) |> ignore
+webview_bind (window, "printLine", printLine, window) |> ignore
+webview_bind (window, "uiSubmit", submit, window) |> ignore
+webview_init (window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });") |> ignore
+webview_set_html (window, html) |> ignore
 printfn "Window created: M E N U"
-
-printfn "Menu items: %d" (Win.GetMenuItemCount popup)
-for i in 1u .. 5u do printfn "%s" (menuString popup i)
-
-// choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-Win.PostMessageW(hwnd, 0x0111u, 3un, 0n) |> ignore
-let mutable msg = MSG()
-let mutable found = false
-while not found do
-    if Win.PeekMessageW(&msg, 0n, 0u, 0u, 1u) && msg.message = 0x0111u then found <- true
-let text = menuString popup (uint32 msg.wParam)
-printfn "Menu item invoked: %d" (uint32 msg.wParam)
-printfn "You chose : %s" (text.Substring 3)
-
-Win.Sleep 1000u
-Win.DestroyWindow hwnd |> ignore
-printfn "%s" (if Win.IsWindow hwnd then "Window open" else "Window closed")
+webview_run window |> ignore // until submit ends it
+webview_destroy window |> ignore
+GC.KeepAlive printLine // the library held only pointers to them
+GC.KeepAlive submit
+printfn "Window closed"

@@ -12,35 +12,6 @@
     <button onclick="uiMinimize()">Minimise</button>
     <button onclick="uiTerminate()">Exit</button>
 
-    <script>
-        function sendToNative(action) {
-            // Include both 'action' and 'cmd' keys to satisfy Rust and Python logic
-            const payload = JSON.stringify({ action: action, cmd: action });
-
-            // 1. BeeWare (Python) - Check for the specific Toga bridge
-            if (window.reply_to_python) {
-                window.reply_to_python(payload);
-            } 
-            // 2. Wry (Rust) - Check for the Wry IPC bridge
-            else if (window.ipc && window.ipc.postMessage) {
-                window.ipc.postMessage(payload);
-            } 
-            else {
-                console.log("Bridge not ready, retrying in 100ms...");
-                setTimeout(() => sendToNative(action), 100);
-            }
-        }
-
-        // Initialize global handlers if they haven't been bound yet (Deno binds early)
-        if (typeof window.uiMaximize !== 'function') {
-            window.uiMaximize = () => sendToNative('maximize');
-        }
-        if (typeof window.uiMinimize !== 'function') {
-            window.uiMinimize = () => sendToNative('minimize');
-        }
-        if (typeof window.uiTerminate !== 'function') {
-            window.uiTerminate = () => sendToNative('terminate');
-        }
-    </script>
+    <!-- The program provides the three functions through the webview library. -->
 </body>
 </html>

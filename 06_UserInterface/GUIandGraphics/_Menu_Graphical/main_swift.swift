@@ -1,68 +1,44 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real GTK 3 window under WSLg, with libgtk-3 loaded by dlopen because Swift has no GTK bindings here; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
 import Foundation
 
-typealias P = UnsafeMutableRawPointer?
-let gtk = dlopen("libgtk-3.so.0", RTLD_NOW)!
-func sym<T>(_ name: String, _ type: T.Type) -> T { unsafeBitCast(dlsym(gtk, name)!, to: type) }
+typealias Window = UnsafeMutableRawPointer
+typealias Callback = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>, Window?) -> Void
+@_silgen_name("webview_create") func webview_create(_ debug: CInt, _ parent: Window?) -> Window?
+@_silgen_name("webview_destroy") func webview_destroy(_ window: Window) -> CInt
+@_silgen_name("webview_run") func webview_run(_ window: Window) -> CInt
+@_silgen_name("webview_terminate") func webview_terminate(_ window: Window?) -> CInt
+@_silgen_name("webview_set_title") func webview_set_title(_ window: Window, _ title: UnsafePointer<CChar>) -> CInt
+@_silgen_name("webview_set_size") func webview_set_size(_ window: Window, _ width: CInt, _ height: CInt, _ hint: CInt) -> CInt
+@_silgen_name("webview_bind")
+func webview_bind(_ window: Window, _ name: UnsafePointer<CChar>, _ function: Callback, _ argument: Window?) -> CInt
+@_silgen_name("webview_init") func webview_init(_ window: Window, _ script: UnsafePointer<CChar>) -> CInt
+@_silgen_name("webview_set_html") func webview_set_html(_ window: Window, _ html: UnsafePointer<CChar>) -> CInt
 
-let gtkInitCheck = sym("gtk_init_check", (@convention(c) (P, P) -> Int32).self)
-let windowNew = sym("gtk_window_new", (@convention(c) (Int32) -> P).self)
-let windowSetTitle = sym("gtk_window_set_title", (@convention(c) (P, UnsafePointer<CChar>) -> Void).self)
-let windowSetDefaultSize = sym("gtk_window_set_default_size", (@convention(c) (P, Int32, Int32) -> Void).self)
-let menuBarNew = sym("gtk_menu_bar_new", (@convention(c) () -> P).self)
-let menuNew = sym("gtk_menu_new", (@convention(c) () -> P).self)
-let menuItemNewWithLabel = sym("gtk_menu_item_new_with_label", (@convention(c) (UnsafePointer<CChar>) -> P).self)
-let menuShellAppend = sym("gtk_menu_shell_append", (@convention(c) (P, P) -> Void).self)
-let menuItemSetSubmenu = sym("gtk_menu_item_set_submenu", (@convention(c) (P, P) -> Void).self)
-let menuItemGetLabel = sym("gtk_menu_item_get_label", (@convention(c) (P) -> UnsafePointer<CChar>?).self)
-let menuItemActivate = sym("gtk_menu_item_activate", (@convention(c) (P) -> Void).self)
-let containerAdd = sym("gtk_container_add", (@convention(c) (P, P) -> Void).self)
-let containerGetChildren = sym("gtk_container_get_children", (@convention(c) (P) -> P).self)
-let listLength = sym("g_list_length", (@convention(c) (P) -> UInt32).self)
-let widgetShowAll = sym("gtk_widget_show_all", (@convention(c) (P) -> Void).self)
-let widgetDestroy = sym("gtk_widget_destroy", (@convention(c) (P) -> Void).self)
-let signalConnect = sym("g_signal_connect_data", (@convention(c) (P, UnsafePointer<CChar>, @convention(c) (P, P) -> Void, P, P, Int32) -> UInt).self)
-let mainContextIteration = sym("g_main_context_iteration", (@convention(c) (P, Int32) -> Int32).self)
-
-var chosen = 0
-let onActivate: @convention(c) (P, P) -> Void = { _, data in chosen = Int(bitPattern: data) }
-
-func pump() { while mainContextIteration(nil, 0) != 0 {} }
-
-guard gtkInitCheck(nil, nil) != 0 else { print("no display"); exit(1) }
-let labels = ["1: fee fie", "2: huff and puff", "3: mirror mirror", "4: tick tock", "5: Exit"]
-let window = windowNew(0)
-windowSetTitle(window, "M E N U")
-windowSetDefaultSize(window, 500, 450)
-let bar = menuBarNew()
-let popup = menuNew()
-var items: [P] = []
-for (i, l) in labels.enumerated() {
-    let item = menuItemNewWithLabel(l)
-    _ = signalConnect(item, "activate", onActivate, UnsafeMutableRawPointer(bitPattern: i + 1), nil, 0)
-    menuShellAppend(popup, item)
-    items.append(item)
+guard let html = try? String(contentsOfFile: "rsc/index.html", encoding: .utf8) else {
+    print("Cannot read rsc/index.html")
+    exit(1)
 }
-let top = menuItemNewWithLabel("M E N U")
-menuItemSetSubmenu(top, popup)
-menuShellAppend(bar, top)
-containerAdd(window, bar)
-widgetShowAll(window)
-pump()
+guard let window = webview_create(0, nil) else {
+    print("Window not created")
+    exit(1)
+}
+_ = webview_set_title(window, "M E N U")
+_ = webview_set_size(window, 500, 450, 0)
+// The page's arguments arrive as a JSON list, here ["..."].
+func first(_ arguments: UnsafePointer<CChar>) -> Substring {
+    String(cString: arguments).dropFirst(2).dropLast(2)
+}
+_ = webview_bind(window, "printLine", { _, arguments, _ in print(first(arguments)) }, nil)
+_ = webview_bind(window, "uiSubmit", { _, arguments, window in
+    print("You chose : \(first(arguments))")
+    _ = webview_terminate(window)
+}, window)
+_ = webview_init(window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });")
+_ = webview_set_html(window, html)
 print("Window created: M E N U")
-
-print("Menu items: \(listLength(containerGetChildren(popup)))")
-for item in items { print(String(cString: menuItemGetLabel(item)!)) }
-
-// choose item 3 as the user would: activate it
-menuItemActivate(items[2])
-pump()
-let text = String(cString: menuItemGetLabel(items[chosen - 1])!)
-print("Menu item invoked: \(chosen)")
-print("You chose : \(text.dropFirst(3))")
-
-Thread.sleep(forTimeInterval: 1.0)
-widgetDestroy(window)
-pump()
+_ = webview_run(window) // until uiSubmit ends it
+_ = webview_destroy(window)
 print("Window closed")

@@ -205,3 +205,9 @@ The rules these produce are stated in working-rules.md; this file says why.
   replaces `xmldom`, which is no longer maintained.
   `Benchmarks/` installs nothing and contacts no server; its numbers will go in a markdown file per example (B1).
   The owner's contact email may be public in this project.
+- **D100 (2027-01-01): the window examples use the webview library in every language** (owner), with `rsc/index.html` as the layout:
+  `_WindowCreation`, `_Menu_Graphical`, `_UserInput_Graphical` and `WindowManagement`. Replaces D67's Win32, X11, GTK, Swing, toga
+  and wry programs, and pyScript (D68). They still close themselves after about a second. Its source is in `ThirdParty/webview`
+  (owner approved), so nothing is installed or downloaded on Windows and Macs. GPUI was not chosen: Rust only, no HTML.
+  The library cannot hide, minimize, maximize or move a window; `WindowManagement/window.cc` adds that for all languages.
+  `notOn` in exceptions.ts gives the `not-on-<system>` status of D85: Dart cannot open a window on a Mac.

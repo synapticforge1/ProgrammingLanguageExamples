@@ -26,6 +26,7 @@ const KEEP = new Set(["ATTRIBUTION.md", "PROVENANCE.md", "expected_output.txt"])
 const exc = EXCEPTIONS[relative(REPO, folder).replace(/\\/g, "/")];
 for (const step of exc?.prebuild ?? []) for (const a of step) KEEP.add(a);
 if (exc?.library) KEEP.add(exc.library.source);
+if (exc?.webviewSource) KEEP.add(exc.webviewSource);
 
 const del: string[] = [], kept: string[] = [];
 // A source file that a main_ file names (e.g. main_ts.ts starting worker.ts) is part of that program: keep it.

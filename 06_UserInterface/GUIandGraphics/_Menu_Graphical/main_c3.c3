@@ -1,82 +1,58 @@
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
-// Written for this collection from the task description (D67: a real Win32 window through extern functions; the Rosetta Code Menu solutions are console menus). Task text: GFDL 1.3. See ATTRIBUTION.md.
-module menu;
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it opens the menu and clicks item 3. The page then calls uiSubmit, which ends the program.
 import std::io;
 
-struct Msg
+alias Callback = fn void(ZString id, ZString arguments, void* window);
+extern fn void* webview_create(CInt debug, void* parent);
+extern fn CInt webview_destroy(void* window);
+extern fn CInt webview_run(void* window);
+extern fn CInt webview_terminate(void* window);
+extern fn CInt webview_set_title(void* window, ZString title);
+extern fn CInt webview_set_size(void* window, CInt width, CInt height, CInt hint);
+extern fn CInt webview_bind(void* window, ZString name, Callback function, void* argument);
+extern fn CInt webview_init(void* window, ZString script);
+extern fn CInt webview_set_html(void* window, ZString html);
+
+const char[*] HTML = $embed("rsc/index.html");
+
+// The page's arguments arrive as a JSON list, here ["..."].
+fn String first(ZString arguments)
 {
-	void* hwnd;
-	uint message;
-	ulong wparam;
-	long lparam;
-	uint time;
-	int x, y;
+	String text = arguments.str_view();
+	return text[2:text.len - 4];
 }
 
-extern fn void* createWindowExW(uint, ushort*, ushort*, uint, int, int, int, int, void*, void*, void*, void*) @cname("CreateWindowExW");
-extern fn void* createMenu() @cname("CreateMenu");
-extern fn void* createPopupMenu() @cname("CreatePopupMenu");
-extern fn int appendMenuW(void*, uint, ulong, ushort*) @cname("AppendMenuW");
-extern fn int setMenu(void*, void*) @cname("SetMenu");
-extern fn int getMenuItemCount(void*) @cname("GetMenuItemCount");
-extern fn int getMenuStringW(void*, uint, ushort*, int, uint) @cname("GetMenuStringW");
-extern fn int showWindow(void*, int) @cname("ShowWindow");
-extern fn int postMessageW(void*, uint, ulong, long) @cname("PostMessageW");
-extern fn int peekMessageW(Msg*, void*, uint, uint, uint) @cname("PeekMessageW");
-extern fn int destroyWindow(void*) @cname("DestroyWindow");
-extern fn int isWindow(void*) @cname("IsWindow");
-extern fn void sleepMs(uint) @cname("Sleep");
-
-// UTF-16 copy of an ASCII string, zero-terminated
-fn ushort[80] wide(String s)
+fn void print_line(ZString id, ZString arguments, void* unused)
 {
-	ushort[80] w;
-	foreach (i, c : s) w[i] = (ushort)c;
-	return w;
+	io::printn(first(arguments));
 }
 
-fn String menuString(void* popup, uint id)
+fn void submit(ZString id, ZString arguments, void* window)
 {
-	ushort[64] buf;
-	int n = getMenuStringW(popup, id, &buf, 64, 0);
-	char[64] b;
-	for (int i = 0; i < n; i++) b[i] = (char)buf[i];
-	return ((String)b[:n]).copy(mem);
+	io::printfn("You chose : %s", first(arguments));
+	webview_terminate(window);
 }
 
-fn void main()
+fn int main()
 {
-	String[] labels = { "1: fee fie", "2: huff and puff", "3: mirror mirror", "4: tick tock", "5: Exit" };
-	ushort[80] cls = wide("STATIC");
-	ushort[80] title = wide("M E N U");
-	void* hwnd = createWindowExW(0, &cls, &title, 0x10CF0000, 100, 100, 500, 450, null, null, null, null);
-	void* bar = createMenu();
-	void* popup = createPopupMenu();
-	foreach (i, l : labels)
+	void* window = webview_create(0, null);
+	if (!window)
 	{
-		ushort[80] w = wide(l);
-		appendMenuW(popup, 0, (ulong)(i + 1), &w);
+		io::printn("Window not created");
+		return 1;
 	}
-	appendMenuW(bar, 0x10, (ulong)(iptr)popup, &title);
-	setMenu(hwnd, bar);
-	showWindow(hwnd, 5);
+	String html = (String)HTML[..];
+	webview_set_title(window, "M E N U");
+	webview_set_size(window, 500, 450, 0);
+	webview_bind(window, "printLine", &print_line, window);
+	webview_bind(window, "uiSubmit", &submit, window);
+	webview_init(window, "window.addEventListener('DOMContentLoaded', () => { const items = [...document.querySelectorAll('.dropdown-item')]; printLine('Menu items: ' + items.length); items.forEach(item => printLine(item.textContent)); document.getElementById('main-menu-btn').click(); setTimeout(() => { printLine('Menu item invoked: 3'); items[2].click(); }, 1000); });");
+	webview_set_html(window, html.zstr_tcopy());
 	io::printn("Window created: M E N U");
-
-	io::printfn("Menu items: %d", getMenuItemCount(popup));
-	for (uint i = 1; i <= 5; i++) io::printn(menuString(popup, i));
-
-	// choose item 3 as the user would: the menu sends WM_COMMAND with the item id
-	postMessageW(hwnd, 0x0111, 3, 0);
-	Msg msg;
-	while (true)
-	{
-		if (peekMessageW(&msg, null, 0, 0, 1) != 0 && msg.message == 0x0111) break;
-	}
-	String text = menuString(popup, (uint)msg.wparam);
-	io::printfn("Menu item invoked: %d", (int)msg.wparam);
-	io::printfn("You chose : %s", text[3..]);
-
-	sleepMs(1000);
-	destroyWindow(hwnd);
-	io::printn(isWindow(hwnd) != 0 ? "Window open" : "Window closed");
+	webview_run(window); // until submit ends it
+	webview_destroy(window);
+	io::printn("Window closed");
+	return 0;
 }

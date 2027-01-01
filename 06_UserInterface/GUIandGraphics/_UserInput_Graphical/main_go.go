@@ -1,116 +1,67 @@
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
-// Adapted from the Rosetta Code Go solution (GFDL 1.3), updated for Windows (D67: Win32 controls through the syscall package instead of gotk3/GTK). See ATTRIBUTION.md.
-// The RC layout (a label, a string field, a number field and an accept button) and its validation (a non-empty
-// string and the number 75000) are kept. The program fills the fields itself, reads them back, prints what it read
-// and closes the window after about one second.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The script below does what a user would: it fills the two fields and clicks Submit. The page then calls uiSubmit, which ends the program.
 package main
+
+/*
+#cgo LDFLAGS: -lwebview
+typedef void (*callback)(const char *id, const char *arguments, void *window);
+void *webview_create(int debug, void *parent);
+int webview_destroy(void *window);
+int webview_run(void *window);
+int webview_terminate(void *window);
+int webview_set_title(void *window, const char *title);
+int webview_set_size(void *window, int width, int height, int hint);
+int webview_bind(void *window, const char *name, callback function, void *argument);
+int webview_init(void *window, const char *script);
+int webview_set_html(void *window, const char *html);
+void submit(char *id, char *arguments, void *window); // the Go function below
+*/
+import "C"
 
 import (
 	"fmt"
+	"os"
 	"runtime"
 	"strconv"
-	"syscall"
-	"time"
+	"strings"
 	"unsafe"
 )
 
-var (
-	user32     = syscall.NewLazyDLL("user32.dll")
-	pCreate    = user32.NewProc("CreateWindowExW")
-	pSetText   = user32.NewProc("SetWindowTextW")
-	pGetText   = user32.NewProc("GetWindowTextW")
-	pShow      = user32.NewProc("ShowWindow")
-	pDestroy   = user32.NewProc("DestroyWindow")
-	pPeek      = user32.NewProc("PeekMessageW")
-	pTranslate = user32.NewProc("TranslateMessage")
-	pDispatch  = user32.NewProc("DispatchMessageW")
-	pMsgWait   = user32.NewProc("MsgWaitForMultipleObjects")
-)
-
-const (
-	wsChild         = 0x40000000
-	wsVisible       = 0x10000000
-	wsBorder        = 0x00800000
-	wsOverlappedWin = 0x00CF0000
-	esAutoHScroll   = 0x80
-	esNumber        = 0x2000
-)
-
-type msg struct {
-	hwnd    uintptr
-	message uint32
-	wParam  uintptr
-	lParam  uintptr
-	time    uint32
-	ptX     int32
-	ptY     int32
-	private uint32
+// The page's arguments arrive as a JSON list, here ["75000","Hello, World"]. Text with quotes or backslashes needs a JSON parser.
+//
+//export submit
+func submit(id, arguments *C.char, window unsafe.Pointer) {
+	all := C.GoString(arguments)
+	number, text, _ := strings.Cut(all[2:len(all)-2], "\",\"")
+	n, _ := strconv.Atoi(number)
+	fmt.Println("String entered:", text)
+	fmt.Println("Integer entered:", n)
+	C.webview_terminate(window)
 }
 
-func u16(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
-
-func make_(style uintptr, cls, text string, x, y, w, h int, parent uintptr) uintptr {
-	r, _, _ := pCreate.Call(0, uintptr(unsafe.Pointer(u16(cls))), uintptr(unsafe.Pointer(u16(text))), style,
-		uintptr(x), uintptr(y), uintptr(w), uintptr(h), parent, 0, 0, 0)
-	return r
-}
-
-func setText(h uintptr, s string) { pSetText.Call(h, uintptr(unsafe.Pointer(u16(s)))) }
-
-func getText(h uintptr) string {
-	buf := make([]uint16, 256)
-	n, _, _ := pGetText.Call(h, uintptr(unsafe.Pointer(&buf[0])), 256)
-	return syscall.UTF16ToString(buf[:n])
-}
-
-// validateInput is the RC check: a non-empty string and the number 75000.
-func validateInput(str1, str2 string) bool {
-	n, err := strconv.ParseFloat(str2, 64)
-	return len(str1) != 0 && err == nil && n == 75000
-}
+// Keep main on the program's first thread: windows belong to one thread, on a Mac to the first.
+func init() { runtime.LockOSThread() }
 
 func main() {
-	window := make_(wsOverlappedWin|wsVisible, "STATIC", "Insert values", 100, 100, 360, 200, 0)
-	make_(wsChild|wsVisible, "STATIC", "Enter a string and the number 75000", 10, 8, 330, 22, window)
-	make_(wsChild|wsVisible, "STATIC", "String:", 10, 40, 60, 22, window)
-	se := make_(wsChild|wsVisible|wsBorder|esAutoHScroll, "EDIT", "", 80, 36, 250, 24, window)
-	make_(wsChild|wsVisible, "STATIC", "Number:", 10, 76, 60, 22, window)
-	ne := make_(wsChild|wsVisible|wsBorder|esNumber, "EDIT", "", 80, 72, 250, 24, window)
-	make_(wsChild|wsVisible, "BUTTON", "Accept", 80, 110, 80, 28, window)
+	html, err := os.ReadFile("rsc/index.html")
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	window := C.webview_create(0, nil)
+	if window == nil {
+		fmt.Println("Window not created")
+		os.Exit(1)
+	}
+	C.webview_set_title(window, C.CString("Input Example"))
+	C.webview_set_size(window, 400, 300, 0)
+	C.webview_bind(window, C.CString("uiSubmit"), C.callback(C.submit), window)
+	C.webview_init(window, C.CString("window.addEventListener('DOMContentLoaded', () => { document.getElementById('strInput').value = 'Hello, World'; document.getElementById('numInput').value = '75000'; setTimeout(() => document.getElementById('submitBtn').click(), 1000); });"))
+	C.webview_set_html(window, C.CString(string(html)))
 	fmt.Println("Window created")
-
-	// The program fills the controls itself (no human at the keyboard).
-	setText(se, "Hello, World")
-	setText(ne, "75000")
-	pShow.Call(window, 5)
-
-	// Keep the window on screen and serviced for about one second.
-	end := time.Now().Add(time.Second)
-	for time.Now().Before(end) {
-		var m msg
-		for {
-			r, _, _ := pPeek.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0, 1)
-			if r == 0 {
-				break
-			}
-			pTranslate.Call(uintptr(unsafe.Pointer(&m)))
-			pDispatch.Call(uintptr(unsafe.Pointer(&m)))
-		}
-		pMsgWait.Call(0, 0, 0, 20, 0x04FF)
-	}
-
-	// Read the controls back.
-	str1, str2 := getText(se), getText(ne)
-	n, _ := strconv.Atoi(str2)
-	fmt.Println("String entered:", str1)
-	fmt.Println("Integer entered:", n)
-	if !validateInput(str1, str2) {
-		fmt.Println("Invalid input")
-	}
-
-	pDestroy.Call(window)
+	C.webview_run(window) // until submit ends it
+	C.webview_destroy(window)
 	fmt.Println("Window closed")
 }
-
-// Win32 windows belong to the thread that created them, so the main goroutine stays on one OS thread.
-func init() { runtime.LockOSThread() }

@@ -1,146 +1,98 @@
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
-// Transliterated from main_c.c (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Win32 API through extern declarations; D67: the window closes itself after a second.
+// Transliterated from main_c.c. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Shows rsc/index.html in a window with the webview library (ThirdParty/webview), which uses the system's own browser engine (D100).
+// The page calls runSteps, which does everything once, and then closes the window. The buttons of the page work too.
 const std = @import("std");
 
-const HWND = ?*anyopaque;
-const WNDPROC = *const fn (HWND, u32, usize, isize) callconv(.winapi) isize;
-const WNDCLASSEXA = extern struct {
-    cbSize: u32,
-    style: u32,
-    lpfnWndProc: WNDPROC,
-    cbClsExtra: i32,
-    cbWndExtra: i32,
-    hInstance: ?*anyopaque,
-    hIcon: ?*anyopaque,
-    hCursor: ?*anyopaque,
-    hbrBackground: ?*anyopaque,
-    lpszMenuName: ?[*:0]const u8,
-    lpszClassName: [*:0]const u8,
-    hIconSm: ?*anyopaque,
-};
-const RECT = extern struct { left: i32, top: i32, right: i32, bottom: i32 };
-const MSG = extern struct { hwnd: HWND, message: u32, wParam: usize, lParam: isize, time: u32, pt_x: i32, pt_y: i32 };
+const Callback = *const fn (id: [*:0]const u8, arguments: [*:0]const u8, window: ?*anyopaque) callconv(.c) void;
+extern fn webview_create(debug: c_int, parent: ?*anyopaque) ?*anyopaque;
+extern fn webview_destroy(window: *anyopaque) c_int;
+extern fn webview_run(window: *anyopaque) c_int;
+extern fn webview_terminate(window: ?*anyopaque) c_int;
+extern fn webview_set_title(window: *anyopaque, title: [*:0]const u8) c_int;
+extern fn webview_set_size(window: *anyopaque, width: c_int, height: c_int, hint: c_int) c_int;
+extern fn webview_bind(window: *anyopaque, name: [*:0]const u8, function: Callback, argument: ?*anyopaque) c_int;
+extern fn webview_init(window: *anyopaque, script: [*:0]const u8) c_int;
+extern fn webview_set_html(window: *anyopaque, html: [*:0]const u8) c_int;
+extern fn webview_get_window(window: ?*anyopaque) ?*anyopaque;
+extern fn webview_eval(window: ?*anyopaque, script: [*:0]const u8) c_int;
+// These functions are in window.cc, which verify.ts builds into the library.
+extern fn window_visible(handle: ?*anyopaque) c_int;
+extern fn window_minimized(handle: ?*anyopaque) c_int;
+extern fn window_maximized(handle: ?*anyopaque) c_int;
+extern fn window_x(handle: ?*anyopaque) c_int;
+extern fn window_y(handle: ?*anyopaque) c_int;
+extern fn window_width(handle: ?*anyopaque) c_int;
+extern fn window_height(handle: ?*anyopaque) c_int;
+extern fn window_exists(handle: ?*anyopaque) c_int;
+extern fn window_hide(handle: ?*anyopaque) void;
+extern fn window_show(handle: ?*anyopaque) void;
+extern fn window_minimize(handle: ?*anyopaque) void;
+extern fn window_maximize(handle: ?*anyopaque) void;
+extern fn window_restore(handle: ?*anyopaque) void;
+extern fn window_move(handle: ?*anyopaque, x: c_int, y: c_int) void;
+extern fn window_resize(handle: ?*anyopaque, width: c_int, height: c_int) void;
+extern fn printf(format: [*:0]const u8, ...) c_int;
 
-extern "kernel32" fn GetModuleHandleA(?[*:0]const u8) callconv(.winapi) ?*anyopaque;
-extern "kernel32" fn Sleep(u32) callconv(.winapi) void;
-extern "user32" fn RegisterClassExA(*const WNDCLASSEXA) callconv(.winapi) u16;
-extern "user32" fn CreateWindowExA(u32, [*:0]const u8, [*:0]const u8, u32, i32, i32, i32, i32, HWND, ?*anyopaque, ?*anyopaque, ?*anyopaque) callconv(.winapi) HWND;
-extern "user32" fn DefWindowProcA(HWND, u32, usize, isize) callconv(.winapi) isize;
-extern "user32" fn DestroyWindow(HWND) callconv(.winapi) i32;
-extern "user32" fn PostQuitMessage(i32) callconv(.winapi) void;
-extern "user32" fn ShowWindow(HWND, i32) callconv(.winapi) i32;
-extern "user32" fn UpdateWindow(HWND) callconv(.winapi) i32;
-extern "user32" fn MoveWindow(HWND, i32, i32, i32, i32, i32) callconv(.winapi) i32;
-extern "user32" fn GetWindowRect(HWND, *RECT) callconv(.winapi) i32;
-extern "user32" fn IsWindowVisible(HWND) callconv(.winapi) i32;
-extern "user32" fn IsIconic(HWND) callconv(.winapi) i32;
-extern "user32" fn IsZoomed(HWND) callconv(.winapi) i32;
-extern "user32" fn IsWindow(HWND) callconv(.winapi) i32;
-extern "user32" fn SendMessageA(HWND, u32, usize, isize) callconv(.winapi) isize;
-extern "user32" fn PeekMessageA(*MSG, HWND, u32, u32, u32) callconv(.winapi) i32;
-extern "user32" fn TranslateMessage(*const MSG) callconv(.winapi) i32;
-extern "user32" fn DispatchMessageA(*const MSG) callconv(.winapi) isize;
+const html = @embedFile("rsc/index.html");
 
-const WM_DESTROY = 0x0002;
-const WM_CLOSE = 0x0010;
-const WS_OVERLAPPEDWINDOW = 0x00CF0000;
-const SW_HIDE = 0;
-const SW_MAXIMIZE = 3;
-const SW_SHOW = 5;
-const SW_MINIMIZE = 6;
-const SW_RESTORE = 9;
-
-fn wndProc(hwnd: HWND, msg: u32, wParam: usize, lParam: isize) callconv(.winapi) isize {
-    switch (msg) {
-        WM_CLOSE => _ = DestroyWindow(hwnd),
-        WM_DESTROY => PostQuitMessage(0),
-        else => return DefWindowProcA(hwnd, msg, wParam, lParam),
-    }
-    return 0;
+fn yes(value: c_int) [*:0]const u8 {
+    return if (value != 0) "true" else "false";
 }
 
-fn pump() void {
-    var msg: MSG = undefined;
-    while (PeekMessageA(&msg, null, 0, 0, 1) != 0) {
-        _ = TranslateMessage(&msg);
-        _ = DispatchMessageA(&msg);
-    }
+// Does each thing once and prints what the system then reports.
+fn runSteps(_: [*:0]const u8, _: [*:0]const u8, window: ?*anyopaque) callconv(.c) void {
+    const handle = webview_get_window(window);
+    window_hide(handle);
+    _ = printf("Window hidden: visible=%s\n", yes(window_visible(handle)));
+    window_show(handle);
+    _ = printf("Window shown: visible=%s\n", yes(window_visible(handle)));
+    window_minimize(handle);
+    _ = printf("Window minimized: minimized=%s\n", yes(window_minimized(handle)));
+    window_restore(handle);
+    _ = printf("Window restored: minimized=%s maximized=%s\n", yes(window_minimized(handle)), yes(window_maximized(handle)));
+    window_maximize(handle);
+    _ = printf("Window maximized: maximized=%s\n", yes(window_maximized(handle)));
+    window_restore(handle);
+    _ = printf("Window restored: minimized=%s maximized=%s\n", yes(window_minimized(handle)), yes(window_maximized(handle)));
+    window_move(handle, 100, 80);
+    _ = printf("Window moved: x=%d y=%d\n", window_x(handle), window_y(handle));
+    window_resize(handle, 640, 480);
+    _ = printf("Window resized: width=%d height=%d\n", window_width(handle), window_height(handle));
+    _ = webview_eval(window, "setTimeout(uiTerminate, 1000)");
 }
 
-fn tf(b: i32) []const u8 {
-    return if (b != 0) "true" else "false";
+// The three buttons of the page.
+fn maximize(_: [*:0]const u8, _: [*:0]const u8, window: ?*anyopaque) callconv(.c) void {
+    const handle = webview_get_window(window);
+    if (window_maximized(handle) != 0) window_restore(handle) else window_maximize(handle);
 }
 
-pub fn main(init: std.process.Init) !void {
-    var buf: [4096]u8 = undefined;
-    var fw: std.Io.File.Writer = .init(.stdout(), init.io, &buf);
-    const out = &fw.interface;
+fn minimize(_: [*:0]const u8, _: [*:0]const u8, window: ?*anyopaque) callconv(.c) void {
+    window_minimize(webview_get_window(window));
+}
 
-    const hInstance = GetModuleHandleA(null);
-    const class_name: [*:0]const u8 = "weirdWindow";
-    const wc = WNDCLASSEXA{
-        .cbSize = @sizeOf(WNDCLASSEXA),
-        .style = 0,
-        .lpfnWndProc = wndProc,
-        .cbClsExtra = 0,
-        .cbWndExtra = 0,
-        .hInstance = hInstance,
-        .hIcon = null,
-        .hCursor = null,
-        .hbrBackground = @ptrFromInt(6), // COLOR_WINDOW + 1
-        .lpszMenuName = null,
-        .lpszClassName = class_name,
-        .hIconSm = null,
+fn terminate(_: [*:0]const u8, _: [*:0]const u8, window: ?*anyopaque) callconv(.c) void {
+    _ = webview_terminate(window);
+}
+
+pub fn main() u8 {
+    const window = webview_create(0, null) orelse {
+        _ = printf("Window not created\n");
+        return 1;
     };
-    if (RegisterClassExA(&wc) == 0) {
-        try out.print("Window registration failed\n", .{});
-        try out.flush();
-        return;
-    }
-    const hwnd = CreateWindowExA(0, class_name, "Universal Window Manager", WS_OVERLAPPEDWINDOW, 0, 0, 400, 300, null, null, hInstance, null);
-    if (hwnd == null) {
-        try out.print("Window creation failed\n", .{});
-        try out.flush();
-        return;
-    }
-    _ = ShowWindow(hwnd, SW_SHOW);
-    _ = UpdateWindow(hwnd);
-    pump();
-    try out.print("Window created: Universal Window Manager\n", .{});
-
-    _ = ShowWindow(hwnd, SW_HIDE);
-    try out.print("Window hidden: visible={s}\n", .{tf(IsWindowVisible(hwnd))});
-
-    _ = ShowWindow(hwnd, SW_SHOW);
-    try out.print("Window shown: visible={s}\n", .{tf(IsWindowVisible(hwnd))});
-
-    _ = ShowWindow(hwnd, SW_MINIMIZE);
-    try out.print("Window minimized: minimized={s}\n", .{tf(IsIconic(hwnd))});
-
-    _ = ShowWindow(hwnd, SW_RESTORE);
-    try out.print("Window restored: minimized={s} maximized={s}\n", .{ tf(IsIconic(hwnd)), tf(IsZoomed(hwnd)) });
-
-    _ = ShowWindow(hwnd, SW_MAXIMIZE);
-    try out.print("Window maximized: maximized={s}\n", .{tf(IsZoomed(hwnd))});
-
-    _ = ShowWindow(hwnd, SW_RESTORE);
-    try out.print("Window restored: minimized={s} maximized={s}\n", .{ tf(IsIconic(hwnd)), tf(IsZoomed(hwnd)) });
-
-    var r: RECT = undefined;
-    _ = MoveWindow(hwnd, 100, 80, 400, 300, 1);
-    _ = GetWindowRect(hwnd, &r);
-    try out.print("Window moved: x={d} y={d}\n", .{ r.left, r.top });
-
-    _ = MoveWindow(hwnd, 100, 80, 640, 480, 1);
-    _ = GetWindowRect(hwnd, &r);
-    try out.print("Window resized: width={d} height={d}\n", .{ r.right - r.left, r.bottom - r.top });
-
-    pump();
-    Sleep(1000);
-
-    _ = SendMessageA(hwnd, WM_CLOSE, 0, 0);
-    pump();
-    try out.print("Window closed: exists={s}\n", .{tf(IsWindow(hwnd))});
-    try out.flush();
+    _ = webview_set_title(window, "Universal Window Manager");
+    _ = webview_set_size(window, 800, 600, 0);
+    _ = webview_bind(window, "runSteps", runSteps, window);
+    _ = webview_bind(window, "uiMaximize", maximize, window);
+    _ = webview_bind(window, "uiMinimize", minimize, window);
+    _ = webview_bind(window, "uiTerminate", terminate, window);
+    _ = webview_init(window, "window.addEventListener('DOMContentLoaded', () => setTimeout(runSteps, 500));");
+    _ = webview_set_html(window, html);
+    _ = printf("Window created: Universal Window Manager\n");
+    const handle = webview_get_window(window);
+    _ = webview_run(window); // until terminate ends it
+    _ = webview_destroy(window);
+    _ = printf("Window closed: exists=%s\n", yes(window_exists(handle)));
+    return 0;
 }
