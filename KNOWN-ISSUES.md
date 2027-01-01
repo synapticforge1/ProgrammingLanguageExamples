@@ -124,6 +124,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`%` and `//` are about twice as slow on `Int` as on `UInt`** in a busy loop, because they round down for negative numbers. By design. | `UInt` for values that are never negative | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 | **Indexing a `List` in a busy loop is slow:** the same loop through `unsafe_ptr()` was 5 times faster. | The plain form keeps the `List`, the fast one uses the pointer | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 | **A function from `OwnedDLHandle.get_function` cannot be stored in a struct,** because its type is tied to the library. | `library.borrow().get_function`, which gives a plain function; keep the library open | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
+| **The warning "self recursive call will cause an infinite loop"** also appears for a recursive call in a `while` loop that does end. | Nothing; the program is right | [Compiler_04_SyntaxAnalyzer](31_InterpretersParsersAndVMs/Compiler/Compiler_04_SyntaxAnalyzer) |
 
 ### Nu 0.118
 

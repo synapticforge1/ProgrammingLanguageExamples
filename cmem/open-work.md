@@ -15,7 +15,7 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | P1 | every example folder | 384 | W8-W17 are done, so it can start when the owner says: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
 | B1 | `Benchmarks/Microbenchmarks-master` | 1 | Last, after P1 (owner, 2026-12-31): moved out of 33 into `Benchmarks/`; new numbers, posted in a markdown file per example; offline (D99) |
 | G1 | `06_.../GUIandGraphics` | 4 | The webview library in every language (D100). Done 2027-01-01 on the Mac; see below |
-| O1 | every example folder | 384 | Owner, 2027-01-01: after D99 and G1, review that all languages print the same; see below |
+| O1 | every example folder | 384 | Review that all languages print the same (D102). Done 2027-01-01 on the Mac; see below |
 | S1 | `33_.../SpeedTest` | 4 | Speed tests in all languages (D94). Done 2027-01-01 on the Mac: NarcissisticNumbers, Runge-Kutta, GaussianElimination, PiDigits; see below |
 
 ## S1: speed tests (started 2026-12-31)
@@ -33,11 +33,12 @@ GTK part of `WindowManagement/window.cc` have never been compiled. `OpenGL` is n
 
 ## O1: the same output in every language (owner, 2027-01-01)
 
-After the security fixes (D99) and the window examples (G1). Every language of an example must print the same. Examples with
-random numbers are the exception: the fixed part of the output must be the same, and only the random values may differ.
-verify already compares each program with `expected_output.txt`, so look first at what it lets through: `perLang` folders,
-`expected_output.<lang>` files, exempt languages, and text that programs send to stderr because it changes per run.
-Settle with the owner: folders where a difference is the point (AccuracyTests, D89).
+Every language of an example must print the same. Examples with random numbers are the exception: the fixed part must be the same,
+and only the random values may differ. Done on the Mac (D102): 372 folders compare all languages with one expected output; 12 have
+one per language, and their difference is the subject. The random examples use fixed sequences, so they print the same.
+stderr was compared in the 20 folders where many languages write to it, and made the same.
+Left: in `SuperpermutationMinimisation` only Python, Rust, TypeScript and Mojo write times to stderr (ask the owner);
+`WriteToWindowsEventLog` can only be compared on Windows.
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
 

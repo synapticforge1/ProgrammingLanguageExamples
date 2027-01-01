@@ -44,6 +44,7 @@ pub fn main(init: std.process.Init) !void {
     if (page == null) {
         page = try std.Io.Dir.cwd().readFileAlloc(init.io, saved, init.gpa, .unlimited);
     }
+    defer init.gpa.free(page.?);
 
     const t = elementText(page.?, "id=ct ");
     const d = elementText(page.?, "id=ctdat");

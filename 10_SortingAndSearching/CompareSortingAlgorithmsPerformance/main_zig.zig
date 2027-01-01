@@ -1,5 +1,5 @@
 // Rosetta Code: Compare sorting algorithms' performance - https://rosettacode.org/wiki/Compare_sorting_algorithms'_performance
-// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io output, no std.time timing) and the shared test data. See ATTRIBUTION.md.
+// Adapted from the Rosetta Code Zig solution (GFDL 1.3), updated for Zig 0.17 (std.Io output and clock) and the shared test data. See ATTRIBUTION.md.
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 
@@ -207,7 +207,9 @@ pub fn main(init: std.process.Init) !void {
             for (sorts, 0..) |sort_fn, j| {
                 const vec = try allocator.dupe(i32, sequence);
                 defer allocator.free(vec);
+                const t0 = std.Io.Clock.awake.now(init.io).nanoseconds;
                 try sort_fn(allocator, vec);
+                const ns = std.Io.Clock.awake.now(init.io).nanoseconds - t0;
                 var ok = true;
                 var sum: i64 = 0;
                 for (vec, 0..) |v, k| {
@@ -215,6 +217,7 @@ pub fn main(init: std.process.Init) !void {
                     sum += v;
                 }
                 try w.print("{s} {s} n={d} sorted={s} sum={d}\n", .{ sequence_titles[i], sort_titles[j], n, if (ok) "true" else "false", sum });
+                std.debug.print("time {s} {s} n={d}: {d} us\n", .{ sequence_titles[i], sort_titles[j], n, @divTrunc(ns + 500, 1000) });
             }
         }
     }

@@ -1,6 +1,7 @@
 // Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
 // Transliterated from main_kt.kt (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // dart:mirrors lists the properties at run time (it works under `dart run`, not in compiled Dart); sorted by name.
+// Changed (D102): the list is sorted by name (a leading underscore does not count), as in the other languages.
 import 'dart:mirrors';
 
 class BaseExample {
@@ -34,7 +35,8 @@ void main() {
       }
     }
   }
-  final names = props.keys.toList()..sort();
+  String key(String name) => name.replaceFirst('_', '');
+  final names = props.keys.toList()..sort((a, b) => key(a).compareTo(key(b)));
   for (final name in names) {
     print('${name.padRight(13)} -> ${props[name]}');
   }

@@ -133,7 +133,7 @@ main :: proc() {
 					sum += tobesorted[z]
 				}
 				fmt.printfln("%s %s n=%d sorted=%s sum=%d", seqnames[j], sortnames[i], n, ok ? "true" : "false", sum)
-				fmt.eprintfln("time %s %s n=%d: %d us", seqnames[j], sortnames[i], n, time.duration_microseconds(d))
+				fmt.eprintfln("time %s %s n=%d: %.0f us", seqnames[j], sortnames[i], n, time.duration_microseconds(d))
 			}
 		}
 	}

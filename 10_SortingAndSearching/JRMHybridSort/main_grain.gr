@@ -1,5 +1,6 @@
 // Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Transliterated from main_rs.rs.
+// Changed (D102): the same three sorts as in the other languages: the built-in one, RADIX_ENGINE and GRAIN_HYBRID.
 // Grain's Array.sort (and List.sort) cannot sort these inputs (Array.sort does not finish on 100,000 sorted or
 // equal elements; List.sort runs out of memory at 1,000,000), so the "builtin" sort is a hand-written quicksort
 // (median-of-3 Hoare partition + insertion sort), as in main_wasm.wat. Grain has no in-place reverse either.
@@ -97,7 +98,7 @@ let radixSort = (arr, max) => {
   }
 }
 
-let denoHybridSort = arr => {
+let engineSort = arr => {
   let n = Array.length(arr)
   if (n <= 32) {
     builtinSort(arr)
@@ -139,6 +140,19 @@ let denoHybridSort = arr => {
         builtinSort(arr)
       }
     }
+  }
+}
+
+// The built-in sort for small or already ordered data (judged by three values), the engine for the rest
+let grainHybridSort = arr => {
+  let n = Array.length(arr)
+  let f = arr[0]
+  let m = arr[Number.trunc(n / 2)]
+  let l = arr[n - 1]
+  if (n < 10000 || f <= m && m <= l || f >= m && m >= l) {
+    builtinSort(arr)
+  } else {
+    engineSort(arr)
   }
 }
 
@@ -200,7 +214,7 @@ let fmtSecs = micros => {
 
 let sizes = [> 1000, 10000, 100000, 1000000]
 let scenarios = [> "ones", "ascending", "random", "descending"]
-let names = [> "quick_builtin", "DENO_HYBRID"]
+let names = [> "quick_builtin", "RADIX_ENGINE", "GRAIN_HYBRID"]
 
 err(padEnd("Algorithm", 20) ++ " " ++ padEnd("1000", 10) ++ " " ++ padEnd("10000", 10) ++ " " ++ padEnd("100000", 10) ++ " " ++ padEnd("1000000", 10) ++ "\n")
 
@@ -209,14 +223,14 @@ for (let mut sc = 0; sc < 4; sc += 1) {
   err("\n--- Data: " ++ scene ++ " ---\n")
   let first = Array.make(4, [> 0]) // the first algorithm's result for each size
   let agree = Array.make(4, true) // every result so far sorted and equal to the first
-  for (let mut al = 0; al < 2; al += 1) {
+  for (let mut al = 0; al < 3; al += 1) {
     let mut row = padEnd(names[al], 20)
     for (let mut si = 0; si < 4; si += 1) {
       let size = sizes[si]
       let data = makeData(sc, size)
 
       let start = nowMicros()
-      if (al == 0) builtinSort(data) else denoHybridSort(data)
+      if (al == 0) builtinSort(data) else if (al == 1) engineSort(data) else grainHybridSort(data)
       let micros = nowMicros() - start
 
       let mut good = true

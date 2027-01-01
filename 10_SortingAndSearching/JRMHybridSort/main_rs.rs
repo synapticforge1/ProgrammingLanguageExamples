@@ -1,6 +1,7 @@
 // Original benchmark from this collection (not a Rosetta Code task): JRMHybridSort
 // Existing Rust version from this collection (written before the 18-language conversion).
 // Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
+// Changed (D102): the same three sorts as in the other languages: the built-in one, RADIX_ENGINE and RUST_HYBRID.
 use std::time::Instant;
 
 fn radix_sort(arr: &mut [i32], max: i32) {
@@ -26,7 +27,7 @@ fn radix_sort(arr: &mut [i32], max: i32) {
     }
 }
 
-fn deno_hybrid_sort(arr: &mut [i32]) {
+fn engine_sort(arr: &mut [i32]) {
     let n = arr.len();
     if n <= 32 {
         arr.sort_unstable();
@@ -65,6 +66,21 @@ fn deno_hybrid_sort(arr: &mut [i32]) {
     }
 }
 
+// The built-in sort for small or already ordered data (judged by three values), the engine for the rest
+fn rust_hybrid_sort(arr: &mut [i32]) {
+    let n = arr.len();
+    if n < 10000 {
+        arr.sort_unstable();
+        return;
+    }
+    let (f, m, l) = (arr[0], arr[n / 2], arr[n - 1]);
+    if (f <= m && m <= l) || (f >= m && m >= l) {
+        arr.sort_unstable();
+    } else {
+        engine_sort(arr);
+    }
+}
+
 // Park-Miller "minstd" data, the same in every language: state starts at 1 for each size.
 fn minstd_data(size: usize) -> Vec<i32> {
     let mut state: u64 = 1;
@@ -87,7 +103,7 @@ fn main() {
         let mut first: Vec<Vec<i32>> = Vec::new(); // the first algorithm's result for each size
         let mut agree = [true; 4];                 // every result so far sorted and equal to the first
 
-        let names = ["pdq_builtin", "DENO_HYBRID"];
+        let names = ["pdq_builtin", "RADIX_ENGINE", "RUST_HYBRID"];
         for name in names {
             eprint!("{:<20}", name);
             for (si, &size) in sizes.iter().enumerate() {
@@ -99,10 +115,10 @@ fn main() {
                 };
 
                 let start = Instant::now();
-                if name == "pdq_builtin" {
-                    data.sort_unstable();
-                } else {
-                    deno_hybrid_sort(&mut data);
+                match name {
+                    "pdq_builtin" => data.sort_unstable(),
+                    "RADIX_ENGINE" => engine_sort(&mut data),
+                    _ => rust_hybrid_sort(&mut data),
                 }
                 let duration = start.elapsed().as_secs_f64();
                 eprint!("{:<11.4}", duration);

@@ -142,10 +142,14 @@ let seq_titles = ["All Ones" "Ascending" "Random"]
 for n in [1 10 100 300] {
   for i in 0..<3 {
     for j in 0..<5 {
-      let a = (run-sort $j (make-seq $i $n))
+      let seq = (make-seq $i $n)
+      let t0 = (date now)
+      let a = (run-sort $j $seq)
+      let micros = (((date now) - $t0) / 1us | math round)
       let ok = (($a | length) < 2) or (($a | window 2 | all { |p| ($p | get 0) <= ($p | get 1) }))
       let sum = ($a | math sum)
       print $"($seq_titles | get $i) ($sort_titles | get $j) n=($n) sorted=($ok) sum=($sum)"
+      print -e $"time ($seq_titles | get $i) ($sort_titles | get $j) n=($n): ($micros) us"
     }
   }
 }

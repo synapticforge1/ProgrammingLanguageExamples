@@ -2,6 +2,7 @@
 // Transliterated from main_ts.ts (Rosetta Code has no Zig solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Zig has no classes or inheritance: Base is embedded in Example. The fields come from @typeInfo at compile time
 // (declaration order, which is fixed); prop3 and prop4 are the struct's public functions named prop*.
+// Changed (D102): the list is sorted by name, as in the other languages.
 const std = @import("std");
 
 const Base = struct {
@@ -23,22 +24,28 @@ const Example = struct {
     }
 };
 
-fn show(w: *std.Io.Writer, name: []const u8, value: anytype) !void {
+const Lines = std.ArrayList([]const u8);
+
+fn add(a: std.mem.Allocator, lines: *Lines, name: []const u8, value: anytype) !void {
     const T = @TypeOf(value);
     if (T == []const u8) {
-        try w.print("{s: <13} -> {s}\n", .{ name, value });
+        try lines.append(a, try std.fmt.allocPrint(a, "{s: <13} -> {s}", .{ name, value }));
     } else {
-        try w.print("{s: <13} -> {d}\n", .{ name, value });
+        try lines.append(a, try std.fmt.allocPrint(a, "{s: <13} -> {d}", .{ name, value }));
     }
 }
 
-fn listFields(w: *std.Io.Writer, comptime T: type, obj: T) !void {
+fn lessThan(_: void, x: []const u8, y: []const u8) bool {
+    return std.mem.lessThan(u8, x, y);
+}
+
+fn listFields(a: std.mem.Allocator, lines: *Lines, comptime T: type, obj: T) !void {
     const info = @typeInfo(T).@"struct";
     inline for (info.field_names, info.field_types) |name, ft| {
         if (ft == Base) {
-            try listFields(w, Base, @field(obj, name));
+            try listFields(a, lines, Base, @field(obj, name));
         } else {
-            try show(w, name, @field(obj, name));
+            try add(a, lines, name, @field(obj, name));
         }
     }
 }
@@ -53,9 +60,13 @@ pub fn main(init: std.process.Init) !void {
         .prop1 = "abc",
         .prop2 = 1,
     };
-    try listFields(w, Example, example);
+    const a = init.arena.allocator();
+    var lines: Lines = .empty;
+    try listFields(a, &lines, Example, example);
     inline for (@typeInfo(Example).@"struct".decl_names) |name| {
-        try show(w, name, @field(Example, name)(&example));
+        try add(a, &lines, name, @field(Example, name)(&example));
     }
+    std.mem.sort([]const u8, lines.items, {}, lessThan);
+    for (lines.items) |line| try w.print("{s}\n", .{line});
     try w.flush();
 }

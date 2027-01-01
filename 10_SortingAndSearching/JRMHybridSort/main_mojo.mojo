@@ -7,14 +7,33 @@
 # [dependencies]
 # mojo = "==1.2.0"
 # /// end-conda-script
-# NumPy is not available, so numpy_engine_sort does its diff/min/max scans by hand;
-# np.sort becomes the builtin sort() (stable=True for kind='stable').
+# Mojo's standard library has no NumPy, so engine_sort does the diff/min/max scans by hand.
+# Changed (D102): the same three sorts as in the other languages: the built-in one, RADIX_ENGINE and MOJO_HYBRID.
 # Timings go to stderr; shared minstd data and a sorted/sum check on stdout.
 from std.sys import stderr
 from std.time import perf_counter_ns
 
 
-def numpy_engine_sort(arr: List[Int]) -> List[Int]:
+# One byte at a time, from the lowest; the values are not negative
+def radix_sort(mut a: List[Int], maxi: Int):
+    var n = len(a)
+    var tmp = List[Int](length=n, fill=0)
+    var shift = 0
+    while (maxi >> shift) > 0:
+        var cnt = List[Int](length=257, fill=0)
+        for i in range(n):
+            cnt[((a[i] >> shift) & 255) + 1] += 1
+        for i in range(256):
+            cnt[i + 1] += cnt[i]
+        for i in range(n):
+            var d = (a[i] >> shift) & 255
+            tmp[cnt[d]] = a[i]
+            cnt[d] += 1
+        swap(a, tmp)
+        shift += 8
+
+
+def engine_sort(arr: List[Int]) -> List[Int]:
     var data = arr.copy()
     var n = len(data)
     # Vectorized Uber-Scan, done by hand
@@ -41,16 +60,16 @@ def numpy_engine_sort(arr: List[Int]) -> List[Int]:
         return rev^
     if mini == maxi:
         return data^
-    # Decision logic: kind='stable' -> stable sort, kind='quicksort' -> the default (unstable) sort
+    # Decision logic: radix sort for a small range of values, else the built-in sort
     var data_range = maxi - mini
     if data_range < len(data) * 5 and mini >= 0:
-        sort[stable=True](data)
+        radix_sort(data, maxi)
     else:
         sort(data)
     return data^
 
 
-def python_hybrid_sort(arr: List[Int]) -> List[Int]:
+def mojo_hybrid_sort(arr: List[Int]) -> List[Int]:
     var n = len(arr)
     # 1. Size Threshold
     if n < 10000:
@@ -67,7 +86,7 @@ def python_hybrid_sort(arr: List[Int]) -> List[Int]:
         var c = arr.copy()
         sort(c)
         return c^
-    return numpy_engine_sort(arr)
+    return engine_sort(arr)
 
 
 # Park-Miller "minstd" data, the same in every language: state starts at 1 for each size.
@@ -105,7 +124,7 @@ def fixed4(x: Float64) -> String:
 def main() raises:
     var sizes: List[Int] = [1000, 10000, 100000, 1000000]
     var scenarios: List[String] = ["ones", "ascending", "random", "descending"]
-    var names: List[String] = ["timsort_builtin", "NUMPY_ENGINE", "PYTHON_HYBRID"]
+    var names: List[String] = ["sort_builtin", "RADIX_ENGINE", "MOJO_HYBRID"]
 
     var hdr = pad("Algorithm", 20) + " "
     for s in sizes:
@@ -139,9 +158,9 @@ def main() raises:
                     result = test_data.copy()
                     sort(result)
                 elif ai == 1:
-                    result = numpy_engine_sort(test_data)
+                    result = engine_sort(test_data)
                 else:
-                    result = python_hybrid_sort(test_data)
+                    result = mojo_hybrid_sort(test_data)
                 var end = perf_counter_ns()
 
                 var good = True

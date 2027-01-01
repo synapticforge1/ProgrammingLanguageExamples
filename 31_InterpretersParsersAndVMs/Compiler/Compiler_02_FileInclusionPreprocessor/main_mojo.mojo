@@ -65,7 +65,7 @@ def preprocess(text: String) raises -> String:
 def main() raises:
     var args = argv()
     var infile = String(args[1]) if len(args) > 1 else String("rsc/input.txt")
-    var input_text = String()
+    var input_text: String
     with open(infile, "r") as f:
         input_text = f.read()
     var output = preprocess(input_text)

@@ -213,3 +213,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   `notOn` in exceptions.ts gives the `not-on-<system>` status of D85.
 - **D101 (2027-01-01): Dart's window is in a helper program** (owner reported that it did not open). `ThirdParty/webview/host.cc` opens
   the window on its own first thread; Dart sends it commands through stdin and reads the page's calls from stdout, on every system.
+- **D102 (2027-01-01): what programs write to stderr also has one form in every language** (owner approved, review O1): the wording,
+  the unit and the number of lines; only the measured values differ. `SystemTime` prints `YYYY-MM-DD HH:MM:SS UTC`.
+  `JRMHybridSort` times the built-in sort, `RADIX_ENGINE` and `<LANGUAGE>_HYBRID`; Python has `NUMPY_ENGINE`, and TypeScript also
+  times its own PDQ sort. `Reflection_ListProperties` lists by name; C#, D, Go, Java and Julia keep the data of their Rosetta Code
+  solutions. The other 11 folders with an expected output per language stay as they are: the difference is their subject.

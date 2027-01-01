@@ -30,5 +30,5 @@ func main() {
 	fields := strings.Fields(output)
 	fmt.Printf("Last number: %s\n", fields[len(fields)-1])
 
-	fmt.Fprintf(os.Stderr, "%v\n", elapsed)
+	fmt.Fprintf(os.Stderr, "%f milli-s\n", float64(elapsed.Nanoseconds())/1e6)
 }

@@ -1,6 +1,7 @@
 # Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-# Python lists its properties at run time: the class attributes, then the instance attributes, in definition order.
+# Python lists its properties at run time: the class attributes and the instance attributes.
+# Changed (D102): the list is sorted by name (a leading underscore does not count), as in the other languages.
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -33,7 +34,7 @@ if __name__ == "__main__":
     example = Example(prop1="abc", prop2=1, base_prop="inherited public value")
     props = {**vars(Example), **vars(example)}
     
-    for name, value in props.items():
+    for name, value in sorted(props.items(), key=lambda item: item[0].lstrip('_')):
         if not name.startswith('__'):
             if isinstance(value, property):
                 print(f"{name:<13} -> {value.fget(example)}")

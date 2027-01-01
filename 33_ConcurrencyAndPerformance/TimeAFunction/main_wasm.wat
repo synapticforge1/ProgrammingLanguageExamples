@@ -1,6 +1,7 @@
 ;; Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 ;; Transliterated from main_c.c (Rosetta Code has no WebAssembly solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 ;; WebAssembly text format using WASI preview 1: results go to stdout (fd 1); the times, read with clock_time_get, go to stderr (fd 2).
+;; Changed (D102): the time is printed in the same form as in the other languages.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
     (func $fd_write (param i32 i32 i32 i32) (result i32)))
@@ -26,7 +27,7 @@
   (data (i32.const 2112) " -> ")                ;; 4 bytes
   (data (i32.const 2120) "none")                 ;; 4 bytes
   (data (i32.const 2128) " takes ")              ;; 7 bytes
-  (data (i32.const 2136) " ns per call")         ;; 12 bytes
+  (data (i32.const 2136) " microseconds per call") ;; 22 bytes
 
   ;; ---- output helpers ----
   (func $putc (param $c i32)
@@ -175,12 +176,12 @@
     (call $putc (i32.const 10))
     (call $flush (i32.const 1)))
 
-  ;; ---- one stderr line: nanoseconds per call, from clock_time_get (monotonic clock, id 1) ----
+  ;; ---- one stderr line: microseconds per call with 4 decimals, from clock_time_get (monotonic clock, id 1) ----
   (func $now (result i64)
     (drop (call $clock_time_get (i32.const 1) (i64.const 1) (i32.const 24)))
     (i64.load (i32.const 24)))
 
-  (func $print_time (param $which i32) (param $n i32) (local $t0 i64) (local $t1 i64) (local $r i32) (local $sink i32)
+  (func $print_time (param $which i32) (param $n i32) (local $t0 i64) (local $t1 i64) (local $r i32) (local $sink i32) (local $v i32)
     (call $fill (local.get $n))
     (local.set $t0 (call $now))
     (block $done
@@ -192,9 +193,16 @@
     (local.set $t1 (call $now))
     (call $put_label (local.get $which) (local.get $n))
     (call $put_str (i32.const 2128) (i32.const 7))
-    (call $put_int (i32.wrap_i64
-      (i64.div_u (i64.sub (local.get $t1) (local.get $t0)) (i64.extend_i32_u (global.get $reps)))))
-    (call $put_str (i32.const 2136) (i32.const 12))
+    ;; $v: the time per call in units of 0.0001 microseconds (0.1 ns)
+    (local.set $v (i32.wrap_i64
+      (i64.div_u (i64.mul (i64.sub (local.get $t1) (local.get $t0)) (i64.const 10)) (i64.extend_i32_u (global.get $reps)))))
+    (call $put_int (i32.div_u (local.get $v) (i32.const 10000)))
+    (call $putc (i32.const 46)) ;; '.'
+    (call $putc (i32.add (i32.const 48) (i32.rem_u (i32.div_u (local.get $v) (i32.const 1000)) (i32.const 10))))
+    (call $putc (i32.add (i32.const 48) (i32.rem_u (i32.div_u (local.get $v) (i32.const 100)) (i32.const 10))))
+    (call $putc (i32.add (i32.const 48) (i32.rem_u (i32.div_u (local.get $v) (i32.const 10)) (i32.const 10))))
+    (call $putc (i32.add (i32.const 48) (i32.rem_u (local.get $v) (i32.const 10))))
+    (call $put_str (i32.const 2136) (i32.const 22))
     (call $putc (i32.const 10))
     (call $flush (i32.const 2)))
 

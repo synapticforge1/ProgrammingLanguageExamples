@@ -1,6 +1,7 @@
 // Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: the hard-coded name list is replaced by run-time reflection (own fields, then the prototype's getters), sorted by name; the old list asked for `_protectedProp` and printed `undefined` for it.
+// Changed (D102): the list is sorted by name (a leading underscore does not count), as in the other languages.
 class BaseExample {
     public baseProp: string;
     protected protectedProp: string = "inherited protected value";
@@ -42,8 +43,9 @@ class Example extends BaseExample {
         }
     }
 
-    for (const name of [...names].sort()) {
+    const key = (name: string) => name.replace(/^_/, "");
+    for (const name of [...names].sort((a, b) => key(a) < key(b) ? -1 : 1)) {
         const value = (example as any)[name];
-        console.log(`${name.padEnd(15)} -> ${value}`);
+        console.log(`${name.padEnd(13)} -> ${value}`);
     }
 })();

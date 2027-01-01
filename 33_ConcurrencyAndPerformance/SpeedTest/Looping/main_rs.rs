@@ -27,5 +27,5 @@ fn main() {
     println!("Built a string of {} numbers: {} characters", output.matches(' ').count(), output.len());
     println!("Last number: {}", output.split_whitespace().last().unwrap());
 
-    eprintln!("Elapsed: {}ms", elapsed.as_millis());
+    eprintln!("{:.6} milli-s", elapsed.as_secs_f64() * 1000.0);
 }

@@ -1,5 +1,6 @@
 # Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 # Transliterated from main_py.py (Rosetta Code has no Mojo solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D102): the time is printed in the same form as in the other languages.
 # /// conda-script
 # channels = ["https://conda.modular.com/max", "conda-forge"]
 # entrypoint = "mojo ${SCRIPT}"
@@ -59,13 +60,13 @@ def usec(function: def(Int) thin -> Int, argument: Int) -> Float64:
                 best = elapsed
         t = best
         n *= 10
-    return round(10000000.0 * t / Float64(n), 1)
+    return round(10000000.0 * t / Float64(n), 4)
 
 
 # The result goes to stdout (the same on every run); the measured time goes to stderr.
 def report(label: String, function: def(Int) thin -> Int, argument: Int, result: String):
     print(label, "->", result)
-    print(label, usec(function, argument), "microseconds per call", file=stderr)
+    print(label, "takes", usec(function, argument), "microseconds per call", file=stderr)
 
 
 def main():
