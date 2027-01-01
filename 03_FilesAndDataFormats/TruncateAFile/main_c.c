@@ -1,6 +1,7 @@
 // Rosetta Code: Truncate a file - https://rosettacode.org/wiki/Truncate_a_file
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // dotruncate() and oops() are the RC code (Win32); other systems use POSIX truncate(). main() now runs the shared scenario instead of reading argv.
+// Changed (D99): a missing file prints a message (it crashed).
 #define _DEFAULT_SOURCE /* truncate and usleep on Linux with -std=c17 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -163,6 +164,13 @@ main(void)
 	MKDIR("work_c");
 	in = fopen("rsc/test.txt", "rb");
 	out = fopen("work_c/test.txt", "wb");
+	if (in == NULL || out == NULL) {
+		fprintf(stderr, "cannot copy rsc/test.txt\n");
+		if (in) fclose(in);
+		if (out) fclose(out);
+		remove_work();
+		return 1;
+	}
 	while ((n = fread(buf, 1, sizeof buf, in)) > 0)
 		fwrite(buf, 1, n, out);
 	fclose(in);
@@ -171,6 +179,10 @@ main(void)
 	printf("before: test.txt has %lld bytes\n", file_size(PATH("work_c/test.txt")));
 	truncate_file(PATH("work_c/test.txt"), 10);
 	in = fopen("work_c/test.txt", "rb");
+	if (in == NULL) {
+		fprintf(stderr, "cannot open work_c/test.txt\n");
+		return 1;
+	}
 	n = fread(text, 1, sizeof text - 1, in);
 	text[n] = 0;
 	fclose(in);

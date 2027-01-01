@@ -1,5 +1,6 @@
 // Rosetta Code: Text processing/1 - https://rosettacode.org/wiki/Text_processing/1
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (TextProcessing_1_c.c), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): a first field of more than 39 characters is cut (it overflowed the date).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,7 @@ int mungeLine( char *line, int lno )
     for (tkn = strtok(line, " \t\r\n"); tkn && nf < 64; tkn = strtok(NULL, " \t\r\n"))
         fields[nf++] = tkn;
     if (nf == 0) return 1;
-    strcpy(date, fields[0]);
+    snprintf(date, sizeof date, "%s", fields[0]);
     if (nf != 49) {
         printf("Line:  %s does not have 49 fields and has been ignored\n", date);
         return 1;

@@ -2,6 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
 // Changed (D92): Node's standard library replaces Deno's.
+// Changed (D99): the file is fetched over https.
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
 
@@ -11,7 +12,7 @@ import process from 'node:process';
     if (!process.env.RC_OFFLINE && !process.argv.slice(2).includes('--offline')) {
       try {
         // 1. Fetch the icon using the built-in fetch
-        const response = await fetch('http://rosettacode.org/favicon.ico');
+        const response = await fetch('https://rosettacode.org/favicon.ico');
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);

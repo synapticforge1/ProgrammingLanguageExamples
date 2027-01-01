@@ -1,12 +1,13 @@
 #! rsxtk csrun
 ---
 [dependencies]
-wry = "0.47"
-tao = "0.30"
+wry = "0.58"
+tao = "0.38"
 ---
 // Rosetta Code: Window management - https://rosettacode.org/wiki/Window_management
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D67): after start-up the window is hidden, shown, minimized, restored, maximized, restored, moved and resized, each step printed from a read-back, and it closes itself after a second; title is now "Universal Window Manager" and the HTML path is rsc/index.html (was /rsc/index.html).
+// Changed (D99): tao 0.38 and wry 0.58 (older versions of tao have a known security problem).
 use std::{fs, sync::Arc, time::{Duration, Instant}};
 use tao::{
     dpi::{PhysicalPosition, PhysicalSize},

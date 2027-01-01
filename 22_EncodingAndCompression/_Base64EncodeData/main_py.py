@@ -1,13 +1,14 @@
 # Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
+# Changed (D99): the file is fetched over https.
 import os
 import sys
 import urllib.request
 import base64
 
 def main():
-    url = "http://rosettacode.org/favicon.ico"
+    url = "https://rosettacode.org/favicon.ico"
     # Add a User-Agent header to mimic a browser
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
 

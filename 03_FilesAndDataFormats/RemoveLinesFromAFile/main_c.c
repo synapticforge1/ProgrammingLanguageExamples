@@ -1,6 +1,7 @@
 // Rosetta Code: Remove lines from a file - https://rosettacode.org/wiki/Remove_lines_from_a_file
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
 // The RC main became remove_lines(file, start, count) (same code); main copies rsc/input_original.txt into a fresh work_c/ folder (D82), prints, removes 3 lines from line 2, prints again and cleans up. Retries removal (Windows can briefly hold a deleted file).
+// Changed (D99): a missing file prints a message (it crashed).
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, usleep is hidden without this */
 #include <stdio.h>
 #include <stdlib.h> /* for atoi() and malloc() */
@@ -98,13 +99,20 @@ static void print_file(const char *name, const char *file, const char *message)
     fclose(fp);
 }
 
-static void copy_file(const char *from, const char *to)
+static int copy_file(const char *from, const char *to)
 {
     FILE *in = fopen(from, "rb"), *out = fopen(to, "wb");
     int c;
+    if (in == NULL || out == NULL) {
+        fprintf(stderr, "cannot copy %s\n", from);
+        if (in) fclose(in);
+        if (out) fclose(out);
+        return 0;
+    }
     while ((c = fgetc(in)) != EOF) fputc(c, out);
     fclose(in);
     fclose(out);
+    return 1;
 }
 
 /* Windows can briefly hold a deleted file: retry the removal up to 50 times, 20 ms apart. */
@@ -124,7 +132,7 @@ int main(void)
     const char *work = "work_c", *file = "work_c/input.txt";
     remove_work();
     MKDIR(work); /* create if missing */
-    copy_file("rsc/input_original.txt", file);
+    if (!copy_file("rsc/input_original.txt", file)) { remove_work(); return 1; }
 
     print_file("input.txt", file, "before removal");
     remove_lines(file, 2, 3);

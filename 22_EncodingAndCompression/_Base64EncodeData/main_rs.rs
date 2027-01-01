@@ -7,6 +7,7 @@ base64 = "0.21"
 // Rosetta Code: Base64 encode data - https://rosettacode.org/wiki/Base64_encode_data
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D34): with RC_OFFLINE=1, --offline, or when the fetch fails (note on stderr), it reads the saved rsc/favicon.ico instead.
+// Changed (D99): the server's certificate is checked (the check was switched off).
 
 use std::error::Error;
 use base64::{Engine as _, engine::general_purpose};
@@ -15,10 +16,9 @@ use reqwest::header::USER_AGENT;
 fn fetch() -> Result<Vec<u8>, Box<dyn Error>> {
     let url = "https://rosettacode.org/favicon.ico";
 
-    // Build a client that uses rustls and ignores certificate errors if necessary
+    // Build a client that uses rustls
     let client = reqwest::blocking::Client::builder()
         .use_rustls_tls()
-        .danger_accept_invalid_certs(true) // Use this if the handshake still fails
         .build()?;
 
     let response = client.get(url)

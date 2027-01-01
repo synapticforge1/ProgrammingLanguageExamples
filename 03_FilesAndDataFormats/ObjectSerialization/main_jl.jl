@@ -44,6 +44,7 @@ close(fh)
 println("Serialized...")
 
 fh = open("work_jl/objects.dat", "r")
+# Warning (security): loading serialized Julia objects can run code that is in the file. Only load files that this program wrote itself.
 hh1 = deserialize(fh)
 hh2 = deserialize(fh)
 close(fh)

@@ -7,6 +7,7 @@
 # [dependencies]
 # mojo = "==1.2.0"
 # /// end-conda-script
+# Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 # Note: division and modulo truncate toward zero (C semantics) with integer arithmetic instead of Python's float round trip.
 from std.sys import argv
 
@@ -82,6 +83,9 @@ def str_trans(srce: String) -> String:
             elif bs[i + 1] == 92:
                 dest += "\\"
                 i += 2
+            else:
+                dest += "\\"
+                i += 1
         else:
             dest += chr(Int(bs[i]))
             i += 1

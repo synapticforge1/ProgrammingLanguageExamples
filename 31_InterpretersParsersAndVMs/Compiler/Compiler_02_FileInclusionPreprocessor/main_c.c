@@ -1,12 +1,14 @@
 // Rosetta Code: Compiler/Simple file inclusion pre processor - https://rosettacode.org/wiki/Compiler/Simple_file_inclusion_pre_processor
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given. Also fixed: both text buffers start as empty strings (strcat on realloc(NULL) memory crashed), includefile returns only the replacement for the include (it returned the rest of the text too, so the text grew without end), and pos is no longer recomputed from freed memory.
+// Changed (D99): a file name of 1024 characters or more is skipped with a warning, and after 1000 includes the program stops: a file that includes itself never ended.
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define MAX_BUFFER 1024
+#define MAX_INCLUDES 1000
 
 char* includefile(const char* s) {
     char* start = strstr(s, "include(\"");
@@ -17,6 +19,10 @@ char* includefile(const char* s) {
         if (end) {
             int filename_len = end - (start + 9);
             char filename[MAX_BUFFER];
+            if (filename_len >= MAX_BUFFER) {
+                fprintf(stderr, "Warning: file name too long\n");
+                return result;
+            }
             strncpy(filename, start + 9, filename_len);
             filename[filename_len] = '\0';
 
@@ -96,10 +102,15 @@ int main(int argc, char* argv[]) {
 
     char* output = strdup(input_text);
     char* pos = output;
+    int includes = 0;
 
     while ((pos = strstr(pos, "include(\"")) != NULL) {
         char* end = strstr(pos + 9, "\")");
         if (end) {
+            if (++includes > MAX_INCLUDES) {
+                fprintf(stderr, "Error: more than %d includes\n", MAX_INCLUDES);
+                return 1;
+            }
             int len = end - pos + 2;
             char* included = includefile(pos);
             size_t new_len = strlen(output) - len + strlen(included);

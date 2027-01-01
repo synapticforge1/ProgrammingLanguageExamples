@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 // Based on the Rosetta Code Go solution (GFDL 1.3), adapted to read rsc/input.txt. See ATTRIBUTION.md.
+// Changed (D99): added the missing case for GreaterEqual; a program that used >= ended with "unknown tree type".
 package main
 
 import (
@@ -156,6 +157,8 @@ func interp(x *Tree) int { // interpret the parse tree
         return btoi(interp(x.left) > interp(x.right))
     case ndLeq:
         return btoi(interp(x.left) <= interp(x.right))
+    case ndGeq:
+        return btoi(interp(x.left) >= interp(x.right))
     case ndEql:
         return btoi(interp(x.left) == interp(x.right))
     case ndNeq:

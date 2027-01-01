@@ -1,4 +1,5 @@
 # This file was formerly a part of Julia. License is MIT: https://julialang.org/license
+# Changed (D99): the part that sent results to a web server is removed.
 
 import Printf
 import Random
@@ -8,52 +9,6 @@ import Base.Sys
 const mintrials = 5
 const mintime = 2000.0
 print_output = isempty(ARGS)
-codespeed = length(ARGS) > 0 && ARGS[1] == "codespeed"
-
-if codespeed
-    using JSON
-    using HTTPClient.HTTPC
-
-    # Ensure that we've got the environment variables we want:
-    if !haskey(ENV, "JULIA_FLAVOR")
-        error( "You must provide the JULIA_FLAVOR environment variable identifying this julia build!" )
-    end
-
-    # Setup codespeed data dict for submissions to codespeed's JSON endpoint.  These parameters
-    # are constant across all benchmarks, so we'll just let them sit here for now
-    csdata = Dict()
-    csdata["commitid"] = Base.GIT_VERSION_INFO.commit
-    csdata["project"] = "Julia"
-    csdata["branch"] = Base.GIT_VERSION_INFO.branch
-    csdata["executable"] = ENV["JULIA_FLAVOR"]
-    csdata["environment"] = chomp(read(`hostname`, String))
-    csdata["result_date"] = join( split(Base.GIT_VERSION_INFO.date_string)[1:2], " " )    #Cut the timezone out
-end
-
-# Takes in the raw array of values in vals, along with the benchmark name, description, unit and whether less is better
-function submit_to_codespeed(vals,name,desc,unit,test_group,lessisbetter=true)
-    # Points to the server
-    codespeed_host = "julia-codespeed.csail.mit.edu"
-
-    csdata["benchmark"] = name
-    csdata["description"] = desc
-    csdata["result_value"] = Statistics.mean(vals)
-    csdata["std_dev"] = Statistics.std(vals)
-    csdata["min"] = minimum(vals)
-    csdata["max"] = maximum(vals)
-    csdata["units"] = unit
-    csdata["units_title"] = test_group
-    csdata["lessisbetter"] = lessisbetter
-
-    println( "$name: $(Statistics.mean(vals))" )
-    ret = post( "http://$codespeed_host/result/add/json/", Dict("json" => json([csdata])) )
-    println( json([csdata]) )
-    if ret.http_code != 200 && ret.http_code != 202
-        error("Error submitting $name [HTTP code $(ret.http_code)], dumping headers and text: $(ret.headers)\n$(String(ret.body))\n\n")
-        return false
-    end
-    return true
-end
 
 macro output_timings(t,name,desc,group)
     t = esc(t)
@@ -61,11 +16,7 @@ macro output_timings(t,name,desc,group)
     desc = esc(desc)
     group = esc(group)
     quote
-        # If we weren't given anything for the test group, infer off of file path!
-        test_group = length($group) == 0 ? basename(dirname(Base.source_path())) : $group[1]
-        if codespeed
-            submit_to_codespeed( $t, $name, $desc, "seconds", test_group )
-        elseif print_output
+        if print_output
             Printf.@printf "julia,%s,%f,%f,%f,%f\n" $name minimum($t) maximum($t) Statistics.mean($t) Statistics.std($t)
         end
         GC.gc()

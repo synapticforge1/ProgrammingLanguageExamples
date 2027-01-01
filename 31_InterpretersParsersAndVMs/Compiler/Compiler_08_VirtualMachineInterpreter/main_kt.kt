@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Kotlin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -103,6 +104,9 @@ fun strTrans(srce: String): String {
             } else if (srce[i + 1] == '\\') {
                 dest.append('\\')
                 i += 2
+            } else {
+                dest.append(srce[i])
+                i += 1
             }
         } else {
             dest.append(srce[i])

@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Grain solution); reads argv[1] or rsc/input.txt through WASI (run with --dir .). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 module Main
 
 from "wasi/file" include File
@@ -132,6 +133,9 @@ let strTrans = srce => {
       } else if (String.charCodeAt(i + 1, srce) == 92) {
         Buffer.addString("\\", dest)
         i += 2
+      } else {
+        Buffer.addString("\\", dest)
+        i += 1
       }
     } else {
       Buffer.addString(String.slice(i, end = i + 1, srce), dest)

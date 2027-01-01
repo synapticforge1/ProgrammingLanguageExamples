@@ -66,6 +66,14 @@ examples, scripts and disk use. Last verified 2026-12-09. The workspace floor ap
   in the same change, and a row in `KNOWN-ISSUES.md` (one row per quirk, linking an example); what a writer needs also goes
   in toolchains.md. Reproduce a quirk with a minimal program before stating it.
 
+## Security (D99, owner 2027-01-01)
+
+- Typed or file text is data: read it with a parser, never with `eval`, a shell or an import. If running text as code is the task,
+  or a library can run code from the data it reads (pickle), add `Warning (security): <what can happen>` at the top of the file.
+- C and C++: check every length and index that comes from input; end with an error message, not a crash.
+- Network: https with the certificate checked, and only where the task is a download. No example installs software.
+- Before adding a package, check that it is maintained and has no open security advisory.
+
 ## Licences and provenance (H49, owner 2026-12-18)
 
 - Everything committed says whose it is: a clone redistributes it. Examples are GFDL 1.3 (`LICENSE`); `scripts/`

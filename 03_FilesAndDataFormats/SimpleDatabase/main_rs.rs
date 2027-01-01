@@ -2,7 +2,7 @@
 [dependencies]
 clap = { version = "4.0", features = ["derive"] }
 csv = "1.1"
-chrono = "0.4"
+jiff = "0.2"
 shlex = "1.3"
 ---
 // Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database
@@ -10,8 +10,9 @@ shlex = "1.3"
 // Changed (D82): works on a copy of rsc/simdb.csv in a fresh work_rs/ folder (removed at the end, removal retries because Windows can briefly hold a deleted file) and prints the database name without its path; the old path join with a leading slash found no file.
 // Changed: new -D/--date option on add (the date may be entered by hand); fields print and keep order like Python's dict instead of a HashMap's Debug text; remove without -d, pt without -t, exit and the empty-database messages are Python's; pa and pt skip short rows; end of input ends the interactive loop; the two comment lines that preceded the frontmatter (a cargo -Z script, run from a terminal) moved below it so verify finds the frontmatter.
 // this is a cargo -Z script main_rs.rs [args] only script file
+// Changed (D99): jiff replaces chrono, which is no longer maintained.
 // run only from terminal
-use chrono::Utc;
+use jiff::Timestamp;
 use clap::{Parser, Subcommand};
 use std::error::Error;
 use std::fs::{self, File, OpenOptions};
@@ -114,7 +115,7 @@ fn run_logic(cmd: Commands, dbname: &PathBuf) -> Result<bool, Box<dyn Error>> {
                 "{{{}}}",
                 fields_map.iter().map(|(k, v)| format!("'{}': '{}'", k, v)).collect::<Vec<_>>().join(", ")
             );
-            let date = date.unwrap_or_else(|| Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, false));
+            let date = date.unwrap_or_else(|| Timestamp::now().strftime("%Y-%m-%dT%H:%M:%S%.6f+00:00").to_string());
 
             let file = OpenOptions::new().append(true).create(true).open(dbname)?;
             let mut wtr = csv::WriterBuilder::new().has_headers(false).from_writer(file);

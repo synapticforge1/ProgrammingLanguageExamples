@@ -48,6 +48,7 @@ print("Serialized...")
 
 # Unserialize
 target = open(work + "/objects.dat", "rb") # load again
+# Warning (security): loading a pickle can run any code that is in the file. Only load files that this program wrote itself.
 i1, i2 = pickle.load(target)
 target.close()
 print("Unserialized...")

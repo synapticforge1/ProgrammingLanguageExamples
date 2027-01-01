@@ -2,11 +2,12 @@
 ---
 [dependencies]
 reqwest = { version = "0.11", features = ["json"] }
-tokio = { version = "1.49", features = ["sync", "macros", "rt"] }
+tokio = { version = "1.51.6", features = ["sync", "macros", "rt"] }
 regex = "1"
 ---
 // Rosetta Code: Web scraping - https://rosettacode.org/wiki/Web_scraping
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): tokio 1.51.6 or later (older versions have a known security problem).
 use regex::Regex;
 use std::error::Error;
 

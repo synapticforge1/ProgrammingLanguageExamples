@@ -1,6 +1,7 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given.
+// Changed (D99): an incomplete tree, an unquoted string and a division by zero end with an error message (they crashed), and a long error message is cut. Also: GreaterEqual works (it was missing).
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdlib.h>
 #include <stdio.h>
@@ -63,7 +64,7 @@ void error(const char *fmt, ... ) {
     char buf[1000];
 
     va_start(ap, fmt);
-    vsprintf(buf, fmt, ap);
+    vsnprintf(buf, sizeof buf, fmt, ap);
     printf("error: %s\n", buf);
     exit(1);
 }
@@ -83,6 +84,12 @@ Tree *make_leaf(NodeType node_type, int value) {
     return t;
 }
 
+int divide(int a, int b, int want_remainder) {
+    if (b == 0) error("Division by zero\n");
+    if (b == -1) return want_remainder ? 0 : (int)(0u - (unsigned)a);  /* INT_MIN / -1 does not fit an int */
+    return want_remainder ? a % b : a / b;
+}
+
 int interp(Tree *x) {           /* interpret the parse tree */
     if (!x) return 0;
     switch(x->node_type) {
@@ -94,11 +101,15 @@ int interp(Tree *x) {           /* interpret the parse tree */
         case nd_Add:      return interp(x->left) +  interp(x->right);
         case nd_Sub:      return interp(x->left) -  interp(x->right);
         case nd_Mul:      return interp(x->left) *  interp(x->right);
-        case nd_Div:      return interp(x->left) /  interp(x->right);
-        case nd_Mod:      return interp(x->left) %  interp(x->right);
+        case nd_Div:
+        case nd_Mod: {
+            int a = interp(x->left);
+            return divide(a, interp(x->right), x->node_type == nd_Mod);
+        }
         case nd_Lss:      return interp(x->left) <  interp(x->right);
         case nd_Gtr:      return interp(x->left) >  interp(x->right);
         case nd_Leq:      return interp(x->left) <= interp(x->right);
+        case nd_Geq:      return interp(x->left) >= interp(x->right);
         case nd_Eql:      return interp(x->left) == interp(x->right);
         case nd_Neq:      return interp(x->left) != interp(x->right);
         case nd_And:      return interp(x->left) && interp(x->right);
@@ -106,7 +117,8 @@ int interp(Tree *x) {           /* interpret the parse tree */
         case nd_Negate:   return -interp(x->left);
         case nd_Not:      return !interp(x->left);
 
-        case nd_If:       if (interp(x->left))
+        case nd_If:       if (x->right == NULL) error("If without branches\n");
+                          if (interp(x->left))
                             interp(x->right->left);
                           else
                             interp(x->right->right);
@@ -174,7 +186,7 @@ char *read_line(int *len) {
 }
 
 char *rtrim(char *text, int *len) {         // remove trailing spaces
-    for (; *len > 0 && isspace(text[*len - 1]); --(*len))
+    for (; *len > 0 && isspace((unsigned char)text[*len - 1]); --(*len))
         ;
 
     text[*len] = '\0';
@@ -183,6 +195,7 @@ char *rtrim(char *text, int *len) {         // remove trailing spaces
 
 int fetch_string_offset(char *st) {
     int len = strlen(st);
+    if (len < 2 || st[0] != '"' || st[len - 1] != '"') error("String without quotes: %s\n", st);
     st[len - 1] = '\0';
     ++st;
     char *p, *q;
@@ -225,11 +238,15 @@ int fetch_var_offset(const char *name) {
 Tree *load_ast() {
     int len;
     char *yytext = read_line(&len);
+    if (yytext == NULL)
+        error("Unexpected end of input\n");
     yytext = rtrim(yytext, &len);
 
     // get first token
     char *tok = strtok(yytext, " ");
 
+    if (tok == NULL)
+        error("Empty line in input\n");
     if (tok[0] == ';') {
         return NULL;
     }
@@ -239,7 +256,7 @@ Tree *load_ast() {
     char *p = tok + strlen(tok);
     if (p != &yytext[len]) {
         int n;
-        for (++p; isspace(*p); ++p)
+        for (++p; isspace((unsigned char)*p); ++p)
             ;
         switch (node_type) {
             case nd_Ident:      n = fetch_var_offset(p);    break;
@@ -250,8 +267,16 @@ Tree *load_ast() {
         return make_leaf(node_type, n);
     }
 
+    if (node_type == nd_Ident || node_type == nd_String || node_type == nd_Integer)
+        error("%s without a value\n", tok);
+
     Tree *left  = load_ast();
     Tree *right = load_ast();
+    // the nodes whose children the program uses without a further test
+    if (node_type == nd_Assign && (left == NULL || left->node_type != nd_Ident))
+        error("Assign without an identifier\n");
+    if (node_type == nd_Prts && (left == NULL || left->node_type != nd_String))
+        error("Prts without a string\n");
     return make_node(node_type, left, right);
 }
 

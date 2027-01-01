@@ -1,6 +1,6 @@
 # open-work.md — what is left to do
 
-Covers: the categories still to convert, in the owner's order, and the open questions. Last verified 2026-12-31.
+Covers: the categories still to convert, in the owner's order, and the open questions. Last verified 2027-01-01.
 `bun scripts/status.ts` gives the live counts; finished categories are listed in `archive/progress.md`.
 
 ## Categories, least effort first (owner order, D12)
@@ -13,7 +13,9 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 | E1 | 13 folders (01, 08, 20, 22, 31) | 13 | Extend thin demonstrations to the full task, in one later pass (owner, 2026-12-14); see below |
 | N1 | category folders | 19 | Later (owner, 2026-12-16): renumber the categories to run in order without gaps; no renames until the owner says |
 | P1 | every example folder | 384 | W8-W17 are done, so it can start when the owner says: faithfulPort/ and speedOptimized/ subfolders (D31); see below |
-| B1 | `Benchmarks/Microbenchmarks-master` | 1 | Last, after P1 (owner, 2026-12-31): moved out of 33 into `Benchmarks/`; the owner has another purpose for it; leave its files as they are until then |
+| B1 | `Benchmarks/Microbenchmarks-master` | 1 | Last, after P1 (owner, 2026-12-31): moved out of 33 into `Benchmarks/`; new numbers, posted in a markdown file per example; offline (D99) |
+| G1 | `06_.../GUIandGraphics` | 4 | Owner, 2027-01-01: use the webview library in the examples of all languages, with `rsc/index.html` as the layout; see below |
+| O1 | every example folder | 384 | Owner, 2027-01-01: after D99 and G1, review that all languages print the same; see below |
 | S1 | `33_.../SpeedTest` | 4 | Speed tests in all languages (D94). Done 2027-01-01 on the Mac: NarcissisticNumbers, Runge-Kutta, GaussianElimination, PiDigits; see below |
 
 ## S1: speed tests (started 2026-12-31)
@@ -21,6 +23,21 @@ Covers: the categories still to convert, in the owner's order, and the open ques
 Each topic: a plain form, the same method tuned, and a restructured form, all with the same results. Any method or module that
 measures faster is allowed, also outside the standard library (D96).
 Left: run all four on Windows. PiDigits needs GMP there, and verify must pass its flags on to WSL (D98).
+
+## G1: the webview library in all GUI examples (owner, 2027-01-01)
+
+The owner asked whether Zed's GPUI could serve every language. It cannot: it has only a Rust interface and no HTML. The
+`webview` C library can: a plain C interface, real HTML, on Windows (WebView2), macOS (WebKit) and Linux (WebKitGTK).
+To settle first: which languages can load it, what the WASM and Grain programs do (no native libraries), and whether all
+languages read `rsc/index.html` (today only py, rs and ts do in `_WindowCreation`).
+
+## O1: the same output in every language (owner, 2027-01-01)
+
+After the security fixes (D99) and the window examples (G1). Every language of an example must print the same. Examples with
+random numbers are the exception: the fixed part of the output must be the same, and only the random values may differ.
+verify already compares each program with `expected_output.txt`, so look first at what it lets through: `perLang` folders,
+`expected_output.<lang>` files, exempt languages, and text that programs send to stderr because it changes per run.
+Settle with the owner: folders where a difference is the point (AccuracyTests, D89).
 
 ## P1: faithfulPort and speedOptimized (owner, 2026-12-14; D31)
 
@@ -89,3 +106,7 @@ and all 24 programs in the folder, so run the full verify on each.
   WindowManagement and TerminalControl_PositionalRead's console branch. So far checked by type and, except the last, against stand-in
   libraries. _WindowCreation, _Menu_Graphical and _UserInput_Graphical pass on the Mac with real windows; not run elsewhere.
 - `StackTraces` in C3: `expected_output.c3.txt` got new line numbers on 2026-12-31 (+3, for an added comment); not rerun on Windows.
+- Windows, after D99: run the four GUI folders in Rust (new tao and wry; only compiled for Windows so far, WindowManagement included) and
+  the changed C programs. `git grep -l "Changed (D99)"` lists them.
+- `MachineCode` asks for memory that is writable and executable at once, which antivirus programs distrust. Cleaner: write the bytes
+  first, then make the memory executable and read-only. Needs a Windows machine to test; not started. D40 still holds.

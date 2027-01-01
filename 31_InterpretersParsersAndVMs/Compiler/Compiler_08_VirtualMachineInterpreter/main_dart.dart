@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Dart solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 import 'dart:io';
 
 const int FETCH = 0, STORE = 1, PUSH = 2, ADD = 3, SUB = 4, MUL = 5, DIV = 6, MOD = 7, LT = 8, GT = 9,
@@ -89,6 +90,9 @@ String strTrans(String srce) {
       } else if (srce[i + 1] == '\\') {
         dest.write('\\');
         i += 2;
+      } else {
+        dest.write(srce[i]);
+        i += 1;
       }
     } else {
       dest.write(srce[i]);

@@ -1,6 +1,7 @@
 # Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Changed (D59): reads rsc/input.txt when no file is given; it also reads the opened file (it read stdin), and divides and takes remainders like C (truncating toward zero; it used / and %, which give floats and floor results).
+# Changed (D99): added the missing case for GreaterEqual; a program that used >= ended with "unknown tree type". A printed comparison gives 1 or 0 (it gave True or False).
 import sys
 import os
 import re
@@ -88,6 +89,8 @@ def interp(x):
         return interp(x.left) > interp(x.right)
     elif x.node_type == NodeType.nd_Leq:
         return interp(x.left) <= interp(x.right)
+    elif x.node_type == NodeType.nd_Geq:
+        return interp(x.left) >= interp(x.right)
     elif x.node_type == NodeType.nd_Eql:
         return interp(x.left) == interp(x.right)
     elif x.node_type == NodeType.nd_Neq:
@@ -114,7 +117,7 @@ def interp(x):
         print(chr(interp(x.left)), end='')
         return 0
     elif x.node_type == NodeType.nd_Prti:
-        print(interp(x.left), end='')
+        print(int(interp(x.left)), end='')
         return 0
     elif x.node_type == NodeType.nd_Prts:
         print(string_pool[interp(x.left)], end='')

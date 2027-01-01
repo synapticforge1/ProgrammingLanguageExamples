@@ -1,5 +1,6 @@
 // Rosetta Code: Water collected between towers - https://rosettacode.org/wiki/Water_collected_between_towers
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): the last-but-one test is i < size-2 (was i != size-2): after a jump i can be size-1, and arr[i+1] was then read past the end.
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -19,7 +20,7 @@ int netWater(int* arr,int size){
 		return 0;
 
 	for(i=0;i<size-1;i++){
-		start:if(i!=size-2 && arr[i]>arr[i+1]){
+		start:if(i<size-2 && arr[i]>arr[i+1]){
 				ref1 = i;
 
 				for(j=ref1+1;j<size;j++){

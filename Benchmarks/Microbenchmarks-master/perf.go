@@ -2,7 +2,7 @@
 //
 // Three gonum packages must be installed, and then an additional environment
 // variable must be set to use the BLAS installation.
-// To install the gonum packages, run:
+// The Makefile does not install them (D99). To install the gonum packages yourself, run:
 // 		go get gonum.org/v1/netlib/blas/netlib
 //		go get gonum.org/v1/gonum/mat
 //		go get gonum.org/v1/gonum/stat

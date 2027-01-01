@@ -1,14 +1,14 @@
 // Rosetta Code: Isograms and heterograms - https://rosettacode.org/wiki/Isograms_and_heterograms
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): the word lists grow with the file (they held 100000 words and overflowed).
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
 
-#define MAX_LINES 100000
 #define MAX_LEN 256
 
-char *words[MAX_LINES], *isograms[MAX_LINES];
+char **words, **isograms;
 char buffer[MAX_LEN];
 
 int countChar(const char* s, char c) {
@@ -54,7 +54,7 @@ void printList(int from, int to) {
 }
 
 int main() {
-    int wordCount = 0, isogramCount, i;
+    int wordCount = 0, maxWords = 0, isogramCount, i;
     FILE *fp = fopen("rsc/unixdict.txt", "r");
 
     if (fp == NULL) {
@@ -64,6 +64,11 @@ int main() {
     while (fgets(buffer, sizeof(buffer), fp)) {
         buffer[strcspn(buffer, "\r\n")] = '\0';
         if (buffer[0] == '\0') continue;
+        if (wordCount == maxWords) {
+            maxWords += 50000;
+            words = realloc(words, maxWords * sizeof(char*));
+            if (words == NULL) { printf("Error: out of memory\n"); return 1; }
+        }
         words[wordCount] = malloc(strlen(buffer) + 1);
         strcpy(words[wordCount], buffer);
         wordCount++;
@@ -71,6 +76,8 @@ int main() {
 
     fclose(fp);
 
+    isograms = malloc((wordCount + 1) * sizeof(char*));
+    if (isograms == NULL) { printf("Error: out of memory\n"); return 1; }
     isogramCount = 0;
     for (i = 0; i < wordCount; i++)
         if (isIsogram(words[i]) && isogramLevel(words[i]) > 1)
@@ -101,5 +108,7 @@ int main() {
 
     for (i = 0; i < wordCount; i++)
         free(words[i]);
+    free(words);
+    free(isograms);
     return 0;
 }

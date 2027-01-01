@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/AST interpreter - https://rosettacode.org/wiki/Compiler/AST_interpreter
 // Based on the Rosetta Code D solution (GFDL 1.3), adapted to read rsc/input.txt. See ATTRIBUTION.md.
+// Changed (D99): added the missing case for GreaterEqual; a program that used >= ended with "unknown tree type".
 import std.stdio : write, writeln, File, readln;
 
 // NodeType.
@@ -138,6 +139,8 @@ int interp(Tree* x)
         return interp(x.left) > interp(x.right);
     case NT.Leq:
         return interp(x.left) <= interp(x.right);
+    case NT.Geq:
+        return interp(x.left) >= interp(x.right);
     case NT.Eql:
         return interp(x.left) == interp(x.right);
     case NT.Neq:

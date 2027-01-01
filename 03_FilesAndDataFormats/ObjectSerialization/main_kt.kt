@@ -51,6 +51,7 @@ fun main(args: Array<String>) {
 
     // deserialize 
     try {
+        // Warning (security): loading Java objects can run code of any class the program can reach. Only load files that this program wrote itself.
         val inp = ObjectInputStream(FileInputStream("work_kt/objects.dat"))
         val readObject1 = inp.readObject()
         val readObject2 = inp.readObject()

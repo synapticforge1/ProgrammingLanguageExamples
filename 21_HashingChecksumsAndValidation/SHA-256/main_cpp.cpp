@@ -1,5 +1,6 @@
 // Rosetta Code: SHA-256 - https://rosettacode.org/wiki/SHA-256
 // Based on the Rosetta Code C++ solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): the sums use unsigned numbers; C++ does not define what happens when a signed one overflows.
 #include <bit>
 #include <cstdint>
 #include <iostream>
@@ -16,20 +17,20 @@ public:
 
       const std::vector<int8_t> bytes = add_padding(message);
       for ( uint64_t i = 0; i < bytes.size() / BLOCK_LENGTH; ++i ) {
-         std::vector<int32_t> words(BLOCK_LENGTH, 0);
+         std::vector<uint32_t> words(BLOCK_LENGTH, 0);
          for ( int32_t j = 0; j < BLOCK_LENGTH; ++j ) {
-            words[j / 4] |= ( bytes[i * BLOCK_LENGTH + j] & 0xff ) << ( ( 3 - j % 4 ) * 8 );
+            words[j / 4] |= static_cast<uint32_t>( bytes[i * BLOCK_LENGTH + j] & 0xff ) << ( ( 3 - j % 4 ) * 8 );
          }
          for ( int32_t j = 16; j < BLOCK_LENGTH; j++ ) {
             words[j] = sigma(3, words[j - 2]) + words[j - 7] + sigma(2, words[j - 15]) + words[j - 16];
          }
 
-         int32_t a = hash[0], b = hash[1], c = hash[2], d = hash[3],
+         uint32_t a = hash[0], b = hash[1], c = hash[2], d = hash[3],
                 e = hash[4], f = hash[5], g = hash[6], h = hash[7];
 
          for ( int32_t j = 0; j < BLOCK_LENGTH; ++j ) {
-            int32_t t = h + sigma(1, e) + ch(e, f, g) + kk[j] + words[j];
-            int32_t tt = sigma(0, a) + maj(a, b, c);
+            uint32_t t = h + sigma(1, e) + ch(e, f, g) + kk[j] + words[j];
+            uint32_t tt = sigma(0, a) + maj(a, b, c);
             h = g; g = f; f = e;
             e = d + t;
             d = c; c = b; b = a;
@@ -66,8 +67,8 @@ private:
       return bytes;
    }
 
-   int32_t sigma(const uint32_t& group, const uint32_t& x) {
-      int32_t result;
+   uint32_t sigma(const uint32_t& group, const uint32_t& x) {
+      uint32_t result;
       switch ( group ) {
          case 0 : result = std::rotr(x,  2) ^ std::rotr(x, 13) ^ std::rotr(x, 22); break;
          case 1 : result = std::rotr(x,  6) ^ std::rotr(x, 11) ^ std::rotr(x, 25); break;
@@ -78,11 +79,11 @@ private:
       return result;
    }
 
-   int32_t ch(const int32_t& x, const int32_t y, const int32_t z) {
+   uint32_t ch(const uint32_t& x, const uint32_t y, const uint32_t z) {
       return ( x & y ) ^ ( ~x & z );
    }
 
-   int32_t maj(const int32_t& x, const int32_t y, const int32_t z) {
+   uint32_t maj(const uint32_t& x, const uint32_t y, const uint32_t z) {
       return ( x & y ) ^ ( x & z ) ^ ( y & z );
    }
 

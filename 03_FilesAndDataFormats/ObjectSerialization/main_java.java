@@ -47,6 +47,7 @@ public class Main {
 
         // Deserialize
         try {
+            // Warning (security): loading Java objects can run code of any class the program can reach. Only load files that this program wrote itself.
             ObjectInput in = new ObjectInputStream(new FileInputStream("work_java/objects.dat")); // open ObjectInputStream
 
             Object readObject1 = in.readObject(); // read two objects from "in"

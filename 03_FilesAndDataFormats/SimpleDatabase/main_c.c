@@ -1,6 +1,7 @@
 /* Rosetta Code: Simple database - https://rosettacode.org/wiki/Simple_database */
 /* Transliterated from main_py.py (Rosetta Code's C solution uses fixed book records and other commands, so it cannot print the shared output). Task text: GFDL 1.3. See ATTRIBUTION.md. */
 /* Works on a copy of rsc/simdb.csv in work_c/ (D82, removed at the end; removal retries because Windows can briefly hold a deleted file). -h help text and Python's repr quoting rules are not reproduced. */
+/* Changed (D99): rows, fields and the -f text grow as needed, and a command of more than 64 words is refused (fixed sizes overflowed). */
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup and usleep are hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,11 +23,11 @@
 
 #define WORK "work_c"
 #define DB "work_c/simdb.csv"
-#define MAXROWS 512
-#define MAXF 8
 #define MAXTOK 64
 
-typedef struct { int n; char *f[MAXF]; } Row;
+typedef struct { int n; char **f; } Row;
+
+static void *need(void *p) { if (!p) { fprintf(stderr, "out of memory\n"); exit(1); } return p; }
 typedef struct {
     const char *command;
     const char *desc, *tag, *date;
@@ -35,11 +36,17 @@ typedef struct {
 } Args;
 
 /* ---- CSV (quotes, doubled quotes, commas) ---- */
-static int parse_csv(const char *s, Row *rows) {
-    int nrows = 0, any = 0, inq = 0;
+static void add_field(Row *row, const char *text) {
+    row->f = need(realloc(row->f, (row->n + 1) * sizeof *row->f));
+    row->f[row->n++] = need(strdup(text));
+}
+
+/* the rows go in a new array at *rows */
+static int parse_csv(const char *s, Row **rows) {
+    int nrows = 0, rowcap = 0, any = 0, inq = 0;
     Row row = {0};
     size_t cap = strlen(s) + 1, len = 0;
-    char *f = malloc(cap);
+    char *f = need(malloc(cap));
     for (size_t i = 0;; i++) {
         char c = s[i];
         int end = (c == 0);
@@ -50,13 +57,14 @@ static int parse_csv(const char *s, Row *rows) {
         }
         if (!end && c == '"') { inq = 1; any = 1; continue; }
         if (!end && c == ',') {
-            f[len] = 0; row.f[row.n++] = strdup(f); len = 0; any = 1; continue;
+            f[len] = 0; add_field(&row, f); len = 0; any = 1; continue;
         }
         if (end || c == '\n' || c == '\r') {
             if (c == '\r' && s[i + 1] == '\n') i++;
             if (any || len > 0) {
-                f[len] = 0; row.f[row.n++] = strdup(f);
-                rows[nrows++] = row;
+                f[len] = 0; add_field(&row, f);
+                if (nrows == rowcap) *rows = need(realloc(*rows, (rowcap += 256) * sizeof **rows));
+                (*rows)[nrows++] = row;
             }
             memset(&row, 0, sizeof row); len = 0; any = 0;
             if (end) break;
@@ -86,18 +94,19 @@ static char *read_file(const char *path) {
     fseek(fp, 0, SEEK_END);
     long n = ftell(fp);
     fseek(fp, 0, SEEK_SET);
-    char *buf = malloc(n + 1);
+    char *buf = need(malloc(n + 1));
     size_t got = fread(buf, 1, n, fp);
     buf[got] = 0;
     fclose(fp);
     return buf;
 }
 
-static Row rows[MAXROWS];
+static Row *rows;
 static int load_rows(void) {
     char *t = read_file(DB);
     if (!t) return 0;
-    int n = parse_csv(t, rows);
+    rows = NULL; /* the rows of an earlier command stay in use until the program ends */
+    int n = parse_csv(t, &rows);
     free(t);
     return n;
 }
@@ -120,7 +129,10 @@ static void do_add(Args *a) {
         for (int j = 0; j < n; j++) if (strcmp(keys[j], a->fk[i]) == 0) { vals[j] = a->fv[i]; found = 1; }
         if (!found) { keys[n] = a->fk[i]; vals[n] = a->fv[i]; n++; }
     }
-    char fields[4096] = "{";
+    size_t size = 3;
+    for (int i = 0; i < n; i++) size += strlen(keys[i]) + strlen(vals[i]) + 8;
+    char *fields = need(malloc(size));
+    strcpy(fields, "{");
     for (int i = 0; i < n; i++) {
         if (i) strcat(fields, ", ");
         strcat(fields, "'"); strcat(fields, keys[i]); strcat(fields, "': '"); strcat(fields, vals[i]); strcat(fields, "'");
@@ -130,6 +142,7 @@ static void do_add(Args *a) {
     char *rec[4] = {(char *)a->desc, (char *)a->tag, fields, (char *)a->date};
     write_csv_line(out, rec, 4);
     fclose(out);
+    free(fields);
     puts("Added record to simdb.csv");
 }
 
@@ -159,9 +172,9 @@ static void do_pt(Args *a) {
 static void do_pa(void) {
     if (!db_exists()) { puts("Database not found."); return; }
     int n = load_rows(), m = 0;
-    static Row recs[MAXROWS];
+    Row *recs = need(malloc((n + 1) * sizeof *recs));
     for (int i = 0; i < n; i++) if (rows[i].n >= 4) recs[m++] = rows[i];
-    if (m == 0) { puts("No records to display."); return; }
+    if (m == 0) { puts("No records to display."); free(recs); return; }
     /* stable insertion sort by date */
     for (int i = 1; i < m; i++) {
         Row key = recs[i];
@@ -170,6 +183,7 @@ static void do_pa(void) {
         recs[j + 1] = key;
     }
     for (int i = 0; i < m; i++) print_record(&recs[i]);
+    free(recs);
 }
 
 /* returns 0 when the session should end */
@@ -213,7 +227,7 @@ static int parse_args(char **t, int n, Args *a) {
     return 1;
 }
 
-/* shlex.split: whitespace, 'single' and "double" quotes; edits the line in place */
+/* shlex.split: whitespace, 'single' and "double" quotes; edits the line in place; -1 for more than MAXTOK words */
 static int shlex_split(char *line, char **out) {
     int n = 0, in = 0;
     char q = 0, *w = line, *start = NULL;
@@ -222,7 +236,7 @@ static int shlex_split(char *line, char **out) {
         if (q) { if (c == 0) break; if (c == q) q = 0; else *w++ = c; continue; }
         if (c == '\'' || c == '"') { if (!in) { start = w; in = 1; } q = c; continue; }
         if (c == ' ' || c == '\t' || c == 0) {
-            if (in) { *w++ = 0; out[n++] = start; in = 0; }
+            if (in) { if (n == MAXTOK) return -1; *w++ = 0; out[n++] = start; in = 0; }
             if (c == 0) break;
             continue;
         }
@@ -247,7 +261,7 @@ static void start_interactive(void) {
         char *tok[MAXTOK];
         int n = shlex_split(s, tok);
         Args a;
-        if (!parse_args(tok, n, &a)) { fprintf(stderr, "simdb: invalid arguments\n"); continue; }
+        if (n < 0 || !parse_args(tok, n, &a)) { fprintf(stderr, "simdb: invalid arguments\n"); continue; }
         if (!run_logic(&a)) break;
     }
 }
