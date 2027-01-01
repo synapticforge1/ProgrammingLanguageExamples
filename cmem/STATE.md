@@ -4,7 +4,7 @@ Updated: 2027-01-01, after the fourth and last speed test in all languages (D94)
 
 ## Version
 - Released: nothing; `main` holds the collection since 2026-12-31; the speed tests (`speedtest-languages`) were merged 2027-01-01
-- Working branch: `remove-old-speedtests` (four old speed test folders deleted; not pushed)
+- Working branch: none; start a new one from `main` for the next change
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
