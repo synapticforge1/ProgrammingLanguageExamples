@@ -32,7 +32,7 @@ Every program solves the same 500 equations with 500 unknowns and finds the same
 | Swift | 6.3 | 3.0 | eight columns, vectors |
 | TypeScript (Bun) | 13.3 | 8.5 | eight columns, four rows at a time |
 | TypeScript (Node) | 29.1 | 17.8 | eight columns, four rows at a time |
-| V | 6.5 | 3.7 | eight columns at a time |
+| V | 7.1 | 3.8 | eight columns at a time |
 | Vala | 6.3 | 3.0 | eight columns at a time |
 | WebAssembly | 10.5 | 4.0 | eight columns, vectors |
 | Zig | 10.3 | 3.0 | eight columns, vectors |

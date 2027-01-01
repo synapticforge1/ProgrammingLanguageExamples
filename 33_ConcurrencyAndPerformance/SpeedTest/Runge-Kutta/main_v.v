@@ -82,18 +82,22 @@ fn one_by_one(mut ys []f64, steps int) {
 
 // Takes every start value one step further, then does the next step. The values do not depend on each other, so the C compiler
 // turns the inner loop into vector instructions.
+// Note (V 0.5.3): that only works without bounds checks and with C's own square root, since V compiles its math module separately.
+// `for mut y in ys` calls a function for every value.
+@[direct_array_access]
 fn side_by_side(mut ys []f64, steps int) {
 	h := end / f64(steps)
 	half, sixth := h / 2, h / 6
 	for step in 0 .. steps {
 		t := f64(step) * h
 		mid, last := t + half, t + h
-		for mut y in ys {
-			a := t * math.sqrt(y)
-			b := mid * math.sqrt(y + half * a)
-			c := mid * math.sqrt(y + half * b)
-			d := last * math.sqrt(y + h * c)
-			y += sixth * (a + 2 * (b + c) + d)
+		for i in 0 .. ys.len {
+			y := ys[i]
+			a := t * C.sqrt(y)
+			b := mid * C.sqrt(y + half * a)
+			c := mid * C.sqrt(y + half * b)
+			d := last * C.sqrt(y + h * c)
+			ys[i] = y + sixth * (a + 2 * (b + c) + d)
 		}
 	}
 }

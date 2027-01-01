@@ -51,18 +51,29 @@ const V_SPEED = SPEED_TEST ? ["-prod"] : [], VALA_SPEED = SPEED_TEST ? ["-O2"] :
 const SWIFTC = process.platform === "darwin" ? "/usr/bin/swiftc" : "swiftc";
 const wslPath = (p: string) => "/mnt/" + p[0].toLowerCase() + p.slice(2).replace(/\\/g, "/");
 
+/** D98: a C library installed on this system, found with pkg-config: the linker flags, and the path of its shared library. */
+function systemLibrary(name: string) {
+  const ask = (...a: string[]) => { try { const r = Bun.spawnSync(["pkg-config", ...a, name]); return r.success ? r.stdout.toString().trim() : ""; } catch { return ""; } };
+  const include = ask("--variable=includedir"), dir = ask("--variable=libdir");
+  const shared = [dir, isWin ? join(dir, "..", "bin") : dir].filter(Boolean).flatMap(d => readdirSync(d).map(f => join(d, f)))
+    .find(f => new RegExp(`^lib${name}(-\\d+)?\\.(so|dylib|dll)$`).test(basename(f)));
+  return { compile: include ? ["-I" + include] : [], link: [...(dir ? ["-L" + dir] : []), "-l" + name], dir, shared: shared ?? name };
+}
+const LIB = EXC.systemLibrary ? systemLibrary(EXC.systemLibrary) : null;
+const LIB_FLAGS = LIB ? [...LIB.compile, ...LIB.link] : [];
+
 type Step = string[];
 const STEPS: Record<string, (f: string) => Step[]> = {
   // C, C++ and Zig compile and run with `zig run`, which keeps the exe in the Zig cache (ZIG_LOCAL_CACHE_DIR in run(),
   // inside the work dir). This machine's endpoint protection refuses an exe that is replaced or deleted before it has
   // scanned it (2026-12-09), which happened to gcc-built exes. C/C++ use ReleaseFast (like -O2: no UB traps).
-  c:     f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c17", "--", f, "-lc"]],
-  cpp:   f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c++23", "--", f, "-lc++"]],
+  c:     f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c17", "--", f, "-lc", ...LIB_FLAGS]],
+  cpp:   f => [["zig", "run", "-O", "ReleaseFast", "-cflags", "-std=c++23", "--", f, "-lc++", ...LIB_FLAGS]],
   dart:  f => [["dart", "run", f]],
   go:    f => [["go", "run", f]],
   // D85: TinyGo's own macOS library has no dlopen, so in a folder with a C library the Mac's loader resolves it at start.
   tinygo: f => [["tinygo", "build", ...(EXC.library && HOST_SYSTEM.startsWith("mac-") ? ['-ldflags=-extldflags "-undefined dynamic_lookup"'] : []),
-                 "-o", exe("tinygo"), f], [exe("tinygo")]],
+                 ...(LIB?.dir ? [`-ldflags=-extldflags "-L${LIB.dir}"`] : []), "-o", exe("tinygo"), f], [exe("tinygo")]],
   kt:    f => [["kotlinc", f, "-include-runtime", "-nowarn", "-d", join(BUILD, "kt.jar")], ["java", "-jar", join(BUILD, "kt.jar")]],
   java:  f => [["java", f]],
   // D68: a folder with pyScript runs the file with `pixi run --script`, which reads its PEP 723 block (PyPI packages,
@@ -70,22 +81,22 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   py:    f => EXC.pyScript ? [["pixi", "run", "--quiet", "--script", f]]
                        : [["pixi", "exec", "--spec", "python=3.14", ...pyDeps(f).flatMap(d => ["--spec", d]), "python", f]],
   rs:    f => rustSteps(f),
-  zig:   f => [["zig", "run", "-O", "ReleaseSafe", f]],
-  swift: f => !isWin ? [[SWIFTC, "-O", f, "-o", exe("swift")], [exe("swift")]] :
+  zig:   f => [["zig", "run", "-O", "ReleaseSafe", f, ...(LIB ? ["-lc", ...LIB_FLAGS] : [])]],
+  swift: f => !isWin ? [[SWIFTC, "-O", f, ...(LIB?.link ?? []), "-o", exe("swift")], [exe("swift")]] :
     [wsl(`. ~/.local/share/swiftly/env.sh && mkdir -p /tmp/vswift && swiftc -O '${wslPath(f)}' -o /tmp/vswift/${KEY} && /tmp/vswift/${KEY}`)],
   // Build first: on a rebuild `dotnet run` prints compiler warnings to stdout, which would join the compared output.
   // --nologo, not -nologo: with the latter SDK 10.0.101 (macOS) reads the .cs file as an MSBuild project (MSB4025).
   cs:    f => [[DOTNET, "build", "--nologo", "-v", "q", f], [DOTNET, "run", "--no-build", f]],
-  v:     f => [["v", ...V_SPEED, ...NO_FMA.flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
+  v:     f => [["v", ...V_SPEED, ...[...NO_FMA, ...LIB_FLAGS].flatMap(o => ["-cflags", o]), "-o", exe("v"), f], [exe("v")]],
   // D92: Bun runs the TypeScript examples; VERIFY_TS=node checks them in Node (type stripping is its default from 22.18 on).
   ts:    f => [process.env.VERIFY_TS === "node" ? ["node", "--no-warnings", "--experimental-strip-types", f] : ["bun", "run", f]],
   wasm:  f => [["wat2wasm", f, "-o", join(BUILD, "wasm.wasm")], ["wasmtime", "run", "--dir", ".", join(BUILD, "wasm.wasm")]],
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],
   // D26: C3, Odin and D build to an exe in the build dir that stays until clean.ts (see D15 on the antivirus).
-  c3:    f => [["c3c", "-q", "compile-run", EXC.c3Opt?.[HOST_SYSTEM] ?? "-O2", f, "-o", join(BUILD, "c3")]],
-  odin:  f => [["odin", "build", f, "-file", "-o:speed", "-out:" + exe("odin")], [exe("odin")]],
-  d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
+  c3:    f => [["c3c", "-q", "compile-run", EXC.c3Opt?.[HOST_SYSTEM] ?? "-O2", f, ...(LIB ? [...(LIB.dir ? ["-L", LIB.dir] : []), "-l", EXC.systemLibrary!] : []), "-o", join(BUILD, "c3")]],
+  odin:  f => [["odin", "build", f, "-file", "-o:speed", ...(LIB?.dir ? ["-extra-linker-flags:-L" + LIB.dir] : []), "-out:" + exe("odin")], [exe("odin")]],
+  d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), ...(LIB?.link ?? []).map(o => "-L" + o), f], [exe("d")]],
   fsx:   f => [[DOTNET, "fsi", "--quiet", f]],
   // D77: Mojo has no Windows build. Each main_mojo.mojo carries a pixi conda-script block (channels, mojo version,
   // entrypoint), and pixi (in WSL on Windows) builds its environment and runs it.
@@ -94,7 +105,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   // Grain writes .gro files next to the source and a target/ dir in its working directory, so it compiles a copy
   // from inside the build dir (a step starting "@cwd=<dir>" runs there; every other step runs in the example folder).
   grain: f => grainSteps(f),
-  vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA, ...VALA_SPEED].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
+  vala:  f => !isWin ? [["valac", ...["-lm", ...NO_FMA, ...VALA_SPEED, ...LIB_FLAGS].flatMap(o => ["-X", o]), "-d", BUILD, "-o", "vala", f], [exe("vala")]] :
     [wsl(`E=~/.mamba/envs/vala; export PATH=$E/bin:$PATH PKG_CONFIG_PATH=$E/lib/pkgconfig LD_LIBRARY_PATH=$E/lib; ` +
                    `mkdir -p /tmp/vvala && valac ${["-lm", ...NO_FMA, ...VALA_SPEED].map(o => "-X " + o).join(" ")} -o /tmp/vvala/${KEY} '${wslPath(f)}' 1>&2 && /tmp/vvala/${KEY}`)],
 };
@@ -155,7 +166,10 @@ async function run(step: Step, input?: string, live = false) {
   const cmd = step[0].startsWith("@cwd=") ? step.slice(1) : step;
   const env = { ...process.env, NO_COLOR: "1", RC_OFFLINE: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1",
     ZIG_LOCAL_CACHE_DIR: join(BUILD, "zig-cache"),
-    EXAMPLE_BUILD_DIR: systemDir(HOST_SYSTEM), EXAMPLE_SYSTEM: HOST_SYSTEM } as Record<string, string | undefined>;
+    EXAMPLE_BUILD_DIR: systemDir(HOST_SYSTEM), EXAMPLE_SYSTEM: HOST_SYSTEM,
+    // D98: cgo and rustc take the flags from here; programs that load the library at run time get its path.
+    ...(LIB && { EXAMPLE_LIBRARY: LIB.shared, CGO_CFLAGS: LIB.compile.join(" "), CGO_LDFLAGS: LIB.link.join(" "),
+      ...(LIB.dir && { RUSTFLAGS: "-L native=" + LIB.dir }) }) } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     // DOTNET_CLI_UI_LANGUAGE (VS Code sets it) makes `dotnet fsi` add --preferreduilang to the script's arguments.
     for (const k of Object.keys(env)) if (/^(msbuildsdkspath|dotnet_root|dotnet_cli_ui_language)$/i.test(k)) delete env[k];

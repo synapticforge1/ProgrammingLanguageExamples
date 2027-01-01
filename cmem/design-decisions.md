@@ -244,3 +244,6 @@ The rules these produce are stated in working-rules.md; this file says why.
 - **D97 (2027-01-01): VS Code's Code Runner runs the examples through verify** (owner). `bun scripts/verify.ts --run <file>` builds and
   runs one `main_` file as verify does, with its output live and no comparison. `.vscode/settings.json` is not in git; toolchains.md
   has its content.
+- **D98 (2027-01-01): a speed test may use a C library installed on the system** (from D96). `systemLibrary` in
+  `scripts/lib/exceptions.ts` names it; verify finds it with pkg-config, links the compiled languages with it and gives the others
+  its path as EXAMPLE_LIBRARY. First use: GMP in `SpeedTest/PiDigits`. Not done yet: Windows and its WSL languages.

@@ -60,6 +60,9 @@ folder in VS Code):
   `-undefined dynamic_lookup` (Mac, `library` folders only). Its `static` cgo functions returning a pointer were defined twice
   there (0.45), so those two are not static.
 
+- A library that must be installed (D98): `systemLibrary` in `scripts/lib/exceptions.ts`. GMP: macOS `brew install gmp pkgconf`, Ubuntu
+  `apt install libgmp-dev pkg-config`. GMP's `_ui` functions take 32 bits on Windows: use `mpz_import` for 64.
+
 ## Language notes
 
 - Git: the repository sits on the exFAT drive, where git's default geometric repack fails after commits
