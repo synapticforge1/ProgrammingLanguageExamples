@@ -72,7 +72,7 @@ const STEPS: Record<string, (f: string) => Step[]> = {
   jl:    f => [["julia", "--startup-file=no", f]],
   nu:    f => [["nu", "--no-config-file", f]],
   // D26: C3, Odin and D build to an exe in the build dir that stays until clean.ts (see D15 on the antivirus).
-  c3:    f => [["c3c", "-q", "compile-run", "-O2", f, "-o", join(BUILD, "c3")]],
+  c3:    f => [["c3c", "-q", "compile-run", EXC.c3Opt?.[HOST_SYSTEM] ?? "-O2", f, "-o", join(BUILD, "c3")]],
   odin:  f => [["odin", "build", f, "-file", "-o:speed", "-out:" + exe("odin")], [exe("odin")]],
   d:     f => [[LDC2, "-O", "-of=" + exe("d"), "-od=" + join(BUILD, "d-obj"), f], [exe("d")]],
   fsx:   f => [[DOTNET, "fsi", "--quiet", f]],

@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): a missing date prints as None and a missing mean as nan, as in main_py.py; dates no longer shift by a day east of UTC.
 // @ts-ignore
-import { format, parse } from 'npm:date-fns';
+import { format, parse } from 'npm:date-fns@4.4.0';
 
 class Patient {
     constructor(

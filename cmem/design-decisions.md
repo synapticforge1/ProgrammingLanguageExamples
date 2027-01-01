@@ -212,3 +212,10 @@ The rules these produce are stated in working-rules.md; this file says why.
   system handles the accuracy of numbers. So they are `perLang`: every program uses its language's own division, rounding
   and default printing, and nothing is adjusted to match another language. A system whose result really differs gets
   `expected_output.<lang>.<system>.txt`. `AccuracyTests/RESULTS.md` compares the languages.
+  `sciround` in `rounded` is scientific rounding by one digit, as the owner wants it: at 5, an odd digit goes up and an
+  even one stays, whatever follows the 5. So 1/7 gives 0.1428571428.
+- **D90 (2026-12-31): StackTraces in C3 is built with `-O1` on macOS** (owner), through `c3Opt` in exceptions.ts. With `-O2`
+  the trace ends after its first frame there. The last frame is `main` on macOS and `_$main` on Windows, hence an
+  `expected_output.c3.mac-arm64.txt`.
+- **D91 (2026-12-31): npm packages are pinned in 01** (owner): mathjs 15.3.0, date-fns 4.4.0, regression 2.0.1,
+  ml-levenberg-marquardt 5.1.0, so a new release cannot change a result.

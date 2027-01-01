@@ -3,7 +3,7 @@
 // Changed (D74): the coefficients print as [b0 b1 b2] with 4 decimals. The inverse of X'X loses digits (condition number about
 // 2e6), and which digits differ by algorithm, CPU and library; those shown are the same in all of them.
 // @ts-ignore: module
-import { abs } from 'npm:mathjs';
+import { abs } from 'npm:mathjs@15.3.0';
 
 function main() {
     const height = [1.47, 1.50, 1.52, 1.55, 1.57, 1.60, 1.63,

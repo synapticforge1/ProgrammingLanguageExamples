@@ -1,7 +1,7 @@
 // Rosetta Code: Fast Fourier transform - https://rosettacode.org/wiki/Fast_Fourier_transform
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // @ts-ignore: no-check
-import { cos, sin } from 'npm:mathjs';
+import { cos, sin } from 'npm:mathjs@15.3.0';
 
 class Complex {
     constructor(public real: number, public imag: number) {}

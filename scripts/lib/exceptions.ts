@@ -17,6 +17,7 @@ export type Exception = {
   args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
   pyScript?: boolean; // D68: run main_py with `pixi run --script` (its PEP 723 block: PyPI packages, requires-python)
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
+  c3Opt?: Record<string, string>; // D90: the C3 optimization level on a system (e.g. mac-arm64) where -O2 does not work
 };
 const NO_WINDOW = {
   wasm: "WASI preview 1 has no window or GUI API (D63, D69)",
@@ -24,9 +25,11 @@ const NO_WINDOW = {
 };
 export const EXCEPTIONS: Record<string, Exception> = {
   // D72: tasks whose output is language-specific by nature; each language has its own expected_output.<lang>.txt.
-  ...Object.fromEntries(["StackTraces", "Reflection_GetSource", "Reflection_ListMethods", "Reflection_ListProperties",
+  ...Object.fromEntries(["Reflection_GetSource", "Reflection_ListMethods", "Reflection_ListProperties",
     "VariableSize_Get", "VariableSize_Set", "Metaprogramming", "PragmaticDirectives", "NamingConventions",
     "MemoryLayoutOfADataStructure"].map(t => ["30_ProgrammingLanguageComponents/" + t, { perLang: true }])),
+  // D90: built with -O2 on macOS, C3's stack trace ends after its first frame, so nothing is printed.
+  "30_ProgrammingLanguageComponents/StackTraces": { perLang: true, c3Opt: { "mac-arm64": "-O1" } },
   // D89: how each language itself divides, rounds and prints.
   ...Object.fromEntries(["no_round", "rounded"].map(t => ["01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/" + t, { perLang: true }])),
   // D67/D68: GUI tasks. WASI has no windows and Nu has no FFI (D63); toga is on PyPI only, so py runs with `pixi run --script` (D68).

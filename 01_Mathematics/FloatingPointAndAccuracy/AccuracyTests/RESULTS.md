@@ -103,7 +103,8 @@ a half at the 10th digit, so the rule for halves is never needed. What differs i
 
 - **Rounding to 10 digits does not store 10 digits.** A 64-bit float cannot hold 0.1111111111 exactly. Vala and
   WebAssembly show 17 digits, so they show the difference.
-- **`sciround` rounds three values down that ordinary rounding takes up:**
+- **`sciround` uses scientific rounding, decided by the one digit after the 10th.** Above 5 goes up and below 5 goes down. At 5, an
+  odd 10th digit goes up and an even one stays. Three results differ from ordinary rounding:
 
   | Division | More digits | `sciround` | Ordinary rounding |
   | --- | --- | --- | --- |
@@ -111,8 +112,8 @@ a half at the 10th digit, so the rule for halves is never needed. What differs i
   | 10 / 7 | 1.42857142857... | 1.428571428 | 1.428571429 |
   | 17 / 7 | 2.42857142857... | 2.428571428 | 2.428571429 |
 
-  It looks at one digit after the 10th. When that digit is 5 and the 10th is even, it treats the value as an exact half
-  and rounds down, even when more digits follow.
+  In all three the 10th digit is 8 and the next one is 5, so the 8 stays. Ordinary rounding also looks at the digits after
+  the 5, and they make the value more than half.
 
 ## How this was checked
 

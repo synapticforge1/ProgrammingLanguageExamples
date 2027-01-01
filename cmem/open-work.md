@@ -57,7 +57,7 @@ and all 24 programs in the folder, so run the full verify on each.
   A language without one needs the `not-on-<system>` status of D85.
 - Full run on the Mac (2026-12-31): the finished folders outside 01 and 06 pass, except the Windows-only parts:
   `WriteToWindowsEventLog`, `MachineCode` (x64 bytes) and `UseAnotherLanguageToCallAFunction` (host.c); they need the
-  `not-on-<system>` status or a port (D85). StackTraces in C3 needs `-O1` on the Mac: ask the owner for an exception.
+  `not-on-<system>` status or a port (D85).
 - 06 on the Mac: not run in all languages (its programs open windows). Its C and C++ GUI programs, `TerminalControl_Dimensions`
   and `TerminalControl_PositionalRead` include `windows.h`, so they need a port or that status.
 - Linux: every C and C++ program outside those compiles for riscv64-linux (`zig cc -target riscv64-linux-gnu`, 2026-12-31).
@@ -67,7 +67,5 @@ and all 24 programs in the folder, so run the full verify on each.
   WAT and Grain can load a .wasm library at run time; when answered, drop the D38 exemptions.
 - Lenna photo (D84): taken out of the `move-in` history on 2026-12-31 (owner approved). The old history stays in the local branch
   `backup/move-in-before-photo-removal`: never push that branch, and never use `git push --all`. Delete it when the owner says.
-- Unpinned npm imports in the owner's 01 TypeScript files (mathjs, date-fns, regression, ml-levenberg-marquardt): a new release
-  could change a result; ask whether to pin versions.
-- `AccuracyTests/rounded` (owner's algorithm): `sciround` takes 1/7, 10/7 and 17/7 down where ordinary rounding goes up, because
-  it looks at one digit only; ask whether that is wanted.
+- npm imports: the four in 01 that the owner named are pinned (D91). Eleven other packages (in 01, 02, 03, 04, 22 and 40) have no version: ask the owner.
+- `StackTraces` in C3: `expected_output.c3.txt` got new line numbers on 2026-12-31 (+3, for an added comment); not rerun on Windows.

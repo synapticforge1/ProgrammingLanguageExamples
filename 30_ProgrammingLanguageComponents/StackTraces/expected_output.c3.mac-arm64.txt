@@ -1,0 +1,8 @@
+inner
+    at main_c3.c3:8
+middle
+    at main_c3.c3:23
+outer
+    at main_c3.c3:25
+main
+    at main_c3.c3:27

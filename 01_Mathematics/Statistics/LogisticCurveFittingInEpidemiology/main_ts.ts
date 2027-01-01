@@ -2,7 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D74): the covariance is printed with 4 significant digits, because its later digits depend on the optimiser.
 // @ts-ignore: Deno JSR import
-import { levenbergMarquardt } from "npm:ml-levenberg-marquardt";
+import { levenbergMarquardt } from "npm:ml-levenberg-marquardt@5.1.0";
 
 const n0 = 27;
 const K = 7_800_000_000;
