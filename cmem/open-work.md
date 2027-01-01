@@ -29,10 +29,10 @@ Starts only when every folder holds its faithful ports in all 24 languages. Then
 2. Write a `speedOptimized/` subfolder: one program per language with the same output, not based on the Rosetta Code
    code, using everything the language offers to give the fastest time and the lowest RAM use.
 
-The example of P1 (owner, 2026-12-31) is `33_.../SpeedTest/SpeedTest_NarcissiticNumbers`; read it before starting. Its slow and
-medium Python versions test every number; the fast one restructures the search and tries each combination of digits once. Its notes
-file and spreadsheet hold timings. Also useful: `PiDigits` (GMP calls that change numbers in place, and another method) and
-`GaussianElimination` (library solvers), with their RESULTS.md.
+The example of P1 (owner, 2026-12-31) is `33_.../SpeedTest/NarcissisticNumbers`; read its `reference/` folder and RESULTS.md before
+starting. The slow and medium Python versions test every number, the fast one tries each combination of digits once, and the
+programs' fourth search drops what cannot fit any more: Python up to 15 digits in 32 ms, not 868. Also useful, with their RESULTS.md:
+`PiDigits` (GMP calls that change numbers in place, and another method) and `GaussianElimination` (library solvers).
 
 Order of work in step 2 (owner, 2026-12-31): first choose the algorithm that best uses the language's strengths, so it may differ
 from language to language; tune the code only after that. Tuning does not always make code faster, and a better-suited algorithm

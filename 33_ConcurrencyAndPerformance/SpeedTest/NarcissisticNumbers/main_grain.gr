@@ -1,8 +1,10 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 module Main
 
 from "array" include Array
@@ -156,6 +158,155 @@ let byCombinations = maxLen => {
   List.sort(narcissistic)
 }
 
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+// This search works on raw memory too. Its tables have a row for each digit:
+//   0..      the sums so far, 4 parts of 8 bytes     320..    their upper limits     640..    digit ** length
+//   960..    how often each digit was seen, 11 rows of 16 bytes                      1136..   how often each digit is used
+//   1152..   10^14 to 1, 8 bytes each                1280..   the sum 0
+
+let mut fitting = []
+
+// Keeps a sum as text, with zeros in front, so that sorting the texts sorts the numbers.
+@unsafe
+let keepSum = (sum: WasmI32) => {
+  let mut text = ""
+  for (let mut i = 0n; WasmI32.ltU(i, 32n); i = WasmI32.(+)(i, 8n)) {
+    let part = WasmI64.load(WasmI32.(+)(sum, i), 0n)
+    let digits = Int64.toNumber(WasmI32.toGrain(DataStructures.newInt64(part)): Int64)
+    text = text ++ String.slice(1, toString(digits + 1000000000000000))
+  }
+  fitting = [text, ...fitting]
+}
+
+// Sets result to sum + times * power.
+@unsafe
+let add = (sum: WasmI32, power: WasmI32, times: WasmI64, result: WasmI32) => {
+  use WasmI32.{ (+), (-), (>=) }
+  let mut carry = 0N
+  let mut i = 24n
+  while (i >= 0n) {
+    let product = WasmI64.(*)(WasmI64.load(power + i, 0n), times)
+    let value = WasmI64.(+)(WasmI64.(+)(WasmI64.load(sum + i, 0n), product), carry)
+    carry = WasmI64.divU(value, 1000000000000000N)
+    WasmI64.store(result + i, WasmI64.remU(value, 1000000000000000N), 0n)
+    i -= 8n
+  }
+}
+
+// Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; the row of
+// `digit` in the table of seen digits says how often each digit is among them, and `small` how many of them are `digit` or less.
+// The sum so far is in the row of `digit` in the table of sums.
+@unsafe
+let rec fill = (
+  tables: WasmI32,
+  length: WasmI32,
+  digit: WasmI32,
+  places: WasmI32,
+  alreadyFixed: WasmI32,
+  alreadySmall: WasmI32,
+) => {
+  use WasmI32.{ (+), (-), (<<), (<=), (>), (==), (!=) }
+  let total = tables + (digit << 5n)
+  let top = total + 320n
+  let power = total + 640n
+  let seen = tables + 960n + (digit << 4n)
+  add(total, power, WasmI64.extendI32U(places), top)
+  // Start with the row of the digit above.
+  WasmI64.store(seen, WasmI64.load(seen, 16n), 0n)
+  WasmI64.store(seen, WasmI64.load(seen, 24n), 8n)
+  let first = 60n - length // the place of the first digit; those before it must stay 0
+  let mut place = alreadyFixed
+  let mut small = alreadySmall
+  let mut fits = true
+  while (place != 60n) {
+    let part = WasmI32.divU(place, 15n) << 3n
+    let unit = WasmI64.load(tables + (WasmI32.remU(place, 15n) << 3n), 1152n)
+    let digits = WasmI64.divU(WasmI64.load(total + part, 0n), unit)
+    if (WasmI64.(!=)(digits, WasmI64.divU(WasmI64.load(top + part, 0n), unit))) break
+    let d = WasmI32.wrapI64(WasmI64.remU(digits, 10N))
+    if (WasmI32.ltU(place, first)) {
+      if (d != 0n) {
+        fits = false
+        break
+      }
+    } else {
+      if (d == 0n && place == first && length != 1n) {
+        fits = false
+        break
+      }
+      let times = WasmI32.load8U(seen + d, 0n) + 1n
+      WasmI32.store8(seen + d, times, 0n)
+      if (d > digit) {
+        if (times > WasmI32.load8U(tables + d, 1136n)) {
+          fits = false
+          break
+        }
+      } else {
+        small += 1n
+        if (small > places) {
+          fits = false
+          break
+        }
+      }
+    }
+    place += 1n
+  }
+  if (fits) {
+    if (place == 60n) {
+      keepSum(total) // the limits are equal, and every digit fits
+    } else {
+      let mut times = WasmI32.load8U(seen + digit, 0n)
+      small -= times
+      while (times <= places - small) {
+        WasmI32.store8(tables + digit, times, 1136n)
+        add(total, power, WasmI64.extendI32U(times), total - 32n)
+        fill(tables, length, digit - 1n, places - times, place, small)
+        times += 1n
+      }
+    }
+  }
+}
+
+@unsafe
+let byFitting = maxLen => {
+  use WasmI32.{ (+), (-), (<<), (<), (<=), (>=), (>>) }
+  fitting = []
+  let tables = Memory.malloc(1312n)
+  Memory.fill(tables, 0n, 1312n)
+  let mut unit = 1N
+  let mut i = 14n
+  while (i >= 0n) {
+    WasmI64.store(tables + (i << 3n), unit, 1152n)
+    unit = WasmI64.(*)(unit, 10N)
+    i -= 1n
+  }
+  let mut d = 0n
+  while (d < 10n) {
+    WasmI64.store(tables + (d << 5n), 1N, 664n)
+    d += 1n
+  }
+  let last = WasmI32.fromGrain(maxLen) >> 1n
+  let mut length = 1n
+  while (length <= last) {
+    // The powers of this length are those of the length before, times the digit.
+    d = 0n
+    while (d < 10n) {
+      let power = tables + 640n + (d << 5n)
+      add(tables + 1280n, power, WasmI64.extendI32U(d), power)
+      d += 1n
+    }
+    fill(tables, length, 9n, length, 0n, 0n)
+    length += 1n
+  }
+  Memory.free(tables)
+  let rec trim = text =>
+    if (String.length(text) > 1 && String.startsWith("0", text)) trim(String.slice(1, text)) else text
+  List.map(trim, List.sort(fitting))
+}
+
 // The monotonic clock in microseconds.
 @unsafe
 let now = () => {
@@ -172,14 +323,18 @@ let report = (name, search, maxLen) => {
   let us = now() - start
   let title = name ++ ", up to " ++ toString(maxLen) ++ " digits: "
   print(title ++ toString(List.length(found)) ++ " found")
-  print(List.join(" ", List.map(toString, found)))
+  print(List.join(" ", found))
   // Grain has no format with three decimals, so they are cut from 1000 to 1999.
   let decimals = String.slice(1, toString(us % 1000 + 1000))
   let time = toString(Number.trunc(us / 1000)) ++ "." ++ decimals
   ignore(File.fdWrite(File.stderr, Bytes.fromString(title ++ time ++ " ms\n")))
 }
 
-report("Every number, by division", byDivision, 6)
-report("Every number, by text", byText, 6)
-report("Each combination of digits", byCombinations, 6)
-report("Each combination of digits", byCombinations, 15)
+let texts = search => maxLen => List.map(toString, search(maxLen))
+
+report("Every number, by division", texts(byDivision), 6)
+report("Every number, by text", texts(byText), 6)
+report("Each combination of digits", texts(byCombinations), 6)
+report("Each combination of digits", texts(byCombinations), 15)
+report("Combinations that still fit", byFitting, 15)
+report("Combinations that still fit", byFitting, 60)

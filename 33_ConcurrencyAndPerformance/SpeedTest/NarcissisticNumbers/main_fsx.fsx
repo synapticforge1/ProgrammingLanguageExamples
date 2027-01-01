@@ -1,8 +1,10 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 open System
 open System.Collections.Generic
 open System.Diagnostics
@@ -76,7 +78,89 @@ type Combinations() =
         found.Sort()
         found
 
-let report (name: string) (search: int -> List<int64>) (maxLen: int) =
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+type Fitting() =
+    static let parts = 4
+    static let partDigits = 15
+    static let maxDigits = parts * partDigits
+    static let partLimit = 1_000_000_000_000_000L
+    static let unit = Array.init partDigits (fun i -> pown 10L (partDigits - 1 - i)) // what one of each digit in a part is worth
+    let rows count columns = Array.init count (fun _ -> Array.zeroCreate columns)
+    let power: int64[][] = rows 10 parts
+    // One row for each digit, made once, so that the search creates no objects.
+    let totals: int64[][] = rows 10 parts
+    let tops: int64[][] = rows 10 parts
+    let seenBefore: int[][] = rows 11 10
+    let count = Array.zeroCreate<int> 10
+    let found = List<string>() // with zeros in front, so that sorting texts sorts numbers
+    let mutable length = 0
+
+    // Sets result to sum + times * power.
+    let add (sum: int64[]) (power: int64[]) (times: int) (result: int64[]) =
+        let mutable carry = 0L
+        for i in parts - 1 .. -1 .. 0 do
+            let value = sum[i] + power[i] * int64 times + carry
+            carry <- value / partLimit
+            result[i] <- value - carry * partLimit
+
+    let digitAt (sum: int64[]) (place: int) = int (sum[place / partDigits] / unit[place % partDigits] % 10L)
+
+    // Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+    // how often each digit is among them, and `small` how many of them are `digit` or less.
+    // The sum so far is in totals[digit].
+    let rec fill (digit: int) (places: int) (alreadyFixed: int) (alreadySmall: int) =
+        let total = totals[digit]
+        let top = tops[digit]
+        add total power[digit] places top
+        let seen = seenBefore[digit]
+        seenBefore[digit + 1].CopyTo(seen, 0)
+        let first = maxDigits - length // the place of the first digit; those before it must stay 0
+        let mutable place = alreadyFixed
+        let mutable small = alreadySmall
+        let mutable fits = true
+        let mutable same = true
+        while fits && same && place < maxDigits do
+            let d = digitAt total place
+            if d <> digitAt top place then
+                same <- false
+            else
+                if place < first then
+                    fits <- d = 0
+                elif d = 0 && place = first && length > 1 then
+                    fits <- false
+                else
+                    seen[d] <- seen[d] + 1
+                    if d > digit then
+                        fits <- seen[d] <= count[d]
+                    else
+                        small <- small + 1
+                        fits <- small <= places
+                place <- place + 1
+        if fits && place = maxDigits then // the limits are equal, and every digit fits
+            total |> Array.map (fun part -> part.ToString "D15") |> String.Concat |> found.Add
+        elif fits then
+            small <- small - seen[digit]
+            for times in seen[digit] .. places - small do
+                count[digit] <- times
+                add total power[digit] times totals[digit - 1]
+                fill (digit - 1) (places - times) place small
+
+    member _.Search(maxLen: int) =
+        let zero = Array.zeroCreate<int64> parts
+        for p in power do
+            p[parts - 1] <- 1L
+        for len in 1 .. maxLen do
+            length <- len
+            for d in 0 .. 9 do
+                add zero power[d] d power[d]
+            fill 9 length 0 0
+        found.Sort StringComparer.Ordinal
+        found.ConvertAll(fun text -> text[.. maxDigits - 2].TrimStart '0' + text[maxDigits - 1 ..])
+
+let report (name: string) (search: int -> List<'T>) (maxLen: int) =
     let watch = Stopwatch.StartNew()
     let found = search maxLen
     let ms = watch.Elapsed.TotalMilliseconds
@@ -88,3 +172,5 @@ report "Every number, by division" byDivision 6
 report "Every number, by text" byText 6
 report "Each combination of digits" (fun n -> Combinations().Search n) 6
 report "Each combination of digits" (fun n -> Combinations().Search n) 15
+report "Combinations that still fit" (fun n -> Fitting().Search n) 15
+report "Combinations that still fit" (fun n -> Fitting().Search n) 60

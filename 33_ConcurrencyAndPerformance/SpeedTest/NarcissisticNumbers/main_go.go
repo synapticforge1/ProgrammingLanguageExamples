@@ -1,8 +1,10 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 package main
 
 import (
@@ -131,13 +133,114 @@ func byCombinations(maxLen int) []uint64 {
 	return s.found
 }
 
-func report(name string, search func(int) []uint64, maxLen int) {
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+const (
+	parts      = 4
+	partDigits = 15
+	maxDigits  = parts * partDigits
+	partLimit  = 1_000_000_000_000_000
+)
+
+type sum [parts]uint64
+
+// Returns s + times * power.
+func (s sum) plus(power *sum, times int) sum {
+	carry := uint64(0)
+	for i := parts - 1; i >= 0; i-- {
+		value := s[i] + power[i]*uint64(times) + carry
+		carry = value / partLimit
+		s[i] = value % partLimit
+	}
+	return s
+}
+
+type fitting struct {
+	unit   [partDigits]uint64 // what one of each digit in a part is worth: 10^14 to 1
+	power  [10]sum
+	count  [10]int8
+	length int
+	found  []string // with zeros in front, so that sorting texts sorts numbers
+}
+
+func (f *fitting) digitAt(s *sum, place int) int {
+	return int(s[place/partDigits] / f.unit[place%partDigits] % 10)
+}
+
+// Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+// how often each digit is among them, and `small` how many of them are `digit` or less.
+func (f *fitting) fill(digit, places int, total sum, fixed int, seen [10]int8, small int) {
+	top := total.plus(&f.power[digit], places)
+	first := maxDigits - f.length // the place of the first digit; those before it must stay 0
+	for ; fixed < maxDigits; fixed++ {
+		d := f.digitAt(&total, fixed)
+		if d != f.digitAt(&top, fixed) {
+			break
+		}
+		if fixed < first {
+			if d != 0 {
+				return
+			}
+			continue
+		}
+		if d == 0 && fixed == first && f.length > 1 {
+			return
+		}
+		seen[d]++
+		if d > digit {
+			if seen[d] > f.count[d] {
+				return
+			}
+		} else if small++; small > places {
+			return
+		}
+	}
+	if fixed == maxDigits { // the limits are equal, and every digit fits
+		text := make([]byte, maxDigits)
+		for i := range text {
+			text[i] = byte('0' + f.digitAt(&total, i))
+		}
+		f.found = append(f.found, string(text))
+		return
+	}
+	least := int(seen[digit])
+	small -= least
+	for times := least; times <= places-small; times++ {
+		f.count[digit] = int8(times)
+		f.fill(digit-1, places-times, total.plus(&f.power[digit], times), fixed, seen, small)
+	}
+}
+
+func byFitting(maxLen int) []string {
+	var f fitting
+	for i := range f.unit {
+		f.unit[i] = intPow(10, partDigits-1-i)
+	}
+	for d := range f.power {
+		f.power[d][parts-1] = 1
+	}
+	for f.length = 1; f.length <= maxLen; f.length++ {
+		for d := range f.power {
+			f.power[d] = sum{}.plus(&f.power[d], d)
+		}
+		f.fill(9, f.length, sum{}, 0, [10]int8{}, 0)
+	}
+	slices.Sort(f.found)
+	for i, text := range f.found {
+		f.found[i] = strings.TrimLeft(text[:maxDigits-1], "0") + text[maxDigits-1:]
+	}
+	return f.found
+}
+
+func report[T uint64 | string](name string, search func(int) []T, maxLen int) {
 	start := time.Now()
 	found := search(maxLen)
 	ms := time.Since(start).Seconds() * 1000
 	texts := make([]string, len(found))
 	for i, n := range found {
-		texts[i] = strconv.FormatUint(n, 10)
+		texts[i] = fmt.Sprint(n)
 	}
 	fmt.Printf("%s, up to %d digits: %d found\n", name, maxLen, len(found))
 	fmt.Println(strings.Join(texts, " "))
@@ -149,4 +252,6 @@ func main() {
 	report("Every number, by text", byText, 6)
 	report("Each combination of digits", byCombinations, 6)
 	report("Each combination of digits", byCombinations, 15)
+	report("Combinations that still fit", byFitting, 15)
+	report("Combinations that still fit", byFitting, 60)
 }

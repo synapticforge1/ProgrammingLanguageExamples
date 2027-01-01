@@ -191,6 +191,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`v` builds without optimization unless told to:** the speed test ran 3 to 6 times faster with `-prod`. By design. | Build the speed tests with `-prod` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 | **`math.sqrt` and `for mut y in ys` keep a loop from using vector instructions:** the first is compiled separately, the second calls a function for every value. Since 0.5.3; the loop took twice as long. | `C.sqrt`, and `ys[i]` in a function marked `@[direct_array_access]` | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **`usize` is out of date,** which is a warning in a normal build and an error with `-prod`. Changed in 0.5.3. | `uint`, which has the same size | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
+| **`f64(w.elapsed().nanoseconds())` does not compile in a generic function** ("cannot use `i64` as `f64`"); in a plain function it does. Bug. | A plain function that takes texts | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### Vala 0.56
 
@@ -204,6 +205,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`a[f()]++` calls `f()` twice,** once to read and once to write, so a function that changes something gives wrong results without an error. `a[f()] += 1` calls it once. Bug. | Call the function first | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
 | **`valac` builds without optimization unless told to:** the speed test ran 2 to 5 times faster with `-X -O2`. By design. | Build the speed tests with `-X -O2` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 | **A struct goes to a C function as a copy.** A library that compares addresses to see that it changes one of its inputs, as GMP does, then gives wrong results or crashes. By design. | `ref` on every struct parameter | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
+| **`powers[d].part[3] = 1` changes a copy** when `powers` is an array of structs that hold an array, so nothing is stored, without a warning. Bug. | Fill a struct variable and assign the whole struct | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### WebAssembly (WASI preview 1)
 

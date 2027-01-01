@@ -337,3 +337,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   Runge-Kutta and GaussianElimination were measured again with 0.5.3, since helper scripts had picked up 0.5.2.
 - 2027-01-01, four old speed test folders deleted (owner), since newer programs cover them: SpeedTest_GaussianElimination, _RungeKutta,
   _Looping and _pidigits (with the Benchmarks Game notice). `SpeedTest_NarcissiticNumbers` stays (D93).
+- 2027-01-01, SpeedTest/NarcissisticNumbers finds all 89 numbers (owner), with a search up to 60 digits that proves there are no more;
+  24/24 on the Mac (TypeScript also in Node), the same numbers as OEIS A005188. Then the owner's old folder was deleted; its six Python
+  and JavaScript files are in `reference/`.

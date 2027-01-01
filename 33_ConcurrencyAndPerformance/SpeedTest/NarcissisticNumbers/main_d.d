@@ -1,12 +1,16 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 import core.time : MonoTime;
-import std.algorithm : sort;
+import std.algorithm : map, sort;
 import std.conv : to;
-import std.stdio : stderr, writefln;
+import std.array : array, join;
+import std.stdio : stderr, writefln, writeln;
+import std.string : stripLeft;
 
 // Tests every number; takes the digits off with division and looks their powers up in a table.
 long[] byDivision(int maxLen)
@@ -95,13 +99,108 @@ long[] byCombinations(int maxLen)
     return c.search(maxLen);
 }
 
-void report(string name, long[] function(int) search, int maxLen)
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+struct Sum
+{
+    enum parts = 4, partDigits = 15, maxDigits = parts * partDigits;
+    enum ulong partLimit = 10UL ^^ partDigits;
+    ulong[parts] part;
+
+    // What one of each digit in a part is worth: 10^14 to 1. Made by the compiler.
+    static immutable ulong[partDigits] unit = () {
+        ulong[partDigits] table;
+        foreach (i, ref u; table) u = 10UL ^^ (partDigits - 1 - i);
+        return table;
+    }();
+
+    // This sum + times * power.
+    Sum plus(ref const Sum power, int times) const
+    {
+        Sum result;
+        ulong carry = 0;
+        foreach_reverse (i; 0 .. parts)
+        {
+            const value = part[i] + power.part[i] * times + carry;
+            carry = value / partLimit;
+            result.part[i] = value % partLimit;
+        }
+        return result;
+    }
+
+    int digitAt(int place) const { return cast(int)(part[place / partDigits] / unit[place % partDigits] % 10); }
+}
+
+struct Fitting
+{
+    Sum[10] power;
+    byte[10] count;
+    int length;
+    string[] found; // with zeros in front, so that sorting texts sorts numbers
+
+    string[] search(int maxLen)
+    {
+        foreach (ref p; power) p.part[$ - 1] = 1;
+        foreach (len; 1 .. maxLen + 1)
+        {
+            length = len;
+            foreach (d, ref p; power) p = Sum().plus(p, cast(int) d);
+            byte[10] seen;
+            fill(9, length, Sum(), 0, seen, 0);
+        }
+        return found.sort().map!(text => text[0 .. $ - 1].stripLeft("0") ~ text[$ - 1]).array;
+    }
+
+    // Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+    // how often each digit is among them, and `small` how many of them are `digit` or less.
+    void fill(int digit, int places, Sum total, int fixed, byte[10] seen, int small)
+    {
+        const top = total.plus(power[digit], places);
+        const first = Sum.maxDigits - length; // the place of the first digit; those before it must stay 0
+        for (; fixed < Sum.maxDigits; fixed++)
+        {
+            const d = total.digitAt(fixed);
+            if (d != top.digitAt(fixed)) break;
+            if (fixed < first)
+            {
+                if (d != 0) return;
+                continue;
+            }
+            if (d == 0 && fixed == first && length > 1) return;
+            seen[d]++;
+            if (d > digit ? seen[d] > count[d] : ++small > places) return;
+        }
+        if (fixed == Sum.maxDigits) // the limits are equal, and every digit fits
+        {
+            string text;
+            foreach (i; 0 .. Sum.maxDigits) text ~= cast(char)('0' + total.digitAt(i));
+            found ~= text;
+            return;
+        }
+        small -= seen[digit];
+        foreach (times; seen[digit] .. places - small + 1)
+        {
+            count[digit] = cast(byte) times;
+            fill(digit - 1, places - times, total.plus(power[digit], times), fixed, seen, small);
+        }
+    }
+}
+
+string[] byFitting(int maxLen)
+{
+    Fitting f;
+    return f.search(maxLen);
+}
+
+void report(T)(string name, T[] function(int) search, int maxLen)
 {
     auto start = MonoTime.currTime;
-    long[] found = search(maxLen);
+    T[] found = search(maxLen);
     double ms = (MonoTime.currTime - start).total!"nsecs" / 1e6;
     writefln("%s, up to %d digits: %d found", name, maxLen, found.length);
-    writefln("%(%d %)", found);
+    writeln(found.map!(to!string).join(" "));
     stderr.writefln("%s, up to %d digits: %.3f ms", name, maxLen, ms);
 }
 
@@ -111,4 +210,6 @@ void main()
     report("Every number, by text", &byText, 6);
     report("Each combination of digits", &byCombinations, 6);
     report("Each combination of digits", &byCombinations, 15);
+    report("Combinations that still fit", &byFitting, 15);
+    report("Combinations that still fit", &byFitting, 60);
 }

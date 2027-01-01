@@ -1,11 +1,14 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 // Only 89 narcissistic numbers exist, 0 included, so the list never needs to grow.
@@ -94,6 +97,105 @@ static void by_combinations(int max_len, Found *found) {
     qsort(found->numbers, found->count, sizeof found->numbers[0], compare);
 }
 
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+enum { PARTS = 4, PART_DIGITS = 15, MAX_DIGITS = PARTS * PART_DIGITS };
+#define PART_LIMIT UINT64_C(1000000000000000)
+
+typedef struct {
+    uint64_t part[PARTS];
+} Sum;
+
+typedef struct {
+    int8_t of[10];
+} Counts;
+
+typedef struct {
+    uint64_t unit[PART_DIGITS];  // what one of each digit in a part is worth: 10^14 to 1
+    Sum power[10];
+    Counts count;
+    int length;
+    char found[89][MAX_DIGITS + 1];  // as text, with zeros in front
+    int found_count;
+} Fitting;
+
+// Returns sum + times * power.
+static Sum add(Sum sum, const Sum *power, int times) {
+    uint64_t carry = 0;
+    for (int i = PARTS - 1; i >= 0; i--) {
+        uint64_t part = sum.part[i] + power->part[i] * times + carry;
+        carry = part / PART_LIMIT;
+        sum.part[i] = part % PART_LIMIT;
+    }
+    return sum;
+}
+
+static int digit_at(const Fitting *f, const Sum *sum, int place) {
+    return sum->part[place / PART_DIGITS] / f->unit[place % PART_DIGITS] % 10;
+}
+
+// Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+// how often each digit is among them, and `small` how many of them are `digit` or less.
+static void fill(Fitting *f, int digit, int places, Sum total, int fixed, Counts seen, int small) {
+    const Sum top = add(total, &f->power[digit], places);
+    const int first = MAX_DIGITS - f->length;  // the place of the first digit; those before it must stay 0
+    for (; fixed < MAX_DIGITS; fixed++) {
+        int d = digit_at(f, &total, fixed);
+        if (d != digit_at(f, &top, fixed)) break;
+        if (fixed < first) {
+            if (d != 0) return;
+            continue;
+        }
+        if (d == 0 && fixed == first && f->length > 1) return;
+        seen.of[d]++;
+        if (d > digit ? seen.of[d] > f->count.of[d] : ++small > places) return;
+    }
+    if (fixed == MAX_DIGITS) {  // the limits are equal, and every digit fits
+        char *text = f->found[f->found_count++];
+        for (int i = 0; i < MAX_DIGITS; i++) text[i] = '0' + digit_at(f, &total, i);
+        return;
+    }
+    small -= seen.of[digit];
+    for (int times = seen.of[digit]; times <= places - small; times++) {
+        f->count.of[digit] = times;
+        fill(f, digit - 1, places - times, add(total, &f->power[digit], times), fixed, seen, small);
+    }
+}
+
+static int compare_texts(const void *a, const void *b) {
+    return strcmp(a, b);
+}
+
+static void by_fitting(int max_len, Fitting *f) {
+    for (int i = 0; i < PART_DIGITS; i++) f->unit[i] = int_pow(10, PART_DIGITS - 1 - i);
+    const Sum zero = {0};
+    for (int d = 0; d < 10; d++) f->power[d].part[PARTS - 1] = 1;
+    for (f->length = 1; f->length <= max_len; f->length++) {
+        for (int d = 0; d < 10; d++) f->power[d] = add(zero, &f->power[d], d);
+        fill(f, 9, f->length, zero, 0, (Counts){0}, 0);
+    }
+    qsort(f->found, f->found_count, sizeof f->found[0], compare_texts);
+}
+
+static void report_fitting(int max_len) {
+    const char *name = "Combinations that still fit";
+    static Fitting f;
+    f = (Fitting){0};
+    clock_t start = clock();
+    by_fitting(max_len, &f);
+    double ms = (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC;
+    printf("%s, up to %d digits: %d found\n", name, max_len, f.found_count);
+    for (int i = 0; i < f.found_count; i++) {
+        const char *text = f.found[i];
+        while (*text == '0' && text[1] != '\0') text++;
+        printf("%s%s", i ? " " : "", text);
+    }
+    printf("\n");
+    fprintf(stderr, "%s, up to %d digits: %.3f ms\n", name, max_len, ms);
+}
+
 static void report(const char *name, void (*search)(int, Found *), int max_len) {
     Found found = {0};
     clock_t start = clock();
@@ -110,5 +212,7 @@ int main(void) {
     report("Every number, by text", by_text, 6);
     report("Each combination of digits", by_combinations, 6);
     report("Each combination of digits", by_combinations, 15);
+    report_fitting(15);
+    report_fitting(60);
     return 0;
 }
