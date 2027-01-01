@@ -231,3 +231,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   01/General. Changes D19, which left the old folder alone.
   Old files go where a newer program covers them (owner). Kept: other methods, languages outside the 24, and speed techniques.
   Never delete `SpeedTest_NarcissiticNumbers`: it shows how to restructure code so that a language runs as fast as it can (P1).
+- **D94 (2026-12-31): `Benchmarks/` and the speed tests in all languages** (owner). Microbenchmarks-master moved to the new top folder
+  `Benchmarks/`, which the scripts do not scan. The topics left in `SpeedTest` get all 24 languages, each in a new folder beside the
+  owner's old one. `SpeedTest/NarcissisticNumbers` sets the pattern: every program holds the plain methods and the restructured one,
+  prints the same results for each, and writes the times to stderr (D18).

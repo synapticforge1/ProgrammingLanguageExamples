@@ -61,6 +61,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **F#: `%A`, `%g` and `%f` hide digits:** 1/9 gives `0.1111111111` or `0.111111`. By design. | `Console.WriteLine` | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **Kotlin: `round(2.5)` is 2.0, but `2.5.roundToLong()` is 3.** By design. | Named in the code | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **Java: `getAverage()` of no values is 0.0,** not NaN. By design. | Test `getCount()` first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+| **C#: a single-file program is built without optimization** (.NET 10), about 3 times slower in number loops. By design. | `#:property Optimize=true` at the top | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **C#: a method starts as quickly compiled, slow code** and is replaced after about 100 ms (.NET 10), so a short busy program may never reach the fast code. By design. | `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` on the busy methods | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **F# 10: `pown` on `int64` is slow,** about 5 times slower than a multiplication loop in a busy search. | Known; the code says so | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### C3 0.8.7
 
@@ -96,6 +99,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **The last printed digit is not always the closest:** `11 / 9.0` gives `1.2222222222222224`, not `...223`. It reads back to the same number. | Left as it is, to show it | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **A float in a `let mut` variable uses more memory with every new value:** 8 million additions took about 550 MB, against 42 MB with an array cell. | Keep the sum in an array cell | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
 | **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
+| **Small helper functions are costly in a busy loop** (also in hand-written WebAssembly, wasmtime 51): 2 to 3 times slower. | Write the few steps inside the loop | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### Mojo 1.2
 
@@ -104,6 +108,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`format()` takes no precision** such as `{:.10f}`. | Write the decimals by hand | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **`exp()`, `exp2()` and `**` with a fractional power are right to only about 11 digits:** `exp(2.0)` gives 7.389056098936909, not 7.38905609893065. Whole powers, `log`, `sin`, `cos` and `tan` matched the C library. | Print fewer digits. For more, call the C library: `external_call["exp", Float64](x)` | [Chi-squared test](01_Mathematics/Statistics/VerifyDistributionUniformity-Chi-SquaredTest) |
 | **`var q, r = f()` does not compile when `f` returns lists,** because a list is not copied implicitly. | Index the tuple | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
+| **`%` and `//` are about twice as slow on `Int` as on `UInt`** in a busy loop, because they round down for negative numbers. By design. | `UInt` for values that are never negative | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### Nu 0.118
 
@@ -155,6 +160,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Node only strips types:** an `enum` or `constructor(public x: number)` is an error, and so are decorators. Bun runs all three. | Constant objects and declared fields; an `enum` or decorator only where the task is about it | [NamingConventions](30_ProgrammingLanguageComponents/NamingConventions), [Metaprogramming](30_ProgrammingLanguageComponents/Metaprogramming) |
 | **Node 22 has no `import.meta.main`:** the value is undefined, so the program prints nothing and reports no error. | Call `main()` directly | [WordleComparison](12_TextProcessingAndWordGames/WordleComparison) |
 | **Node 22 cannot call native libraries;** Bun can, with `bun:ffi`. | `bun:ffi`, and a fallback in Node | [CallFunctionFromSharedLibrary](32_OSSystemAndInterop/CallFunctionFromSharedLibrary) |
+| **`%` is slow on numbers above 32 bits:** about 4 times slower than `Math.floor` and a subtraction in a busy loop (Bun 1.5, Node 22). By design. | `n - Math.floor(n / 1000) * 1000` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### V 0.5.3
 
@@ -166,6 +172,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **The `json` module is gone.** Changed in 0.5.3. | `x.json2` | [JSON](03_FilesAndDataFormats/JSON) |
 | **A whole number above 2,147,483,647 needs a type,** although `int` is 64 bits wide: `n := 7800000000` does not compile. | A float, or `i64(7800000000)` | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 | **`?&Node[int]{...}` is rejected.** Changed in 0.5.3. | Give a plain `&Node[int]{...}` | [Singly-linked list](08_DataStructures/Singly-linkedList_ElementDefinition) |
+| **`v` builds without optimization unless told to:** the speed test ran 3 to 6 times faster with `-prod`. By design. | Both times are listed | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 
 ### Vala 0.56
 
@@ -177,6 +184,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 | **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 | **`a[f()]++` calls `f()` twice,** once to read and once to write, so a function that changes something gives wrong results without an error. `a[f()] += 1` calls it once. Bug. | Call the function first | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
+| **`valac` builds without optimization unless told to:** the speed test ran 2 to 5 times faster with `-X -O2`. By design. | Both times are listed | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
 
 ### WebAssembly (WASI preview 1)
 

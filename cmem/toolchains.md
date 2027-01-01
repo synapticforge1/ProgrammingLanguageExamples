@@ -69,17 +69,20 @@ Machine facts (install locations, environment names) are in `local/environment.m
   It has a big integer: `from "bigint" include BigInt`, literals like `10t` (01 Pi). `Number.tan` is wrong from 0.674 to 0.896 (gives 1):
   use sin / cos.
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
+  The variable of an `#unroll for` is no compile-time (`$`) argument; use a procedure that calls itself with `n - 1` under `when`.
 - Integer division by zero traps on x64 only: ARM gives 0 and RISC-V gives -1 (C, C++; 01 DetectDivisionByZero).
 - Java: `public class Main` with `public static void main(String[] args)`.
 - C and C++ for Linux: a program that uses `strdup`, `usleep` or another POSIX function starts with `#define _DEFAULT_SOURCE`;
   plain `char` is unsigned on ARM and RISC-V Linux, so -1 needs `signed char`. Check from any system:
   `zig cc -target riscv64-linux-gnu -std=c17 -fsyntax-only main_c.c` (a "failed to rename" line only means no object was made).
+  Run it from a scratch folder: on macOS it leaves an empty `a.out` in the current one.
 - Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.
 - C#: top-level statements; a `static` local function declared before use is fine. First build takes 10-20 s. A rebuild prints warnings to stdout, so verify builds first.
 - .NET: verify runs scoop dotnet-sdk-lts's `dotnet.exe` directly (`DOTNET` in `scripts/lib/paths.ts`, `PLE_DOTNET_ROOT`
   overrides). The .NET 11 SDK (scoop dotnet-sdk) was removed 2026-12-11; its `dotnet11` shim is broken. Plain `dotnet`
   (Program Files) has runtimes only, no SDK.
+- Mojo 1.2.0: the fixed array is `Array[T, n](fill=...)`, without an import; `InlineArray` is gone.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
   From V 0.5.3 `int` is 64 bits wide: write `int(i32(x))` to read a 32-bit value that can be negative.
   Also from 0.5.3: the `json` module is gone (`x.json2`: `json2.encode`, `json2.decode`); a line that starts with `+` or `-` at

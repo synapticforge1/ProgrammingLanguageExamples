@@ -1,0 +1,185 @@
+// Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
+// Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
+// tries each combination of digits once. The results go to stdout, the times to stderr.
+module Main
+
+from "array" include Array
+from "bytes" include Bytes
+from "int64" include Int64
+from "list" include List
+from "number" include Number
+from "string" include String
+from "wasi/file" include File
+from "runtime/dataStructures" include DataStructures
+from "runtime/unsafe/memory" include Memory
+from "runtime/unsafe/wasmi32" include WasmI32
+from "runtime/unsafe/wasmi64" include WasmI64
+from "runtime/wasi" include Wasi
+
+// Tests every number; takes the digits off with division and looks their powers up in a table.
+let byDivision = maxLen => {
+  let mut found = []
+  for (let mut length = 1; length <= maxLen; length += 1) {
+    let power = Array.init(10, d => d ** length)
+    let end = 10 ** length
+    for (let mut n = if (length == 1) 0 else 10 ** (length - 1); n < end; n += 1) {
+      let mut rest = n
+      let mut total = 0
+      while (rest > 0) {
+        let digit = rest % 10
+        total += power[digit]
+        rest = (rest - digit) / 10
+      }
+      if (total == n) found = [n, ...found]
+    }
+  }
+  List.reverse(found)
+}
+
+// Tests every number; reads the digits from its text and computes each power again.
+let byText = maxLen => {
+  let mut found = []
+  let end = 10 ** maxLen
+  for (let mut n = 0; n < end; n += 1) {
+    let text = toString(n)
+    let length = String.length(text)
+    let mut total = 0
+    String.forEachCodePoint(code => total += (code - 48) ** length, text)
+    if (total == n) found = [n, ...found]
+  }
+  List.reverse(found)
+}
+
+// The third search. A sum is narcissistic when its own digits are the combination that made it. Unlike Python, a step chooses
+// how often one digit occurs, and the ten digit counts are packed into one 64-bit integer, 4 bits each. A table gives the
+// packed counts of three digits at once, so the check is a few additions and one comparison.
+// Grain boxes Int64 values and large Numbers, so this search works on raw integers in the unsafe WasmI32 and WasmI64 modules:
+// with Numbers and arrays it took 9 seconds.
+
+let mut narcissistic = []
+
+// The packed count of one `digit`.
+@unsafe
+let one = (digit: WasmI32) => WasmI64.(<<)(1N, WasmI64.extendI32U(WasmI32.(<<)(digit, 2n)))
+
+// Keeps the sum when it has the wanted length; the packed counts include the zeros in front.
+@unsafe
+let keep = (total: WasmI64, length: WasmI32) => {
+  let sum = Int64.toNumber(WasmI32.toGrain(DataStructures.newInt64(total)): Int64)
+  let wanted: Number = WasmI32.toGrain(WasmI32.(|)(WasmI32.(<<)(length, 1n), 1n))
+  if (String.length(toString(sum)) == wanted) narcissistic = [sum, ...narcissistic]
+}
+
+// Fills `places` more places with the digits from `digit` down to 0.
+@unsafe
+let rec extend = (
+  table: WasmI32,
+  powers: WasmI32,
+  length: WasmI32,
+  places: WasmI32,
+  digit: WasmI32,
+  startTotal: WasmI64,
+  startCounts: WasmI64,
+) => {
+  use WasmI32.{ (-), (<<), (>=), (==) }
+  use WasmI64.{ (+) }
+  let power = WasmI64.load(WasmI32.(+)(powers, digit << 3n), 0n)
+  let step = one(digit)
+  let mut total = startTotal
+  let mut counts = startCounts
+  let mut left = places
+  while (left >= 0n) {
+    if (digit == 1n) {
+      let high = WasmI32.wrapI64(WasmI64.divU(total, 1000000000N))
+      let low = WasmI32.wrapI64(WasmI64.remU(total, 1000000000N))
+      // Note (Grain 0.7.3): calls cost time in a loop this small. With a function for these five reads the search took three
+      // times as long.
+      let a = WasmI32.remU(low, 1000n) << 3n
+      let b = WasmI32.remU(WasmI32.divU(low, 1000n), 1000n) << 3n
+      let c = WasmI32.divU(low, 1000000n) << 3n
+      let d = WasmI32.remU(high, 1000n) << 3n
+      let e = WasmI32.remU(WasmI32.divU(high, 1000n), 1000n) << 3n
+      let own = WasmI64.load(WasmI32.(+)(table, a), 0n)
+        + WasmI64.load(WasmI32.(+)(table, b), 0n)
+        + WasmI64.load(WasmI32.(+)(table, c), 0n)
+        + WasmI64.load(WasmI32.(+)(table, d), 0n)
+        + WasmI64.load(WasmI32.(+)(table, e), 0n)
+      // After the ones, the places that are left hold zeros, which add nothing to the sum.
+      if (WasmI64.(==)(own, counts + WasmI64.extendI32U(left))) keep(total, length)
+    } else {
+      extend(table, powers, length, left, digit - 1n, total, counts)
+    }
+    total = total + power
+    counts = counts + step
+    left = left - 1n
+  }
+}
+
+// Tries each combination of digits once.
+@unsafe
+let byCombinations = maxLen => {
+  use WasmI32.{ (+), (-), (<<), (<), (<=), (>>) }
+  narcissistic = []
+  let table = Memory.malloc(8000n)
+  let mut i = 0n
+  while (i < 1000n) {
+    let units = one(WasmI32.remU(i, 10n))
+    let tens = one(WasmI32.remU(WasmI32.divU(i, 10n), 10n))
+    let hundreds = one(WasmI32.divU(i, 100n))
+    WasmI64.store(table + (i << 3n), WasmI64.(+)(WasmI64.(+)(units, tens), hundreds), 0n)
+    i += 1n
+  }
+  let powers = Memory.malloc(80n)
+  let mut d = 0n
+  while (d < 10n) {
+    WasmI64.store(powers + (d << 3n), 1N, 0n)
+    d += 1n
+  }
+  let last = WasmI32.fromGrain(maxLen) >> 1n
+  let mut length = 1n
+  while (length <= last) {
+    // The powers of this length are those of the length before, times the digit.
+    d = 0n
+    while (d < 10n) {
+      let p = powers + (d << 3n)
+      WasmI64.store(p, WasmI64.(*)(WasmI64.load(p, 0n), WasmI64.extendI32U(d)), 0n)
+      d += 1n
+    }
+    // Every sum is read as 15 digits, so the counts start with the zeros in front.
+    extend(table, powers, length, length, 9n, 0N, WasmI64.extendI32U(15n - length))
+    length += 1n
+  }
+  Memory.free(table)
+  Memory.free(powers)
+  List.sort(narcissistic)
+}
+
+// The monotonic clock in microseconds.
+@unsafe
+let now = () => {
+  let time = Memory.malloc(8n)
+  Wasi.clock_time_get(Wasi._CLOCK_MONOTONIC, 1000N, time)
+  let ns: Int64 = WasmI32.toGrain(DataStructures.newInt64(WasmI64.load(time, 0n)))
+  Memory.free(time)
+  Int64.toNumber(Int64.(/)(ns, 1000L))
+}
+
+let report = (name, search, maxLen) => {
+  let start = now()
+  let found = search(maxLen)
+  let us = now() - start
+  let title = name ++ ", up to " ++ toString(maxLen) ++ " digits: "
+  print(title ++ toString(List.length(found)) ++ " found")
+  print(List.join(" ", List.map(toString, found)))
+  // Grain has no format with three decimals, so they are cut from 1000 to 1999.
+  let decimals = String.slice(1, toString(us % 1000 + 1000))
+  let time = toString(Number.trunc(us / 1000)) ++ "." ++ decimals
+  ignore(File.fdWrite(File.stderr, Bytes.fromString(title ++ time ++ " ms\n")))
+}
+
+report("Every number, by division", byDivision, 6)
+report("Every number, by text", byText, 6)
+report("Each combination of digits", byCombinations, 6)
+report("Each combination of digits", byCombinations, 15)

@@ -326,3 +326,5 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   the range shrank to equal ends; fixed, with a `[4]` test case, and 60,000 random lists then gave no wrong result.
   Then 19 more old files that newer programs cover were deleted after they were read: binary and linear search, insertion sort,
   quicksort, nine Runge-Kutta files, the beam moment leftovers (with Moment_c.zig) and pidigits.ts.
+- 2026-12-31, D94: move-in merged to main and deleted; Microbenchmarks moved to `Benchmarks/`. SpeedTest/NarcissisticNumbers, 24/24 on
+  the Mac (TypeScript also in Node), written by three agents, verified and timed again alone (RESULTS.md).

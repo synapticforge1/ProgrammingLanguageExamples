@@ -1,14 +1,14 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2026-12-31, after the speed test merge (D93); every category is done
+Updated: 2026-12-31, after the first speed test in all languages (D94); every category is done
 
 ## Version
-- Released: nothing; `main` has GitHub's initial commit only
-- Working branch: `move-in` (created 2026-12-09; the moved collection is there; on GitHub since 2026-12-31, not merged)
+- Released: nothing; `main` holds the collection since 2026-12-31 (`move-in` merged and deleted; a fast-forward, no merge commit)
+- Working branch: `speedtest-languages` (folder 33: speed tests in all languages; not pushed)
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
-- 380 example folders in 19 categories, all complete in 24 languages (W17 added 01; D93 added six, 2026-12-31).
+- 381 example folders in 19 categories, all complete in 24 languages (W17 added 01; D93 six; D94 NarcissisticNumbers, 2026-12-31).
 - Checked on Windows (all outside 01) and on a Mac, mac-arm64 (all outside 06; Windows-only parts: open-work.md). 01 was
   only run on the Mac. RISC-V Ubuntu is a new target (D88), not run yet.
 - Quirks of languages and systems are listed in `KNOWN-ISSUES.md` (D87). Outputs that differ per system: D89.
