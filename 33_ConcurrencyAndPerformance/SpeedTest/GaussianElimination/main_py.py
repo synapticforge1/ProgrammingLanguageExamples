@@ -4,7 +4,7 @@
 # ]
 # ///
 # Rosetta Code: Gaussian elimination - https://rosettacode.org/wiki/Gaussian_elimination
-# Based on this collection's earlier Python versions (../SpeedTest_GaussianElimination). See ATTRIBUTION.md.
+# Based on this collection's earlier Python versions (SpeedTest_GaussianElimination, now only in the git history). See ATTRIBUTION.md.
 # Solves 500 equations with 500 unknowns. Each equation is a row of numbers, and the last number is its right-hand side.
 # The textbook form clears one column at a time, so it goes through the whole remaining matrix 500 times. The fastest form is the
 # best one found for this language: a library, or clearing eight columns at a time, which goes through the matrix only 63 times.

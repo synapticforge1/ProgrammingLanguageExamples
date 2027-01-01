@@ -4,7 +4,7 @@
 # ]
 # ///
 # Rosetta Code: Runge-Kutta method - https://rosettacode.org/wiki/Runge-Kutta_method
-# Based on this collection's earlier versions (../SpeedTest_RungeKutta and 01_Mathematics/NumericalMethods/Runge-KuttaMethod). See ATTRIBUTION.md.
+# Based on this collection's earlier versions (01_Mathematics/NumericalMethods/Runge-KuttaMethod, and SpeedTest_RungeKutta in the git history). See ATTRIBUTION.md.
 # Solves y' = t * sqrt(y) from t = 0 to 10 with fourth-order Runge-Kutta (RK4). From y(0) = 1 the exact y(10) is 676.
 # A step needs the result of the step before it, so one long run cannot be split up. Two restructured forms do better:
 # extrapolation takes a few large steps and cancels their errors, and many start values can go side by side, one step at a time.
