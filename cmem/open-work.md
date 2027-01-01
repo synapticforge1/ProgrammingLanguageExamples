@@ -69,7 +69,7 @@ and all 24 programs in the folder, so run the full verify on each.
   versions of WordFrequency's book file (with the matching word counts). The old histories stay in the local branches
   `backup/move-in-before-photo-removal` and `backup/move-in-before-gutenberg-removal`: never push them, and never use
   `git push --all`. Delete them when the owner says.
-- TypeScript ported from Deno to Bun on 2026-12-31 (D92), not yet run for real: MachineCode, WriteToWindowsEventLog, OpenGL,
-  WindowManagement and TerminalControl_PositionalRead's console branch (all Windows); _WindowCreation, _Menu_Graphical and
-  _UserInput_Graphical (any system, they open a window). Checked so far: types, and runs against stand-in libraries.
+- TypeScript ported from Deno to Bun on 2026-12-31 (D92), to be run on Windows: MachineCode, WriteToWindowsEventLog, OpenGL,
+  WindowManagement and TerminalControl_PositionalRead's console branch. So far checked by type and, except the last, against stand-in
+  libraries. _WindowCreation, _Menu_Graphical and _UserInput_Graphical pass on the Mac with real windows; not run elsewhere.
 - `StackTraces` in C3: `expected_output.c3.txt` got new line numbers on 2026-12-31 (+3, for an added comment); not rerun on Windows.
