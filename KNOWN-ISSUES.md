@@ -12,7 +12,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **ARM and RISC-V: integer division by zero does not trap.** x64 raises an error; ARM gives 0 and RISC-V gives -1. | C and C++ raise the signal themselves on those CPUs | [DetectDivisionByZero](01_Mathematics/FloatingPointAndAccuracy/DetectDivisionByZero) |
-| **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in Go, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | Go: `float64(a * b)` forces the rounding. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
+| **ARM: `a * b + c` may be rounded once instead of twice** (fused multiply-add), which changes the last digits. By design. Seen in C, C++, Go, Mojo, V and Vala; other CPUs with this instruction, such as RISC-V, can do the same. | C and C++: `#pragma STDC FP_CONTRACT OFF`. Go: `float64(a * b)` forces the rounding. Mojo: `--fp-mode contract=off`. V: `v -cflags -ffp-contract=off`. Vala: `valac -X -ffp-contract=off` | [GaussianElimination](01_Mathematics/LinearAlgebra/GaussianElimination), [DeterminantAndPermanent](01_Mathematics/LinearAlgebra/DeterminantAndPermanent) |
 | **A C `long` is 4 bytes on Windows and 8 on macOS and 64-bit Linux;** Python's `array('l')` follows it, and `array('u')` takes 2 bytes per character on Windows and 4 elsewhere. By design. | Expected outputs per system | [VariableSize_Get](30_ProgrammingLanguageComponents/VariableSize_Get) |
 | **Plain `char` in C and C++ is unsigned on ARM and RISC-V Linux,** so it cannot hold -1, and a loop that stores `fgetc` in a `char` never sees `EOF`. On x64, Windows and macOS it is signed. By design. | `signed char`, or `int` for `fgetc` | [Soundex](22_EncodingAndCompression/Soundex) |
 | **macOS has no `libm.so.6`.** A program that loads the math library by its Linux name crashes. | Vala: fall back to `dlopen (null, 2)`, or call GLib's `Math` | [RootsOfUnity](01_Mathematics/General/RootsOfUnity) |
@@ -61,6 +61,12 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **F#: `%A`, `%g` and `%f` hide digits:** 1/9 gives `0.1111111111` or `0.111111`. By design. | `Console.WriteLine` | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **Kotlin: `round(2.5)` is 2.0, but `2.5.roundToLong()` is 3.** By design. | Named in the code | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **Java: `getAverage()` of no values is 0.0,** not NaN. By design. | Test `getCount()` first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
+| **C#: a single-file program is built without optimization** (.NET 10), about 3 times slower in number loops. By design. | `#:property Optimize=true` at the top | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **C#: a method starts as quickly compiled, slow code** and is replaced after about 100 ms (.NET 10), so a short busy program may never reach the fast code. By design. | `[MethodImpl(MethodImplOptions.AggressiveOptimization)]` on the busy methods | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **F# 10: `MethodImplOptions.AggressiveOptimization` is ignored without a warning,** so a busy function that is called often stays slow for the first 100 ms. | `let inline`, so that the work is one long loop | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
+| **F# 10: `pown` on `int64` is slow,** about 5 times slower than a multiplication loop in a busy search. | Known; the code says so | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **F# 10: loading a vector from an array checks the array bounds every time,** which made a busy loop 1.7 times slower. | `Vector.LoadUnsafe` with a reference to the first number | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
+| **Java 25 and Kotlin: a loop that reads eight arrays at once is not turned into vector instructions,** but one that reads four is. | Two passes of four rows | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 
 ### C3 0.8.7
 
@@ -96,6 +102,15 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **The last printed digit is not always the closest:** `11 / 9.0` gives `1.2222222222222224`, not `...223`. It reads back to the same number. | Left as it is, to show it | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **A float in a `let mut` variable uses more memory with every new value:** 8 million additions took about 550 MB, against 42 MB with an array cell. | Keep the sum in an array cell | [NumericalIntegration](01_Mathematics/NumericalMethods/NumericalIntegration) |
 | **Plain `Number` arithmetic on large integers is slow:** `Int64` operators were about 4 times as fast. | `Int64` operators | [MonteCarloMethods](01_Mathematics/Statistics/MonteCarloMethods) |
+| **Small helper functions are costly in a busy loop** (also in hand-written WebAssembly, wasmtime 51): 2 to 3 times slower. | Write the few steps inside the loop | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **A function marked `@unsafe` does not count references,** so the program stops with "Reference count of zero" after it calls normal functions with arrays or other objects. By design. | Only normal functions touch objects; `@unsafe` ones get memory addresses as numbers | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
+| **`BigInt` is slow:** 10,000 digits of pi took 250 ms, and 8 ms with the same method on raw memory. | Large numbers written out with `WasmI64` | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
+
+### Julia 1.13
+
+| What happens | What the examples do | Example |
+| --- | --- | --- |
+| **`sqrt` of a negative number is an error,** and that check keeps a loop from using vector instructions: it took twice as long. By design. | `Base.sqrt_llvm`, which has no check, where the numbers are never negative | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 
 ### Mojo 1.2
 
@@ -104,6 +119,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **`format()` takes no precision** such as `{:.10f}`. | Write the decimals by hand | [ChebyshevCoefficients](01_Mathematics/NumericalMethods/ChebyshevCoefficients) |
 | **`exp()`, `exp2()` and `**` with a fractional power are right to only about 11 digits:** `exp(2.0)` gives 7.389056098936909, not 7.38905609893065. Whole powers, `log`, `sin`, `cos` and `tan` matched the C library. | Print fewer digits. For more, call the C library: `external_call["exp", Float64](x)` | [Chi-squared test](01_Mathematics/Statistics/VerifyDistributionUniformity-Chi-SquaredTest) |
 | **`var q, r = f()` does not compile when `f` returns lists,** because a list is not copied implicitly. | Index the tuple | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
+| **`%` and `//` are about twice as slow on `Int` as on `UInt`** in a busy loop, because they round down for negative numbers. By design. | `UInt` for values that are never negative | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
+| **Indexing a `List` in a busy loop is slow:** the same loop through `unsafe_ptr()` was 5 times faster. | The plain form keeps the `List`, the fast one uses the pointer | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
+| **A function from `OwnedDLHandle.get_function` cannot be stored in a struct,** because its type is tied to the library. | `library.borrow().get_function`, which gives a plain function; keep the library open | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
 
 ### Nu 0.118
 
@@ -118,7 +136,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Nearly equal floats compare as equal:** `0.0 < 1e-20` is false and `1e-16 == 0` is true. | Compare a quotient with 1, or scale the value up first | [NthRoot](01_Mathematics/NumericalMethods/NthRoot), [RootsOfAFunction](01_Mathematics/NumericalMethods/RootsOfAFunction) |
 | **Floats inside a list or table show 2 decimals:** `print [0.1111111111111111]` shows `0.11`. By design. | Print each value by itself | [AccuracyTests](01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/RESULTS.md) |
 | **`into string` drops the `.0`** of a whole float; string interpolation keeps it. | Use interpolation | [PolynomialLongDivision](01_Mathematics/NumericalMethods/PolynomialLongDivision) |
+| **`$list ++= [$x]` copies the whole list,** so adding values one by one takes quadratic time: 40,000 took 5.7 seconds. | `generate`, or build the list in one pass | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
 | **`append null` adds nothing** to a list. | Use another end mark | [Pi](01_Mathematics/NumberTheory/Pi) |
+| **The default value of a closure parameter must be a constant,** so it cannot come from a variable. | Pass the value in | [GaussianElimination](33_ConcurrencyAndPerformance/SpeedTest/GaussianElimination) |
 | **`input` waits for a console** when the input comes from a pipe. | Read it with `findstr` (Windows) or `cat` | [UserInput_text](06_UserInterface/Console/UserInput_text) |
 
 ### Odin 2026-12
@@ -145,6 +165,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | What happens | What the examples do | Example |
 | --- | --- | --- |
 | **The Mac headers lack `dlfcn.h`,** and `static` C functions that return a pointer are defined twice. | Declare the functions in the C comment, not `static`; link with `-undefined dynamic_lookup` | [CallFunctionFromSharedLibrary](32_OSSystemAndInterop/CallFunctionFromSharedLibrary) |
+| **Functions that a C header defines as macros cannot be called,** as all of those in `gmp.h`. | Declare them under their real names, such as `__gmpz_mul` | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
 
 ### TypeScript
 
@@ -155,6 +176,7 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **Node only strips types:** an `enum` or `constructor(public x: number)` is an error, and so are decorators. Bun runs all three. | Constant objects and declared fields; an `enum` or decorator only where the task is about it | [NamingConventions](30_ProgrammingLanguageComponents/NamingConventions), [Metaprogramming](30_ProgrammingLanguageComponents/Metaprogramming) |
 | **Node 22 has no `import.meta.main`:** the value is undefined, so the program prints nothing and reports no error. | Call `main()` directly | [WordleComparison](12_TextProcessingAndWordGames/WordleComparison) |
 | **Node 22 cannot call native libraries;** Bun can, with `bun:ffi`. | `bun:ffi`, and a fallback in Node | [CallFunctionFromSharedLibrary](32_OSSystemAndInterop/CallFunctionFromSharedLibrary) |
+| **`%` is slow on numbers above 32 bits:** about 4 times slower than `Math.floor` and a subtraction in a busy loop (Bun 1.5, Node 22). By design. | `n - Math.floor(n / 1000) * 1000` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers) |
 
 ### V 0.5.3
 
@@ -166,6 +188,9 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **The `json` module is gone.** Changed in 0.5.3. | `x.json2` | [JSON](03_FilesAndDataFormats/JSON) |
 | **A whole number above 2,147,483,647 needs a type,** although `int` is 64 bits wide: `n := 7800000000` does not compile. | A float, or `i64(7800000000)` | [LogisticCurveFitting](01_Mathematics/Statistics/LogisticCurveFittingInEpidemiology) |
 | **`?&Node[int]{...}` is rejected.** Changed in 0.5.3. | Give a plain `&Node[int]{...}` | [Singly-linked list](08_DataStructures/Singly-linkedList_ElementDefinition) |
+| **`v` builds without optimization unless told to:** the speed test ran 3 to 6 times faster with `-prod`. By design. | Build the speed tests with `-prod` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
+| **`math.sqrt` and `for mut y in ys` keep a loop from using vector instructions:** the first is compiled separately, the second calls a function for every value. Since 0.5.3; the loop took twice as long. | `C.sqrt`, and `ys[i]` in a function marked `@[direct_array_access]` | [Runge-Kutta](33_ConcurrencyAndPerformance/SpeedTest/Runge-Kutta) |
+| **`usize` is out of date,** which is a warning in a normal build and an error with `-prod`. Changed in 0.5.3. | `uint`, which has the same size | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
 
 ### Vala 0.56
 
@@ -177,6 +202,8 @@ result is wrong. Systems tested so far: Windows on x64 (with Linux under WSL) an
 | **A struct named `Complex` does not compile:** it becomes `_Complex` in the generated C, which is a C keyword. | Another name | [RootsOfAQuadraticFunction](01_Mathematics/NumericalMethods/RootsOfAQuadraticFunction) |
 | **A slice does not keep its array alive:** `foreach (var l in s.split("\n")[1:])` reads freed memory, which gives `(null)` or a crash. Bug. | Keep the whole array in a variable first | [MergeAndAggregateDatasets](01_Mathematics/Statistics/MergeAndAggregateDatasets) |
 | **`a[f()]++` calls `f()` twice,** once to read and once to write, so a function that changes something gives wrong results without an error. `a[f()] += 1` calls it once. Bug. | Call the function first | [VerifyDistributionUniformity-naive](01_Mathematics/Statistics/VerifyDistributionUniformity-naive) |
+| **`valac` builds without optimization unless told to:** the speed test ran 2 to 5 times faster with `-X -O2`. By design. | Build the speed tests with `-X -O2` | [NarcissisticNumbers](33_ConcurrencyAndPerformance/SpeedTest/NarcissisticNumbers/RESULTS.md) |
+| **A struct goes to a C function as a copy.** A library that compares addresses to see that it changes one of its inputs, as GMP does, then gives wrong results or crashes. By design. | `ref` on every struct parameter | [PiDigits](33_ConcurrencyAndPerformance/SpeedTest/PiDigits) |
 
 ### WebAssembly (WASI preview 1)
 

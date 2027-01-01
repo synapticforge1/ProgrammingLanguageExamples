@@ -1,5 +1,6 @@
 // Original benchmark from this collection (not a Rosetta Code task): Looping
 // Transliterated from main_py.py.
+// Note: `valac` builds without optimization unless told to; build a speed test with `-X -O2`.
 string runner () {
     // A StringBuilder avoids repeated concatenation.
     var sb = new StringBuilder.sized (8000000);

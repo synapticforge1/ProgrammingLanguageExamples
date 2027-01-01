@@ -326,3 +326,12 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   the range shrank to equal ends; fixed, with a `[4]` test case, and 60,000 random lists then gave no wrong result.
   Then 19 more old files that newer programs cover were deleted after they were read: binary and linear search, insertion sort,
   quicksort, nine Runge-Kutta files, the beam moment leftovers (with Moment_c.zig) and pidigits.ts.
+- 2026-12-31, D94: move-in merged to main and deleted; Microbenchmarks moved to `Benchmarks/`. SpeedTest/NarcissisticNumbers, 24/24 on
+  the Mac (TypeScript also in Node), written by three agents, verified and timed again alone (RESULTS.md).
+- 2027-01-01, SpeedTest/Runge-Kutta (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md); V, Vala and C# speed
+  tests are built with optimization (D95) and Looping, Calc_N and NarcissisticNumbers passed again in those three languages.
+- 2027-01-01, SpeedTest/GaussianElimination (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md). NumPy in its
+  Python program and in Runge-Kutta's (D96); faer, nalgebra and Math.NET measured and not used.
+- 2027-01-01, SpeedTest/PiDigits (D94), 24/24 on the Mac (TypeScript also in Node), timed alone (RESULTS.md). GMP through verify's new
+  `systemLibrary` (D98); the big numbers written out in WebAssembly, Grain and Nu matched GMP at ten other lengths. V's times in
+  Runge-Kutta and GaussianElimination were measured again with 0.5.3, since helper scripts had picked up 0.5.2.

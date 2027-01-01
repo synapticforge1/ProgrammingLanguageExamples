@@ -1,0 +1,5 @@
+One start value, general, 1000000 steps: y(10) = 676.000000, off by 171 units in the last place
+One start value, written out, 1000000 steps: y(10) = 676.000000, off by 171 units in the last place
+One start value, extrapolation, 10 steps: y(10) = 676.000000, off by 133 units in the last place
+1000 start values, one by one, 1000 steps: sum of y(10) = 749213.312139
+1000 start values, side by side, 1000 steps: sum of y(10) = 749213.312139

@@ -1,5 +1,6 @@
 // Original benchmark from this collection (not a Rosetta Code task): Calc_N
 // Transliterated from main_rs.rs.
+// Note: `v` builds without optimization unless told to; build a speed test with `v -prod`.
 import runtime
 import time
 

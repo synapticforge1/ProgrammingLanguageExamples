@@ -1,0 +1,2 @@
+Row by row, 500 equations: sum of the answers = 2750.000000, largest error below 0.000000001
+Fastest form, 500 equations: sum of the answers = 2750.000000, largest error below 0.000000001

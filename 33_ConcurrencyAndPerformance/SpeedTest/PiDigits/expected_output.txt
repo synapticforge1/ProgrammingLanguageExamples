@@ -1,0 +1,4 @@
+One digit at a time, 1000 digits: ends in 9216420198, sum of the digits = 4470
+Nine digits at a time, 1000 digits: ends in 9216420198, sum of the digits = 4470
+All at once, 1000 digits: ends in 9216420198, sum of the digits = 4470
+All at once, 10000 digits: ends in 5525637567, sum of the digits = 44889

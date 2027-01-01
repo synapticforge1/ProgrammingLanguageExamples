@@ -9,11 +9,14 @@
 // library: a C source in the folder that verify builds as a shared library once per system the languages run on (D85),
 //   into <build dir>/<system>/: <name>.dll on Windows, lib<name>.so elsewhere. Every program gets that system's folder
 //   as EXAMPLE_BUILD_DIR (a /mnt/ path in WSL) and the system's name (e.g. mac-arm64) as EXAMPLE_SYSTEM.
+// systemLibrary: a C library that must be installed on the system (D98), found with pkg-config. verify links the compiled
+//   languages with it; programs that load it at run time get its path as EXAMPLE_LIBRARY.
 // host: a command prefix for each language's last (run) step, e.g. ["{build}/host.exe"] (D37, D45).
 // Keys are folder paths relative to the repository, with forward slashes.
 export type Exception = {
   timeout?: number; exempt?: Record<string, string>; noExpected?: string; prebuild?: string[][]; host?: string[];
   library?: { source: string; name: string }; // D85
+  systemLibrary?: string; // D98
   args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
   pyScript?: boolean; // D68: run main_py with `pixi run --script` (its PEP 723 block: PyPI packages, requires-python)
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
@@ -53,6 +56,8 @@ export const EXCEPTIONS: Record<string, Exception> = {
     timeout: 300,
     exempt: { nu: "the interpreter cannot finish n = 300..600 in reasonable time (D20)" },
   },
+  // D98: GMP, a library for big numbers (macOS: `brew install gmp pkgconf`; Ubuntu: `apt install libgmp-dev pkg-config`).
+  "33_ConcurrencyAndPerformance/SpeedTest/PiDigits": { systemLibrary: "gmp" },
   // D22: Nu scores about 12.7 million permutations twice at N = 7 and takes about 6.5 min; the owner chose a longer
   // timeout over an exemption, so Nu is still checked.
   "15_CombinatoricsAndPuzzles/SuperpermutationMinimisation": { timeout: 480 },

@@ -17,7 +17,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | py | Python 3.14 | `pixi exec --spec python=3.14 [--spec <dep>] python`; PEP 723 deps become `--spec` |
 | rs | Rust nightly 1.101 (Mac: 1.102) | a temp Cargo project; frontmatter `[dependencies]` becomes its manifest |
 | zig | Zig 0.17 | `zig run -O ReleaseSafe main_zig.zig` |
-| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, the machine's own `swiftc` |
+| swift | Swift 6.4 | `swiftc -O` inside WSL Ubuntu (swiftly); on a Mac, Apple's `/usr/bin/swiftc` (swiftly's may be too old) |
 | cs | .NET 10 LTS (D30) | `<sdk>/dotnet.exe build main_cs.cs`, then `run --no-build` (file-based app); verify sets DOTNET_ROOT to that SDK and clears MSBuildSDKsPath (D28) |
 | v | V 0.5.3 (D86; Windows still needs the update from 0.5.2) | `v -o`; off x64 with `-cflags -ffp-contract=off` (Vala: `-X`), or fused multiply-add changes the last digits; Go: `float64(a * b)` |
 | ts | Bun 1.5, Node 22 (D92) | `bun run`; with `VERIFY_TS=node`: `node --experimental-strip-types` |
@@ -32,6 +32,21 @@ Machine facts (install locations, environment names) are in `local/environment.m
 | mojo | Mojo 1.2.0 (D77) | inside WSL Ubuntu: `~/.pixi/bin/pixi run --quiet --experimental --script main_mojo.mojo` (the file's conda-script block); on a Mac, the same with `pixi` on PATH |
 | grain | Grain 0.7.3 | `grain compile --release` on a copy in the build dir (it writes .gro files and target/ beside it), then `wasmtime run --dir .` |
 
+## Running one file, and VS Code's Code Runner (D97)
+
+`bun scripts/verify.ts --run <folder>/main_<lang>.<ext>`. For the run button, `.vscode/settings.json` in the repository root (open that
+folder in VS Code):
+
+```json
+{
+  "code-runner.executorMapByGlob": {
+    "main_*.{c,cpp,c3,cs,d,dart,fsx,go,gr,java,jl,kt,mojo,nu,odin,py,rs,swift,ts,v,vala,wat,zig}":
+      "bun \"$workspaceRoot/scripts/verify.ts\" --run $fullFileName"
+  },
+  "code-runner.runInTerminal": true
+}
+```
+
 ## Systems and native libraries (D85)
 
 - verify finds the system each language runs on and prints it: `win-x64`, `win-arm64`, `mac-x64`, `mac-arm64`,
@@ -44,6 +59,9 @@ Machine facts (install locations, environment names) are in `local/environment.m
 - TinyGo's own macOS SDK has no `dlfcn.h` or `dlopen`: declare the functions in the cgo comment; verify links with
   `-undefined dynamic_lookup` (Mac, `library` folders only). Its `static` cgo functions returning a pointer were defined twice
   there (0.45), so those two are not static.
+
+- A library that must be installed (D98): `systemLibrary` in `scripts/lib/exceptions.ts`. GMP: macOS `brew install gmp pkgconf`, Ubuntu
+  `apt install libgmp-dev pkg-config`. GMP's `_ui` functions take 32 bits on Windows: use `mpz_import` for 64.
 
 ## Language notes
 
@@ -59,7 +77,7 @@ Machine facts (install locations, environment names) are in `local/environment.m
   `std::math::bigint` mod_pow crashes in 0.8.7 (access violation in barrett_reduction): write square-and-multiply with
   `%` instead (20 RSA-Encryption).
   `list.set(j + 1, x)` with an `int` index needs a cast to `sz`.
-- F# 10: `List.concat` rejects an array of ResizeArray; use `Seq.concat |> List.ofSeq`.
+- F# 10: `AggressiveOptimization` is dropped silently (use `let inline`); `List.concat` rejects an array of ResizeArray; use `Seq.concat |> List.ofSeq`.
 - Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `%` and big division fail past 64
   bits (use 32-bit limbs; 20 RSA-Encryption); `List.sort(compare=f, l)` with a named
   argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.
@@ -69,23 +87,28 @@ Machine facts (install locations, environment names) are in `local/environment.m
   It has a big integer: `from "bigint" include BigInt`, literals like `10t` (01 Pi). `Number.tan` is wrong from 0.674 to 0.896 (gives 1):
   use sin / cos.
 - Odin nightly 2026-12: `os.read_entire_file` is gone; use `os.read_entire_file_from_path(name, context.allocator)`.
+  The variable of an `#unroll for` is no compile-time (`$`) argument; use a procedure that calls itself with `n - 1` under `when`.
 - Integer division by zero traps on x64 only: ARM gives 0 and RISC-V gives -1 (C, C++; 01 DetectDivisionByZero).
 - Java: `public class Main` with `public static void main(String[] args)`.
 - C and C++ for Linux: a program that uses `strdup`, `usleep` or another POSIX function starts with `#define _DEFAULT_SOURCE`;
   plain `char` is unsigned on ARM and RISC-V Linux, so -1 needs `signed char`. Check from any system:
   `zig cc -target riscv64-linux-gnu -std=c17 -fsyntax-only main_c.c` (a "failed to rename" line only means no object was made).
-- Python, Julia, Dart, TypeScript: standard library only in new files (`using Printf` is fine in Julia).
+  Run it from a scratch folder: on macOS it leaves an empty `a.out` in the current one.
+- Python, Julia, Dart, TypeScript: standard library only in new files, except speed tests (D96) (`using Printf` is fine in Julia).
 - Rust: a plain `fn main` file; external crates only through the cargo-script frontmatter.
 - C#: top-level statements; a `static` local function declared before use is fine. First build takes 10-20 s. A rebuild prints warnings to stdout, so verify builds first.
 - .NET: verify runs scoop dotnet-sdk-lts's `dotnet.exe` directly (`DOTNET` in `scripts/lib/paths.ts`, `PLE_DOTNET_ROOT`
   overrides). The .NET 11 SDK (scoop dotnet-sdk) was removed 2026-12-11; its `dotnet11` shim is broken. Plain `dotnet`
   (Program Files) has runtimes only, no SDK.
+- Mojo 1.2.0: where last digits count, the entrypoint line is `mojo --fp-mode contract=off ${SCRIPT}`; the fixed array is `Array[T, n](fill=...)`, without an import; `InlineArray` is gone.
+- Speed tests (folders below `33_.../SpeedTest/`, D95): verify adds `-prod` for V and `-X -O2` for Vala; C# files carry
+  `#:property Optimize=true`.
 - V: `fn main()`; `arr.map(it.str()).join(' ')`.
   From V 0.5.3 `int` is 64 bits wide: write `int(i32(x))` to read a 32-bit value that can be negative.
   Also from 0.5.3: the `json` module is gone (`x.json2`: `json2.encode`, `json2.decode`); a line that starts with `+` or `-` at
   the same indentation is a new statement (`+ a * b` is dropped silently); `const x := 1` fails, write `=`. V runs a function named
   `cleanup` (and `init`) by itself: do not give one to `at_exit`.
-- Nu: top-level statements; `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
+- Nu: top-level statements; `++=` copies the list (use `generate`); `mut` variables change inside `while`/`for` but not inside closures (`each {}`);
   print with `print`. From Nu 0.118 ranges only count up: `7..0` is empty without an error, so write `(0..7 | reverse)`
   (0.117 counted downward); `from csv` gives strings, so add `into int`. Read stdin with `^findstr "^"` on Windows and
   `^cat` elsewhere, chosen by `$nu.os-info.name`. Floats within 2.2e-16 compare as equal
