@@ -1,6 +1,7 @@
 // Rosetta Code: Truth table - https://rosettacode.org/wiki/Truth_table
 // Based on the Rosetta Code C solution (GFDL 1.3) saved earlier in this collection (TruthTable_c.c), adapted to the shared test data. See ATTRIBUTION.md.
 // Changed from the RC code: the infix expressions are read from stdin with the shared prompt (an empty line or end of input ends the loop) and converted to the RC code's postfix form by to_postfix(), which is new; the table prints in the shared format (0 and 1, " : ").
+// Changed (D99): an unmatched ")" and more than 24 variables are refused (both wrote outside their arrays).
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -10,6 +11,7 @@
 #define FALSE 0
 #define STACK_SIZE 80
 #define BUFFER_SIZE 100
+#define MAX_VARS 24
 
 typedef int bool;
 
@@ -25,7 +27,7 @@ typedef struct {
 
 char expr[BUFFER_SIZE];
 int expr_len;
-var vars[24];
+var vars[MAX_VARS];
 int vars_len;
 
 /* stack manipulation functions */
@@ -160,6 +162,10 @@ void to_postfix(const char *src, char *out) {
         if (c == '(') ops[top++] = c;
         else if (c == ')') {
             while (top > 0 && ops[top - 1] != '(') out[n++] = ops[--top];
+            if (top == 0) {
+                printf("\nUnmatched ')' in expression.\n");
+                exit(1);
+            }
             top--;
         }
         else if (is_operator(c)) {
@@ -192,6 +198,10 @@ int main() {
         for (i = 0; i < expr_len; ++i) {
             e = expr[i];
             if (!is_operator(e) && e != 'T' && e != 'F' && vars_index(e) == -1) {
+                if (vars_len == MAX_VARS) {
+                    printf("\nToo many variables in expression.\n");
+                    exit(1);
+                }
                 vars[vars_len].name = e;
                 vars[vars_len].val = FALSE;
                 vars_len++;

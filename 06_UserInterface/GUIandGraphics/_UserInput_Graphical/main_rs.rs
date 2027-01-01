@@ -1,14 +1,15 @@
 #! rsxtk csrun
 ---
 [dependencies]
-wry = "0.47"
-tao = "0.30"
+wry = "0.58"
+tao = "0.38"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 ---
 // Rosetta Code: User input/Graphical - https://rosettacode.org/wiki/User_input/Graphical
 // Existing Rust version from this collection (written before the 18-language conversion; it was main1_rs.rs). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D67): the page fills its two fields itself, waits one second and presses Submit; the ipc handler prints the values and closes the window (it opened an rfd message dialog, so rfd is gone); index.html is read from rsc/ relative to the folder (it was "/rsc/index.html").
+// Changed (D99): tao 0.38 and wry 0.58 (older versions of tao have a known security problem).
 
 use serde::Deserialize;
 use std::fs;

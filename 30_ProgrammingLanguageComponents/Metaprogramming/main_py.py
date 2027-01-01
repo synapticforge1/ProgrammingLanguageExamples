@@ -14,6 +14,7 @@ def expand(source):
         body=ast.BinOp(ast.BinOp(ast.Name("x", ast.Load()), ast.Mult(), tree), ast.Add(), ast.Constant(addition))))
     ast.fix_missing_locations(lam)
     print(ast.unparse(lam))
+    # Warning (security): eval runs any code in its text. Never give it text from outside, such as typed input, a file or a web page.
     return eval(compile(lam, "<expand>", "eval"))
 
 

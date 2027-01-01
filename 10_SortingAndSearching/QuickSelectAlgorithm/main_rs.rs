@@ -1,9 +1,10 @@
 ---
 [dependencies]
-rand = "0.10.0-rc.8"
+rand = "0.10.1"
 ---
 // Rosetta Code: Quickselect algorithm - https://rosettacode.org/wiki/Quickselect_algorithm
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): rand 0.10.1 or later (the release candidate has a known security problem).
 use rand::{rng, RngExt}; 
 
 fn partition(vector: &mut [i32], left: usize, right: usize, pivot_index: usize) -> usize {
@@ -29,7 +30,7 @@ fn select(vector: &mut [i32], mut k: usize) -> i32 {
             return vector[left];
         }
 
-        // Updated for the latest rand 0.10.x RC:
+        // Updated for rand 0.10:
         // 'gen_range' is now 'random_range'
         let pivot_index = rng().random_range(left..=right);
         let pivot_new_index = partition(vector, left, right, pivot_index);

@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Swift solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 import Foundation
 
 let FETCH = 0, STORE = 1, PUSH = 2, ADD = 3, SUB = 4, MUL = 5, DIV = 6, MOD = 7, LT = 8, GT = 9
@@ -89,6 +90,9 @@ func strTrans(_ srce: String) -> String {
             } else if s[i + 1] == "\\" {
                 dest.append("\\")
                 i += 2
+            } else {
+                dest.append(s[i])
+                i += 1
             }
         } else {
             dest.append(s[i])

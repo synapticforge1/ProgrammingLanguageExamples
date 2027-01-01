@@ -2,6 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D75): verify feeds stdin.txt, so all of stdin is read at once and split into lines (one read returned only the first chunk), and the prompt is written without a trailing newline like Python's input(); end of input also ends the loop.
 // Changed (D92): Node's standard library replaces Deno's.
+// Changed (D99): the expression may hold only names, digits, & | ^ ~ ! and parentheses. It is checked before new Function runs it, because that runs any code in its text; every name is a parameter, so it reaches nothing outside.
 import process from "node:process";
 import { text } from "node:stream/consumers";
 
@@ -29,6 +30,11 @@ while (true) {
   if (!bexp) {
     console.log("\nThank you");
     break;
+  }
+
+  if (!/^[\w\s&|^~!()]+$/.test(bexp)) {
+    console.log(`\nNot a boolean expression: ${bexp}`);
+    continue;
   }
 
   // Extract unique variable names using Regex (Matches alphanumeric words)

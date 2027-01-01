@@ -14,5 +14,7 @@ No compiled binaries are committed: examples are built outside the repository by
   before the per-language folders); the commit was not recorded.
 - Licence: MIT, Copyright (c) 2009-2018 Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors.
   The full text is the folder's own `LICENSE`.
+- Changed here: everything that downloads or installs software or sends results to a server is removed (`lua/lua-install.sh`,
+  the GitHub workflow, parts of `Makefile` and `perfutil.jl`); the `README.md` in the folder says what to install yourself.
 - `randmtzig.c` inside it carries its own BSD-style notice (Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji
   Nishimura; Copyright (C) 2004, David Bateman), kept unchanged at the top of that file.

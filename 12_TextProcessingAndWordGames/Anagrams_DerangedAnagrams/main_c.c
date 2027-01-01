@@ -1,5 +1,6 @@
 // Rosetta Code: Anagrams/Deranged anagrams - https://rosettacode.org/wiki/Anagrams/Deranged_anagrams
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): a word with more than nine of one letter is skipped; the nodes of the tree have room for counts 0 to 9.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,7 +35,9 @@ int count_letters(const char *s, unsigned char *c)
     for (len = i = 0; s[i]; i++) {
         if (s[i] < 'a' || s[i] > 'z')
             return 0;
-        len++, c[char_to_idx[(unsigned char)s[i]]]++;
+        len++;
+        if (++c[char_to_idx[(unsigned char)s[i]]] > 9)
+            return 0;
     }
     return len;
 }

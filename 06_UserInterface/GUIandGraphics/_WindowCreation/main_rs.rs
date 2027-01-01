@@ -1,14 +1,15 @@
 #! rsxtk csrun
 ---
 [dependencies]
-wry = "0.47"
-tao = "0.30"
+wry = "0.58"
+tao = "0.38"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 ---
 // Rosetta Code: Window creation - https://rosettacode.org/wiki/Window_creation
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D67): the title is "Hello", the page is read from rsc/index.html (the old "/rsc/index.html" is not a path under the folder), the window closes itself after about one second and the program prints the check lines.
+// Changed (D99): tao 0.38 and wry 0.58 (older versions of tao have a known security problem).
 
 use std::fs;
 use std::io::Write;

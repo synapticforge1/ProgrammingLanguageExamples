@@ -1,14 +1,15 @@
 ---
 [dependencies]
-chrono = "0.4"
+jiff = "0.2"
 ---
 // Rosetta Code: System time - https://rosettacode.org/wiki/System_time
 // Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared output (D43). See ATTRIBUTION.md.
 // D43: the time goes to stderr; stdout gets one check line computed from the year read (verify ignores stderr).
-use chrono::prelude::*;
+// Changed (D99): jiff replaces chrono, which is no longer maintained.
+use jiff::{tz::TimeZone, Timestamp};
 
 fn main() {
-    let utc: DateTime<Utc> = Utc::now();
-    eprintln!("{}", utc.format("%d/%m/%Y %T"));
+    let utc = Timestamp::now().to_zoned(TimeZone::UTC);
+    eprintln!("{}", utc.strftime("%d/%m/%Y %T"));
     println!("System time read: year >= 2025: {}", utc.year() >= 2025);
 }

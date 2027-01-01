@@ -1,5 +1,6 @@
 // Rosetta Code: Walk a directory/Recursively - https://rosettacode.org/wiki/Walk_a_directory/Recursively
 // Adapted from the Rosetta Code C solution (GFDL 1.3), updated for the zig/mingw toolchain (no regex.h, err.h or lstat: the pattern is a ".mp3" suffix test, stat replaces lstat), the fixture tree rsc/music, and sorted relative output. See ATTRIBUTION.md.
+// Changed (D99): a path too long for its buffer is reported and skipped (strncpy left it without an end, strcpy overflowed the list).
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <dirent.h>
@@ -61,7 +62,11 @@ int walk_recur(char *dname, int spec)
 		if (!strcmp(dent->d_name, ".") || !strcmp(dent->d_name, ".."))
 			continue;
 
-		strncpy(fn + len, dent->d_name, FILENAME_MAX - len);
+		if (snprintf(fn + len, FILENAME_MAX - len, "%s", dent->d_name) >= FILENAME_MAX - len) {
+			fprintf(stderr, "Name too long: %s\n", fn);
+			res = WALK_NAMETOOLONG;
+			continue;
+		}
 		if (stat(fn, &st) == -1) {
 			fprintf(stderr, "Can't stat %s\n", fn);
 			res = WALK_BADIO;
@@ -78,7 +83,10 @@ int walk_recur(char *dname, int spec)
 
 		/* pattern match */
 		if (matches(fn) && nfound < MAXFOUND) {
-			strcpy(found[nfound++], fn + rootlen + 1);
+			if (strlen(fn + rootlen + 1) < MAXNAME)
+				strcpy(found[nfound++], fn + rootlen + 1);
+			else
+				fprintf(stderr, "Name too long: %s\n", fn);
 		}
 	}
 

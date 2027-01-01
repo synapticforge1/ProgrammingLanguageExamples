@@ -1,6 +1,7 @@
 // Rosetta Code: Compiler/Syntax analyzer - https://rosettacode.org/wiki/Compiler/syntax_analyzer
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given; node names are padded to 14 columns (no extra space) to match the task output.
+// Changed (D99): an incomplete line or file ends with an error message (it crashed), and a long error message is cut.
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,7 +95,7 @@ void error(int err_line, int err_col, const char *fmt, ... ) {
     char buf[1000];
 
     va_start(ap, fmt);
-    vsprintf(buf, fmt, ap);
+    vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     printf("(%d, %d) error: %s\n", err_line, err_col, buf);
     exit(1);
@@ -122,7 +123,7 @@ char *read_line(int *len) {
 }
 
 char *rtrim(char *text, int *len) {         // remove trailing spaces
-    for (; *len > 0 && isspace(text[*len - 1]); --(*len))
+    for (; *len > 0 && isspace((unsigned char)text[*len - 1]); --(*len))
         ;
 
     text[*len] = '\0';
@@ -142,25 +143,34 @@ tok_s gettok() {
     int len;
     tok_s tok;
     char *yytext = read_line(&len);
+    if (yytext == NULL)
+        error(0, 0, "Unexpected end of input\n");
     yytext = rtrim(yytext, &len);
 
     // [ ]*{lineno}[ ]+{colno}[ ]+token[ ]+optional
 
     // get line and column
-    tok.err_ln  = atoi(strtok(yytext, " "));
-    tok.err_col = atoi(strtok(NULL, " "));
+    char *ln  = strtok(yytext, " ");
+    char *col = ln ? strtok(NULL, " ") : NULL;
 
     // get the token name
-    char *name = strtok(NULL, " ");
+    char *name = col ? strtok(NULL, " ") : NULL;
+    if (name == NULL)
+        error(0, 0, "Incomplete line in input\n");
+    tok.err_ln  = atoi(ln);
+    tok.err_col = atoi(col);
     tok.tok = get_enum(name);
 
     // if there is extra data, get it
+    tok.text = NULL;
     char *p = name + strlen(name);
     if (p != &yytext[len]) {
-        for (++p; isspace(*p); ++p)
+        for (++p; isspace((unsigned char)*p); ++p)
             ;
         tok.text = strdup(p);
     }
+    if (tok.text == NULL && (tok.tok == tk_Ident || tok.tok == tk_Integer || tok.tok == tk_String))
+        error(tok.err_ln, tok.err_col, "%s without a value\n", name);
     return tok;
 }
 

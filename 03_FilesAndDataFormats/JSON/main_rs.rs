@@ -1,11 +1,12 @@
 ---
 [dependencies]
-serde_json = "1.0"
+serde_json = "1.0.157"
 indexmap = { version = "2.0", features = ["serde"] }
 ---
 // Rosetta Code: JSON - https://rosettacode.org/wiki/JSON
 // Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed: prints the serialized sample in compact form and the loaded foo and bar, the same lines every language prints (the Debug lines differ per language).
+// Changed (D99): serde_json 1.0.157 or later (older versions have a known security problem).
 use serde_json::{json, Value};
 use indexmap::IndexMap; // Import IndexMap
 

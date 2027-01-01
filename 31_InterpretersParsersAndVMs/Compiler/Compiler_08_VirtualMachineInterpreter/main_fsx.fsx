@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no F# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 open System
 open System.IO
 open System.Text
@@ -89,6 +90,9 @@ let strTrans (srce: string) =
             elif srce.[i + 1] = '\\' then
                 dest.Append('\\') |> ignore
                 i <- i + 2
+            else
+                dest.Append(srce.[i]) |> ignore
+                i <- i + 1
         else
             dest.Append(srce.[i]) |> ignore
             i <- i + 1

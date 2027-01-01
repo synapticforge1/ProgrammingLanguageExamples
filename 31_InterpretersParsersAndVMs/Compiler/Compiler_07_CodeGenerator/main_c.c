@@ -2,6 +2,7 @@
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given.
 // Changed: the address column is "%4d " (was "%5d "), as in the task page and the Python solution, so every language prints the same.
+// Changed (D99): an incomplete tree or a missing file ends with an error message (it crashed), a long error message is cut, and numbers in the code are copied byte by byte because they are not aligned.
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdlib.h>
 #include <stdio.h>
@@ -88,7 +89,7 @@ void error(const char *fmt, ... ) {
     char buf[1000];
 
     va_start(ap, fmt);
-    vsprintf(buf, fmt, ap);
+    vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     printf("error: %s\n", buf);
     exit(1);
@@ -140,7 +141,14 @@ int hole() {
 }
 
 void fix(int src, int dst) {
-    *(int32_t *)(object + src) = dst-src;
+    int32_t n = dst - src;
+    memcpy(object + src, &n, sizeof n);
+}
+
+int32_t get_int(const code *p) {
+    int32_t n;
+    memcpy(&n, p, sizeof n);
+    return n;
 }
 
 int fetch_var_offset(const char *id) {
@@ -191,6 +199,7 @@ void code_gen(Tree *x) {
             emit_int(n);
             break;
         case nd_If:
+            if (x->right == NULL) error("If without branches\n");
             code_gen(x->left);        // if expr
             emit_byte(JZ);                  // if false, jump
             p1 = hole();                    // make room for jump dest
@@ -260,11 +269,11 @@ void list_code() {
 
     again: fprintf(dest_fp, "%4d ", (int)(pc - object));
     switch (*pc++) {
-        case FETCH: fprintf(dest_fp, "fetch [%d]\n", *(int32_t *)pc);
+        case FETCH: fprintf(dest_fp, "fetch [%d]\n", get_int(pc));
                     pc += sizeof(int32_t);  goto again;
-        case STORE: fprintf(dest_fp, "store [%d]\n", *(int32_t *)pc);
+        case STORE: fprintf(dest_fp, "store [%d]\n", get_int(pc));
                     pc += sizeof(int32_t);  goto again;
-        case PUSH : fprintf(dest_fp, "push  %d\n", *(int32_t *)pc);
+        case PUSH : fprintf(dest_fp, "push  %d\n", get_int(pc));
                     pc += sizeof(int32_t);    goto again;
         case ADD  : fprintf(dest_fp, "add\n");      goto again;
         case SUB  : fprintf(dest_fp, "sub\n");      goto again;
@@ -282,10 +291,10 @@ void list_code() {
         case NOT  : fprintf(dest_fp, "not\n");      goto again;
         case NEG  : fprintf(dest_fp, "neg\n");      goto again;
         case JMP  : fprintf(dest_fp, "jmp    (%d) %d\n",
-                        *(int32_t *)pc, (int32_t)(pc + *(int32_t *)pc - object));
+                        get_int(pc), (int32_t)(pc + get_int(pc) - object));
                     pc += sizeof(int32_t); goto again;
         case JZ   : fprintf(dest_fp, "jz     (%d) %d\n",
-                        *(int32_t *)pc, (int32_t)(pc + *(int32_t *)pc - object));
+                        get_int(pc), (int32_t)(pc + get_int(pc) - object));
                     pc += sizeof(int32_t); goto again;
         case PRTC : fprintf(dest_fp, "prtc\n");     goto again;
         case PRTI : fprintf(dest_fp, "prti\n");     goto again;
@@ -299,7 +308,7 @@ void init_io(FILE **fp, FILE *std, const char mode[], const char fn[]) {
     if (fn[0] == '\0')
         *fp = std;
     else if ((*fp = fopen(fn, mode)) == NULL)
-        error(0, 0, "Can't open %s\n", fn);
+        error("Can't open %s\n", fn);
 }
 
 NodeType get_enum_value(const char name[]) {
@@ -334,7 +343,7 @@ char *read_line(int *len) {
 }
 
 char *rtrim(char *text, int *len) {         // remove trailing spaces
-    for (; *len > 0 && isspace(text[*len - 1]); --(*len))
+    for (; *len > 0 && isspace((unsigned char)text[*len - 1]); --(*len))
         ;
 
     text[*len] = '\0';
@@ -344,11 +353,15 @@ char *rtrim(char *text, int *len) {         // remove trailing spaces
 Tree *load_ast() {
     int len;
     char *yytext = read_line(&len);
+    if (yytext == NULL)
+        error("Unexpected end of input\n");
     yytext = rtrim(yytext, &len);
 
     // get first token
     char *tok = strtok(yytext, " ");
 
+    if (tok == NULL)
+        error("Empty line in input\n");
     if (tok[0] == ';') {
         return NULL;
     }
@@ -357,13 +370,19 @@ Tree *load_ast() {
     // if there is extra data, get it
     char *p = tok + strlen(tok);
     if (p != &yytext[len]) {
-        for (++p; isspace(*p); ++p)
+        for (++p; isspace((unsigned char)*p); ++p)
             ;
         return make_leaf(node_type, p);
     }
 
+    if (node_type == nd_Ident || node_type == nd_String || node_type == nd_Integer)
+        error("%s without a value\n", tok);
+
     Tree *left  = load_ast();
     Tree *right = load_ast();
+    // the nodes whose children the program uses without a further test
+    if (node_type == nd_Assign && (left == NULL || left->node_type != nd_Ident))
+        error("Assign without an identifier\n");
     return make_node(node_type, left, right);
 }
 

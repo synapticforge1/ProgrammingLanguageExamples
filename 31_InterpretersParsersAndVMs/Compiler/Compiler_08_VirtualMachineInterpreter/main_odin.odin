@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Odin solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 package main
 
 import "core:fmt"
@@ -127,6 +128,9 @@ str_trans :: proc(srce: string) -> string {
 			} else if srce[i + 1] == '\\' {
 				strings.write_byte(&dest, '\\')
 				i += 2
+			} else {
+				strings.write_byte(&dest, srce[i])
+				i += 1
 			}
 		} else {
 			strings.write_byte(&dest, srce[i])

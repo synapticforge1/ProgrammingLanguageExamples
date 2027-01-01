@@ -4,6 +4,7 @@
   "type": "module",
   "description": "npm packages that some TypeScript examples import. Bun fetches them by itself; for Node, run npm install once.",
   "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
     "big-integer": "1.6.52",
     "bigint-crypto-utils": "3.3.0",
     "csv-parse": "7.0.3",
@@ -15,7 +16,6 @@
     "regression": "2.0.1",
     "webview-bun": "2.4.0",
     "word-wrap": "1.2.5",
-    "xmlbuilder2": "5.1.5",
-    "xmldom": "0.6.0"
+    "xmlbuilder2": "5.1.5"
   }
 }

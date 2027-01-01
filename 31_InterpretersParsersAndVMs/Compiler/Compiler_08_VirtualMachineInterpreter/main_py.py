@@ -1,6 +1,7 @@
 # Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 # Changed (D59): reads rsc/input.txt when no file is given.
+# Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 from __future__ import print_function
 import sys, struct
 
@@ -115,6 +116,9 @@ def str_trans(srce):
             elif srce[i + 1] == '\\':
                 dest += '\\'
                 i += 2
+            else:
+                dest += srce[i]
+                i += 1
         else:
             dest += srce[i]
             i += 1

@@ -2,6 +2,7 @@
 // Transliterated from main_py.py (the Rosetta Code C solution needs libxml2, which zig's C toolchain does not have). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // A small hand-written tag search (plain elements and attributes only) stands in for the three XPath queries.
 // getdoc keeps the name of the Rosetta Code solution and reads the file into one buffer.
+// Changed (D99): values are cut to the size of their buffer, and a file without an item, a closing quote or a closing bracket is handled.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,26 +26,25 @@ const char *findopen(const char *from, const char *tag) {
 	return NULL;
 }
 
-// The value of attribute `name` in the start tag at `open`, copied to `out`.
-void attribute(const char *open, const char *name, char *out) {
+// The value of attribute `name` in the start tag at `open`, copied to `out` (at most size - 1 characters).
+void attribute(const char *open, const char *name, char *out, size_t size) {
 	char key[64];
 	snprintf(key, sizeof key, " %s=\"", name);
 	const char *end = strchr(open, '>');
 	const char *a = strstr(open, key);
 	out[0] = 0;
-	if (!a || a > end) return;
+	if (!a || !end || a > end) return;
 	a += strlen(key);
-	size_t n = strchr(a, '"') - a;
-	memcpy(out, a, n);
-	out[n] = 0;
+	snprintf(out, size, "%.*s", (int)strcspn(a, "\""), a);
 }
 
-// The text between the start tag at `open` and the next '<' (the text() of a leaf element).
-void innertext(const char *open, char *out) {
-	const char *from = strchr(open, '>') + 1;
-	size_t n = strchr(from, '<') - from;
-	memcpy(out, from, n);
-	out[n] = 0;
+// The text between the start tag at `open` and the next '<' (the text() of a leaf element; at most size - 1 characters).
+void innertext(const char *open, char *out, size_t size) {
+	const char *from = strchr(open, '>');
+	out[0] = 0;
+	if (!from) return;
+	from++;
+	snprintf(out, size, "%.*s", (int)strcspn(from, "<"), from);
 }
 
 int main(void) {
@@ -57,14 +57,19 @@ int main(void) {
 
 	// //item[1]: the first item
 	const char *item = findopen(doc, "item");
-	attribute(item, "upc", upc);
-	attribute(item, "stock", stock);
+	if (!item) {
+		printf("Error: rsc/test3.xml has no item.\n");
+		free(doc);
+		return 0;
+	}
+	attribute(item, "upc", upc, sizeof upc);
+	attribute(item, "stock", stock, sizeof stock);
 	printf("For the first item :  upc = %s and stock = %s\n", upc, stock);
 
 	// //price/text()
 	printf("\nThe prices of each item are : ");
 	for (const char *p = findopen(doc, "price"); p; p = findopen(p + 1, "price")) {
-		innertext(p, text);
+		innertext(p, text, sizeof text);
 		printf("%s  ", text);
 	}
 	printf("\n");
@@ -72,7 +77,7 @@ int main(void) {
 	// //name
 	printf("\nThe names of each item are as follows :\n");
 	for (const char *p = findopen(doc, "name"); p; p = findopen(p + 1, "name")) {
-		innertext(p, text);
+		innertext(p, text, sizeof text);
 		printf("  %s\n", text);
 	}
 	free(doc);

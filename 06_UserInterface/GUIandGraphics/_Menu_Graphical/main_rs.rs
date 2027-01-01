@@ -1,16 +1,17 @@
 #! rsxtk csrun
 ---
 [dependencies]
-wry = "0.47"
-tao = "0.30"
+wry = "0.58"
+tao = "0.38"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 rfd = "0.14"
 ---
 // Rosetta Code: Menu - https://rosettacode.org/wiki/Menu
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D67): the program clicks menu item 3 itself, prints the check lines instead of showing a MessageDialog,
 // and closes the window by itself after about a second; the page path is rsc/index.html (relative to the folder).
+// Changed (D99): tao 0.38 and wry 0.58 (older versions of tao have a known security problem).
 
 use std::fs;
 use std::time::{Duration, Instant};

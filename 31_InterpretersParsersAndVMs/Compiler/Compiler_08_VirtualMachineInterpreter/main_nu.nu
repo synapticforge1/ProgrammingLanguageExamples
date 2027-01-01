@@ -1,5 +1,6 @@
 # Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 # Transliterated from main_py.py (Rosetta Code has no Nu solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 const FETCH = 0
 const STORE = 1
 const PUSH = 2
@@ -55,6 +56,9 @@ def str_trans [srce: string] {
             } else if ($chars | get ($i + 1)) == "\\" {
                 $dest += "\\"
                 $i += 2
+            } else {
+                $dest += "\\"
+                $i += 1
             }
         } else {
             $dest += ($chars | get $i)

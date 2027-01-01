@@ -1,5 +1,6 @@
 // Rosetta Code: CSV data manipulation - https://rosettacode.org/wiki/CSV_data_manipulation
 // Based on the Rosetta Code C solution (GFDL 1.3), adapted to add the SUM column, work in work_c/ on a copy of rsc/data.csv and print the result (D82); removal retries (Windows can briefly hold a deleted file). See ATTRIBUTION.md.
+// Changed (D99): a row with missing cells, an empty file and a last row without cells are handled; they read or wrote outside the table.
 #define _GNU_SOURCE
 #define bool int
 #include <stdio.h>
@@ -90,10 +91,8 @@ CSV * csv_create(unsigned int cols, unsigned int rows) {
    csv->cols = cols;
    csv->delim = strdup(",");
 
-   csv->table = malloc(sizeof(char *) * cols * rows);
+   csv->table = calloc((size_t)cols * rows + 1, sizeof(char *));
    if (csv->table == NULL) { goto error; }
-
-   memset(csv->table, 0, sizeof(char *) * cols * rows);
 
    return csv;
 
@@ -107,8 +106,8 @@ error:
  * Get value in CSV table at COL, ROW
  */
 char * csv_get(CSV * csv, unsigned int col, unsigned int row) {
-   unsigned int idx;
-   idx = col + (row * csv->cols);
+   size_t idx;
+   idx = col + ((size_t)row * csv->cols);
    return csv->table[idx];
 }
 
@@ -117,8 +116,8 @@ char * csv_get(CSV * csv, unsigned int col, unsigned int row) {
  * Set value in CSV table at COL, ROW
  */
 int csv_set(CSV * csv, unsigned int col, unsigned int row, char * value) {
-   unsigned int idx;
-   idx = col + (row * csv->cols);
+   size_t idx;
+   idx = col + ((size_t)row * csv->cols);
    csv->table[idx] = value;
    return 0;
 }
@@ -204,15 +203,13 @@ int csv_open(CSV * csv, char * filename) {
          trim(&token);
             cols += 1;
          if (cols > m_cols) { m_cols = cols; }
-            csv_resize(csv, m_cols, m_rows);
+            if (csv_resize(csv, m_cols, m_rows) != 0) { fclose(fp); return -1; }
             csv_set(csv, cols-1, m_rows-1, strdup(token));
         }
    }
 
    fclose(fp);
-   csv->rows = m_rows;
-   csv->cols = m_cols;
-   return 0;
+   return csv_resize(csv, m_cols, m_rows); /* rows after the last cell */
 
 error:
    printf("Unable to open %s for reading.", filename);
@@ -232,7 +229,7 @@ int csv_save(CSV * csv, char * filename) {
    for (row=0; row<csv->rows; row++) {
       for (col=0; col<csv->cols; col++) {
          content = csv_get(csv, col, row);
-            fprintf(fp, "%s%s", content, 
+            fprintf(fp, "%s%s", content ? content : "", 
                   ((col == csv->cols-1) ? "" : csv->delim) );
       }
         fprintf(fp, "\n");
@@ -266,6 +263,7 @@ int main(int argc, char ** argv) {
    char line[2048];
    unsigned int row, col, cols, rows;
    int sum;
+   char * cell;
    char buf[32];
    size_t n;
 
@@ -279,15 +277,22 @@ int main(int argc, char ** argv) {
    fclose(out);
 
    csv = csv_create(0, 0);
-   csv_open(csv, "work_c/data.csv");
+   if (csv == NULL || csv_open(csv, "work_c/data.csv") != 0 || csv->rows == 0) {
+      printf("rsc/data.csv has no data\n");
+      remove_work();
+      return 1;
+   }
 
    cols = csv->cols;
    rows = csv->rows;
-   csv_resize(csv, cols + 1, rows);
+   if (csv_resize(csv, cols + 1, rows) != 0) { remove_work(); return 1; }
    csv_set(csv, cols, 0, strdup("SUM"));
    for (row = 1; row < rows; row++) {
       sum = 0;
-      for (col = 0; col < cols; col++) { sum += atoi(csv_get(csv, col, row)); }
+      for (col = 0; col < cols; col++) {
+         cell = csv_get(csv, col, row);
+         if (cell != NULL) { sum += atoi(cell); }
+      }
       snprintf(buf, sizeof(buf), "%d", sum);
       csv_set(csv, cols, row, strdup(buf));
    }

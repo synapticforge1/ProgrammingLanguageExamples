@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Changed (D99): rustup must not install the compiler that rust/rust-toolchain names
+export RUSTUP_AUTO_INSTALL=0
+
 # User argument declaring what languages to query:
 DEFAULT_LANGUAGES="c:fortran:go:java:javascript:julia:lua:mathematica:matlab:octave:python:r:rust"
 LANGUAGES=${1:-DEFAULT_LANGUAGES}

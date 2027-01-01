@@ -1,6 +1,7 @@
 // Rosetta Code: Compiler/Lexical analyzer - https://rosettacode.org/wiki/Compiler/lexical_analyzer
 // Existing C version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D59): reads rsc/input.txt when no file is given; the value is printed straight after the 15-column token name, as the task output shows.
+// Changed (D99): an error message longer than its buffer is cut (vsprintf overflowed).
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -48,7 +49,7 @@ static void error(int err_line, int err_col, const char *fmt, ... ) {
     va_list ap;
 
     va_start(ap, fmt);
-    vsprintf(buf, fmt, ap);
+    vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     printf("(%d,%d) error: %s\n", err_line, err_col, buf);
     exit(1);

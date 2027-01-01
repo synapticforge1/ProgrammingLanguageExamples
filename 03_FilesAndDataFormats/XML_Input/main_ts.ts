@@ -1,8 +1,9 @@
 // Rosetta Code: XML/Input - https://rosettacode.org/wiki/XML/Input
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D92): main runs directly; import.meta.main needs Node 24.
+// Changed (D99): @xmldom/xmldom replaces xmldom, which is no longer maintained and has known security problems.
 // @ts-ignore
-import { DOMParser } from 'xmldom';
+import { DOMParser } from '@xmldom/xmldom';
 
 const xml = `
 <Students>

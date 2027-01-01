@@ -1,9 +1,10 @@
 ---
 [dependencies]
-chrono = "0.4"
+jiff = "0.2"
 ---
 // Rosetta Code: Take notes on the command line - https://rosettacode.org/wiki/Take_notes_on_the_command_line
 // Based on the Rosetta Code Rust solution (GFDL 1.3), adapted to the shared test data. See ATTRIBUTION.md.
+// Changed (D99): jiff replaces chrono, which is no longer maintained.
 use std::fs::OpenOptions;
 use std::io::{self, BufReader, BufWriter};
 use std::io::prelude::*;
@@ -31,8 +32,8 @@ fn add_to_notes(note: &str) -> Result<(), io::Error> {
         .open(FILENAME)?;
     let mut buf_writer = BufWriter::new(file);
 
-    let date_and_time = chrono::Local::now();
-    writeln!(buf_writer, "{}", date_and_time)?;
+    let date_and_time = jiff::Zoned::now();
+    writeln!(buf_writer, "{}", date_and_time.strftime("%Y-%m-%d %H:%M:%S%.f %:z"))?;
 
     writeln!(buf_writer, "\t{}", note)
 }

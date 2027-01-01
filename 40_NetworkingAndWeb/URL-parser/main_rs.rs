@@ -1,9 +1,10 @@
 ---
 [dependencies]
-url = "2.5.8"
+url = "2.5.9"
 ---
 // Rosetta Code: URL parser - https://rosettacode.org/wiki/URL_parser
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): url 2.5.9 or later (older versions have a known security problem).
 use url::Url;
 
 fn main() {

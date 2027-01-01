@@ -1,12 +1,13 @@
 ---
 [dependencies]
-chrono = "0.4"
+jiff = "0.2"
 ---
 // Rosetta Code: Merge and aggregate datasets - https://rosettacode.org/wiki/Merge_and_aggregate_datasets
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D5): a missing date prints as None and a missing mean as nan, and a sum without scores is 0.0, as in main_py.py.
+// Changed (D99): jiff replaces chrono, which is no longer maintained.
 
-use chrono::{NaiveDate};
+use jiff::civil::Date;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -18,7 +19,7 @@ struct Patient {
 #[derive(Debug)]
 struct Visit {
     patient_id: i32,
-    visit_date: Option<NaiveDate>,
+    visit_date: Option<Date>,
     score: Option<f64>,
 }
 
@@ -26,7 +27,7 @@ struct Visit {
 struct Result {
     patient_id: i32,
     last_name: String,
-    max_visit_date: Option<NaiveDate>,
+    max_visit_date: Option<Date>,
     sum_score: f64,
     mean_score: f64,
 }
@@ -34,7 +35,7 @@ struct Result {
 impl std::fmt::Display for Result {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let date_str = self.max_visit_date
-            .map(|d| d.format("%Y-%m-%d").to_string())
+            .map(|d| d.strftime("%Y-%m-%d").to_string())
             .unwrap_or_else(|| "None".to_string());
         
         let mean_str = if self.mean_score.is_nan() {
@@ -95,7 +96,7 @@ PATIENT_ID,VISIT_DATE,SCORE
             let patient_id = parts[0].parse().ok()?;
             
             let visit_date = if parts.len() > 1 && !parts[1].is_empty() {
-                NaiveDate::parse_from_str(parts[1], "%Y-%m-%d").ok()
+                Date::strptime("%Y-%m-%d", parts[1]).ok()
             } else {
                 None
             };

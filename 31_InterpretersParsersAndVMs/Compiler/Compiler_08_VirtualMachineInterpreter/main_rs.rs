@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no Rust solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 use std::env;
 use std::fs;
 use std::io::Write;
@@ -121,6 +122,9 @@ fn str_trans(srce: &str) -> String {
             } else if b[i + 1] == '\\' {
                 dest.push('\\');
                 i += 2;
+            } else {
+                dest.push(b[i]);
+                i += 1;
             }
         } else {
             dest.push(b[i]);

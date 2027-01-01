@@ -1,12 +1,13 @@
 ---
 [dependencies]
-quick-xml = "0.36"
+quick-xml = "0.43"
 ---
 // Rosetta Code: XML/Input - https://rosettacode.org/wiki/XML/Input
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): quick-xml 0.43 (older versions have known security problems).
 
 use quick_xml::events::Event;
-use quick_xml::{Reader, Error as XmlError};
+use quick_xml::{Reader, Error as XmlError, XmlVersion};
 
 fn main() -> Result<(), XmlError> {
     let xml = r#"
@@ -26,11 +27,11 @@ fn main() -> Result<(), XmlError> {
 
     loop {
         match reader.read_event()? {
-            Event::Start(ref e) | Event::Empty(ref e) if e.name().as_ref() == b"Student" => {
+            Event::Start(ref e) | Event::Empty(ref e) if e.name().as_ref() == "Student" => {
                 for attr_res in e.attributes() {
                     let attr = attr_res?;
-                    if attr.key.as_ref() == b"Name" {
-                        let name = attr.unescape_value()?;
+                    if attr.key.as_ref() == "Name" {
+                        let name = attr.normalized_value(XmlVersion::Implicit1_0)?;
                         println!("{}", name);
                     }
                 }

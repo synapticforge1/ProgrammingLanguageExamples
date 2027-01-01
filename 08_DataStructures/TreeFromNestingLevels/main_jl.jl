@@ -15,6 +15,7 @@ function makenested(list)
         str *= "$n, "
     end
     str *= "]"^nesting
+    # Warning (security): eval runs any code in its text. Here it holds only numbers and brackets; never give it text from outside.
     return eval(Meta.parse(str))
 end
 

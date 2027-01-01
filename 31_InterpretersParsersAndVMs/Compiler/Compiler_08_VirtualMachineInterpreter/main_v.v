@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no V solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 import os
 
 const fetch_ = 0
@@ -133,6 +134,9 @@ fn str_trans(srce string) string {
 			} else if srce[i + 1] == `\\` {
 				dest << u8(`\\`)
 				i += 2
+			} else {
+				dest << srce[i]
+				i++
 			}
 		} else {
 			dest << srce[i]

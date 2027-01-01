@@ -1,11 +1,12 @@
 ---
 [dependencies]
 csv = "1.3"
-quick-xml = { version = "0.31", features = ["serialize"] }
+quick-xml = { version = "0.43", features = ["serialize"] }
 serde = { version = "1.0", features = ["derive"] }
 ---
 // Rosetta Code: CSV to HTML translation - https://rosettacode.org/wiki/CSV_to_HTML_translation
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): quick-xml 0.43 (older versions have known security problems).
 use csv::ReaderBuilder;
 use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use quick_xml::escape::partial_escape;
@@ -39,7 +40,7 @@ fn csv2html_robust(
         .trim(csv::Trim::All)
         .from_reader(txt.as_bytes());
 
-    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), b' ', 2);
+    let mut writer = Writer::new_with_indent(Cursor::new(Vec::new()), ' ', 2);
 
     // <table>
     write_start_tag(&mut writer, "TABLE", "TABLE", &attr);

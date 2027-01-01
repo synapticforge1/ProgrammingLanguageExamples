@@ -47,6 +47,12 @@ LIBM = $(LIBMDIR)libopenlibm.a
 endif
 endif
 
+# Changed (D99): nothing here downloads or installs software. Install the tools and packages yourself
+# first (README.md); a missing one is an error.
+
+# rustup must not install the compiler that rust/rust-toolchain names
+export RUSTUP_AUTO_INSTALL=0
+
 default: benchmarks.html
 
 export OMP_NUM_THREADS=1
@@ -87,11 +93,9 @@ benchmarks/fortran%.csv: bin/fperf%
 
 benchmarks/go.csv: export GOPATH=$(abspath gopath)
 benchmarks/go.csv: perf.go
-	go env -w GO111MODULE=off
+	export GO111MODULE=off
 	export CGO_LDFLAGS="-L${LIBM} -lopenblas"
-	go get gonum.org/v1/netlib/blas/netlib
-	go get gonum.org/v1/gonum/mat
-	go get gonum.org/v1/gonum/stat
+	export GOPROXY=off
 	@for t in $(ITERATIONS); do go run $<; done >$@
 
 benchmarks/julia.csv: perf.jl
@@ -122,22 +126,18 @@ benchmarks/lua.csv: perf.lua
 benchmarks/java.csv: java/src/main/java/PerfBLAS.java
 	cd java
 	sh setup.sh
-	@for t in $(ITERATIONS); do mvn -q exec:java; done >../$@
+	@for t in $(ITERATIONS); do mvn -o -q exec:java; done >../$@
 
-benchmarks/scala.csv: scala/src/main/scala/perf.scala scala/build.sbt
-	cd scala
-	@for t in $(ITERATIONS); do sbt run; done >../$@
+# Scala has no rule (D99): sbt loads its own files from the web before any setting can stop it.
 
 benchmarks/rust.csv: rust/src/main.rs rust/src/util.rs rust/Cargo.lock
 	cd rust
-	@for t in $(ITERATIONS); do cargo run --release -q; done >../$@
+	@for t in $(ITERATIONS); do cargo run --offline --release -q; done >../$@
 
 LANGUAGES = c fortran go java javascript julia lua mathematica matlab octave python r rust
 GH_ACTION_LANGUAGES = c fortran go java javascript julia lua python r rust
 
-# These were formerly listed in LANGUAGES, but I can't get them to run
-# 2017-09-27 johnfgibson
-#	scala
+# scala was formerly listed in LANGUAGES, but did not run (2017-09-27 johnfgibson)
 
 BENCHMARKS = $(foreach lang,$(LANGUAGES),benchmarks/$(lang).csv)
 GH_ACTION_BENCHMARKS = $(foreach lang,$(GH_ACTION_LANGUAGES),benchmarks/$(lang).csv)

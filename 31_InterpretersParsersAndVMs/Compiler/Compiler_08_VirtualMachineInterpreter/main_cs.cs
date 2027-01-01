@@ -1,5 +1,6 @@
 // Rosetta Code: Compiler/virtual machine interpreter - https://rosettacode.org/wiki/Compiler/virtual_machine_interpreter
 // Transliterated from main_py.py (Rosetta Code has no C# solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): a backslash before any character but n or another backslash is kept (the program hung on it).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -109,6 +110,7 @@ static class Vm
             {
                 if (srce[i + 1] == 'n') { dest.Append('\n'); i += 2; }
                 else if (srce[i + 1] == '\\') { dest.Append('\\'); i += 2; }
+                else { dest.Append(srce[i]); i += 1; }
             }
             else
             {

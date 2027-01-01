@@ -116,6 +116,7 @@ _ttable = {
     }
 
 
+# Warning (security): eval below runs any code in its text. Here the program itself builds the text; never give it text from outside.
 values = ('FALSE', 'TRUE ', 'MAYBE')
 
 print("\nTrit logical inverse, '~'")

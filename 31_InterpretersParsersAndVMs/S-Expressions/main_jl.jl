@@ -1,5 +1,6 @@
 # Rosetta Code: S-expressions - https://rosettacode.org/wiki/S-expressions
 # Adapted from the Rosetta Code Julia solution (GFDL 1.3), updated for Julia 1.x (Meta.parse, occursin, replace with pairs). See ATTRIBUTION.md.
+# Changed (D99): the parsed list is read as data (the RC code ran it with eval, which runs any code in the text).
 function rewritequotedparen(s)
     segments = split(s, "\"")
     for i in 1:length(segments)
@@ -40,6 +41,13 @@ inputstring = " ( ( data \"quoted data\" 123 4.5)\n         (data (123 (4.5) \"(
 println("Input S-expression: '", replace(inputstring, "\n" => "\\n"), "'")
 processed = (inputstring |> removewhitespace |> rewritequotedparen |> quote3op
                         |> paren2bracket |> tightenbrackets |> data2symbol |> unrewriteparens |> addcommas)
-nat = eval(Meta.parse(processed))
+# Meta.parse runs nothing; only lists, symbols, numbers and strings are accepted.
+function todata(ex)
+    ex isa Expr && ex.head == :vect && return Any[todata(a) for a in ex.args]
+    ex isa QuoteNode && ex.value isa Symbol && return ex.value
+    ex isa Union{Number, String} && return ex
+    error("not an S-expression: $ex")
+end
+nat = todata(Meta.parse(processed))
 println("\nParsed to Python: ", repr_py(nat))
 println("\nThen back to: '", write_sexp(nat), "'")

@@ -1,5 +1,6 @@
 // Rosetta Code: Read a configuration file - https://rosettacode.org/wiki/Read_a_configuration_file
 // Transliterated from main_py.py (the Rosetta Code C solution needs the libconfini library, which is not available here). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Changed (D99): the list text has room for a line of nothing but commas, which grows to four characters for each comma.
 #define _DEFAULT_SOURCE /* Note (Linux): with -std=c17, strdup is hidden without this */
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,7 +60,7 @@ int main(void) {
 		} else if (strcmp(key, "SEEDSREMOVED") == 0) {
 			put("Seeds Removed", value);
 		} else if (strcmp(key, "OTHERFAMILY") == 0) {
-			char list[MAX_LINE] = "[";
+			char list[5 * MAX_LINE] = "[";
 			char *rest = value;
 			for (;;) {
 				char *comma = strchr(rest, ',');
