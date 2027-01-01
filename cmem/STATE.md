@@ -4,7 +4,7 @@ Updated: 2027-01-01, after the webview window examples (D100); every category is
 
 ## Version
 - Released: nothing; `main` holds the collection since 2026-12-31; the speed tests (`speedtest-languages`) were merged 2027-01-01
-- Working branch: `webview-examples` (D100), not merged yet
+- Working branch: none; start a new one from `main` for the next change (`webview-examples`, D100, was merged 2027-01-01)
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).
