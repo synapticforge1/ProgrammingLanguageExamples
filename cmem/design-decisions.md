@@ -229,8 +229,8 @@ The rules these produce are stated in working-rules.md; this file says why.
   finished examples, and the old copies of them are gone. Topics that had no example become examples of their own, not Rosetta Code
   tasks (header as D19): ExponentialSearch, FibonacciSearch, InterpolationSearch, JumpSearch and BucketSort in 10, BeamMoment in
   01/General. Changes D19, which left the old folder alone.
-  Old files go where a newer program covers them (owner). On 2027-01-01 four more folders went.
-  Never delete `SpeedTest_NarcissiticNumbers`: it shows how to restructure code so that a language runs as fast as it can (P1).
+  Old files go where a newer program covers them (owner). On 2027-01-01 the last five folders went.
+  Six of their files stay in `NarcissisticNumbers/reference/`: how to restructure code so that it runs as fast as it can (P1).
 - **D94 (2026-12-31): `Benchmarks/` and the speed tests in all languages** (owner). Microbenchmarks-master moved to the new top folder
   `Benchmarks/`, which the scripts do not scan. The topics left in `SpeedTest` get all 24 languages, each in a new folder beside the
   owner's old one. `SpeedTest/NarcissisticNumbers` sets the pattern: every program holds the plain methods and the restructured one,

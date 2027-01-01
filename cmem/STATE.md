@@ -1,10 +1,10 @@
 # STATE: ProgrammingLanguageExamples
 
-Updated: 2027-01-01, after the fourth and last speed test in all languages (D94); every category is done
+Updated: 2027-01-01, after NarcissisticNumbers finds all 89 numbers; every category is done
 
 ## Version
 - Released: nothing; `main` holds the collection since 2026-12-31; the speed tests (`speedtest-languages`) were merged 2027-01-01
-- Working branch: none; start a new one from `main` for the next change
+- Working branch: `narcissistic-all-89` (all 89 numbers; old folder deleted; not pushed)
 
 ## Now
 - Rosetta Code examples, one folder per task, each to hold a verified program in 24 languages (D78; TinyGo, D27, reuses main_go.go).

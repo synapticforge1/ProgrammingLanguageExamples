@@ -1,8 +1,10 @@
 ;; Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 ;; Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-;; Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+;; Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 ;; The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-;; tries each combination of digits once. The results go to stdout, the times to stderr.
+;; tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+;; narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+;; The results go to stdout, the times to stderr.
 ;; WebAssembly text format using WASI preview 1; text conversion, powers and sorting are written out.
 (module
   (import "wasi_snapshot_preview1" "fd_write"
@@ -19,6 +21,11 @@
   ;;   512..      the numbers found, i64 each (at most 64)
   ;;   1024..     output text
   ;;   8192..     the packed digit counts of 000 to 999, i64 each
+  ;;   The fourth search has a row for each digit in its tables; a big number is four i64 of 15 digits, highest first:
+  ;;   16384..    the sums so far           16704..    their upper limits     17024..    d ** length
+  ;;   17344..    how often each digit was seen, 11 rows of 16 bytes          17520..    how often each digit is used, 1 byte each
+  ;;   17600..    10^14 to 1, i64 each      17728..    the big number 0
+  ;;   20480..    the numbers found as texts of 60 digits (at most 89)
   (global $count (mut i32) (i32.const 0))      ;; how many numbers were found
   (global $out (mut i32) (i32.const 1024))     ;; end of the output text
   (global $length (mut i32) (i32.const 0))     ;; number of digits that $extend works on
@@ -30,6 +37,7 @@
   (data (i32.const 368) " digits: ")                   ;; 9 bytes
   (data (i32.const 384) " found\n")                    ;; 7 bytes
   (data (i32.const 400) " ms\n")                       ;; 4 bytes
+  (data (i32.const 416) "Combinations that still fit") ;; 27 bytes
 
   ;; ---- helpers ----
   (func $power (param $base i64) (param $exponent i32) (result i64)
@@ -239,8 +247,164 @@
     (drop (call $clock_time_get (i32.const 1) (i64.const 1) (i32.const 16)))  ;; monotonic clock, ns
     (i64.load (i32.const 16)))
 
+  ;; ---- 4: tries each combination of digits that still fits ----
+  ;; Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+  ;; next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+  ;; too, and those digits must fit the combination. That drops nearly all of the combinations early.
+  ;; A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+
+  ;; $result = $sum + $times * $power; all three are addresses of four i64.
+  (func $add (param $sum i32) (param $power i32) (param $times i64) (param $result i32)
+    (local $i i32) (local $value i64) (local $carry i64)
+    (local.set $i (i32.const 24))
+    (loop $next
+      (local.set $value (i64.add (local.get $carry) (i64.add
+        (i64.load (i32.add (local.get $sum) (local.get $i)))
+        (i64.mul (i64.load (i32.add (local.get $power) (local.get $i))) (local.get $times)))))
+      (local.set $carry (i64.div_u (local.get $value) (i64.const 1000000000000000)))
+      (i64.store (i32.add (local.get $result) (local.get $i))
+        (i64.sub (local.get $value) (i64.mul (local.get $carry) (i64.const 1000000000000000))))
+      (local.set $i (i32.sub (local.get $i) (i32.const 8)))
+      (br_if $next (i32.ge_s (local.get $i) (i32.const 0)))))
+
+  (func $digit_at (param $sum i32) (param $place i32) (result i32)
+    (i32.wrap_i64 (i64.rem_u
+      (i64.div_u
+        (i64.load (i32.add (local.get $sum) (i32.shl (i32.div_u (local.get $place) (i32.const 15)) (i32.const 3))))
+        (i64.load offset=17600 (i32.shl (i32.rem_u (local.get $place) (i32.const 15)) (i32.const 3))))
+      (i64.const 10))))
+
+  ;; Fills $places more places with the digits from $digit down to 0. The first $fixed digits of the sum are known; the row of
+  ;; $digit in the table of seen digits says how often each digit is among them, and $small how many of them are $digit or less.
+  ;; The sum so far is in the row of $digit in the table of sums.
+  (func $fill (param $digit i32) (param $places i32) (param $fixed i32) (param $small i32)
+    (local $total i32) (local $top i32) (local $seen i32) (local $power i32) (local $first i32) (local $d i32) (local $now i32)
+    (local $times i32)
+    (local.set $total (i32.add (i32.const 16384) (i32.shl (local.get $digit) (i32.const 5))))
+    (local.set $top (i32.add (i32.const 16704) (i32.shl (local.get $digit) (i32.const 5))))
+    (local.set $power (i32.add (i32.const 17024) (i32.shl (local.get $digit) (i32.const 5))))
+    (local.set $seen (i32.add (i32.const 17344) (i32.shl (local.get $digit) (i32.const 4))))
+    (call $add (local.get $total) (local.get $power) (i64.extend_i32_u (local.get $places)) (local.get $top))
+    ;; start with the row of the digit above
+    (i64.store (local.get $seen) (i64.load offset=16 (local.get $seen)))
+    (i64.store offset=8 (local.get $seen) (i64.load offset=24 (local.get $seen)))
+    ;; the place of the first digit; those before it must stay 0
+    (local.set $first (i32.sub (i32.const 60) (global.get $length)))
+    (block $differs
+      (loop $next
+        (if (i32.eq (local.get $fixed) (i32.const 60))
+          (then  ;; the limits are equal, and every digit fits
+            (call $add_sum (local.get $total))
+            (return)))
+        (local.set $d (call $digit_at (local.get $total) (local.get $fixed)))
+        (br_if $differs (i32.ne (local.get $d) (call $digit_at (local.get $top) (local.get $fixed))))
+        (if (i32.lt_u (local.get $fixed) (local.get $first))
+          (then (if (local.get $d) (then (return))))
+          (else
+            (if (i32.and (i32.eqz (local.get $d))
+                  (i32.and (i32.eq (local.get $fixed) (local.get $first)) (i32.gt_u (global.get $length) (i32.const 1))))
+              (then (return)))
+            (local.set $now (i32.add (i32.load8_u (i32.add (local.get $seen) (local.get $d))) (i32.const 1)))
+            (i32.store8 (i32.add (local.get $seen) (local.get $d)) (local.get $now))
+            (if (i32.gt_u (local.get $d) (local.get $digit))
+              (then (if (i32.gt_u (local.get $now) (i32.load8_u offset=17520 (local.get $d))) (then (return))))
+              (else
+                (local.set $small (i32.add (local.get $small) (i32.const 1)))
+                (if (i32.gt_u (local.get $small) (local.get $places)) (then (return)))))))
+        (local.set $fixed (i32.add (local.get $fixed) (i32.const 1)))
+        (br $next)))
+    (local.set $times (i32.load8_u (i32.add (local.get $seen) (local.get $digit))))
+    (local.set $small (i32.sub (local.get $small) (local.get $times)))
+    (block $done
+      (loop $next
+        (br_if $done (i32.gt_s (local.get $times) (i32.sub (local.get $places) (local.get $small))))
+        (i32.store8 offset=17520 (local.get $digit) (local.get $times))
+        (call $add (local.get $total) (local.get $power) (i64.extend_i32_u (local.get $times))
+          (i32.sub (local.get $total) (i32.const 32)))
+        (call $fill (i32.sub (local.get $digit) (i32.const 1)) (i32.sub (local.get $places) (local.get $times))
+          (local.get $fixed) (local.get $small))
+        (local.set $times (i32.add (local.get $times) (i32.const 1)))
+        (br $next))))
+
+  ;; Keeps a sum as a text of 60 digits, and keeps the texts in order: they are all equally long, so that is the order of
+  ;; the numbers too.
+  (func $add_sum (param $sum i32)
+    (local $text i32) (local $i i32)
+    (local.set $text (i32.add (i32.const 20480) (i32.mul (global.get $count) (i32.const 60))))
+    (loop $digits
+      (i32.store8 (i32.add (local.get $text) (local.get $i))
+        (i32.add (i32.const 48) (call $digit_at (local.get $sum) (local.get $i))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $digits (i32.lt_u (local.get $i) (i32.const 60))))
+    (global.set $count (i32.add (global.get $count) (i32.const 1)))
+    (block $placed
+      (loop $shift
+        (br_if $placed (i32.eq (local.get $text) (i32.const 20480)))
+        (br_if $placed (i32.eqz (call $swap_if_less (local.get $text) (i32.sub (local.get $text) (i32.const 60)))))
+        (local.set $text (i32.sub (local.get $text) (i32.const 60)))
+        (br $shift))))
+
+  ;; Swaps two texts when $a comes before $b, and returns whether it did.
+  (func $swap_if_less (param $a i32) (param $b i32) (result i32)
+    (local $i i32) (local $x i32) (local $y i32)
+    (block $differs
+      (loop $next
+        (local.set $x (i32.load8_u (i32.add (local.get $a) (local.get $i))))
+        (local.set $y (i32.load8_u (i32.add (local.get $b) (local.get $i))))
+        (br_if $differs (i32.ne (local.get $x) (local.get $y)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br_if $next (i32.lt_u (local.get $i) (i32.const 60)))))
+    (if (i32.ge_u (local.get $x) (local.get $y)) (then (return (i32.const 0))))
+    (loop $next
+      (local.set $x (i32.load8_u (i32.add (local.get $a) (local.get $i))))
+      (i32.store8 (i32.add (local.get $a) (local.get $i)) (i32.load8_u (i32.add (local.get $b) (local.get $i))))
+      (i32.store8 (i32.add (local.get $b) (local.get $i)) (local.get $x))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $next (i32.lt_u (local.get $i) (i32.const 60))))
+    (i32.const 1))
+
+  (func $by_fitting (param $max_len i32)
+    (local $i i32) (local $address i32)
+    (loop $units
+      (i64.store offset=17600 (i32.shl (local.get $i) (i32.const 3))
+        (call $power (i64.const 10) (i32.sub (i32.const 14) (local.get $i))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $units (i32.lt_u (local.get $i) (i32.const 15))))
+    ;; every digit ** 0 is 1
+    (memory.fill (i32.const 17024) (i32.const 0) (i32.const 320))
+    (local.set $i (i32.const 0))
+    (loop $powers
+      (i64.store offset=17048 (i32.shl (local.get $i) (i32.const 5)) (i64.const 1))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $powers (i32.lt_u (local.get $i) (i32.const 10))))
+    (global.set $length (i32.const 1))
+    (loop $lengths
+      ;; the powers of this length are those of the length before, times the digit
+      (local.set $i (i32.const 0))
+      (loop $powers
+        (local.set $address (i32.add (i32.const 17024) (i32.shl (local.get $i) (i32.const 5))))
+        (call $add (i32.const 17728) (local.get $address) (i64.extend_i32_u (local.get $i)) (local.get $address))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br_if $powers (i32.lt_u (local.get $i) (i32.const 10))))
+      (call $fill (i32.const 9) (global.get $length) (i32.const 0) (i32.const 0))
+      (global.set $length (i32.add (global.get $length) (i32.const 1)))
+      (br_if $lengths (i32.le_u (global.get $length) (local.get $max_len)))))
+
+  ;; Writes text number $i without its zeros in front.
+  (func $put_sum (param $i i32)
+    (local $p i32) (local $last i32)
+    (local.set $p (i32.add (i32.const 20480) (i32.mul (local.get $i) (i32.const 60))))
+    (local.set $last (i32.add (local.get $p) (i32.const 59)))
+    (block $done
+      (loop $next
+        (br_if $done (i32.eq (local.get $p) (local.get $last)))
+        (br_if $done (i32.ne (i32.load8_u (local.get $p)) (i32.const 48)))
+        (local.set $p (i32.add (local.get $p) (i32.const 1)))
+        (br $next)))
+    (call $put_str (local.get $p) (i32.add (i32.sub (local.get $last) (local.get $p)) (i32.const 1))))
+
   (type $search (func (param i32)))
-  (table funcref (elem $by_division $by_text $by_combinations))
+  (table funcref (elem $by_division $by_text $by_combinations $by_fitting))
 
   (func $report (param $name i32) (param $name_len i32) (param $search i32) (param $max_len i32)
     (local $start i64) (local $us i64) (local $i i32)
@@ -254,7 +418,9 @@
     (call $put_str (i32.const 384) (i32.const 7))
     (loop $numbers
       (if (local.get $i) (then (call $putc (i32.const 32))))
-      (call $put_int (i64.load offset=512 (i32.shl (local.get $i) (i32.const 3))))
+      (if (i32.eq (local.get $search) (i32.const 3))
+        (then (call $put_sum (local.get $i)))
+        (else (call $put_int (i64.load offset=512 (i32.shl (local.get $i) (i32.const 3))))))
       (local.set $i (i32.add (local.get $i) (i32.const 1)))
       (br_if $numbers (i32.lt_u (local.get $i) (global.get $count))))
     (call $putc (i32.const 10))
@@ -275,5 +441,7 @@
     (call $report (i32.const 256) (i32.const 25) (i32.const 0) (i32.const 6))
     (call $report (i32.const 288) (i32.const 21) (i32.const 1) (i32.const 6))
     (call $report (i32.const 320) (i32.const 26) (i32.const 2) (i32.const 6))
-    (call $report (i32.const 320) (i32.const 26) (i32.const 2) (i32.const 15)))
+    (call $report (i32.const 320) (i32.const 26) (i32.const 2) (i32.const 15))
+    (call $report (i32.const 416) (i32.const 27) (i32.const 3) (i32.const 15))
+    (call $report (i32.const 416) (i32.const 27) (i32.const 3) (i32.const 60)))
 )

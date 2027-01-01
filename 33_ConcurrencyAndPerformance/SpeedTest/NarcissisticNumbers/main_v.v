@@ -1,8 +1,10 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 // Note: `v` builds without optimization unless told to; build a speed test with `v -prod`.
 import math
 import time
@@ -110,18 +112,134 @@ fn (mut c Combinations) check(total i64, counts u64) {
 	}
 }
 
-fn report(name string, search fn (int) []i64, max_len int) {
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+const parts = 4
+const part_digits = 15
+const max_digits = parts * part_digits
+const part_limit = u64(1_000_000_000_000_000)
+
+struct Sum {
+mut:
+	part [4]u64
+}
+
+struct Fitting {
+mut:
+	unit   [15]u64 // what one of each digit in a part is worth: 10^14 to 1
+	power  [10]Sum
+	count  [10]i8
+	length int
+	found  []string // with zeros in front, so that sorting texts sorts numbers
+}
+
+// plus returns sum + times * power.
+@[direct_array_access; inline]
+fn (sum &Sum) plus(power &Sum, times int) Sum {
+	mut result := Sum{}
+	mut carry := u64(0)
+	for i := parts - 1; i >= 0; i-- {
+		value := sum.part[i] + power.part[i] * u64(times) + carry
+		carry = value / part_limit
+		result.part[i] = value % part_limit
+	}
+	return result
+}
+
+@[direct_array_access; inline]
+fn (f &Fitting) digit_at(sum &Sum, place int) int {
+	return int(sum.part[place / part_digits] / f.unit[place % part_digits] % 10)
+}
+
+// Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+// how often each digit is among them, and `small` how many of them are `digit` or less.
+@[direct_array_access]
+fn (mut f Fitting) fill(digit int, places int, total &Sum, start int, before &[10]i8, others int) {
+	top := total.plus(&f.power[digit], places)
+	first := max_digits - f.length // the place of the first digit; those before it must stay 0
+	mut fixed := start
+	mut seen := *before
+	mut small := others
+	for ; fixed < max_digits; fixed++ {
+		d := f.digit_at(total, fixed)
+		if d != f.digit_at(&top, fixed) {
+			break
+		}
+		if fixed < first {
+			if d != 0 {
+				return
+			}
+			continue
+		}
+		if d == 0 && fixed == first && f.length > 1 {
+			return
+		}
+		seen[d]++
+		if d > digit {
+			if seen[d] > f.count[d] {
+				return
+			}
+		} else {
+			small++
+			if small > places {
+				return
+			}
+		}
+	}
+	if fixed == max_digits { // the limits are equal, and every digit fits
+		f.found << []u8{len: max_digits, init: u8(`0` + f.digit_at(total, index))}.bytestr()
+		return
+	}
+	least := int(seen[digit])
+	small -= least
+	for times := least; times <= places - small; times++ {
+		f.count[digit] = i8(times)
+		next := total.plus(&f.power[digit], times)
+		f.fill(digit - 1, places - times, &next, fixed, &seen, small)
+	}
+}
+
+fn by_fitting(max_len int) []string {
+	mut f := Fitting{}
+	for i in 0 .. part_digits {
+		f.unit[i] = u64(math.powi(10, part_digits - 1 - i))
+	}
+	for d in 0 .. 10 {
+		f.power[d].part[parts - 1] = 1
+	}
+	zero := Sum{}
+	none_seen := [10]i8{}
+	for length in 1 .. max_len + 1 {
+		f.length = length
+		for d in 0 .. 10 {
+			f.power[d] = zero.plus(&f.power[d], d)
+		}
+		f.fill(9, length, &zero, 0, &none_seen, 0)
+	}
+	f.found.sort()
+	return f.found.map(it[..max_digits - 1].trim_left('0') + it[max_digits - 1..])
+}
+
+fn texts(numbers []i64) []string {
+	return numbers.map(it.str())
+}
+
+fn report(name string, search fn (int) []string, max_len int) {
 	watch := time.new_stopwatch()
 	found := search(max_len)
 	ms := f64(watch.elapsed().nanoseconds()) / 1e6
 	println('${name}, up to ${max_len} digits: ${found.len} found')
-	println(found.map(it.str()).join(' '))
+	println(found.join(' '))
 	eprintln('${name}, up to ${max_len} digits: ${ms:.3f} ms')
 }
 
 fn main() {
-	report('Every number, by division', by_division, 6)
-	report('Every number, by text', by_text, 6)
-	report('Each combination of digits', by_combinations, 6)
-	report('Each combination of digits', by_combinations, 15)
+	report('Every number, by division', |n| texts(by_division(n)), 6)
+	report('Every number, by text', |n| texts(by_text(n)), 6)
+	report('Each combination of digits', |n| texts(by_combinations(n)), 6)
+	report('Each combination of digits', |n| texts(by_combinations(n)), 15)
+	report('Combinations that still fit', by_fitting, 15)
+	report('Combinations that still fit', by_fitting, 60)
 }

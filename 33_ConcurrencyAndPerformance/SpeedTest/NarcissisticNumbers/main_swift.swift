@@ -1,8 +1,10 @@
 // Rosetta Code: Narcissistic decimal number - https://rosettacode.org/wiki/Narcissistic_decimal_number
 // Transliterated from main_py.py. Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Three ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
+// Four ways to find the numbers that equal the sum of their digits, each raised to the number of digits (153 = 1 + 125 + 27).
 // The first two test every number. The third restructures the search: the order of the digits does not change the sum, so it
-// tries each combination of digits once. The results go to stdout, the times to stderr.
+// tries each combination of digits once. The fourth also drops the combinations that cannot fit any more, and finds all 89
+// narcissistic numbers. 60 digits are enough: 61 nines give a sum of only 60 digits, so no longer number can be narcissistic.
+// The results go to stdout, the times to stderr.
 import Foundation
 
 // Swift has no power operator for integers.
@@ -89,11 +91,92 @@ struct Combinations {
     }
 }
 
-func report(_ name: String, _ search: (Int) -> [Int], maxLen: Int) {
-    var found: [Int] = []
+// Chooses how often each digit occurs, the nines first. The digits that are left can add between nothing and `places` times the
+// next digit's power, so the sum lies between two limits. Where the limits start with the same digits, the sum starts with them
+// too, and those digits must fit the combination. That drops nearly all of the combinations early.
+// A sum has up to 60 digits, too many for 64 bits, so it is kept in four parts of 15 digits, the highest part first.
+struct Fitting {
+    typealias Sum = SIMD4<Int>
+    typealias Counts = SIMD16<Int8>
+
+    static let partDigits = 15
+    static let maxDigits = Sum.scalarCount * partDigits
+    static let partLimit = 1_000_000_000_000_000
+
+    let units = (0..<partDigits).map { power(10, partDigits - 1 - $0) }  // what one of each digit in a part is worth
+    var powers = [Sum](repeating: Sum(0, 0, 0, 1), count: 10)
+    var count = Counts()
+    var length = 0
+    var found: [String] = []  // with zeros in front, so that sorting texts sorts numbers
+
+    static func search(maxLen: Int) -> [String] {
+        var fitting = Fitting()
+        for length in 1...maxLen {
+            fitting.length = length
+            for d in 0...9 { fitting.powers[d] = add(Sum(), fitting.powers[d], times: d) }
+            fitting.fill(digit: 9, places: length, total: Sum(), fixed: 0, seen: Counts(), small: 0)
+        }
+        return fitting.found.sorted().map { text in String(text.dropLast().drop { $0 == "0" } + text.suffix(1)) }
+    }
+
+    // Returns sum + times * power.
+    static func add(_ sum: Sum, _ power: Sum, times: Int) -> Sum {
+        var result = Sum()
+        var carry = 0
+        for i in stride(from: 3, through: 0, by: -1) {
+            let value = sum[i] + power[i] * times + carry
+            carry = value / partLimit
+            result[i] = value % partLimit
+        }
+        return result
+    }
+
+    func digit(of sum: Sum, at place: Int) -> Int {
+        sum[place / Self.partDigits] / units[place % Self.partDigits] % 10
+    }
+
+    // Fills `places` more places with the digits from `digit` down to 0. The first `fixed` digits of the sum are known; `seen` says
+    // how often each digit is among them, and `small` how many of them are `digit` or less.
+    mutating func fill(digit: Int, places: Int, total: Sum, fixed: Int, seen: Counts, small: Int) {
+        let top = Self.add(total, powers[digit], times: places)
+        let first = Self.maxDigits - length  // the place of the first digit; those before it must stay 0
+        var (fixed, seen, small) = (fixed, seen, small)
+        while fixed < Self.maxDigits {
+            let d = self.digit(of: total, at: fixed)
+            if d != self.digit(of: top, at: fixed) { break }
+            if fixed < first {
+                if d != 0 { return }
+            } else {
+                if d == 0 && fixed == first && length > 1 { return }
+                seen[d] += 1
+                if d > digit {
+                    if seen[d] > count[d] { return }
+                } else {
+                    small += 1
+                    if small > places { return }
+                }
+            }
+            fixed += 1
+        }
+        if fixed == Self.maxDigits {  // the limits are equal, and every digit fits
+            found.append((0..<fixed).map { String(self.digit(of: total, at: $0)) }.joined())
+            return
+        }
+        let least = Int(seen[digit])
+        small -= least
+        for times in stride(from: least, through: places - small, by: 1) {
+            count[digit] = Int8(times)
+            let next = Self.add(total, powers[digit], times: times)
+            fill(digit: digit - 1, places: places - times, total: next, fixed: fixed, seen: seen, small: small)
+        }
+    }
+}
+
+func report<T: LosslessStringConvertible>(_ name: String, _ search: (Int) -> [T], maxLen: Int) {
+    var found: [T] = []
     let elapsed = ContinuousClock().measure { found = search(maxLen) }
     print("\(name), up to \(maxLen) digits: \(found.count) found")
-    print(found.map(String.init).joined(separator: " "))
+    print(found.map { String($0) }.joined(separator: " "))
     let ms = String(format: "%.3f", elapsed / .milliseconds(1))
     FileHandle.standardError.write(Data("\(name), up to \(maxLen) digits: \(ms) ms\n".utf8))
 }
@@ -102,3 +185,5 @@ report("Every number, by division", byDivision, maxLen: 6)
 report("Every number, by text", byText, maxLen: 6)
 report("Each combination of digits", Combinations.search, maxLen: 6)
 report("Each combination of digits", Combinations.search, maxLen: 15)
+report("Combinations that still fit", Fitting.search, maxLen: 15)
+report("Combinations that still fit", Fitting.search, maxLen: 60)
