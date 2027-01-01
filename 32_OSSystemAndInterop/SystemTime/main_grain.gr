@@ -1,7 +1,8 @@
 // Rosetta Code: System time - https://rosettacode.org/wiki/System_time
 // Transliterated from main_wasm.wat (Rosetta Code has no Grain solution). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // D43: the time goes to stderr; stdout gets one check line computed from the year read (verify ignores stderr).
-// The realtime clock is read through WASI clock_time_get (runtime/wasi, which needs @unsafe); the year is computed from the days since 1970.
+// Changed (D102): every language prints the time as YYYY-MM-DD HH:MM:SS UTC.
+// The realtime clock is read through WASI clock_time_get (runtime/wasi, which needs @unsafe); the date is computed from the days since 1970.
 module Main
 
 from "number" include Number
@@ -27,12 +28,24 @@ let nowSeconds = () => {
 
 let isLeap = y => (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 
+// (year, day of the year from 0) and (month, day of the month)
 let rec yearOf = (y, days) => {
   let len = if (isLeap(y)) 366 else 365
-  if (days < len) y else yearOf(y + 1, days - len)
+  if (days < len) (y, days) else yearOf(y + 1, days - len)
 }
 
+let rec monthOf = (y, m, days) => {
+  let len = if (m == 2) (if (isLeap(y)) 29 else 28) else if (m == 4 || m == 6 || m == 9 || m == 11) 30 else 31
+  if (days < len) (m, days + 1) else monthOf(y, m + 1, days - len)
+}
+
+let two = n => (if (n < 10) "0" else "") ++ toString(n)
+
 let secs = Number.trunc(nowSeconds())
-let year = yearOf(1970, Number.trunc(secs / 86400))
-ignore(File.fdWrite(File.stderr, Bytes.fromString("UTC year read from the system clock: " ++ toString(year) ++ "\n")))
+let (year, yearDay) = yearOf(1970, Number.trunc(secs / 86400))
+let (month, day) = monthOf(year, 1, yearDay)
+let time = secs % 86400
+let text = toString(year) ++ "-" ++ two(month) ++ "-" ++ two(day) ++ " " ++ two(Number.trunc(time / 3600)) ++ ":"
+  ++ two(Number.trunc(time / 60) % 60) ++ ":" ++ two(time % 60) ++ " UTC\n"
+ignore(File.fdWrite(File.stderr, Bytes.fromString(text)))
 print("System time read: year >= 2025: " ++ (if (year >= 2025) "true" else "false"))

@@ -14,6 +14,6 @@ if not (loc.ToUpperInvariant().Contains "UTF") then
     eprintfn "Unicode support is not announced by the locale."
 
 let bytes = UTF8Encoding(false).GetBytes "\u25b3\n"
-use stdout' = Console.OpenStandardOutput()
+let stdout' = Console.OpenStandardOutput()
 stdout'.Write(bytes, 0, bytes.Length)
 stdout'.Flush()

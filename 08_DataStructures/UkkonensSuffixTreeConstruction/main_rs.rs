@@ -256,7 +256,7 @@ fn main() -> std::io::Result<()> {
         report(&format!("first {} d.p. of Pi", limit), &tree);
         let duration = start.elapsed();
 
-        eprintln!("  (this took {:?})", duration);
+        eprintln!("  (this took {}ms)", duration.as_millis());
     }
 
     println!("\nTimings are written to stderr.");

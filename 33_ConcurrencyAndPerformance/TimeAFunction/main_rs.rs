@@ -1,5 +1,6 @@
 // Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 // Adapted from the Rosetta Code Rust solution (GFDL 1.3), timing the shared functions of main_py.py instead of a random busy loop (the rand crate is not needed). See ATTRIBUTION.md.
+// Changed (D102): the time is printed in the same form as in the other languages.
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -29,8 +30,8 @@ fn report<R>(label: &str, mut f: impl FnMut() -> R) {
     for _ in 0..REPS {
         black_box(f());
     }
-    let duration = start.elapsed() / REPS;
-    eprintln!("{} takes {:?} per call", label, duration);
+    let micros = start.elapsed().as_secs_f64() * 1e6 / REPS as f64;
+    eprintln!("{} takes {:.4} microseconds per call", label, micros);
 }
 
 fn main() {

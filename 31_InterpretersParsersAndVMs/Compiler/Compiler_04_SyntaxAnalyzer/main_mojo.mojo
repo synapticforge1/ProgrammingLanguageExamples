@@ -252,6 +252,8 @@ struct Parser(Movable):
             var q = self.tokens[op].precedence
             if not self.tokens[op].right_assoc:
                 q += 1
+            # Note (Mojo 1.2): the warning "self recursive call will cause an infinite loop" is wrong; the loop
+            # ends at the first token that is not a binary operator.
             var node = self.expr(q)
             x = self.make_node(self.tokens[op].node, x, node)
         return x
@@ -283,7 +285,7 @@ struct Parser(Movable):
             self.gettok()
             self.expect("Print", tk_lparen)
             while True:
-                var e = -1
+                var e: Int
                 if self.tok == tk_string:
                     var leaf = self.make_leaf(nd_string, String(self.tok_other))
                     e = self.make_node(nd_prts, leaf)

@@ -1,5 +1,6 @@
 # Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 # Existing Python version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
+# Changed (D102): the time is printed in the same form as in the other languages.
 import sys, timeit
 
 def qsort(L):
@@ -16,7 +17,7 @@ def usec(function, arguments):
         while t < 0.2:            
             t = min(timer.repeat(repeat=3, number=N))            
             N *= 10
-        microseconds = round(10000000 * t / N, 1) # per loop
+        microseconds = 10000000 * t / N # per loop
         return microseconds 
     except:
         timer.print_exc(file=sys.stderr)
@@ -29,7 +30,7 @@ def identity(x): return x
 # The result goes to stdout (the same on every run); the measured time goes to stderr.
 def report(label, function, arguments, result):
     print(label, '->', result)
-    print(label, usec(function, arguments), 'microseconds per call', file=sys.stderr)
+    print(f'{label} takes {usec(function, arguments):.4f} microseconds per call', file=sys.stderr)
 
 report('nothing()', nothing, [], 'none')
 report('identity(1)', identity, [1], identity(1))

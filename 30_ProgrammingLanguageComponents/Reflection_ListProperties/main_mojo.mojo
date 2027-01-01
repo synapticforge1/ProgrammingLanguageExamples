@@ -8,10 +8,11 @@
 # mojo = "==1.2.0"
 # /// end-conda-script
 # Mojo 1.2 has compile-time reflection in std.reflection: reflect[T] gives the field count, the field names and a
-# reference to each field of a value, and a comptime for loop visits them in declaration order, so the stored
+# reference to each field of a value, and a comptime for loop visits them, so the stored
 # properties are listed by reflection, not by hand. Mojo has no inheritance and no computed properties, so the base
 # class fields are plain fields of Example, and prop3 and prop4 are methods: methods cannot be listed by reflection,
-# so those two lines are printed by hand after the reflected ones (the output order differs from Python for that reason).
+# so those two are added by hand after the reflected ones.
+# Changed (D102): the list is sorted by name (a leading underscore does not count), as in the other languages.
 from std.reflection import reflect
 
 struct Example(Copyable):
@@ -34,19 +35,26 @@ struct Example(Copyable):
     def prop4(self) -> String:
         return "delegated value"
 
-def show(name: String, value: String):
+def line(name: String, value: String) -> String:
     var pad = String("")
     for _ in range(13 - name.byte_length()):
         pad += " "
-    print(name + pad, "->", value)
+    return name + pad + " -> " + value
+
+def before(a: String, b: String) -> Bool:
+    return a.lstrip("_") < b.lstrip("_")
 
 def main():
     var example = Example("abc", 1, "inherited public value")
     comptime r = reflect[Example]
+    var lines = List[String]()
     var names = materialize[r.field_names()]()
     comptime for i in range(r.field_count()):
         ref v = r.field_ref[i](example)
         comptime if conforms_to(type_of(v), Writable):
-            show(String(names[i]), String(v))
-    show("prop3", example.prop3())
-    show("prop4", example.prop4())
+            lines.append(line(String(names[i]), String(v)))
+    lines.append(line("prop3", example.prop3()))
+    lines.append(line("prop4", example.prop4()))
+    sort(lines, before)
+    for l in lines:
+        print(l)

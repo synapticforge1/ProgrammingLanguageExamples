@@ -1,5 +1,6 @@
 // Rosetta Code: Time a function - https://rosettacode.org/wiki/Time_a_function
 // Based on the Rosetta Code Swift solution (GFDL 1.3), adapted to the shared test data (the functions of main_py.py instead of Ackermann; times go to stderr). See ATTRIBUTION.md.
+// Changed (D102): the time is printed in the same form as in the other languages.
 import Foundation
 
 let reps = 10000
@@ -45,14 +46,18 @@ func qsort(_ l: [Int]) -> [Int] {
   return qsort(lt) + [l[0]] + qsort(ge)
 }
 
-// microseconds per call of f (the results are summed so the calls are not removed)
+var sink = 0
+
+// microseconds per call of f (the results are summed in sink so the calls are not removed)
 func report(_ label: String, _ f: () -> Int) {
   let (total, t) = ClockTimer.time { () -> Int in
     var sum = 0
     for _ in 0..<reps { sum &+= f() }
     return sum
   }
-  FileHandle.standardError.write("\(label) takes \(t.duration * 1e6 / Double(reps)) microseconds per call (checksum \(total))\n".data(using: .utf8)!)
+  sink &+= total
+  let micros = String(format: "%.4f", t.duration * 1e6 / Double(reps))
+  FileHandle.standardError.write("\(label) takes \(micros) microseconds per call\n".data(using: .utf8)!)
 }
 
 print("nothing() -> none")

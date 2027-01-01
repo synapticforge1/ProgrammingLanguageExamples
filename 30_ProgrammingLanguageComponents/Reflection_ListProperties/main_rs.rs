@@ -5,7 +5,8 @@ indexmap = "2.13.0"
 
 // Rosetta Code: Reflection/List properties - https://rosettacode.org/wiki/Reflection/List_properties
 // Existing Rust version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
-// Rust has no run-time reflection (D73): the program builds the property map by hand (an IndexMap in Python's order).
+// Rust has no run-time reflection (D73): the program builds the property map by hand (an IndexMap keeps the order of the inserts).
+// Changed (D102): the list is sorted by name (a leading underscore does not count), as in the other languages.
 use indexmap::IndexMap;
 
 struct BaseExample {
@@ -46,19 +47,12 @@ impl Example {
     fn get_props(&self) -> IndexMap<&str, String> {
         let mut props = IndexMap::new();
 
-        // 1. First in Python output: _private_prop
+        props.insert("base_prop", self.base.base_prop.clone());
         props.insert("_private_prop", self.private_prop.clone());
-
-        // 2. Next: The @properties (prop3, prop4)
-        props.insert("prop3", self.prop3().to_string());
-        props.insert("prop4", self.prop4().to_string());
-
-        // 3. Next: The initialized fields (prop1, prop2)
         props.insert("prop1", self.prop1.clone());
         props.insert("prop2", self.prop2.to_string());
-
-        // 4. Finally: The base/inherited properties
-        props.insert("base_prop", self.base.base_prop.clone());
+        props.insert("prop3", self.prop3().to_string());
+        props.insert("prop4", self.prop4().to_string());
         props.insert("_protected_prop", self.base.protected_prop.clone());
 
         props

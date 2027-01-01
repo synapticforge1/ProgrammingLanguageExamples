@@ -165,7 +165,7 @@ for (let mut l = 0; l < 4; l += 1) {
           File.stderr,
           Bytes.fromString(
             "time " ++ seqNames[s] ++ " " ++ sortNames[k] ++ " n=" ++ toString(n) ++ ": "
-              ++ toString(micros) ++ " us\n"
+              ++ toString(Number.round(micros)) ++ " us\n"
           )
         )
       )

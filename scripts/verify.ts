@@ -69,16 +69,22 @@ function webviewLibrary() {
 // Linux: GTK and WebKitGTK must be installed (Ubuntu: apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config).
 const GTK = "$(pkg-config --cflags --libs gtk+-3.0 webkit2gtk-4.1)";
 const WSL_LIB = () => EXC.webview ? ` -L'${wslPath(systemDir(WSL_SYSTEM))}' -lwebview` : "";
+// D101: Dart cannot run on its program's first thread, so its window is in a program of its own, which verify builds as well.
+const WEBVIEW_HOST = exe("webview-host");
 function webviewSteps(): Step[] {
   const out = join(systemDir(HOST_SYSTEM), WEBVIEW_FILE), source = join(WEBVIEW_SOURCE, "webview.cc");
   const extra = EXC.webviewSource ? [EXC.webviewSource] : [];
   const flags = ["-shared", "-O2", "-std=c++14", "-w", "-DWEBVIEW_BUILD_SHARED"];
+  const host = join(WEBVIEW_SOURCE, "host.cc"), actions = extra.length ? ["-DHOST_WINDOW_ACTIONS", "-I" + folder] : [];
+  const program = ["-O2", "-std=c++14", "-w", ...actions];
   if (isWin) return [["zig", "c++", ...flags, "-I" + join(WEBVIEW_SOURCE, "webview2"), source, ...extra,
     ...["advapi32", "ole32", "shell32", "shlwapi", "user32", "version"].map(l => "-l" + l), "-o", out],
+    ["zig", "c++", ...program, "-DWEBVIEW_SHARED", "-DWEBVIEW_HEADER", host, "-L" + systemDir(HOST_SYSTEM), "-lwebview", "-o", WEBVIEW_HOST],
     ...(systems.has(WSL_SYSTEM) ? [wsl(`c++ ${flags.join(" ")} -fPIC '${wslPath(source)}' ${extra.join(" ")} ${GTK} -ldl -o "$EXAMPLE_LIBRARY"`)] : [])];
   if (process.platform === "darwin") return [["zig", "c++", ...flags, source, ...(extra.length ? ["-x", "objective-c++", ...extra, "-framework", "Cocoa"] : []),
-    "-framework", "WebKit", "-install_name", out, "-o", out]];
-  return [["sh", "-c", `c++ ${flags.join(" ")} -fPIC '${source}' ${extra.join(" ")} ${GTK} -ldl -o '${out}'`]];
+    "-framework", "WebKit", "-install_name", out, "-o", out],
+    ["zig", "c++", ...program, "-DWEBVIEW_SHARED", "-DWEBVIEW_HEADER", host, out, "-o", WEBVIEW_HOST]];
+  return [["sh", "-c", `c++ ${flags.join(" ")} -fPIC '${source}' ${extra.join(" ")} ${GTK} -ldl -o '${out}' && c++ ${program.join(" ")} -DWEBVIEW_SHARED -DWEBVIEW_HEADER '${host}' '${out}' -lpthread -o '${WEBVIEW_HOST}'`]];
 }
 const LIB = EXC.systemLibrary ? systemLibrary(EXC.systemLibrary) : EXC.webview ? webviewLibrary() : null;
 const LIB_NAME = EXC.systemLibrary ?? "webview";
@@ -188,6 +194,7 @@ async function run(step: Step, input?: string, live = false) {
     ...(LIB && { EXAMPLE_LIBRARY: LIB.shared, CGO_CFLAGS: LIB.compile.join(" "), CGO_LDFLAGS: LIB.link.join(" "),
       ...(LIB.dir && { RUSTFLAGS: "-L native=" + LIB.dir }) }),
     // D100: the linked programs look for the library that verify built in these places.
+    ...(EXC.webview && { EXAMPLE_WEBVIEW_HOST: WEBVIEW_HOST }),
     ...(EXC.webview && (isWin ? { PATH: LIB!.dir + ";" + process.env.PATH } : { LD_LIBRARY_PATH: LIB!.dir })) } as Record<string, string | undefined>;
   if (cmd.includes(DOTNET)) { // use this SDK, not one another install points the user variables at (D28, D30)
     // DOTNET_CLI_UI_LANGUAGE (VS Code sets it) makes `dotnet fsi` add --preferreduilang to the script's arguments.

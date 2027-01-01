@@ -145,6 +145,6 @@ for case in $cases {
   } else {
     print $"  ($shown) is: ($text | str substring $best.idx..<($best.idx + $best.h))"
   }
-  print -e $"  \(this took (((date now) - $t0) / 1ms | math round)ms\)"
+  if $case.pi { print -e $"  \(this took (((date now) - $t0) / 1ms | math round)ms\)" }
 }
 print "\nTimings are written to stderr."

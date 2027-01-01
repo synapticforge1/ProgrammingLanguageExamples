@@ -249,7 +249,7 @@ func main() {
         buildSuffixTree()
         getLongestRepeatedSubstring(fmt.Sprintf("first %d d.p. of Pi", number))
         elapsed := time.Now().Sub(start)
-        fmt.Fprintf(os.Stderr, "  (this took %s)\n", elapsed)
+        fmt.Fprintf(os.Stderr, "  (this took %dms)\n", elapsed.Milliseconds())
     }
     fmt.Println("\nTimings are written to stderr.")
 }

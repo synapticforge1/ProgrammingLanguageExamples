@@ -2,6 +2,7 @@
 // Existing TypeScript version from this collection (written before the 18-language conversion).
 // Changed (D29): timings to stderr; shared minstd data and a sorted/sum check on stdout.
 // Changed (D92): Node's standard library replaces Deno's.
+// Changed (D102): the names RADIX_ENGINE and TS_HYBRID, as in the other languages; this version also times its own PDQ sort.
 import process from "node:process";
 
 /**
@@ -114,8 +115,8 @@ function radixSort(arr: number[], min: number, max: number): void {
   }
 }
 
-// --- 4. THE MASTER HYBRID: DENO_HYBRID ---
-function denoHybridSort(arr: number[]): void {
+// --- 4. THE MASTER HYBRID: TS_HYBRID ---
+function tsHybridSort(arr: number[]): void {
   const n = arr.length;
   if (n <= 32) {
     insertionSort(arr, 0, n - 1);
@@ -164,7 +165,7 @@ function minstdData(size: number): number[] {
 const sizes = [1000, 10000, 100000, 1000000];
 const scenarios = ["ones", "ascending", "random", "descending"];
 
-console.error(`${"Algorithm".padEnd(20)} ${sizes.map(s => s.toString().padEnd(10)).join("")}`);
+console.error(`${"Algorithm".padEnd(20)} ${sizes.map(s => s.toString().padEnd(10)).join(" ")}`);
 
 for (const scene of scenarios) {
   console.error(`\n--- Data: ${scene} ---`);
@@ -174,11 +175,11 @@ for (const scene of scenarios) {
   const algos = [
     { name: "timsort_builtin", func: (arr: number[]) => arr.sort((a, b) => a - b) },
     { name: "pdq_manual", func: (arr: number[]) => pdqSort(arr) },
-    { name: "radix_manual", func: (arr: number[]) => {
+    { name: "RADIX_ENGINE", func: (arr: number[]) => {
         const [min, max] = findMinMax(arr);
         radixSort(arr, min, max);
     }},
-    { name: "DENO_HYBRID", func: (arr: number[]) => denoHybridSort(arr) }
+    { name: "TS_HYBRID", func: (arr: number[]) => tsHybridSort(arr) }
   ];
 
   for (const algo of algos) {

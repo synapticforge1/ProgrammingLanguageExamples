@@ -4,7 +4,7 @@
 let names = ["LC_ALL" "LC_CTYPE" "LANG"]
 let set = ($names | each {|n| $env | get -o $n | default "" } | where {|v| $v != "" })
 let loc = (if ($set | is-empty) { "" } else { $set | first })
-if not ($loc | str upcase | str contains "UTF") {
+if not ($loc | str uppercase | str contains "UTF") {
     print -e "Unicode support is not announced by the locale."
 }
 print "\u{25b3}"

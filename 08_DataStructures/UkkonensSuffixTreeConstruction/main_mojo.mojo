@@ -92,7 +92,6 @@ struct SuffixTree(Copyable, Movable):
                 if self.text[self.start[nxt] + self.active_length] == self.text[pos]:
                     if last_new != -1 and self.active_node != 0:
                         self.link[last_new] = self.active_node
-                        last_new = -1
                     self.active_length += 1
                     break
                 var split = self.new_node(self.start[nxt], self.start[nxt] + self.active_length - 1)

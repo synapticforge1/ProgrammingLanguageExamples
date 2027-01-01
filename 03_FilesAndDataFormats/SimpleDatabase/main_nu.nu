@@ -6,7 +6,7 @@ const WORK = "work_nu"
 const DB = "work_nu/simdb.csv"
 
 def read-rows [] {
-    open --raw $DB | from csv --noheaders --no-infer --flexible
+    open --raw $DB | from csv --noheaders --flexible
 }
 
 def fld [r: record, i: int] {

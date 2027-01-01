@@ -1,7 +1,7 @@
+base_prop     -> inherited public value
 _private_prop -> private value
-prop3         -> property without backing field
-prop4         -> delegated value
 prop1         -> abc
 prop2         -> 1
-base_prop     -> inherited public value
+prop3         -> property without backing field
+prop4         -> delegated value
 _protected_prop -> inherited protected value
