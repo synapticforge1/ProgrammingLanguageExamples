@@ -54,6 +54,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Generated code
 
 - `33_ConcurrencyAndPerformance/SpeedTest/SpeedTest_moment/Moment_c.zig` is the output of `zig translate-c` on
-  `moment_c.c` in the same folder, translated against the macOS SDK headers (Apple's libc, BSD-derived). Besides
+  the old `moment_c.c` (now `01_Mathematics/General/BeamMoment/main_c.c`), translated against the macOS SDK headers (Apple's libc, BSD-derived). Besides
   the program it holds extern declarations, constants and one-line macro helpers from those headers (such as
   `__sputc` from `stdio.h`); no compiled library code.

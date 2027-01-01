@@ -32,7 +32,6 @@ These modified versions are distributed under the same GFDL 1.3 license.
 | `01_Mathematics/FloatingPointAndAccuracy/AccuracyTests` | original example |
 | `01_Mathematics/NumberTheory/Nsieve` | nsieve benchmark (Computer Language Benchmarks Game style); related RC task: Sieve of Eratosthenes |
 | `20_Cryptography/SHA1Vault` | original example (XOR vault keyed by SHA-1; moved out of SHA-1, D24) |
-| `33_ConcurrencyAndPerformance/_SpeedTest` | original benchmarks |
 | `33_ConcurrencyAndPerformance/SpeedTest` | original benchmarks; Microbenchmarks-master/ and SpeedTest_pidigits/ are third-party (THIRD-PARTY-NOTICES.md) |
 | `21_HashingChecksumsAndValidation/miniMiner` | original proof-of-work demo |
 | `10_SortingAndSearching/JRMHybridSort` | original work |

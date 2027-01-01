@@ -225,3 +225,7 @@ The rules these produce are stated in working-rules.md; this file says why.
   (`enum`), which show those features; StackTraces (extra frames); and programs that need `bun:ffi`, as Node has no FFI:
   CallFunctionFromSharedLibrary (its fallback runs), MachineCode, WriteToWindowsEventLog, OpenGL and the four webview programs
   (npm package webview-bun).
+- **D93 (2026-12-31): one speed test folder** (owner). `_SpeedTest` is merged into `33_.../SpeedTest`: `Calc_N` and `Looping` are the
+  finished examples, and the old copies of them are gone. Topics that had no example become examples of their own, not Rosetta Code
+  tasks (header as D19): ExponentialSearch, FibonacciSearch, InterpolationSearch, JumpSearch and BucketSort in 10, BeamMoment in
+  01/General. Changes D19, which left the old folder alone.

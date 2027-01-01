@@ -1,0 +1,56 @@
+// Original example from this collection (not a Rosetta Code task): Jump search
+// Transliterated from main_py.py.
+module Main
+
+from "array" include Array
+from "number" include Number
+
+let jumpSearch = (a, val) => {
+  let length = Array.length(a)
+  let jump = Number.trunc(Number.sqrt(length))
+  let mut left = 0
+  let mut right = 0
+  while (left < length && a[left] <= val) {
+    right = Number.min(length - 1, left + jump)
+    if (a[left] <= val && a[right] >= val) break
+    left += jump
+  }
+  if (left >= length || a[left] > val) {
+    return -1
+  }
+  right = Number.min(length - 1, right)
+  let mut i = left
+  while (i <= right && a[i] <= val) {
+    if (a[i] == val) {
+      return i
+    }
+    i += 1
+  }
+  return -1
+}
+
+let show = (a, val) => {
+  let index = jumpSearch(a, val)
+  if (index >= 0) {
+    print(toString(val) ++ ": index " ++ toString(index))
+  } else {
+    print(toString(val) ++ ": not in the list")
+  }
+}
+
+let printList = a => {
+  let mut s = ""
+  Array.forEachi((v, i) => {
+    if (i > 0) s = s ++ ", "
+    s = s ++ toString(v)
+  }, a)
+  print("[" ++ s ++ "]")
+}
+
+let numbers = [> 1, 2, 3, 4, 5, 6, 7, 8, 9]
+printList(numbers)
+Array.forEach(val => show(numbers, val), [> 5, 1, 9, 0, 10])
+
+let primes = [> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+printList(primes)
+Array.forEach(val => show(primes, val), [> 2, 3, 13, 29, 31, 1, 12, 40])

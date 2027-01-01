@@ -49,7 +49,7 @@ export const EXCEPTIONS: Record<string, Exception> = {
   "03_FilesAndDataFormats/SimpleDatabase": { args: ["-i"], stdin: "stdin.txt" }, // interactive mode, owner 2026-12-18
   // D20: n = 100..600 is about 1e11 innermost steps. WASM (no threads in WASI preview 1) takes about 143 s;
   // Nu's interpreter would take hours (n = 160 alone takes about 26 s).
-  "33_ConcurrencyAndPerformance/_SpeedTest/_Calc_N": {
+  "33_ConcurrencyAndPerformance/SpeedTest/Calc_N": {
     timeout: 300,
     exempt: { nu: "the interpreter cannot finish n = 300..600 in reasonable time (D20)" },
   },

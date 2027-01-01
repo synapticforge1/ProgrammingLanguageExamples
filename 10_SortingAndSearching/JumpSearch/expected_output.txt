@@ -1,0 +1,15 @@
+[1, 2, 3, 4, 5, 6, 7, 8, 9]
+5: index 4
+1: index 0
+9: index 8
+0: not in the list
+10: not in the list
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+2: index 0
+3: index 1
+13: index 5
+29: index 9
+31: index 10
+1: not in the list
+12: not in the list
+40: not in the list

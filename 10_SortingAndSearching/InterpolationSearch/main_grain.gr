@@ -1,0 +1,67 @@
+// Original example from this collection (not a Rosetta Code task): Interpolation search
+// Transliterated from main_py.py.
+// Grain's / on two whole Numbers gives an exact fraction, so the formula uses Float64 values.
+module Main
+
+from "array" include Array
+from "float64" include Float64
+from "number" include Number
+
+// (high - low) / (top - bottom) * (val - bottom) in 64-bit floats, truncated towards zero
+let offset = (width, range, distance) => {
+  use Float64.{ (/), (*) }
+  let product = Float64.fromNumber(width) /
+    Float64.fromNumber(range) *
+    Float64.fromNumber(distance)
+  Number.trunc(Float64.toNumber(product))
+}
+
+let interpolationSearch = (a, val) => {
+  let mut low = 0
+  let mut high = Array.length(a) - 1
+  while (low <= high && val >= a[low] && val <= a[high]) {
+    if (a[low] == a[high]) {
+      return low // val lies between two equal numbers, so it is that number
+    }
+    let index = low + offset(high - low, a[high] - a[low], val - a[low])
+    if (a[index] == val) {
+      return index
+    }
+    if (a[index] < val) {
+      low = index + 1
+    } else {
+      high = index - 1
+    }
+  }
+  return -1
+}
+
+let show = (a, val) => {
+  let index = interpolationSearch(a, val)
+  if (index >= 0) {
+    print(toString(val) ++ ": index " ++ toString(index))
+  } else {
+    print(toString(val) ++ ": not in the list")
+  }
+}
+
+let printList = a => {
+  let mut s = ""
+  Array.forEachi((v, i) => {
+    if (i > 0) s = s ++ ", "
+    s = s ++ toString(v)
+  }, a)
+  print("[" ++ s ++ "]")
+}
+
+let numbers = [> 1, 2, 3, 4, 5, 6, 7, 8]
+printList(numbers)
+Array.forEach(val => show(numbers, val), [> 6, 1, 8, 0, 9])
+
+let primes = [> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+printList(primes)
+Array.forEach(val => show(primes, val), [> 2, 3, 13, 29, 31, 1, 12, 40])
+
+let single = [> 4]
+printList(single)
+show(single, 4)

@@ -58,6 +58,8 @@ Machine facts (install locations, environment names) are in `local/environment.m
   equal keys (use mergesort for large data).
   `std::math::bigint` mod_pow crashes in 0.8.7 (access violation in barrett_reduction): write square-and-multiply with
   `%` instead (20 RSA-Encryption).
+  `list.set(j + 1, x)` with an `int` index needs a cast to `sz`.
+- F# 10: `List.concat` rejects an array of ResizeArray; use `Seq.concat |> List.ofSeq`.
 - Grain 0.7.3: `/` on Number gives a rational (use `Number.trunc` for indices); `%` and big division fail past 64
   bits (use 32-bit limbs; 20 RSA-Encryption); `List.sort(compare=f, l)` with a named
   argument; no string join (write a helper); `Array.sort` and `List.sort` are too slow or run out of memory near 1e6.

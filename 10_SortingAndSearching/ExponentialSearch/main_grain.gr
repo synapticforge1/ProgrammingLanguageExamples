@@ -1,0 +1,54 @@
+// Original example from this collection (not a Rosetta Code task): Exponential search
+// Transliterated from main_py.py.
+module Main
+
+from "array" include Array
+from "list" include List
+from "number" include Number
+
+let binarySearch = (lys, value) => {
+  let mut first = 0
+  let mut last = Array.length(lys) - 1
+  let mut index = -1
+  while (first <= last && index == -1) {
+    let mid = Number.trunc((first + last) / 2)
+    if (lys[mid] == value) {
+      index = mid
+    } else if (value < lys[mid]) {
+      last = mid - 1
+    } else {
+      first = mid + 1
+    }
+  }
+  index
+}
+
+let exponentialSearch = (lys, value) => {
+  if (lys[0] == value) {
+    0
+  } else {
+    let mut index = 1
+    while (index < Array.length(lys) && lys[index] <= value) {
+      index *= 2
+    }
+    let end = Number.min(index, Array.length(lys))
+    binarySearch(Array.slice(0, end=end, lys), value)
+  }
+}
+
+let show = (lys, value) => {
+  let index = exponentialSearch(lys, value)
+  if (index >= 0) {
+    print(toString(value) ++ ": index " ++ toString(index))
+  } else {
+    print(toString(value) ++ ": not in the list")
+  }
+}
+
+let numbers = [> 1, 2, 3, 4, 5, 6, 7, 8]
+print(Array.toList(numbers))
+List.forEach(value => show(numbers, value), [3, 1, 8, 0, 9])
+
+let primes = [> 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+print(Array.toList(primes))
+List.forEach(value => show(primes, value), [2, 3, 13, 29, 31, 1, 12, 40])

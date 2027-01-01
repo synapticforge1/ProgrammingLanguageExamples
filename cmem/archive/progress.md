@@ -321,3 +321,6 @@ Each line: the category, its folder count, the date it was verified, and notes. 
   commit. Random input comes from minstd (D29), images are PPM (D84), printed digits are cut to those every language agrees on
   (D74). The two AccuracyTests folders show each language's own output instead (D89, RESULTS.md). Old copies, empty files and
   Ackermann templates were deleted after they were read. New: KNOWN-ISSUES.md (D87), outputs per system in verify (D89).
+- 2026-12-31, speed test merge (D93, on the Mac): `_SpeedTest` merged into `SpeedTest`, 11 old copies deleted after they were
+  read. Six topics became examples (24/24 each, TypeScript also in Node). The owner's interpolation search divided 0 by 0 when
+  the range shrank to equal ends; fixed, with a `[4]` test case, and 60,000 random lists then gave no wrong result.

@@ -1,0 +1,61 @@
+// Original example from this collection (not a Rosetta Code task): Bucket sort
+// Transliterated from main_py.py.
+// Grain has no "%.2f" formatter: fixed2 rounds the value to whole hundredths and places the point.
+module Main
+
+from "array" include Array
+from "number" include Number
+from "string" include String
+
+let insertionSort = bucket => {
+  for (let mut i = 1; i < Array.length(bucket); i += 1) {
+    let value = bucket[i]
+    let mut j = i - 1
+    while (j >= 0 && value < bucket[j]) {
+      bucket[j + 1] = bucket[j]
+      j -= 1
+    }
+    bucket[j + 1] = value
+  }
+}
+
+let bucketSort = input => {
+  // Find the maximum value; it and the length of the list decide which value goes into which bucket
+  let n = Array.length(input)
+  let size = Array.reduce(Number.max, input[0], input) / n
+
+  // Create n empty buckets
+  let buckets = Array.make(n, [>])
+
+  // Put the values into the buckets based on the size (an array cannot grow, so append makes a longer one)
+  Array.forEach(x => {
+    let t = Number.trunc(x / size)
+    let j = if (t != n) t else n - 1
+    buckets[j] = Array.append(buckets[j], [> x])
+  }, input)
+
+  // Sort the values within each bucket
+  Array.forEach(insertionSort, buckets)
+
+  // Join the sorted buckets into a single list
+  Array.reduce(Array.append, [>], buckets)
+}
+
+let fixed2 = x => {
+  let n = Number.trunc(Number.round(x * 100.0))
+  let frac = toString(n % 100)
+  toString(Number.trunc(n / 100)) ++ "." ++ String.repeat(2 - String.length(frac), "0") ++ frac
+}
+
+let text = numbers => "[" ++ Array.join(", ", Array.map(fixed2, numbers)) ++ "]"
+
+// The numbers must be 0 or more, with at least one above 0
+Array.forEach(input => {
+  print("ORIGINAL LIST:")
+  print(text(input))
+  print("SORTED LIST:")
+  print(text(bucketSort(input)))
+}, [>
+  [> 1.20, 0.22, 0.43, 0.36, 0.39, 0.27],
+  [> 29.0, 3.0, 11.5, 7.0, 3.0, 50.0, 18.25, 25.0, 0.0, 7.0],
+])
