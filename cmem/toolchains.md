@@ -123,6 +123,6 @@ Allocator: `init.gpa` or `init.arena.allocator()`. When unsure of an API, grep Z
 - WSLg works for Swift and Vala windows: no GTK or X11 headers in WSL, so programs dlopen libX11.so.6, libGL.so.1
   or libgtk-3.so.0. WSLg's window manager ignores minimize and move requests (D69).
 - Rust webview programs (wry, windows-gnu) need WebView2Loader.dll beside the exe; verify copies it from the
-  build's out/x64. Deno's webview drops the same DLL into the folder (git-ignored by `*.dll`).
+  build's out/x64. The TypeScript ones use webview-bun, which brings its own library.
 - TinyGo cannot load DLLs (`syscall.LoadLibrary` is a todo): GUI folders have a main_tinygo.go using cgo and
   LoadLibrary/GetProcAddress.

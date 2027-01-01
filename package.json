@@ -13,6 +13,7 @@
     "ml-levenberg-marquardt": "5.1.0",
     "ml-matrix": "6.15.1",
     "regression": "2.0.1",
+    "webview-bun": "2.4.0",
     "word-wrap": "1.2.5",
     "xmlbuilder2": "5.1.5",
     "xmldom": "0.6.0"

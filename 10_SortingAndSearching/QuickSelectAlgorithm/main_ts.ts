@@ -1,7 +1,7 @@
 // Rosetta Code: Quickselect algorithm - https://rosettacode.org/wiki/Quickselect_algorithm
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 /**
- * Quickselect implementation in TypeScript for Deno
+ * Quickselect implementation in TypeScript
  */
 
 function partition(vector: number[], left: number, right: number, pivotIndex: number): number {

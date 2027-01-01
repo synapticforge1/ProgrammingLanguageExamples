@@ -17,7 +17,6 @@ export type Exception = {
   args?: string[]; stdin?: string; // D64: command-line arguments, and a file in the folder fed to stdin
   pyScript?: boolean; // D68: run main_py with `pixi run --script` (its PEP 723 block: PyPI packages, requires-python)
   perLang?: boolean; // D72: each language is compared with expected_output.<lang>.txt (the task's output is language-specific)
-  tsDeno?: boolean; // D92: main_ts still runs with Deno (Deno.dlopen or a Deno webview) until it is ported to Bun
   c3Opt?: Record<string, string>; // D90: the C3 optimization level on a system (e.g. mac-arm64) where -O2 does not work
 };
 const NO_WINDOW = {
@@ -34,11 +33,11 @@ export const EXCEPTIONS: Record<string, Exception> = {
   // D89: how each language itself divides, rounds and prints.
   ...Object.fromEntries(["no_round", "rounded"].map(t => ["01_Mathematics/FloatingPointAndAccuracy/AccuracyTests/" + t, { perLang: true }])),
   // D67/D68: GUI tasks. WASI has no windows and Nu has no FFI (D63); toga is on PyPI only, so py runs with `pixi run --script` (D68).
-  "06_UserInterface/GUIandGraphics/OpenGL": { tsDeno: true, exempt: { ...NO_WINDOW } },
-  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, pyScript: true, tsDeno: true },
-  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true, tsDeno: true },
-  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true, tsDeno: true },
-  "06_UserInterface/GUIandGraphics/WindowManagement": { pyScript: true, tsDeno: true, exempt: { ...NO_WINDOW,
+  "06_UserInterface/GUIandGraphics/OpenGL": { exempt: { ...NO_WINDOW } },
+  "06_UserInterface/GUIandGraphics/_WindowCreation": { exempt: { ...NO_WINDOW }, pyScript: true },
+  "06_UserInterface/GUIandGraphics/_Menu_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true },
+  "06_UserInterface/GUIandGraphics/_UserInput_Graphical": { exempt: { ...NO_WINDOW }, pyScript: true },
+  "06_UserInterface/GUIandGraphics/WindowManagement": { pyScript: true, exempt: { ...NO_WINDOW,
     swift: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
     vala: "WSLg's window manager ignores minimize and move requests, so those read-backs cannot match (D69)",
     mojo: "WSLg's window manager ignores minimize, move and unmaximize requests (D69; owner 2026-12-18: file kept)" } },
@@ -71,7 +70,6 @@ export const EXCEPTIONS: Record<string, Exception> = {
   },
   // D39: no Win32 calls or child processes under WASI.
   "32_OSSystemAndInterop/WriteToWindowsEventLog": {
-    tsDeno: true,
     exempt: {
       wasm: "WASI has no Win32 API or child processes (D39)",
       grain: "WASI has no Win32 API or child processes (D39)",
@@ -79,7 +77,6 @@ export const EXCEPTIONS: Record<string, Exception> = {
   },
   // D40: WebAssembly cannot execute bytes as code; Nu has no FFI or executable memory.
   "32_OSSystemAndInterop/MachineCode": {
-    tsDeno: true,
     exempt: {
       wasm: "WebAssembly cannot execute data as machine code (D40)",
       grain: "WebAssembly cannot execute data as machine code (D40)",

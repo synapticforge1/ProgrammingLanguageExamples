@@ -1,7 +1,7 @@
 // Rosetta Code: Logistic curve fitting in epidemiology - https://rosettacode.org/wiki/Logistic_curve_fitting_in_epidemiology
 // Existing TypeScript version from this collection (written before the 18-language conversion). Task text: GFDL 1.3. See ATTRIBUTION.md.
 // Changed (D74): the covariance is printed with 4 significant digits, because its later digits depend on the optimiser.
-// @ts-ignore: Deno JSR import
+// @ts-ignore
 import { levenbergMarquardt } from "ml-levenberg-marquardt";
 
 const n0 = 27;

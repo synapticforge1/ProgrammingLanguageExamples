@@ -1,50 +1,52 @@
 // Rosetta Code: OpenGL - https://rosettacode.org/wiki/OpenGL
-// Transliterated from main_c.c (Rosetta Code has no TypeScript solution); Deno.dlopen calls the Win32 and OpenGL functions, and the window closes itself after about a second (D67). Task text: GFDL 1.3. See ATTRIBUTION.md.
+// Transliterated from main_c.c (Rosetta Code has no TypeScript solution); bun:ffi calls the Win32 and OpenGL functions, and the window closes itself after about a second (D67). Task text: GFDL 1.3. See ATTRIBUTION.md.
+import { dlopen, ptr } from "bun:ffi";
+
 const GL_COLOR_BUFFER_BIT = 0x4000, GL_DEPTH_BUFFER_BIT = 0x100, GL_SMOOTH = 0x1D01, GL_TRIANGLES = 4;
 const GL_PROJECTION = 0x1701, GL_MODELVIEW = 0x1700, GL_RGB = 0x1907, GL_UNSIGNED_BYTE = 0x1401, GL_VIEWPORT = 0x0BA2;
 const WS_OVERLAPPEDWINDOW = 0xCF0000, WS_VISIBLE = 0x10000000;
 
-const kernel32 = Deno.dlopen("kernel32.dll", {
-  GetModuleHandleW: { parameters: ["buffer"], result: "pointer" },
-  GetProcAddress: { parameters: ["pointer", "buffer"], result: "pointer" },
+const kernel32 = dlopen("kernel32.dll", {
+  GetModuleHandleW: { args: ["ptr"], returns: "ptr" },
+  GetProcAddress: { args: ["ptr", "ptr"], returns: "ptr" },
 });
-const user32 = Deno.dlopen("user32.dll", {
-  RegisterClassW: { parameters: ["buffer"], result: "u16" },
-  AdjustWindowRect: { parameters: ["buffer", "u32", "i32"], result: "i32" },
+const user32 = dlopen("user32.dll", {
+  RegisterClassW: { args: ["ptr"], returns: "u16" },
+  AdjustWindowRect: { args: ["ptr", "u32", "i32"], returns: "i32" },
   CreateWindowExW: {
-    parameters: ["u32", "buffer", "buffer", "u32", "i32", "i32", "i32", "i32", "pointer", "pointer", "pointer", "pointer"],
-    result: "pointer",
+    args: ["u32", "ptr", "ptr", "u32", "i32", "i32", "i32", "i32", "ptr", "ptr", "ptr", "ptr"],
+    returns: "ptr",
   },
-  GetDC: { parameters: ["pointer"], result: "pointer" },
-  ReleaseDC: { parameters: ["pointer", "pointer"], result: "i32" },
-  DestroyWindow: { parameters: ["pointer"], result: "i32" },
-  PeekMessageW: { parameters: ["buffer", "pointer", "u32", "u32", "u32"], result: "i32" },
-  DispatchMessageW: { parameters: ["buffer"], result: "isize" },
+  GetDC: { args: ["ptr"], returns: "ptr" },
+  ReleaseDC: { args: ["ptr", "ptr"], returns: "i32" },
+  DestroyWindow: { args: ["ptr"], returns: "i32" },
+  PeekMessageW: { args: ["ptr", "ptr", "u32", "u32", "u32"], returns: "i32" },
+  DispatchMessageW: { args: ["ptr"], returns: "i64" },
 });
-const gdi32 = Deno.dlopen("gdi32.dll", {
-  ChoosePixelFormat: { parameters: ["pointer", "buffer"], result: "i32" },
-  SetPixelFormat: { parameters: ["pointer", "i32", "buffer"], result: "i32" },
-  SwapBuffers: { parameters: ["pointer"], result: "i32" },
+const gdi32 = dlopen("gdi32.dll", {
+  ChoosePixelFormat: { args: ["ptr", "ptr"], returns: "i32" },
+  SetPixelFormat: { args: ["ptr", "i32", "ptr"], returns: "i32" },
+  SwapBuffers: { args: ["ptr"], returns: "i32" },
 });
-const gl = Deno.dlopen("opengl32.dll", {
-  wglCreateContext: { parameters: ["pointer"], result: "pointer" },
-  wglMakeCurrent: { parameters: ["pointer", "pointer"], result: "i32" },
-  wglDeleteContext: { parameters: ["pointer"], result: "i32" },
-  glClearColor: { parameters: ["f32", "f32", "f32", "f32"], result: "void" },
-  glClear: { parameters: ["u32"], result: "void" },
-  glShadeModel: { parameters: ["u32"], result: "void" },
-  glLoadIdentity: { parameters: [], result: "void" },
-  glTranslatef: { parameters: ["f32", "f32", "f32"], result: "void" },
-  glBegin: { parameters: ["u32"], result: "void" },
-  glEnd: { parameters: [], result: "void" },
-  glColor3f: { parameters: ["f32", "f32", "f32"], result: "void" },
-  glVertex2f: { parameters: ["f32", "f32"], result: "void" },
-  glFlush: { parameters: [], result: "void" },
-  glViewport: { parameters: ["i32", "i32", "i32", "i32"], result: "void" },
-  glMatrixMode: { parameters: ["u32"], result: "void" },
-  glOrtho: { parameters: ["f64", "f64", "f64", "f64", "f64", "f64"], result: "void" },
-  glReadPixels: { parameters: ["i32", "i32", "i32", "i32", "u32", "u32", "buffer"], result: "void" },
-  glGetIntegerv: { parameters: ["u32", "buffer"], result: "void" },
+const gl = dlopen("opengl32.dll", {
+  wglCreateContext: { args: ["ptr"], returns: "ptr" },
+  wglMakeCurrent: { args: ["ptr", "ptr"], returns: "i32" },
+  wglDeleteContext: { args: ["ptr"], returns: "i32" },
+  glClearColor: { args: ["f32", "f32", "f32", "f32"], returns: "void" },
+  glClear: { args: ["u32"], returns: "void" },
+  glShadeModel: { args: ["u32"], returns: "void" },
+  glLoadIdentity: { args: [], returns: "void" },
+  glTranslatef: { args: ["f32", "f32", "f32"], returns: "void" },
+  glBegin: { args: ["u32"], returns: "void" },
+  glEnd: { args: [], returns: "void" },
+  glColor3f: { args: ["f32", "f32", "f32"], returns: "void" },
+  glVertex2f: { args: ["f32", "f32"], returns: "void" },
+  glFlush: { args: [], returns: "void" },
+  glViewport: { args: ["i32", "i32", "i32", "i32"], returns: "void" },
+  glMatrixMode: { args: ["u32"], returns: "void" },
+  glOrtho: { args: ["f64", "f64", "f64", "f64", "f64", "f64"], returns: "void" },
+  glReadPixels: { args: ["i32", "i32", "i32", "i32", "u32", "u32", "ptr"], returns: "void" },
+  glGetIntegerv: { args: ["u32", "ptr"], returns: "void" },
 });
 const { glClearColor, glClear, glShadeModel, glLoadIdentity, glTranslatef, glBegin, glEnd, glColor3f, glVertex2f,
   glFlush, glViewport, glMatrixMode, glOrtho, glReadPixels, glGetIntegerv } = gl.symbols;
@@ -100,15 +102,15 @@ function wide(s: string): Uint16Array {
   return u;
 }
 
-const inst = kernel32.symbols.GetModuleHandleW(null as unknown as Uint8Array);
+const inst = kernel32.symbols.GetModuleHandleW(null);
 // A window class whose window procedure is the system's default one, so no callback is needed.
 const user32Handle = kernel32.symbols.GetModuleHandleW(wide("user32.dll"));
 const defWindowProc = kernel32.symbols.GetProcAddress(user32Handle, new TextEncoder().encode("DefWindowProcW\0"));
 const cls = wide("GLTriangle");
 const wc = new DataView(new ArrayBuffer(72));
-wc.setBigUint64(8, BigInt(Deno.UnsafePointer.value(defWindowProc)), true);
-wc.setBigUint64(24, BigInt(Deno.UnsafePointer.value(inst)), true);
-wc.setBigUint64(64, BigInt(Deno.UnsafePointer.value(Deno.UnsafePointer.of(cls))), true);
+wc.setBigUint64(8, BigInt(defWindowProc!), true);
+wc.setBigUint64(24, BigInt(inst!), true);
+wc.setBigUint64(64, BigInt(ptr(cls)), true);
 user32.symbols.RegisterClassW(new Uint8Array(wc.buffer));
 const rect = new Int32Array([0, 0, 640, 480]);
 user32.symbols.AdjustWindowRect(rect, WS_OVERLAPPEDWINDOW, 0);

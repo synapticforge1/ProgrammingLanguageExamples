@@ -20,7 +20,7 @@ async function removeWork(work: string) {
 }
 
 async function main() {
-    // __dirname isn't available in all ESM environments (like Deno or pure Node ESM)
+    // __dirname isn't available in all ESM environments (like pure Node ESM)
     // Here is a more robust way to get the current directory:
     const cwd = process.cwd(); 
     const work = path.join(cwd, "work_ts");
